@@ -28,9 +28,9 @@ flowchart LR
   G[Gold set<br/>ontology, KB, tagged documents] --> I[Ingest train and eval documents]
   I --> D[Discovery on train]
   D --> A{Setting}
-  A -- end-to-end --> AA[Auto-accept proposal]
+  A -- end-to-end --> AA[Schema applied at once, nobody reviews]
   A -- gold-schema --> GS[Seed the gold ontology]
-  A -- review simulation --> OR[Oracle reviewer decides every op]
+  A -- review simulation --> OR[First batch populated, then an oracle reviewer<br/>corrects the live schema and the facts]
   AA --> P[Population on train, then eval split]
   GS --> P
   OR --> P
@@ -47,10 +47,10 @@ flowchart LR
 
 | Domain | Split | Backend | Gates passed | Hard gates | Failing gates |
 | --- | --- | --- | --- | --- | --- |
-| saas_support | test | heuristic-v1 | 18 of 19 | pass | Competency-question coverage |
-| saas_support | holdout | heuristic-v1 | 18 of 19 | pass | Competency-question coverage |
-| insurance_claims | test | heuristic-v1 | 17 of 19 | pass | Competency-question coverage, Calibration error vs acceptance, after review (ECE, 10 bins) |
-| insurance_claims | holdout | heuristic-v1 | 17 of 19 | pass | Competency-question coverage, Calibration error vs acceptance, after review (ECE, 10 bins) |
+| saas_support | test | heuristic-v1 | 21 of 21 | pass | none |
+| saas_support | holdout | heuristic-v1 | 21 of 21 | pass | none |
+| insurance_claims | test | heuristic-v1 | 19 of 21 | pass | Competency-question coverage, Calibration error vs acceptance, after review (ECE, 10 bins) |
+| insurance_claims | holdout | heuristic-v1 | 19 of 21 | pass | Competency-question coverage, Calibration error vs acceptance, after review (ECE, 10 bins) |
 
 ![Floor gates](img/eval-floors.png)
 
@@ -62,7 +62,7 @@ flowchart LR
 
 ## saas_support, test split, heuristic-v1
 
-Pins: gold `synthetic-saas_support-seed7-v2`, pipeline `ccl-0.1.0`, embedder `hash-ngram-v1-1024`, alignment θ=0.5 α=0.5, commit threshold 0.75, seed 13, 45 train and 16 evaluation documents, runtime 17.3 s, model spend $0.
+Pins: gold `synthetic-saas_support-seed7-v2`, pipeline `ccl-0.1.0`, embedder `hash-ngram-v1-1024`, alignment θ=0.5 α=0.5, commit threshold 0.75, seed 13, 45 train and 16 evaluation documents, runtime 19.9 s, model spend $0.
 
 | Gate | Tier | Type | Value | Threshold | Result |
 | --- | --- | --- | --- | --- | --- |
@@ -74,19 +74,21 @@ Pins: gold `synthetic-saas_support-seed7-v2`, pipeline `ccl-0.1.0`, embedder `ha
 | Fuzzy class F1 (end-to-end) | T1 | floor | 1 | >= 0.7 | pass |
 | Taxonomic F1 | T1 | floor | 1 | >= 0.6 | pass |
 | Typed relation F1 | T1 | floor | 0.9 | >= 0.55 | pass |
-| Competency-question coverage | T1 | floor | 0.636 | >= 0.8 | **FAIL** |
+| Competency-question coverage | T1 | floor | 0.818 | >= 0.8 | pass |
 | Seed stability, class Jaccard | T5 | floor | 1 | >= 0.85 | pass |
 | Seed stability, edge Jaccard | T5 | floor | 1 | >= 0.85 | pass |
 | Strict triple F1, gold-schema | T2 | floor | 0.992 | >= 0.65 | pass |
 | Entity linking NIL precision | T2 | floor | 1 | >= 0.9 | pass |
 | B-cubed F1, entity resolution | T2 | floor | 1 | >= 0.9 | pass |
 | False-merge rate, high-stakes types | T2 | floor | 0 | < 0.01 | pass |
-| Calibration error vs acceptance, after review (ECE, 10 bins) | T5 | floor | 0.02 | <= 0.05 | pass |
-| Auto-commit precision, Wilson 95% lower bound | T5 | floor | 0.981 | >= 0.95 | pass |
-| WEC@100 with review | T5 | slo | 4.69 | <= 15 | pass |
+| Calibration error vs acceptance, after review (ECE, 10 bins) | T5 | floor | 0.021 | <= 0.05 | pass |
+| Precision of unflagged facts, Wilson 95% lower bound | T5 | floor | 0.982 | >= 0.95 | pass |
+| Facts available without waiting for review | T5 | floor | 0.991 | >= 0.95 | pass |
+| Precision of all available facts, before any review | T5 | floor | 1 | >= 0.9 | pass |
+| WEC@100 with review | T5 | slo | 2.34 | <= 15 | pass |
 | Schema churn per run | T5 | slo | 0 | <= 0.02 | pass |
 
-**T1 schema (end-to-end, discovered from the train split, auto-accepted)**
+**T1 schema (end-to-end, discovered from the train split, applied without review)**
 
 | Element | Strict P / R / F1 | Fuzzy P / R / F1 | Typed F1 | Predicted | Gold |
 | --- | --- | --- | --- | --- | --- |
@@ -94,7 +96,7 @@ Pins: gold `synthetic-saas_support-seed7-v2`, pipeline `ccl-0.1.0`, embedder `ha
 | relation | 0.111 / 0.091 / 0.1 | 1 / 0.818 / 0.9 | 0.9 | 9 | 11 |
 | attribute | 0.9 / 0.9 / 0.9 | 0.9 / 0.9 / 0.9 | 0.9 | 10 | 10 |
 
-Taxonomy: TF 1, TF' 1, edge F1 1, motif distance 0, depth error 0. Competency questions: coverage 0.636 over 22 bound questions, mean answer F1 0.835, rewritable 0.864. Structure: orphan rate 0, redundant pairs 0, synonym recall 0.938.
+Taxonomy: TF 1, TF' 1, edge F1 1, motif distance 0, depth error 0. Competency questions: coverage 0.818 over 22 bound questions, mean answer F1 0.855, rewritable 0.864. Structure: orphan rate 0, redundant pairs 0, synonym recall 0.938.
 
 **T2 instances**
 
@@ -110,17 +112,17 @@ Mentions: strict typed F1 1, relaxed typed 1. Entity resolution: B-cubed 1, MUC 
 
 **T4 grounding**: provenance precision 1 over 229 cited spans; hallucination rate 0 over 222 facts ; 0 facts of properties with no gold counterpart are not judged here.
 
-**T5 human effort (oracle reviewer simulation)**: WEC@100 4.69 with review against 6.33 with no human; schema review cost 4.21 per 10 proposed changes, 0.842 accepted unchanged; facts accepted unchanged 1; learning-curve slope 0.133 per batch; repeat-error rate 0; edit durability 1; lock override proposals 0, unrequested overrides 0; schema churn 0 when the corpus doubles, 0 after review. Calibration (ECE): 0.078 before any review, 0.02 after the first reviewed batch. Auto-commit precision 1 (n=201, Wilson lower bound 0.981); review queue 21 facts. Seed stability: class Jaccard 1, edge Jaccard 1; on 85% subsamples 1 and 0.816 (reported, not gated).
+**T5 human effort (oracle reviewer simulation)**: WEC@100 2.34 with review against 6.33 with no human; schema review cost 4.21 per 10 proposed changes, 0.842 accepted unchanged; facts accepted unchanged 1; learning-curve slope 1.711 per batch; repeat-error rate 0; edit durability 1; lock override proposals 0, unrequested overrides 0; schema churn 0 when the corpus doubles, 0 after review. Calibration (ECE): 0.078 before any review, 0.021 after the first reviewed batch. Precision of unflagged facts 1 (n=212, Wilson lower bound 0.982); 0.991 of facts available with no human action (precision 1); 8 of those flagged for a look, 2 held for a schema violation or a conflicting value. Seed stability: class Jaccard 1, edge Jaccard 1; on 85% subsamples 1 and 0.816 (reported, not gated).
 
 **Ablations (end-to-end)**
 
 | Variant | class f1 | relation f1 typed | attribute f1 | triple p | triple r | triple f1 | auto commit n | auto commit precision | review queue n | cq coverage |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| baseline | 1 | 0.9 | 0.9 | 1 | 0.989 | 0.995 | 201 | 1 | 21 | 0.636 |
-| discovery single pass | 1 | 0.9 | 0.9 | 1 | 0.989 | 0.995 | 201 | 1 | 21 | 0.636 |
-| discovery low support | 1 | 0.818 | 0.952 | 1 | 0.989 | 0.995 | 201 | 1 | 21 | 0.636 |
-| commit threshold 0.6 | 1 | 0.9 | 0.9 | 1 | 0.989 | 0.995 | 209 | 1 | 13 | 0.636 |
-| commit threshold 0.9 | 1 | 0.9 | 0.9 | 1 | 0.989 | 0.995 | 160 | 1 | 62 | 0.5 |
+| baseline | 1 | 0.9 | 0.9 | 1 | 0.989 | 0.995 | 212 | 1 | 10 | 0.818 |
+| discovery single pass | 1 | 0.9 | 0.9 | 1 | 0.989 | 0.995 | 212 | 1 | 10 | 0.818 |
+| discovery low support | 1 | 0.818 | 0.952 | 1 | 0.989 | 0.995 | 212 | 1 | 10 | 0.818 |
+| commit threshold 0.6 | 1 | 0.9 | 0.9 | 1 | 0.989 | 0.995 | 220 | 1 | 2 | 0.818 |
+| commit threshold 0.9 | 1 | 0.9 | 0.9 | 1 | 0.989 | 0.995 | 169 | 1 | 53 | 0.818 |
 
 Single pass: discovery reads the corpus once instead of re-reading with the type words it learned. Low support: a property is proposed from 2 pairs in 1 document instead of 3 pairs in 2. Commit threshold: the confidence above which a fact commits without review.
 
@@ -131,7 +133,7 @@ Single pass: discovery reads the corpus once instead of re-reading with the type
 
 ## saas_support, holdout split, heuristic-v1
 
-Pins: gold `synthetic-saas_support-seed7-v2`, pipeline `ccl-0.1.0`, embedder `hash-ngram-v1-1024`, alignment θ=0.5 α=0.5, commit threshold 0.75, seed 13, 45 train and 13 evaluation documents, runtime 17.2 s, model spend $0.
+Pins: gold `synthetic-saas_support-seed7-v2`, pipeline `ccl-0.1.0`, embedder `hash-ngram-v1-1024`, alignment θ=0.5 α=0.5, commit threshold 0.75, seed 13, 45 train and 13 evaluation documents, runtime 19.9 s, model spend $0.
 
 | Gate | Tier | Type | Value | Threshold | Result |
 | --- | --- | --- | --- | --- | --- |
@@ -143,7 +145,7 @@ Pins: gold `synthetic-saas_support-seed7-v2`, pipeline `ccl-0.1.0`, embedder `ha
 | Fuzzy class F1 (end-to-end) | T1 | floor | 1 | >= 0.7 | pass |
 | Taxonomic F1 | T1 | floor | 1 | >= 0.6 | pass |
 | Typed relation F1 | T1 | floor | 0.9 | >= 0.55 | pass |
-| Competency-question coverage | T1 | floor | 0.667 | >= 0.8 | **FAIL** |
+| Competency-question coverage | T1 | floor | 0.809 | >= 0.8 | pass |
 | Seed stability, class Jaccard | T5 | floor | 1 | >= 0.85 | pass |
 | Seed stability, edge Jaccard | T5 | floor | 1 | >= 0.85 | pass |
 | Strict triple F1, gold-schema | T2 | floor | 0.965 | >= 0.65 | pass |
@@ -151,11 +153,13 @@ Pins: gold `synthetic-saas_support-seed7-v2`, pipeline `ccl-0.1.0`, embedder `ha
 | B-cubed F1, entity resolution | T2 | floor | 1 | >= 0.9 | pass |
 | False-merge rate, high-stakes types | T2 | floor | 0 | < 0.01 | pass |
 | Calibration error vs acceptance, after review (ECE, 10 bins) | T5 | floor | 0.022 | <= 0.05 | pass |
-| Auto-commit precision, Wilson 95% lower bound | T5 | floor | 0.976 | >= 0.95 | pass |
-| WEC@100 with review | T5 | slo | 4.11 | <= 15 | pass |
+| Precision of unflagged facts, Wilson 95% lower bound | T5 | floor | 0.978 | >= 0.95 | pass |
+| Facts available without waiting for review | T5 | floor | 1 | >= 0.95 | pass |
+| Precision of all available facts, before any review | T5 | floor | 1 | >= 0.9 | pass |
+| WEC@100 with review | T5 | slo | 3.29 | <= 15 | pass |
 | Schema churn per run | T5 | slo | 0 | <= 0.02 | pass |
 
-**T1 schema (end-to-end, discovered from the train split, auto-accepted)**
+**T1 schema (end-to-end, discovered from the train split, applied without review)**
 
 | Element | Strict P / R / F1 | Fuzzy P / R / F1 | Typed F1 | Predicted | Gold |
 | --- | --- | --- | --- | --- | --- |
@@ -163,7 +167,7 @@ Pins: gold `synthetic-saas_support-seed7-v2`, pipeline `ccl-0.1.0`, embedder `ha
 | relation | 0.111 / 0.091 / 0.1 | 1 / 0.818 / 0.9 | 0.9 | 9 | 11 |
 | attribute | 0.9 / 0.9 / 0.9 | 0.9 / 0.9 / 0.9 | 0.9 | 10 | 10 |
 
-Taxonomy: TF 1, TF' 1, edge F1 1, motif distance 0, depth error 0. Competency questions: coverage 0.667 over 21 bound questions, mean answer F1 0.837, rewritable 0.857. Structure: orphan rate 0, redundant pairs 0, synonym recall 0.938.
+Taxonomy: TF 1, TF' 1, edge F1 1, motif distance 0, depth error 0. Competency questions: coverage 0.809 over 21 bound questions, mean answer F1 0.848, rewritable 0.857. Structure: orphan rate 0, redundant pairs 0, synonym recall 0.938.
 
 **T2 instances**
 
@@ -179,17 +183,17 @@ Mentions: strict typed F1 0.993, relaxed typed 1. Entity resolution: B-cubed 1, 
 
 **T4 grounding**: provenance precision 1 over 188 cited spans; hallucination rate 0 over 181 facts ; 0 facts of properties with no gold counterpart are not judged here.
 
-**T5 human effort (oracle reviewer simulation)**: WEC@100 4.11 with review against 10.1 with no human; schema review cost 4.21 per 10 proposed changes, 0.842 accepted unchanged; facts accepted unchanged 1; learning-curve slope 1.643 per batch; repeat-error rate 0; edit durability 1; lock override proposals 0, unrequested overrides 0; schema churn 0 when the corpus doubles, 0 after review. Calibration (ECE): 0.076 before any review, 0.022 after the first reviewed batch. Auto-commit precision 1 (n=156, Wilson lower bound 0.976); review queue 25 facts. Seed stability: class Jaccard 1, edge Jaccard 1; on 85% subsamples 1 and 0.816 (reported, not gated).
+**T5 human effort (oracle reviewer simulation)**: WEC@100 3.29 with review against 10.1 with no human; schema review cost 4.21 per 10 proposed changes, 0.842 accepted unchanged; facts accepted unchanged 1; learning-curve slope 1.649 per batch; repeat-error rate 0; edit durability 1; lock override proposals 0, unrequested overrides 0; schema churn 0 when the corpus doubles, 0 after review. Calibration (ECE): 0.077 before any review, 0.022 after the first reviewed batch. Precision of unflagged facts 1 (n=174, Wilson lower bound 0.978); 1 of facts available with no human action (precision 1); 7 of those flagged for a look, 0 held for a schema violation or a conflicting value. Seed stability: class Jaccard 1, edge Jaccard 1; on 85% subsamples 1 and 0.816 (reported, not gated).
 
 **Ablations (end-to-end)**
 
 | Variant | class f1 | relation f1 typed | attribute f1 | triple p | triple r | triple f1 | auto commit n | auto commit precision | review queue n | cq coverage |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| baseline | 1 | 0.9 | 0.9 | 1 | 0.966 | 0.983 | 156 | 1 | 25 | 0.667 |
-| discovery single pass | 1 | 0.9 | 0.9 | 1 | 0.966 | 0.983 | 156 | 1 | 25 | 0.667 |
-| discovery low support | 1 | 0.818 | 0.952 | 0.993 | 0.919 | 0.954 | 145 | 1 | 26 | 0.667 |
-| commit threshold 0.6 | 1 | 0.9 | 0.9 | 1 | 0.966 | 0.983 | 163 | 1 | 18 | 0.667 |
-| commit threshold 0.9 | 1 | 0.9 | 0.9 | 1 | 0.966 | 0.983 | 115 | 1 | 66 | 0.524 |
+| baseline | 1 | 0.9 | 0.9 | 1 | 0.966 | 0.983 | 174 | 1 | 7 | 0.809 |
+| discovery single pass | 1 | 0.9 | 0.9 | 1 | 0.966 | 0.983 | 174 | 1 | 7 | 0.809 |
+| discovery low support | 1 | 0.818 | 0.952 | 0.993 | 0.919 | 0.954 | 163 | 1 | 8 | 0.809 |
+| commit threshold 0.6 | 1 | 0.9 | 0.9 | 1 | 0.966 | 0.983 | 181 | 1 | 0 | 0.809 |
+| commit threshold 0.9 | 1 | 0.9 | 0.9 | 1 | 0.966 | 0.983 | 132 | 1 | 49 | 0.809 |
 
 Single pass: discovery reads the corpus once instead of re-reading with the type words it learned. Low support: a property is proposed from 2 pairs in 1 document instead of 3 pairs in 2. Commit threshold: the confidence above which a fact commits without review.
 
@@ -203,7 +207,7 @@ Single pass: discovery reads the corpus once instead of re-reading with the type
 
 ## insurance_claims, test split, heuristic-v1
 
-Pins: gold `synthetic-insurance_claims-seed7-v2`, pipeline `ccl-0.1.0`, embedder `hash-ngram-v1-1024`, alignment θ=0.5 α=0.5, commit threshold 0.75, seed 13, 44 train and 15 evaluation documents, runtime 14.2 s, model spend $0.
+Pins: gold `synthetic-insurance_claims-seed7-v2`, pipeline `ccl-0.1.0`, embedder `hash-ngram-v1-1024`, alignment θ=0.5 α=0.5, commit threshold 0.75, seed 13, 44 train and 15 evaluation documents, runtime 15.6 s, model spend $0.
 
 | Gate | Tier | Type | Value | Threshold | Result |
 | --- | --- | --- | --- | --- | --- |
@@ -222,12 +226,14 @@ Pins: gold `synthetic-insurance_claims-seed7-v2`, pipeline `ccl-0.1.0`, embedder
 | Entity linking NIL precision | T2 | floor | 1 | >= 0.9 | pass |
 | B-cubed F1, entity resolution | T2 | floor | 0.988 | >= 0.9 | pass |
 | False-merge rate, high-stakes types | T2 | floor | 0 | < 0.01 | pass |
-| Calibration error vs acceptance, after review (ECE, 10 bins) | T5 | floor | 0.117 | <= 0.05 | **FAIL** |
-| Auto-commit precision, Wilson 95% lower bound | T5 | floor | 0.97 | >= 0.95 | pass |
-| WEC@100 with review | T5 | slo | 5.88 | <= 15 | pass |
+| Calibration error vs acceptance, after review (ECE, 10 bins) | T5 | floor | 0.114 | <= 0.05 | **FAIL** |
+| Precision of unflagged facts, Wilson 95% lower bound | T5 | floor | 0.97 | >= 0.95 | pass |
+| Facts available without waiting for review | T5 | floor | 1 | >= 0.95 | pass |
+| Precision of all available facts, before any review | T5 | floor | 1 | >= 0.9 | pass |
+| WEC@100 with review | T5 | slo | 4.14 | <= 15 | pass |
 | Schema churn per run | T5 | slo | 0 | <= 0.02 | pass |
 
-**T1 schema (end-to-end, discovered from the train split, auto-accepted)**
+**T1 schema (end-to-end, discovered from the train split, applied without review)**
 
 | Element | Strict P / R / F1 | Fuzzy P / R / F1 | Typed F1 | Predicted | Gold |
 | --- | --- | --- | --- | --- | --- |
@@ -251,7 +257,7 @@ Mentions: strict typed F1 0.815, relaxed typed 0.916. Entity resolution: B-cubed
 
 **T4 grounding**: provenance precision 1 over 123 cited spans; hallucination rate 0 over 123 facts ; 4 facts of properties with no gold counterpart are not judged here.
 
-**T5 human effort (oracle reviewer simulation)**: WEC@100 5.88 with review against 32.5 with no human; schema review cost 6.33 per 10 proposed changes, 0.767 accepted unchanged; facts accepted unchanged 0.993; learning-curve slope -4.12 per batch; repeat-error rate 0; edit durability 1; lock override proposals 0, unrequested overrides 0; schema churn 0 when the corpus doubles, 0 after review. Calibration (ECE): 0.074 before any review, 0.117 after the first reviewed batch. Auto-commit precision 1 (n=123, Wilson lower bound 0.97); review queue 0 facts. Seed stability: class Jaccard 1, edge Jaccard 1; on 85% subsamples 0.852 and 0.606 (reported, not gated).
+**T5 human effort (oracle reviewer simulation)**: WEC@100 4.14 with review against 32.5 with no human; schema review cost 6.33 per 10 proposed changes, 0.767 accepted unchanged; facts accepted unchanged 0.99; learning-curve slope -4.068 per batch; repeat-error rate 0; edit durability 1; lock override proposals 0, unrequested overrides 0; schema churn 0 when the corpus doubles, 0 after review. Calibration (ECE): 0.074 before any review, 0.114 after the first reviewed batch. Precision of unflagged facts 1 (n=123, Wilson lower bound 0.97); 1 of facts available with no human action (precision 1); 0 of those flagged for a look, 0 held for a schema violation or a conflicting value. Seed stability: class Jaccard 1, edge Jaccard 1; on 85% subsamples 0.852 and 0.606 (reported, not gated).
 
 **Ablations (end-to-end)**
 
@@ -261,7 +267,7 @@ Mentions: strict typed F1 0.815, relaxed typed 0.916. Entity resolution: B-cubed
 | discovery single pass | 0.917 | 0.769 | 0.875 | 0.964 | 0.891 | 0.926 | 114 | 1 | 0 | 0.737 |
 | discovery low support | 0.917 | 0.778 | 0.875 | 0.95 | 0.958 | 0.954 | 122 | 1 | 0 | 1 |
 | commit threshold 0.6 | 0.917 | 0.769 | 0.875 | 0.966 | 0.966 | 0.966 | 123 | 1 | 0 | 0.737 |
-| commit threshold 0.9 | 0.917 | 0.769 | 0.875 | 0.966 | 0.966 | 0.966 | 96 | 1 | 27 | 0.526 |
+| commit threshold 0.9 | 0.917 | 0.769 | 0.875 | 0.966 | 0.966 | 0.966 | 96 | 1 | 27 | 0.737 |
 
 Single pass: discovery reads the corpus once instead of re-reading with the type words it learned. Low support: a property is proposed from 2 pairs in 1 document instead of 3 pairs in 2. Commit threshold: the confidence above which a fact commits without review.
 
@@ -278,7 +284,7 @@ Single pass: discovery reads the corpus once instead of re-reading with the type
 
 ## insurance_claims, holdout split, heuristic-v1
 
-Pins: gold `synthetic-insurance_claims-seed7-v2`, pipeline `ccl-0.1.0`, embedder `hash-ngram-v1-1024`, alignment θ=0.5 α=0.5, commit threshold 0.75, seed 13, 44 train and 13 evaluation documents, runtime 13.8 s, model spend $0.
+Pins: gold `synthetic-insurance_claims-seed7-v2`, pipeline `ccl-0.1.0`, embedder `hash-ngram-v1-1024`, alignment θ=0.5 α=0.5, commit threshold 0.75, seed 13, 44 train and 13 evaluation documents, runtime 14.7 s, model spend $0.
 
 | Gate | Tier | Type | Value | Threshold | Result |
 | --- | --- | --- | --- | --- | --- |
@@ -297,12 +303,14 @@ Pins: gold `synthetic-insurance_claims-seed7-v2`, pipeline `ccl-0.1.0`, embedder
 | Entity linking NIL precision | T2 | floor | 1 | >= 0.9 | pass |
 | B-cubed F1, entity resolution | T2 | floor | 0.99 | >= 0.9 | pass |
 | False-merge rate, high-stakes types | T2 | floor | 0 | < 0.01 | pass |
-| Calibration error vs acceptance, after review (ECE, 10 bins) | T5 | floor | 0.105 | <= 0.05 | **FAIL** |
-| Auto-commit precision, Wilson 95% lower bound | T5 | floor | 0.965 | >= 0.95 | pass |
-| WEC@100 with review | T5 | slo | 9.57 | <= 15 | pass |
+| Calibration error vs acceptance, after review (ECE, 10 bins) | T5 | floor | 0.08 | <= 0.05 | **FAIL** |
+| Precision of unflagged facts, Wilson 95% lower bound | T5 | floor | 0.965 | >= 0.95 | pass |
+| Facts available without waiting for review | T5 | floor | 1 | >= 0.95 | pass |
+| Precision of all available facts, before any review | T5 | floor | 1 | >= 0.9 | pass |
+| WEC@100 with review | T5 | slo | 4.93 | <= 15 | pass |
 | Schema churn per run | T5 | slo | 0 | <= 0.02 | pass |
 
-**T1 schema (end-to-end, discovered from the train split, auto-accepted)**
+**T1 schema (end-to-end, discovered from the train split, applied without review)**
 
 | Element | Strict P / R / F1 | Fuzzy P / R / F1 | Typed F1 | Predicted | Gold |
 | --- | --- | --- | --- | --- | --- |
@@ -326,7 +334,7 @@ Mentions: strict typed F1 0.976, relaxed typed 0.976. Entity resolution: B-cubed
 
 **T4 grounding**: provenance precision 1 over 105 cited spans; hallucination rate 0 over 105 facts ; 5 facts of properties with no gold counterpart are not judged here.
 
-**T5 human effort (oracle reviewer simulation)**: WEC@100 9.57 with review against 35.8 with no human; schema review cost 6.33 per 10 proposed changes, 0.767 accepted unchanged; facts accepted unchanged 0.993; learning-curve slope -5.528 per batch; repeat-error rate 0; edit durability 1; lock override proposals 0, unrequested overrides 0; schema churn 0 when the corpus doubles, 0 after review. Calibration (ECE): 0.088 before any review, 0.105 after the first reviewed batch. Auto-commit precision 1 (n=105, Wilson lower bound 0.965); review queue 0 facts. Seed stability: class Jaccard 1, edge Jaccard 1; on 85% subsamples 0.852 and 0.606 (reported, not gated).
+**T5 human effort (oracle reviewer simulation)**: WEC@100 4.93 with review against 35.8 with no human; schema review cost 6.33 per 10 proposed changes, 0.767 accepted unchanged; facts accepted unchanged 0.99; learning-curve slope -3.231 per batch; repeat-error rate 0; edit durability 1; lock override proposals 0, unrequested overrides 0; schema churn 0 when the corpus doubles, 0 after review. Calibration (ECE): 0.088 before any review, 0.08 after the first reviewed batch. Precision of unflagged facts 1 (n=105, Wilson lower bound 0.965); 1 of facts available with no human action (precision 1); 0 of those flagged for a look, 0 held for a schema violation or a conflicting value. Seed stability: class Jaccard 1, edge Jaccard 1; on 85% subsamples 0.852 and 0.606 (reported, not gated).
 
 **Ablations (end-to-end)**
 
@@ -336,7 +344,7 @@ Mentions: strict typed F1 0.976, relaxed typed 0.976. Entity resolution: B-cubed
 | discovery single pass | 0.917 | 0.769 | 0.875 | 0.949 | 0.921 | 0.935 | 103 | 1 | 0 | 0.762 |
 | discovery low support | 0.917 | 0.778 | 0.875 | 0.98 | 0.99 | 0.985 | 110 | 1 | 0 | 1 |
 | commit threshold 0.6 | 0.917 | 0.769 | 0.875 | 0.95 | 0.941 | 0.945 | 105 | 1 | 0 | 0.762 |
-| commit threshold 0.9 | 0.917 | 0.769 | 0.875 | 0.95 | 0.941 | 0.945 | 79 | 1 | 26 | 0.571 |
+| commit threshold 0.9 | 0.917 | 0.769 | 0.875 | 0.95 | 0.941 | 0.945 | 79 | 1 | 26 | 0.762 |
 
 Single pass: discovery reads the corpus once instead of re-reading with the type words it learned. Low support: a property is proposed from 2 pairs in 1 document instead of 3 pairs in 2. Commit threshold: the confidence above which a fact commits without review.
 

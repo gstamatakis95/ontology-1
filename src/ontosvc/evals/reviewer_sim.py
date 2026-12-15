@@ -85,17 +85,18 @@ def review_schema(store: Store, gold: H.Gold, cs_id: str, omap: dict[tuple[str, 
     gdis = {frozenset(x) for x in gold.data["ontology"]["disjoint"]}
     decisions, cost, ops_cost = [], 0, Counter()
     buckets: dict[str, list[bool]] = defaultdict(list)
-    kept: dict[str, set[str]] = {"class": set(), "relation": set(), "attribute": set()}
+    kept: dict[str, dict[str, str]] = {"class": {}, "relation": {}, "attribute": {}}  # gold id -> element kept for it
     for r in rows:
         op, d = r["op"], {"op_id": r["id"], "action": "accept"}
         kinds: list[str] = []
         if op["op"] == "add_class":
             g = omap.get(("class", norm_label(op["label"])), (None, False))[0]
             if g is None or g in kept["class"]:
-                d = {"op_id": r["id"], "action": "reject", "reason": "not_relevant" if g is None else "duplicate"}
+                d = {"op_id": r["id"], "action": "reject", "reason": "not_relevant" if g is None else "duplicate",
+                     **({"merge_into": kept["class"][g]} if g else {})}
                 kinds.append("delete")
             else:
-                kept["class"].add(g)
+                kept["class"][g] = op["id"]
                 edit: dict[str, Any] = {}
                 if norm_label(op["label"]) != norm_label(gold.classes[g]["label"]):
                     edit["label"] = gold.classes[g]["label"]
@@ -124,7 +125,7 @@ def review_schema(store: Store, gold: H.Gold, cs_id: str, omap: dict[tuple[str, 
                 d = {"op_id": r["id"], "action": "reject", "reason": "not_relevant" if g is None else "duplicate"}
                 kinds.append("delete")
             else:
-                kept[kind].add(g)
+                kept[kind][g] = op["id"]
                 spec = gold.relations[g] if kind == "relation" else gold.attributes[g]
                 edit = {}
                 if not inv and norm_label(op["label"]) != norm_label(spec["label"]) and norm_label(op["label"]) not in {
@@ -315,22 +316,27 @@ def run_review_sim(gold: H.Gold, backend_factory: Callable[[], StepBackend], cfg
         located = H.ingest_gold(store, gold, train + evald)
         train_ids = [located[d["id"]]["doc_id"] for d in train]
         r = Discovery(store, be, None, emb).run(train_ids)
+        # Non-blocking flow: the discovered schema is live at once and the first batch is populated before anyone
+        # has looked at it. The reviewer then corrects the live schema, and the batch is extracted again.
         schema: dict[str, Any] = {"proposed_ops": r.get("ops", 0)}
-        if r["changeset_id"]:
-            if arm == "treated":
-                schema = review_schema(store, gold, r["changeset_id"], omap, be)
-            else:
-                Review(store, be).decide_changeset(r["changeset_id"], [], "auto", accept_rest=True)
-        v1 = store.ontology().copy()
-        locked = {e.id: (e.label, getattr(e, "parent", None), getattr(e, "domain", None), getattr(e, "range", None))
-                  for e in [*v1.classes.values(), *v1.properties.values()] if e.locked}
+        locked: dict[str, tuple] = {}
         curve, seen, done = [], set(), {}
         later: list[tuple[float, bool]] = []
         repeat_blocked = 0
         agg: dict[str, list[int]] = defaultdict(lambda: [0, 0])
         for i, part in enumerate(parts):
             pop = Population(store, be, PopParams(commit_threshold=cfg.commit_threshold), emb)
-            stats = pop.run([located[d["id"]]["doc_id"] for d in part])
+            ids = [located[d["id"]]["doc_id"] for d in part]
+            stats = pop.run(ids)
+            if i == 0:
+                schema["facts_available_before_any_review"] = stats.get("committed", 0)
+                if arm == "treated" and r["changeset_id"]:
+                    schema = {**schema, **review_schema(store, gold, r["changeset_id"], omap, be)}
+                    again = Population(store, be, PopParams(commit_threshold=cfg.commit_threshold), emb).run(ids)
+                    schema["facts_added_by_reextraction"] = again.get("committed", 0)
+                v1 = store.ontology().copy()
+                locked = {e.id: (e.label, getattr(e, "parent", None), getattr(e, "domain", None), getattr(e, "range", None))
+                          for e in [*v1.classes.values(), *v1.properties.values()] if e.locked and e.status == "accepted"}
             done.update({d["id"]: located[d["id"]] for d in part})
             rb = review_batch(store, gold, done, [d["id"] for d in part], seen, cfg, emb, arm == "treated", be)
             seen = rb.pop("seen") | seen

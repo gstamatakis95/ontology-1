@@ -15,12 +15,13 @@ flowchart TB
     R --> K[Chunks with offsets<br/>idempotent, revisioned]
   end
   subgraph Agents["Agent loops (shared code, pluggable model backend)"]
-    D[Discovery loop<br/>proposes schema changes]
-    Q[Population loop<br/>extracts facts against the accepted schema]
+    D[Discovery loop<br/>finds schema changes and applies them]
+    Q[Population loop<br/>extracts facts against the live schema]
   end
   subgraph Governance
-    CS[Change sets<br/>typed ops with evidence]
-    RQ[Review queue<br/>facts, conflicts, re-typing, lock conflicts]
+    CS[Change sets<br/>typed ops with evidence, already applied]
+    RQ[Review items<br/>flagged facts, conflicts, re-typing, lock conflicts]
+    TG[Review tags<br/>UNREVIEWED, REVIEWED, ACCEPTED, REJECTED]
     RL[Rules and locks<br/>learned from every decision]
   end
   subgraph Store["Store (PostgreSQL or SQLite)"]
@@ -29,11 +30,13 @@ flowchart TB
   end
   T & C --> P
   K --> D & Q
+  D -- "applied at once" --> OL
   D --> CS
-  Q --> KB
-  Q --> RQ
-  CS -- "human accepts, edits, rejects" --> OL
-  RQ -- "human accepts, edits, rejects" --> KB
+  Q -- "available at once" --> KB
+  Q -- "worth a look" --> RQ
+  CS -- "human confirms, edits, removes<br/>later, as corrections" --> OL
+  RQ -- "human confirms, edits, rejects<br/>later, as corrections" --> KB
+  CS & RQ --> TG
   CS & RQ --> RL
   RL --> D & Q
   OL -- "fold = ontology version" --> Q
@@ -77,58 +80,98 @@ flowchart LR
   V -- "cycle, duplicate" --> X[Dropped]
 ```
 
-A discovery run never changes the ontology. It writes a change set; a person (or the eval harness in the no-human setting) decides each op.
+A discovery run applies every valid op at once and records them as an `applied` change set. Nothing waits for a person. Review happens afterwards on the live schema, see the next section. Setting `ONTOSVC_REVIEW_MODE=gated` restores the older behaviour, where a change set stays `proposed` until someone decides it.
 
 ## Population loop
 
 ```mermaid
 flowchart LR
-  E[Closed extraction<br/>against the accepted version] --> G[Grounding filter]
+  E[Closed extraction<br/>against the live version] --> G[Grounding filter]
   G --> M[Schema mapping<br/>label and alias, inverse wording,<br/>signature, embedding]
   M -- no match --> U[Unmapped log<br/>input to the next discovery run]
   M --> ER[Entity resolution<br/>name blocking, class compatibility,<br/>must-link and cannot-link rules]
   ER --> VA[Validation<br/>domain, range, datatype, enum]
   VA --> CF[Confidence<br/>calibrator over backend confidence,<br/>verifier verdict, support, mapping route]
-  CF --> DEC{Confident and valid?}
-  DEC -- yes --> CM[Commit<br/>functional values superseded by date]
-  DEC -- no --> RQ[Review queue]
-  CM --> AU[Audit sample<br/>25% until calibrated, then 2%]
+  VA --> TI[Type narrowing<br/>a property implies the class<br/>of what it connects]
+  TI --> CF
+  CF --> DEC{Fits the schema,<br/>no conflicting value?}
+  DEC -- yes --> CM[Available at once, tagged UNREVIEWED<br/>functional values superseded by date]
+  DEC -- no --> HD[Held with a review item<br/>the only facts that wait]
+  CM --> LC{Confidence under<br/>the threshold?}
+  LC -- yes --> FL[Flagged: review item opened,<br/>fact stays available]
+  LC -- no --> AU[Audit sample<br/>25% until calibrated, then 2%]
 ```
 
-## How human edits stay in force
+## The human loop is incremental, not a gate
+
+Nothing a consumer needs waits for a person. Schema changes and facts are live when a run finishes. People then fix, modify, resolve and update at their own pace, and each of those actions is recorded as a human op, so it is locked against later agent runs and teaches a rule.
 
 ```mermaid
 sequenceDiagram
   participant Agent as Discovery
-  participant Rev as Reviewer
   participant Log as Op log
   participant Pop as Population
-  Agent->>Rev: change set (add class "client", ...)
-  Rev->>Log: edit: label "customer" (author human, element locked, old label kept as alias)
-  Rev->>Log: reject "dog" (rule: never propose again)
-  Note over Log: version 0.1.0
-  Agent->>Agent: next run sees locks and rules
-  Agent--xLog: rename "customer" back (refused: locked)
+  participant KB as Knowledge base
+  participant Rev as Reviewer
+  Agent->>Log: add class "client", add property ... (applied, version 0.1.0)
+  Pop->>KB: facts available at once, tagged UNREVIEWED
+  Note over KB: consumers can already read everything
+  Rev->>Log: later: rename "client" to "customer" (human op, element locked, old label kept as alias, same id)
+  Rev->>Log: later: remove "dog" (deprecated, rule: never add again)
+  Log->>KB: instances brought in line (re-typed, re-validated)
+  Agent--xLog: next run tries to rename "customer" back (refused: locked)
   Agent->>Rev: lock-conflict item instead
-  Pop->>Rev: fact queued (low confidence)
-  Rev->>Pop: fix status to negated
+  Rev->>KB: fix a fact's status to negated
   Note over Pop: rule: this wording under this property reads as negated
-  Pop->>Pop: later documents apply the rule
+  Pop->>KB: later documents apply the rule
 ```
 
-Accepted-as-is agent ops stay agent-authored and are not locked; edited ops and direct human ops are human-authored and lock what they touch. `validate.check_locks` replays the log and reports any agent op that modified a locked element; the count must be zero and is a hard gate.
+What a review action does to a live change set:
+
+| Action on an applied op | What happens | Tag on the element |
+| --- | --- | --- |
+| Confirm | Nothing changes; the op is marked accepted | ACCEPTED (for an added class or property) |
+| Edit | Human ops on top of the applied one: rename, move, change domain or range, change cardinality. The element keeps its id, so its instances and facts stay attached | REVIEWED |
+| Remove an added class or property | Deprecated by a human op. A removed class takes the properties that depend on it. Its instances move to the parent class, or are set aside with a re-type item when there is no parent. A duplicate can be merged into the element it duplicates instead | REJECTED |
+| Take back a detail (alias, parent, key, disjointness, cardinality) | The previous value is restored by a human op, without undoing anything applied later | REVIEWED |
+
+After any correction the service re-validates agent facts against the corrected schema. A fact that no longer fits is held with a violation item, a held fact that now fits is released, and values are re-normalised when a datatype changed. Facts a person confirmed or edited are never touched. Running population again (`repopulate: true` on the decision call) re-extracts with the corrected schema.
+
+### Review tags
+
+Every fact, entity, class and property carries one of four tags, returned as `review` by the API and the MCP tools and filterable with `?review=` on `/assertions` and `/entities`.
+
+```mermaid
+stateDiagram-v2
+  [*] --> UNREVIEWED: an agent produced it
+  [*] --> REVIEWED: a person created it
+  UNREVIEWED --> ACCEPTED: a person confirmed it unchanged
+  UNREVIEWED --> REVIEWED: a person changed it
+  UNREVIEWED --> REJECTED: a person rejected it
+  ACCEPTED --> REVIEWED: a person changed it later
+  ACCEPTED --> REJECTED
+  REVIEWED --> REJECTED
+```
+
+ACCEPTED and REVIEWED items are locked against agent runs. REJECTED items leave the live view and are kept for audit: a rejected fact is blocked from coming back, a rejected entity name is not created again, a rejected class or property is deprecated and not proposed again. Tags are set by the review actions above and can be set directly with `POST /review/tags`.
+
+The only facts that wait are the ones that cannot be shown without breaking validity: a fact that violates the schema, or a second current value for a property that allows one, with no date to order them. In the four offline runs that was 0 to 2 facts per run.
+
+Confirmed-as-is agent ops stay agent-authored and are not locked; edits and direct human ops are human-authored and lock what they touch. `validate.check_locks` replays the log and reports any agent op that modified a locked element; the count must be zero and is a hard gate.
 
 ## Versioning
 
 ```mermaid
 stateDiagram-v2
-  [*] --> proposed: discovery or curator draft
-  proposed --> partially_decided: some ops decided
-  partially_decided --> accepted: remaining ops decided
+  [*] --> applied: discovery run, ops live, version bumped
+  applied --> partially_reviewed: some ops looked at
+  partially_reviewed --> reviewed: all ops looked at
+  applied --> reviewed
+  applied --> reverted: inverse ops appended
+  [*] --> proposed: curator draft, or gated mode
   proposed --> accepted: ops applied, version bumped
   proposed --> rejected: nothing applied
-  accepted --> reverted: inverse ops appended
-  accepted --> [*]
+  accepted --> reverted
 ```
 
 The ontology at any version is the fold of the op log up to that version. A change set bumps the major number for merge, split, deprecate and domain or range changes, minor for additions and constraint changes, patch otherwise. Revert appends inverse ops; nothing is deleted.
@@ -172,7 +215,10 @@ Each row is a defect the harness exposed and the change that followed. Numbers a
 | 10 | unit test | paired bootstrap returned the complement of the p-value | fixed, with a direction test | regression test usable |
 | 11 | API test | sentence-initial "The account X" was not typed | determiner match ignores case | class F1 0.97 to 1.0 on SaaS |
 
-Still failing on every run: **competency-question coverage** (0.64 to 0.76 against a floor of 0.80). Two causes: relations with almost no evidence in the train split are not proposed (for example team owns feature, stated twice), and a question only counts when its answer set matches exactly. The first is a fair miss of the minimum-support rule; an LLM backend that merges paraphrases by meaning should recover part of it, which is untested.
+| 12 | George: review must not block | schema changes and low-confidence facts waited for a decision | schema applied at once, facts available at once, review became corrections on the live state, review tags added | all facts available without review in three runs, 99.1% in the fourth |
+| 13 | 13 correct facts held in the SaaS run | an entity typed "organization" could not take a property whose domain is "account" | a property narrows the type of what it connects, unless a person fixed the type | availability 0.94 to 0.99; competency-question coverage on SaaS 0.64 to 0.82 (gate now passes) |
+
+Still failing on insurance: **competency-question coverage** (0.74 and 0.76 against a floor of 0.80) and **calibration after review** (0.114 test, 0.080 holdout against 0.05). SaaS now passes every gate. Two causes: relations with almost no evidence in the train split are not proposed (for example team owns feature, stated twice), and a question only counts when its answer set matches exactly. The first is a fair miss of the minimum-support rule; an LLM backend that merges paraphrases by meaning should recover part of it, which is untested.
 
 ## Differences from the architecture doc
 
@@ -182,6 +228,7 @@ Still failing on every run: **competency-question coverage** (0.64 to 0.76 again
 | Postgres + pgvector | Postgres or SQLite; embeddings computed in process (hashed n-grams, optional sentence-transformers) | candidate sets are a few hundred labels; pgvector was not available in the build environment |
 | OWL reasoner (HermiT or owlrl) | native checks (cycles, domain, range, cardinality, disjointness, keys, provenance, locks) plus pySHACL | covers every row of the tier 3 table except OWL profile and class satisfiability checks |
 | Multi-tenant, SSO | single tenant (a `tenant` column exists), one optional bearer token | not specified yet |
+| Every schema change reviewed before it applies | applied at once, corrected afterwards; `ONTOSVC_REVIEW_MODE=gated` keeps the old behaviour | George's correction of 15 December: the human loop is for incremental fixes, not a gate |
 | Webhooks | `GET /log?after=` change feed to poll | simpler; no outbound calls |
 
 ## Not built or not measured

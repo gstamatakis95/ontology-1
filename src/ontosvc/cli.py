@@ -45,14 +45,12 @@ def ingest(path: Path, db: Optional[str] = None) -> None:
 
 
 @app.command()
-def discover(db: Optional[str] = None, backend: Optional[str] = None, accept: bool = typer.Option(False, help="Accept the proposal without review (demo only).")) -> None:
-    """Propose schema changes from the ingested documents."""
+def discover(db: Optional[str] = None, backend: Optional[str] = None) -> None:
+    """Find schema changes in the ingested documents and apply them. Review corrects them afterwards
+    (set ONTOSVC_REVIEW_MODE=gated to hold them for review instead)."""
     svc = _svc(db, backend)
     run = svc.run("discovery")
     typer.echo(json.dumps({k: run[k] for k in ("status", "stats", "error")}, indent=1))
-    cs = (run["stats"] or {}).get("changeset_id")
-    if accept and cs:
-        typer.echo(json.dumps(svc.review.decide_changeset(cs, [], "cli", accept_rest=True), indent=1, default=str))
 
 
 @app.command()

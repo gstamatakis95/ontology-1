@@ -90,6 +90,11 @@ competency_questions = _t("competency_questions", _id(), sa.Column("text", sa.Te
                           sa.Column("expected", J), sa.Column("status", sa.String(12), default="active"))
 unmapped = _t("unmapped", _id(), sa.Column("doc_id", sa.String(40)), sa.Column("kind", sa.String(12)),
               sa.Column("label", sa.String(200), index=True), sa.Column("context", sa.Text))
+# Review status of anything a person can look at: facts, entities, classes, properties. One row per reviewed target;
+# a target with no row is UNREVIEWED when an agent made it and REVIEWED when a person did.
+review_tags = _t("review_tags", sa.Column("target_id", sa.String(40), primary_key=True), sa.Column("target_kind", sa.String(12)),
+                 sa.Column("tag", sa.String(12), index=True), sa.Column("by", sa.String(200)), sa.Column("at", sa.String(40)))
+TAGS = ("UNREVIEWED", "REVIEWED", "ACCEPTED", "REJECTED")
 kv = _t("kv", sa.Column("key", sa.String(100), primary_key=True), sa.Column("value", J))
 
 
@@ -235,6 +240,28 @@ class Store:
                     author_kind=author_kind, author=author, version=self.kv_get("abox_version_hint", ""))
 
     # ---- rules ---------------------------------------------------------------
+    # ---- review status tags ----------------------------------------------------------------
+    def set_tag(self, kind: str, target_id: str, tag: str, by: str) -> None:
+        """UNREVIEWED: nobody looked. ACCEPTED: a person confirmed it unchanged. REVIEWED: a person changed or
+        created it. REJECTED: a person rejected it (kept for audit, out of the live view)."""
+        if tag not in TAGS:
+            raise ValueError(f"unknown review tag {tag!r}")
+        if not self.update(review_tags, review_tags.c.target_id == target_id, tag=tag, by=by, at=now(), target_kind=kind):
+            with self.engine.begin() as c:
+                c.execute(review_tags.insert().values(target_id=target_id, target_kind=kind, tag=tag, by=by, at=now()))
+
+    def tags(self, kind: str | None = None) -> dict[str, str]:
+        return {r["target_id"]: r["tag"] for r in self.rows(review_tags, *([review_tags.c.target_kind == kind] if kind else []))}
+
+    @staticmethod
+    def tag_of(row: dict[str, Any], tags: dict[str, str]) -> str:
+        """Review tag of a fact, entity, class or property given as a dict with id, origin and status."""
+        if row["id"] in tags:
+            return tags[row["id"]]
+        if row.get("status") == "rejected":
+            return "REJECTED"
+        return "REVIEWED" if row.get("origin") == "human" else "UNREVIEWED"
+
     def add_rule(self, kind: str, payload: dict[str, Any], created_by: str = "human", source: str = "") -> str:
         for r in self.rows(rules, rules.c.kind == kind, rules.c.active == True):  # noqa: E712
             if r["payload"] == payload:

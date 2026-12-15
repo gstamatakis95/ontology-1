@@ -13,7 +13,7 @@ from .backends.base import StepBackend
 from .ontology import Ontology, OpError, apply_op, diff, touched
 from .store import Store, now
 from .text import new_id, norm_label
-from .values import normalize
+from .values import compatible, normalize
 
 REASONS = ("wrong_type", "not_relevant", "hallucinated", "duplicate", "wrong_span", "wrong_value", "other")
 # tier 5 edit-cost weights (starting guesses, to be calibrated against timed sessions)
@@ -53,9 +53,11 @@ class Review:
         cs = st.get(S.change_sets, cs_id)
         if cs is None:
             raise KeyError(cs_id)
-        if cs["status"] in ("accepted", "rejected", "reverted"):
+        if cs["status"] in ("accepted", "rejected", "reverted", "reviewed"):
             raise ValueError(f"change set is already {cs['status']}")
         rows = st.rows(S.change_ops, S.change_ops.c.changeset_id == cs_id, order=S.change_ops.c.idx)
+        if cs["status"] in ("applied", "partially_reviewed"):
+            return self._correct_applied(cs_id, rows, decisions, reviewer, accept_rest)
         by_id = {d["op_id"]: d for d in decisions}
         onto = st.ontology()
         # label lookup that also covers elements this change set would add
@@ -105,6 +107,7 @@ class Review:
                     st.update(S.change_ops, S.change_ops.c.id == r["id"],
                               note=next(msg for o2, msg in failed if o2 is op))
             st.update(S.change_ops, S.change_ops.c.id == r["id"], status=status)
+            self._tag_op(r["op"], status, reviewer)
         left = st.count(S.change_ops, S.change_ops.c.changeset_id == cs_id, S.change_ops.c.status == "proposed")
         status = "partially_decided" if left else ("accepted" if applied else "rejected")
         st.update(S.change_sets, S.change_sets.c.id == cs_id, status=status, decided_at=now(),
@@ -112,6 +115,201 @@ class Review:
         migration = self.migrate(applied, reviewer) if applied else {}
         return {"changeset_id": cs_id, "status": status, "applied": len(applied), "version": version,
                 "failed": [{"op": o2, "error": msg} for o2, msg in failed], "migration": migration}
+
+    # ---- non-blocking flow: apply first, correct afterwards ---------------------------------
+    def apply_changeset(self, cs_id: str, author: str) -> dict[str, Any]:
+        """Apply every proposed op of an agent change set at once. Ops stay 'applied' until a person looks at them."""
+        st = self.store
+        rows = [r for r in st.rows(S.change_ops, S.change_ops.c.changeset_id == cs_id, order=S.change_ops.c.idx)
+                if r["status"] == "proposed"]
+        applied, failed, version = st.apply_ops([r["op"] for r in rows], "agent", author, cs_id)
+        bad = {id(op): msg for op, msg in failed}
+        ops_in = [r["op"] for r in rows]
+        for r, op in zip(rows, ops_in):
+            st.update(S.change_ops, S.change_ops.c.id == r["id"], status="skipped" if id(op) in bad else "applied",
+                      note=bad.get(id(op)))
+        st.update(S.change_sets, S.change_sets.c.id == cs_id, status="applied" if applied else "rejected", decided_at=now(),
+                  version_after=version if applied else None)
+        migration = self.migrate(applied, author) if applied else {}
+        return {"changeset_id": cs_id, "status": "applied" if applied else "rejected", "applied": len(applied),
+                "version": version, "failed": [{"op": o2, "error": msg} for o2, msg in failed], "migration": migration}
+
+    def _correct_applied(self, cs_id: str, rows: list[dict[str, Any]], decisions: list[dict[str, Any]], reviewer: str,
+                         accept_rest: bool) -> dict[str, Any]:
+        """Review of a change set that is already live. accept confirms, edit and reject become human ops on top of
+        the applied ones (so they lock what they touch), then instances are brought in line with the corrected schema."""
+        st = self.store
+        by_id = {d["op_id"]: d for d in decisions}
+        onto = st.ontology()
+        log = st.rows(S.oplog, S.oplog.c.changeset_id == cs_id, S.oplog.c.layer == "tbox", order=S.oplog.c.seq)
+        fixes: list[dict[str, Any]] = []
+        owner: dict[int, str] = {}
+        outcome: dict[str, str] = {}
+        rejected_ids = {r["op"].get("id") for r in rows if r["status"] == "applied" and r["op"]["op"] in ("add_class", "add_property")
+                        and (by_id.get(r["id"]) or {}).get("action") == "reject"}
+        for r in rows:
+            if r["status"] != "applied":
+                continue
+            d = by_id.get(r["id"]) or ({"action": "accept"} if accept_rest else None)
+            if d is None:
+                continue
+            act, op = d["action"], r["op"]
+            before = next((x["inverse"] for x in log if x["op"] == op), {"elements": []})
+            if act == "accept":
+                outcome[r["id"]] = "accepted"
+                continue
+            if act == "edit":
+                edited = {**op, **d["op"]}
+                self._rules_from_edit(op, edited, onto, reviewer)
+                new = _edit_ops(op, edited)
+                st.update(S.change_ops, S.change_ops.c.id == r["id"], note=d.get("note"), op=edited, reason=_edit_kind(op, edited))
+                outcome[r["id"]] = "edited"
+            elif act == "reject":
+                reason = d.get("reason", "other")
+                st.update(S.change_ops, S.change_ops.c.id == r["id"], reason=reason, note=d.get("note"))
+                self._rules_from_reject(op, onto, reviewer, reason)
+                new = _undo_ops(op, before, onto, d.get("merge_into"), rejected_ids)
+                outcome[r["id"]] = "rejected"
+            else:
+                raise ValueError(f"unknown action {act}")
+            for n in new:
+                owner[id(n)] = r["id"]
+            fixes.extend(new)
+        # properties go before the classes they use, so that a rejected class is no longer in use when it is deprecated
+        rank = lambda o2: 0 if o2["op"] != "deprecate" else (1 if o2["target"] in onto.properties else 2)  # noqa: E731
+        fixes.sort(key=rank)
+        version, failed, applied = onto.version_str, [], []
+        if fixes:
+            fcs = st.insert(S.change_sets, status="accepted", kind="correction", author=reviewer, base_version=onto.version_str,
+                            rationale=f"Review of applied change set {cs_id}", decided_at=now())
+            applied, failed, version = st.apply_ops(fixes, "human", reviewer, fcs)
+            st.insert_many(S.change_ops, [dict(changeset_id=fcs, idx=i, op=f, confidence=1.0, support=0, evidence=[],
+                                               status="accepted" if any(f is a for a in applied) else "skipped",
+                                               note=next((m for o2, m in failed if o2 is f), None)) for i, f in enumerate(fixes)])
+            st.update(S.change_sets, S.change_sets.c.id == fcs, version_after=version if applied else None)
+        by_row = {r["id"]: r for r in rows}
+        for rid, status in outcome.items():
+            st.update(S.change_ops, S.change_ops.c.id == rid, status=status)
+            self._tag_op(by_row[rid]["op"], status, reviewer)
+        for f, msg in failed:
+            st.update(S.change_ops, S.change_ops.c.id == owner[id(f)], note=f"correction failed: {msg}")
+        left = st.count(S.change_ops, S.change_ops.c.changeset_id == cs_id, S.change_ops.c.status == "applied")
+        status = "partially_reviewed" if left else "reviewed"
+        st.update(S.change_sets, S.change_sets.c.id == cs_id, status=status)
+        migration = self.migrate(applied, reviewer) if applied else {}
+        return {"changeset_id": cs_id, "status": status, "applied": len(applied), "version": version,
+                "failed": [{"op": o2, "error": msg} for o2, msg in failed], "migration": migration,
+                "revalidation": self.revalidate() if applied else {}}
+
+    def _tag_op(self, op: dict[str, Any], status: str, reviewer: str) -> None:
+        """Carry a decision on a schema op over to the review tag of the class or property it is about."""
+        tag = {"accepted": "ACCEPTED", "edited": "REVIEWED", "rejected": "REJECTED"}.get(status)
+        target = op.get("id") or op.get("target")
+        if not tag or not target:
+            return
+        adds = op["op"] in ("add_class", "add_property")
+        if tag == "REJECTED" and not adds and op["op"] != "deprecate":
+            tag = "REVIEWED"  # a detail of the element was taken back, the element itself stays
+        cur = self.store.tags().get(target)
+        if tag == "ACCEPTED" and (not adds or cur in ("REVIEWED", "REJECTED")):
+            return  # confirming one detail does not confirm the element, and never outranks an edit
+        el = self.store.ontology().get(target)
+        if el is not None:
+            self.store.set_tag("class" if el.__class__.__name__ == "ClassDef" else "property", target, tag, reviewer)
+
+    def tag(self, kind: str, target_id: str, tag: str, reviewer: str) -> dict[str, Any]:
+        """Set a review tag by hand. ACCEPTED locks the target against later agent runs. REJECTED takes it out of
+        the live view: a fact is rejected, an entity is set aside, a class or property is deprecated."""
+        st = self.store
+        if kind == "fact":
+            a = st.get(S.assertions, target_id)
+            if a is None:
+                raise KeyError(target_id)
+            if tag == "ACCEPTED":
+                self._commit(a, reviewer)
+            elif tag == "REJECTED":
+                self._reject(a, reviewer, "other")
+            else:
+                st.set_tag(kind, target_id, tag, reviewer)
+            st.update(S.review_items, (S.review_items.c.target_id == target_id) & (S.review_items.c.status == "open"),
+                      status={"ACCEPTED": "accepted", "REJECTED": "rejected"}.get(tag, "superseded"), decided_by=reviewer, decided_at=now())
+        elif kind == "entity":
+            e = st.entity(target_id)
+            if e is None:
+                raise KeyError(target_id)
+            st.set_tag(kind, e["id"], tag, reviewer)
+            if tag == "ACCEPTED":
+                st.update(S.entities, S.entities.c.id == e["id"], locked=True)
+            elif tag == "REJECTED":
+                st.update(S.entities, S.entities.c.id == e["id"], status="rejected", locked=True)
+                for n in [e["name"], *(e["aliases"] or [])]:
+                    st.add_rule("forbid_entity", {"name": n}, reviewer, "review")
+                self.revalidate()
+        elif kind in ("class", "property"):
+            if st.ontology().get(target_id) is None:
+                raise KeyError(target_id)
+            if tag == "REJECTED":
+                return self.human_ops([{"op": "deprecate", "target": target_id}], reviewer, "rejected in review")
+            if tag == "ACCEPTED":
+                st.apply_ops([{"op": "lock", "target": target_id}], "human", reviewer, None)
+            st.set_tag(kind, target_id, tag, reviewer)
+        else:
+            raise ValueError(f"unknown kind {kind!r} (fact, entity, class, property)")
+        return {"kind": kind, "id": target_id, "review": tag}
+
+    def revalidate(self) -> dict[str, int]:
+        """Bring agent facts in line with the current schema after a correction. A fact that no longer fits is held
+        with a violation item, a held fact that now fits becomes available, and values are re-normalised when a
+        datatype changed. Facts a person committed or edited are never touched."""
+        st, o = self.store, self.store.ontology()
+        ents = {e["id"]: e["class_id"] for e in st.active_entities()}
+        out = {"held": 0, "released": 0, "renormalised": 0}
+        for a in st.rows(S.assertions, S.assertions.c.status.in_(["committed", "pending"])):
+            if a["locked"] or a["origin"] != "agent":
+                continue
+            p = o.properties.get(a["property_id"])
+            if p is None or p.status == "deprecated":
+                continue
+            feats = dict(a["features"] or {})
+            had = list(feats.get("violations") or [])
+            if a["status"] == "pending" and not had:
+                continue  # held for a conflict, not for the schema
+            v: list[str] = []
+            upd: dict[str, Any] = {}
+            s_cls = ents.get(a["subject_id"])
+            if s_cls is None or not o.is_a(s_cls, p.domain):
+                v.append(f"domain: subject is not a {o.classes[p.domain].label}")
+            if p.kind == "object":
+                o_cls = ents.get(a["object_id"] or "")
+                if o_cls is None or not o.is_a(o_cls, p.range):
+                    v.append(f"range: object is not a {o.classes[p.range].label}")
+            else:
+                dtype, vn = normalize(a["value"], p.range if p.range != "string" else None)
+                if p.range == "string" and dtype != "string":
+                    vn = normalize(a["value"], None)[1]
+                elif not compatible(p.range, dtype):
+                    v.append(f"datatype: expected {p.range}, got {dtype}")
+                if p.range == "enum" and p.enum_values and vn not in p.enum_values:
+                    v.append(f"enum: {vn!r} not in {p.enum_values}")
+                if v:
+                    pass
+                elif vn != a["value_norm"]:
+                    upd["value_norm"] = vn
+                    out["renormalised"] += 1
+            if v and a["status"] == "committed":
+                upd.update(status="pending", features={**feats, "violations": v})
+                if not st.count(S.review_items, S.review_items.c.target_id == a["id"], S.review_items.c.status == "open"):
+                    st.insert(S.review_items, kind="violation", target_id=a["id"], status="open", confidence=a["confidence"],
+                              priority=0.7, payload={"violations": v, "cause": "schema correction"})
+                out["held"] += 1
+            elif not v and a["status"] == "pending":
+                upd.update(status="committed", features={**feats, "violations": []})
+                st.update(S.review_items, (S.review_items.c.target_id == a["id"]) & (S.review_items.c.status == "open") &
+                          (S.review_items.c.kind == "violation"), status="superseded")
+                out["released"] += 1
+            if upd:
+                st.update(S.assertions, S.assertions.c.id == a["id"], **upd)
+        return out
 
     def _rules_from_reject(self, op: dict[str, Any], o: Ontology, reviewer: str, reason: str) -> None:
         st = self.store
@@ -161,6 +359,7 @@ class Review:
                   status="accepted" if applied else "rejected")
         for op in applied:  # human structure edits also steer later discovery runs
             o = st.ontology()
+            self._tag_op(op, "rejected" if op["op"] == "deprecate" else "edited", reviewer)
             if op["op"] == "set_parent" and op.get("parent"):
                 st.add_rule("force_parent", {"child": o.get(op["target"]).label, "parent": o.get(op["parent"]).label}, reviewer, "human")  # type: ignore[union-attr]
             elif op["op"] == "deprecate":
@@ -209,6 +408,8 @@ class Review:
                             st.update(S.entities, S.entities.c.id == e["id"], class_id=guess)
                             out["retyped"] += 1
                         else:
+                            if not parts:  # its class is gone and has no parent: set the entity aside until someone types it
+                                st.update(S.entities, S.entities.c.id == e["id"], status="untyped")
                             st.insert(S.review_items, kind="retype", target_id=e["id"], status="open", priority=0.8,
                                       confidence=0.0, payload={"candidates": parts, "suggested": guess, "from": src})
                             out["queued"] += 1
@@ -277,11 +478,13 @@ class Review:
                     st.update(S.assertions, S.assertions.c.id == other["id"], status="superseded",
                               valid_to=a["valid_from"] or now()[:10])
         st.update(S.assertions, S.assertions.c.id == a["id"], status="committed", locked=True, confidence=1.0)
+        st.set_tag("fact", a["id"], "ACCEPTED", reviewer)
         st.log_abox({"op": "approve", "id": a["id"]}, "human", reviewer)
 
     def _reject(self, a: dict[str, Any], reviewer: str, reason: str) -> None:
         st = self.store
         st.update(S.assertions, S.assertions.c.id == a["id"], status="rejected", locked=True)
+        st.set_tag("fact", a["id"], "REJECTED", reviewer)
         st.log_abox({"op": "retract", "id": a["id"], "reason": reason}, "human", reviewer)
         st.add_rule("block_fact", {"subject": a["subject_id"], "property": a["property_id"],
                                    "object": a["object_id"] or a["value_norm"]}, reviewer, "review")
@@ -318,6 +521,7 @@ class Review:
             st.add_evidence("assertion", new, ev)
             st.add_rule("fact_example", {"quote": ev["quote"], "verdict": "corrected", "property": pid,
                                          "object": edit.get("object_id") or vnorm}, reviewer, "review")
+        st.set_tag("fact", new, "REVIEWED", reviewer)
         st.log_abox({"op": "assert", "id": new, "corrects": a["id"]}, "human", reviewer)
         return {"assertion_id": new}
 
@@ -327,15 +531,19 @@ class Review:
         e = st.entity(eid)
         if e is None or class_id not in st.ontology().classes:
             raise KeyError(eid if e is None else class_id)
-        st.update(S.entities, S.entities.c.id == e["id"], class_id=class_id, locked=True)
+        st.update(S.entities, S.entities.c.id == e["id"], class_id=class_id, locked=True,
+                  **({"status": "active"} if e["status"] == "untyped" else {}))
+        st.set_tag("entity", e["id"], "REVIEWED", reviewer)
         st.log_abox({"op": "retype_entity", "id": e["id"], "from": e["class_id"], "to": class_id}, "human", reviewer)
         st.add_rule("type_example", {"name": e["name"], "class": class_id}, reviewer, "review")
+        self.revalidate()  # facts held because of the old type become available again
 
     def merge_entities(self, source: str, target: str, reviewer: str) -> None:
         from .extraction import name_key
 
         src = self.store.get(S.entities, source)
         self.store.merge_entities(source, target, "human", reviewer)
+        self.store.set_tag("entity", target, "REVIEWED", reviewer)
         if src:
             self.store.add_rule("must_link", {"name": src["name"], "entity_id": target}, reviewer, "review")
             for al in src["aliases"]:
@@ -411,3 +619,61 @@ def _edit_kind(before: dict[str, Any], after: dict[str, Any]) -> str:
     if before.get("domain") != after.get("domain") or before.get("range") != after.get("range"):
         return "redomain"
     return "edit_definition"
+
+
+def _edit_ops(before: dict[str, Any], after: dict[str, Any]) -> list[dict[str, Any]]:
+    """Human ops that turn an already applied agent op into its edited form, keeping the element id."""
+    k, out = before["op"], []
+    if k in ("add_class", "add_property"):
+        t = before["id"]
+        if k == "add_property" and after.get("kind", before.get("kind")) != before.get("kind"):
+            return [{"op": "deprecate", "target": t}, {**after, "id": new_id("prp")}]
+        if after.get("label") != before.get("label"):
+            out.append({"op": "rename", "target": t, "label": after["label"]})
+        if after.get("definition") != before.get("definition"):
+            out.append({"op": "set_definition", "target": t, "definition": after.get("definition", "")})
+        if k == "add_class" and after.get("parent") != before.get("parent"):
+            out.append({"op": "set_parent", "target": t, "parent": after.get("parent")})
+        if k == "add_property":
+            if any(after.get(f) != before.get(f) for f in ("domain", "range", "enum_values")):
+                out.append({"op": "set_domain_range", "target": t, "domain": after["domain"], "range": after["range"],
+                            **({"enum_values": after["enum_values"]} if "enum_values" in after else {})})
+            if after.get("cardinality", "many") != before.get("cardinality", "many"):
+                out.append({"op": "set_cardinality", "target": t, "cardinality": after.get("cardinality", "many")})
+        return out or [{"op": "lock", "target": t}]
+    return [after]  # setters (set_parent, set_cardinality, set_key, ...) simply run again with the corrected value
+
+
+def _undo_ops(op: dict[str, Any], inverse: dict[str, Any], o: Ontology, merge_into: str | None,
+              also_rejected: set[str | None]) -> list[dict[str, Any]]:
+    """Human ops that take back an applied agent op without disturbing anything applied after it."""
+    k = op["op"]
+    prev = {e["id"]: e for e in inverse.get("elements", [])}
+    if k in ("add_class", "add_property"):
+        t = op["id"]
+        if merge_into and o.get(merge_into) is not None and type(o.get(merge_into)) is type(o.get(t)):
+            return [{"op": "merge", "source": t, "target": merge_into}]
+        out = []
+        if k == "add_class":  # a rejected class takes the properties that only exist because of it
+            out = [{"op": "deprecate", "target": p.id} for p in o.active_properties()
+                   if (p.domain == t or (p.kind == "object" and p.range == t)) and p.id not in also_rejected]
+        return out + [{"op": "deprecate", "target": t}]
+    if k == "add_alias":
+        return [{"op": "remove_alias", "target": op["target"], "alias": op["alias"]}]
+    if k == "set_disjoint":
+        return [{**op, "value": False}]
+    t = op.get("target")
+    was = prev.get(t or "", {})
+    if k == "set_parent":
+        return [{"op": "set_parent", "target": t, "parent": was.get("parent")}]
+    if k == "set_key":
+        return [{"op": "set_key", "target": t, "property": was.get("key")}]
+    if k == "set_cardinality":
+        return [{"op": "set_cardinality", "target": t, "cardinality": was.get("cardinality", "many")}]
+    if k == "set_domain_range":
+        return [{"op": "set_domain_range", "target": t, "domain": was.get("domain"), "range": was.get("range")}]
+    if k == "rename":
+        return [{"op": "rename", "target": t, "label": was.get("label")}]
+    if k == "set_definition":
+        return [{"op": "set_definition", "target": t, "definition": was.get("definition", "")}]
+    return []

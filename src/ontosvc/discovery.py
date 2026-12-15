@@ -38,6 +38,7 @@ class Params:
     functional_share: float = 0.95
     max_passes: int = 3
     embed_neighbours: float = 0.7
+    auto_apply: bool = True  # apply valid schema changes at once; review corrects them afterwards (False: hold for review)
 
 
 @dataclass
@@ -618,6 +619,11 @@ class Discovery:
         self.store.insert_many(S.change_ops, [dict(changeset_id=cs, idx=i, op=it["op"], status="proposed",
                                                    confidence=round(it["confidence"], 3), support=it["support"],
                                                    evidence=it["evidence"]) for i, it in enumerate(good)])
+        if self.p.auto_apply:  # nothing waits for a person: the schema is live now and stays open to correction
+            from .review import Review
+
+            res = Review(self.store, self.backend).apply_changeset(cs, author)
+            stats.update(applied=res["applied"], version=res["version"])
         return {"changeset_id": cs, **stats}
 
     def _ops(self, onto: Ontology) -> list[dict[str, Any]]:
