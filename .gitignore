@@ -7,3 +7,5 @@ __pycache__/
 runs/
 .ontosvc/llm_cache.jsonl
 .ontosvc/spend.lock
+.ontosvc*/llm_cache.jsonl
+.ontosvc*/spend.lock
