@@ -36,8 +36,10 @@ DEFAULT_MODELS = {"extract": "claude-haiku-5-5", "verify": "claude-haiku-5-5", "
                   "curate": "claude-opus-5-5", "judge": "claude-fable-5-2"}
 DEFAULT_EFFORT = {"extract": "low", "verify": "low", "cluster": "low", "define": "low", "same_concept": "medium",
                   "choose_parent": "medium", "curate": "medium", "judge": "high"}
-MAX_TOKENS = {"extract": 8000, "verify": 600, "cluster": 1500, "define": 600, "same_concept": 1500,
-              "choose_parent": 1500, "curate": 3000, "judge": 2500}
+# Thinking is always on for these models and its tokens count against max_tokens, so short answers still need
+# headroom: a response cut off at the limit is billed and then discarded.
+MAX_TOKENS = {"extract": 16000, "verify": 2000, "cluster": 4000, "define": 2000, "same_concept": 3000,
+              "choose_parent": 3000, "curate": 6000, "judge": 6000}
 SERVER_FALLBACK_MODELS = ("claude-opus-5-5", "claude-fable-5-2")
 
 
