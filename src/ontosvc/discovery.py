@@ -160,6 +160,8 @@ class Discovery:
                 key = pred_key(f.predicate)
                 if not key:
                     continue
+                if f.quote.startswith("|") and f.subject_type:
+                    key += "@" + norm_label(f.subject_type)  # a column header only has meaning within its table
                 if is_rel:
                     o = self.rels[key]
                     o.any_pairs.add((sk, ok))  # type: ignore[arg-type]
@@ -387,7 +389,7 @@ class Discovery:
     # ---- properties ---------------------------------------------------------------------
     def _cluster_preds(self, obs: dict[str, PredObs], allow_inverse: bool) -> Groups:
         g = Groups()
-        keys = sorted(k for k in obs if k not in self.forbid_prop)
+        keys = sorted(k for k in obs if k.split("@")[0] not in self.forbid_prop)
         for k in keys:
             g.add(k)
         scored = []
@@ -470,11 +472,12 @@ class Discovery:
         def bind(c: dict[str, Any]) -> None:
             c["bound"], c["bound_inv"] = None, False
             for m in c["members"]:
-                if c["kind"] == "object" and m in bound_obj:
-                    c["bound"], c["bound_inv"] = bound_obj[m][0], bound_obj[m][1] ^ c["flip"][m]
+                mk = m.split("@")[0]
+                if c["kind"] == "object" and mk in bound_obj:
+                    c["bound"], c["bound_inv"] = bound_obj[mk][0], bound_obj[mk][1] ^ c["flip"][m]
                     return
-                if c["kind"] == "data" and m in bound_data:
-                    c["bound"] = bound_data[m]
+                if c["kind"] == "data" and mk in bound_data:
+                    c["bound"] = bound_data[mk]
                     return
 
         def under(a: str | None, b: str | None) -> bool:
@@ -488,7 +491,8 @@ class Discovery:
             c["domain"] = self._lca(c["sig_s"]) if c["sig_s"] else None
             c["range"] = (self._lca(c["sig_o"]) if c["sig_o"] else None) if c["kind"] == "object" else None
             subjects = {s for s, _ in c["pairs"]}
-            ok = len(c["pairs"]) >= p.min_pairs and len(c["docs"]) >= p.min_docs and c["domain"] and (
+            tabular = any("@" in m for m in c["members"])  # a table column with enough rows is evidence on its own
+            ok = len(c["pairs"]) >= p.min_pairs and (len(c["docs"]) >= p.min_docs or tabular) and c["domain"] and (
                 c["kind"] == "data" or c["range"])
             if c["kind"] == "data" and (len(subjects) < p.min_pairs or len({v for _, v in c["pairs"]}) < 2):
                 ok = False  # an attribute with one constant value carries no information
@@ -504,7 +508,19 @@ class Discovery:
                     continue
                 verdict, conf = self.backend.same_concept(ConceptCard(label=a["label"], kind="property"),
                                                           ConceptCard(label=b["label"], kind="property"))
-                if verdict == "same" and conf >= 0.8:
+                if verdict == "different" and conf >= 0.8:
+                    continue
+                # extensional test: both look functional, share subjects, and never disagree on one
+                va, vb = defaultdict(set), defaultdict(set)
+                for (sx, ox) in a["pairs"]:
+                    va[sx].add(ox)
+                for (sx, ox) in b["pairs"]:
+                    vb[sx].add(ox)
+                shared = set(va) & set(vb)
+                functional = all(len(v) == 1 for v in va.values()) and all(len(v) == 1 for v in vb.values())
+                compatible = functional and len(shared) >= 1 and all(va[x] == vb[x] for x in shared) and (
+                    min(len(va), len(vb)) >= p.min_pairs)
+                if (verdict == "same" and conf >= 0.8) or compatible:
                     for m in b["members"]:
                         a["members"].append(m)
                         a["flip"][m], a["labels"][m] = b["flip"][m], b["labels"][m]

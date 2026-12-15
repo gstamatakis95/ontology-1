@@ -185,6 +185,7 @@ class Population:
             self._index_entity(e)
         self.cannot_link, self.must_link = set(), {}
         self.blocked: set[tuple] = set()
+        self.polarity: dict[tuple[str, str], str] = {}
         if not self.p.use_rules:
             return
         for r in self.store.active_rules():
@@ -195,6 +196,8 @@ class Population:
                 self.must_link[name_key(p["name"])] = p["entity_id"]
             elif r["kind"] == "block_fact":
                 self.blocked.add((p["subject"], p["property"], p["object"]))
+            elif r["kind"] == "predicate_status":  # a reviewer fixed how this wording should be read
+                self.polarity[(p["predicate"], p["property"])] = p["status"]
 
     def _index_entity(self, e: dict[str, Any]) -> None:
         self.ents[e["id"]] = e
@@ -354,11 +357,35 @@ class Population:
             self._assert(dx, f, s_id, pid, o_id, literal, how, run_id, onto,
                          type_inferred=sk in self._inferred_keys or (ok in self._inferred_keys if ok else False))
 
+    def _reconcile(self, s_id: str, pid: str, date: str | None, self_id: str | None) -> tuple[str, str | None, str | None]:
+        """A functional property keeps one current value: the newest statement wins, older ones are
+        closed with valid_to, and two values with the same date become a conflict for review."""
+        st = self.store
+        status, valid_to, reason = "committed", None, None
+        cur = [a for a in st.rows(S.assertions, S.assertions.c.subject_id == s_id, S.assertions.c.property_id == pid,
+                                  S.assertions.c.status == "committed")
+               if a["assertion_status"] == "asserted" and a["valid_to"] is None and a["id"] != self_id]
+        for a in cur:
+            if date and a["valid_from"] and date > a["valid_from"] and not a["locked"]:
+                st.update(S.assertions, S.assertions.c.id == a["id"], status="superseded", valid_to=date)
+                st.log_abox({"op": "supersede", "id": a["id"], "valid_to": date}, "agent", "population")
+                self.stats["superseded"] += 1
+            elif date and a["valid_from"] and date < a["valid_from"]:
+                status, valid_to = "superseded", a["valid_from"]  # an older statement arriving late
+            else:
+                status, reason = "pending", "conflict"
+                self.stats["conflicts"] += 1
+        return status, valid_to, reason
+
     def _assert(self, dx: DocExtraction, f: RawFact, s_id: str, pid: str, o_id: str | None, literal: str | None,
                 how: str, run_id: str | None, onto: Ontology, type_inferred: bool) -> None:
         st, prop = self.store, onto.properties[pid]
         violations: list[str] = []
         value_norm = None
+        learned = self.polarity.get((pred_key(f.predicate), pid))
+        if learned and learned != f.status:
+            f = f.model_copy(update={"status": learned})
+            self.stats["status_rule_applied"] += 1
         if prop.kind == "data":
             dtype, value_norm = normalize(literal, prop.range if prop.range != "string" else None)
             if prop.range == "string" and dtype != "string":
@@ -392,39 +419,33 @@ class Population:
                 feats = {**(a["features"] or {}), "support": (a["features"] or {}).get("support", 1) + 1}
                 conf = self.cal.score(feats)
                 upd: dict[str, Any] = {"features": feats, "confidence": conf}
+                vf = a["valid_from"]
+                if dx.date and vf and dx.date < vf and a["status"] != "superseded":
+                    upd["valid_from"] = vf = dx.date
                 if (a["status"] == "pending" and not a["locked"] and conf >= self.p.commit_threshold
                         and not feats.get("violations")):
-                    upd["status"] = "committed"
-                    st.update(S.review_items, (S.review_items.c.target_id == a["id"]) & (S.review_items.c.status == "open"),
-                              status="superseded")
-                    self.stats["committed"] += 1
-                    self.stats["queued"] -= 1
-                if dx.date and a["valid_from"] and dx.date < a["valid_from"] and a["status"] != "superseded":
-                    upd["valid_from"] = dx.date
+                    new_status, valid_to = "committed", None
+                    if f.status == "asserted" and prop.cardinality == "one":
+                        new_status, valid_to, _ = self._reconcile(s_id, pid, vf, a["id"])
+                    if new_status != "pending":
+                        upd.update(status=new_status, valid_to=valid_to)
+                        st.update(S.review_items, (S.review_items.c.target_id == a["id"]) & (S.review_items.c.status == "open"),
+                                  status="superseded")
+                        self.stats["committed"] += 1
+                        self.stats["queued"] -= 1
                 st.update(S.assertions, S.assertions.c.id == a["id"], **upd)
             self.stats["support_added"] += 1
             return
         verified, _ = self.backend.verify(f, f.quote)
         feats = {"backend_conf": f.confidence, "verified": bool(verified), "support": 1, "mapped_by": how,
                  "pronoun": f.confidence < 0.75, "type_inferred": type_inferred, "table": f.quote.startswith("|"),
+                 "predicate": pred_key(f.predicate),
                  "violations": violations}
         conf = self.cal.score(feats)
         status = "committed" if (conf >= self.p.commit_threshold and not violations) else "pending"
         valid_from, valid_to, reason = dx.date or None, None, None
         if status == "committed" and f.status == "asserted" and prop.cardinality == "one":
-            cur = [a for a in st.rows(S.assertions, S.assertions.c.subject_id == s_id, S.assertions.c.property_id == pid,
-                                      S.assertions.c.status == "committed") if a["assertion_status"] == "asserted"
-                   and a["valid_to"] is None]
-            for a in cur:
-                if dx.date and a["valid_from"] and dx.date > a["valid_from"] and not a["locked"]:
-                    st.update(S.assertions, S.assertions.c.id == a["id"], status="superseded", valid_to=dx.date)
-                    st.log_abox({"op": "supersede", "id": a["id"], "valid_to": dx.date}, "agent", "population")
-                    self.stats["superseded"] += 1
-                elif dx.date and a["valid_from"] and dx.date < a["valid_from"]:
-                    status, valid_to = "superseded", a["valid_from"]  # an older statement arriving late
-                else:
-                    status, reason = "pending", "conflict"
-                    self.stats["conflicts"] += 1
+            status, valid_to, reason = self._reconcile(s_id, pid, valid_from, None)
         aid = st.insert(S.assertions, subject_id=s_id, property_id=pid, object_id=o_id, value=literal,
                         value_norm=value_norm, assertion_status=f.status, confidence=conf, status=status,
                         speaker=f.speaker, valid_from=valid_from, valid_to=valid_to, ontology_version=onto.version_str,

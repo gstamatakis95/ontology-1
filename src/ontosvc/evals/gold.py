@@ -435,6 +435,7 @@ def generate(domain_name: str, seed: int = 7, n_calls: int = 48, n_briefs: int =
     pi = 0
     for spec in domain["tables"]:
         docs.append(make_table_page(kb, rng, f"page-table-{pi}", spec, "2026-10-15"))
+        docs.append(make_table_page(kb, rng, f"page-tableb-{pi}", spec, "2026-11-20"))
         pi += 1
     cl = list(domain["classes"])
     rng.shuffle(cl)
@@ -444,7 +445,8 @@ def generate(domain_name: str, seed: int = 7, n_calls: int = 48, n_briefs: int =
     for k, focus in enumerate(rng.sample(pool, min(n_briefs, len(pool)))):
         early = k % 3 == 0  # some briefs are old and may state values that later calls supersede
         docs.append(make_brief(kb, rng, f"page-brief-{k:02d}", focus, "2026-03-01" if early else "2026-11-01"))
-    # split: glossaries always in train (they are schema evidence), the rest 60/20/20 by type
+    # split: glossaries and the first copy of each reference table are always in train (they are schema
+    # evidence); the later table snapshots alternate between test and holdout; the rest is 60/20/20 by type
     for d in docs:
         d["domain"] = domain_name
     by_type: dict[str, list[dict[str, Any]]] = {}
@@ -455,7 +457,9 @@ def generate(domain_name: str, seed: int = 7, n_calls: int = 48, n_briefs: int =
         rng.shuffle(order)
         for j, d in enumerate(order):
             frac = j / len(order)
-            d["split"] = "train" if (t == "glossary" or frac < 0.6) else ("test" if frac < 0.8 else "holdout")
+            d["split"] = "train" if (t in ("glossary", "page-table") or frac < 0.6) else ("test" if frac < 0.8 else "holdout")
+            if t == "page-tableb":
+                d["split"] = "test" if j % 2 == 0 else "holdout"
     ontology = {
         "classes": [{k: c.get(k) for k in ("id", "label", "definition", "aliases", "parent", "high_stakes")} for c in domain["classes"]],
         "relations": [{"id": r["id"], "label": r["label"], "definition": r["definition"], "domain": r["domain"],
@@ -471,7 +475,7 @@ def generate(domain_name: str, seed: int = 7, n_calls: int = 48, n_briefs: int =
                        for a in domain["attributes"]],
         "disjoint": [list(x) for x in domain["disjoint"]],
     }
-    return {"gold_version": f"synthetic-{domain_name}-seed{seed}-v1", "domain": domain_name, "ontology": ontology,
+    return {"gold_version": f"synthetic-{domain_name}-seed{seed}-v2", "domain": domain_name, "ontology": ontology,
             "entities": list(kb.entities.values()), "facts": kb.facts,
             "competency_questions": domain["competency_questions"], "documents": docs}
 

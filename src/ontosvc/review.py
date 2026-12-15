@@ -303,6 +303,11 @@ class Review:
         value = edit.get("value", a["value"])
         vnorm = normalize(value, prop.range if prop.range != "string" else None)[1] if prop.kind == "data" else None
         self._reject(a, reviewer, reason or "wrong_value")
+        wording = (a["features"] or {}).get("predicate")
+        if wording and edit.get("assertion_status") and edit["assertion_status"] != a["assertion_status"] and pid == a["property_id"]:
+            # the same wording must not be misread again: later extractions take the corrected status
+            st.add_rule("predicate_status", {"predicate": wording, "property": pid, "status": edit["assertion_status"]},
+                        reviewer, "review")
         new = st.insert(S.assertions, subject_id=a["subject_id"], property_id=pid,
                         object_id=edit.get("object_id", a["object_id"]) if prop.kind == "object" else None,
                         value=value if prop.kind == "data" else None, value_norm=vnorm,

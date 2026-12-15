@@ -30,6 +30,7 @@ ADV = set("currently now also just really still already actually recently probab
 HYP_PHRASES = ["thinking about", "considering", "planning to", "looking to", "interested in"]
 NEG_RX = re.compile(r"\b(not|never|no longer|n't)\b", re.I)
 HYP_RX = re.compile(r"\b(might|may|if|thinking about|considering|would|planning to)\b", re.I)
+HEDGE_RX = re.compile(r",?\s*\b(if I remember correctly|if I(?: am|'m) not mistaken|if memory serves|as far as I know|as far as I can tell|I think|I believe|I guess)\b", re.I)
 REQ_RX = re.compile(r"^(?:[\w ]+, |[A-Za-z]+ ){0,2}(could you|can you|please|would you)\b", re.I)
 NAME_RX = re.compile(r"\b[A-Z][A-Za-z0-9]*(?:-\d+)?(?: (?:of |& )?[A-Z][A-Za-z0-9]*(?:-\d+)?)*")
 PRON_RX = re.compile(r"\b([Ww]e|[Oo]ur|I|[Mm]y|[Tt]hey|[Tt]heir|[Ii]t|[Ii]ts)\b")
@@ -203,8 +204,9 @@ class HeuristicBackend:
                 ents.append({"text": ref, "start": pron.start(), "end": pron.end(), "bs": pron.start(), "ae": pron.end(),
                              "type": None, "pron": True, "poss": w in ("our", "my", "their", "its")})
         ents.sort(key=lambda x: x["start"])
-        status = ("requested" if REQ_RX.search(sent) else "hypothetical" if HYP_RX.search(sent)
-                  else "negated" if NEG_RX.search(sent) else "asserted")
+        cue = HEDGE_RX.sub(" ", sent)  # epistemic hedges do not change the status of a statement
+        status = ("requested" if REQ_RX.search(cue) else "hypothetical" if HYP_RX.search(cue)
+                  else "negated" if NEG_RX.search(cue) else "asserted")
         facts: list[RawFact] = []
         used_vals: set[int] = set()
         dead: set[int] = set()  # indexes of name spans that turned out to be literal values
