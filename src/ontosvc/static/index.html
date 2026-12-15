@@ -56,7 +56,7 @@ async function api(path, opt={}) {
   return d;
 }
 function toast(m) { const t = $("#toast"); t.textContent = typeof m === "string" ? m : JSON.stringify(m); t.style.display = "block"; setTimeout(() => t.style.display = "none", 5000); }
-const TABS = {Overview: overview, "Schema proposals": proposals, "Fact review": queue, Ontology: ontology, Entities: entities, Curator: curator};
+const TABS = {Overview: overview, "Schema changes": proposals, "Fact review": queue, Ontology: ontology, Entities: entities, Curator: curator};
 let current = "Overview";
 function nav() { $("#tabs").innerHTML = Object.keys(TABS).map(t => `<button aria-selected="${t===current}" data-t="${t}">${t}</button>`).join("");
   $("#tabs").onclick = e => { if (e.target.dataset.t) { current = e.target.dataset.t; render(); } }; }
@@ -64,13 +64,14 @@ async function render() { nav(); const h = await api("/health"); $("#ver").textC
 
 async function overview(el) {
   const m = await api("/metrics"), c = m.counts, a = c.assertions || {};
-  el.innerHTML = `<div class="tiles">${[["Documents",c.documents],["Entities",c.entities],["Committed facts",a.committed||0],["Facts awaiting review",c.open_review_items],["Schema proposals",c.proposed_changesets],["Rules learned",c.rules]]
+  el.innerHTML = `<div class="tiles">${[["Documents",c.documents],["Entities",c.entities],["Available facts",a.committed||0],["Facts held",a.pending||0],["Open review items",c.open_review_items],["Unreviewed schema change sets",c.unreviewed_applied_changesets+c.proposed_changesets],["Rules learned",c.rules]]
     .map(([k,v]) => `<div class="card tile"><b>${v}</b><span>${k}</span></div>`).join("")}</div>
   <div class="card"><h2 style="margin-top:0">Run the agents</h2><div class="row">
     <button class="act primary" id="disc">Discover schema changes</button><button class="act primary" id="pop">Extract facts from new documents</button>
     <button class="act" id="val">Validate</button><button class="act" id="cal">Refit confidence from reviews</button></div>
-    <p class="mute">Discovery only proposes. Nothing in the ontology changes until a proposal is accepted under Schema proposals.</p><pre class="mono" id="out"></pre></div>
+    <p class="mute">Nothing waits for you. Schema changes and facts are live as soon as a run finishes, tagged UNREVIEWED. Correct them under Schema changes and Fact review; what you change is locked against later runs.</p><pre class="mono" id="out"></pre></div>
   <div class="card"><h2 style="margin-top:0">Review effort so far</h2>
+    <div>Review status of facts: ${Object.entries(m.review_status.facts).map(([k,v]) => `${k} ${v}`).join(", ") || "none"}</div>
     <div>Schema: ${m.schema_review.accepted_unchanged} of ${m.schema_review.decided_ops} proposed changes accepted unchanged, cost per 10 changes ${m.schema_review.wec_per_10_ops ?? "n/a"}</div>
     <div>Facts: ${m.fact_review.accepted_unchanged} of ${m.fact_review.decided_items} reviewed facts accepted unchanged, cost per 100 reviewed ${m.fact_review.wec_at_100_reviewed ?? "n/a"}</div></div>`;
   const show = d => $("#out").textContent = JSON.stringify(d.stats || d, null, 1);
@@ -93,19 +94,20 @@ function opText(op, labels) {
   }
 }
 async function proposals(el) {
-  const sets = (await api("/changesets")).filter(c => ["proposed","partially_decided"].includes(c.status));
-  if (!sets.length) { el.innerHTML = `<div class="card mute">No open schema proposals. Run discovery from the Overview tab.</div>`; return; }
+  const sets = (await api("/changesets")).filter(c => ["proposed","partially_decided","applied","partially_reviewed"].includes(c.status));
+  if (!sets.length) { el.innerHTML = `<div class="card mute">No schema changes waiting for a look. Run discovery from the Overview tab.</div>`; return; }
   const onto = await api("/ontology"); const labels = {};
   [...onto.classes, ...onto.properties].forEach(e => labels[e.id] = e.label);
   for (const s of sets) {
     const cs = await api("/changesets/" + s.id);
     cs.ops.forEach(r => { if (r.op.id) labels[r.op.id] = r.op.label; });
-    const open = cs.ops.filter(r => r.status === "proposed");
+    const live = ["applied","partially_reviewed"].includes(cs.status);
+    const open = cs.ops.filter(r => r.status === (live ? "applied" : "proposed"));
     const box = document.createElement("div");
-    box.innerHTML = `<div class="card"><div class="row"><b>${esc(cs.rationale || cs.kind)}</b><span class="pill">${open.length} open of ${cs.ops.length}</span><span class="grow"></span>
-      <button class="act primary" data-all>Accept all remaining</button></div></div>` + open.map(r => `<div class="card" data-op="${r.id}"><div class="row"><div class="grow">${opText(r.op, labels)}</div>
+    box.innerHTML = `<div class="card"><div class="row"><b>${esc(cs.rationale || cs.kind)}</b><span class="pill">${live ? "live, " : ""}${open.length} unreviewed of ${cs.ops.length}</span><span class="grow"></span>
+      <button class="act primary" data-all>${live ? "Confirm all remaining" : "Accept all remaining"}</button></div></div>` + open.map(r => `<div class="card" data-op="${r.id}"><div class="row"><div class="grow">${opText(r.op, labels)}</div>
       <span class="conf">confidence ${(r.confidence ?? 0).toFixed(2)} · seen ${r.support ?? 0}×</span>
-      <button class="act ok" data-a="accept">Accept</button><button class="act" data-a="edit">Rename</button><button class="act bad" data-a="reject">Reject</button></div>
+      <button class="act ok" data-a="accept">${live ? "Confirm" : "Accept"}</button><button class="act" data-a="edit">Rename</button><button class="act bad" data-a="reject">${live ? "Remove" : "Reject"}</button></div>
       ${(r.evidence||[]).slice(0,2).map(e => `<div class="quote">${esc(e.quote)}</div>`).join("")}</div>`).join("");
     box.onclick = async e => {
       const b = e.target.closest("button"); if (!b) return;
@@ -127,7 +129,7 @@ async function queue(el) {
     const body = f ? `<b>${esc(f.subject)}</b> ${esc(f.property)} <b>${esc(f.object)}</b> ${f.assertion_status !== "asserted" ? `<span class="pill">${esc(f.assertion_status)}</span>` : ""}${(f.evidence||[]).map(e => `<div class="quote">${esc(e.quote)}</div>`).join("")}`
       : it.kind === "retype" ? `<b>${esc(it.entity?.name)}</b> is a ${esc(it.entity?.class)}; the text also calls it a <b>${esc(it.suggested_class)}</b>` : `<code>${esc(JSON.stringify(it.payload))}</code>`;
     const why = (it.payload?.violations||[]).length ? `<div style="color:var(--bad)">${esc(it.payload.violations.join("; "))}</div>` : "";
-    return `<div class="card" data-id="${it.id}"><div class="row"><span class="pill">${esc(it.kind)}</span><div class="grow">${body}${why}</div><span class="conf">${(it.confidence ?? 0).toFixed(2)}</span>
+    return `<div class="card" data-id="${it.id}"><div class="row"><span class="pill">${esc(it.kind)}${f ? (f.state === "committed" ? " · live" : " · held") : ""}</span><div class="grow">${body}${why}</div><span class="conf">${(it.confidence ?? 0).toFixed(2)}</span>
       <button class="act ok" data-a="accept">Accept</button><button class="act bad" data-a="reject">Reject</button><button class="act" data-a="defer">Later</button></div></div>`; }).join("");
   el.onclick = async e => { const b = e.target.closest("button[data-a]"); if (!b) return;
     await api(`/review/items/${b.closest("[data-id]").dataset.id}/decision`, {method:"POST", body:{action:b.dataset.a, reason:b.dataset.a === "reject" ? "hallucinated" : null, reviewer:who()}}); render(); };

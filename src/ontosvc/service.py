@@ -9,6 +9,7 @@ from . import ingest as I
 from . import store as S
 from .config import Settings, make_backend
 from .discovery import Discovery
+from .discovery import Params as DParams
 from .export import kb_graph
 from .population import Population, PopParams, fit_calibrator_from_reviews
 from .review import WEIGHTS, Review
@@ -63,10 +64,11 @@ class Service:
         self.store.update(S.runs, S.runs.c.id == run_id, status="running")
         try:
             p = run["params"] or {}
+            gated = self.settings.review_mode == "gated"
             if run["kind"] == "discovery":
-                stats = Discovery(self.store, self.backend).run(self._latest_docs(p.get("doc_ids")), run_id)
+                stats = Discovery(self.store, self.backend, DParams(auto_apply=not gated)).run(self._latest_docs(p.get("doc_ids")), run_id)
             elif run["kind"] == "population":
-                pp = PopParams(commit_threshold=p.get("commit_threshold", self.settings.commit_threshold))
+                pp = PopParams(commit_threshold=p.get("commit_threshold", self.settings.commit_threshold), hold_low_confidence=gated)
                 stats = Population(self.store, self.backend, pp).run(self._latest_docs(p.get("doc_ids"), p.get("only_new", False)), run_id)
             else:
                 raise ValueError(f"unknown run kind {run['kind']}")
@@ -86,15 +88,30 @@ class Service:
         if e is None:
             return None
         o = self.store.ontology()
+        tags = self.store.tags()
         facts = []
         for a in self.store.rows(S.assertions, (S.assertions.c.subject_id == e["id"]) | (S.assertions.c.object_id == e["id"])):
             p = o.properties.get(a["property_id"])
             other = self.store.entity(a["object_id"]) if a["object_id"] else None
             subj = self.store.entity(a["subject_id"])
-            facts.append({**a, "property": p.label if p else a["property_id"], "subject": subj["name"] if subj else None,
+            facts.append({**a, "review": self.store.tag_of(a, tags), "property": p.label if p else a["property_id"], "subject": subj["name"] if subj else None,
                           "object": other["name"] if other else None, "evidence": self.store.evidence_for(a["id"])})
         cls = o.classes.get(e["class_id"])
-        return {**e, "class": cls.label if cls else None, "assertions": facts}
+        return {**e, "review": self.store.tag_of(e, tags), "class": cls.label if cls else None, "assertions": facts}
+
+    def ontology_view(self, version: str | None = None) -> dict[str, Any]:
+        """The ontology with a review tag on every class and property."""
+        d, tags = self.store.ontology(version).to_dict(), self.store.tags()
+        for el in [*d["classes"], *d["properties"]]:
+            el["review"] = tags.get(el["id"]) or ("REVIEWED" if el["origin"] in ("human", "seed") else "UNREVIEWED")
+        return d
+
+    def review_counts(self) -> dict[str, dict[str, int]]:
+        tags, o = self.store.tags(), self.ontology_view()
+        return {"facts": dict(Counter(self.store.tag_of(a, tags) for a in self.store.rows(S.assertions) if a["status"] != "retracted")),
+                "entities": dict(Counter(self.store.tag_of(e, tags) for e in self.store.rows(S.entities) if e["status"] != "merged")),
+                "classes": dict(Counter(c["review"] for c in o["classes"])),
+                "properties": dict(Counter(p["review"] for p in o["properties"]))}
 
     def review_queue(self, status: str = "open", kind: str | None = None, limit: int = 100) -> list[dict[str, Any]]:
         where = [S.review_items.c.status == status] + ([S.review_items.c.kind == kind] if kind else [])
@@ -107,7 +124,7 @@ class Service:
                 p, s = o.properties.get(a["property_id"]), self.store.entity(a["subject_id"])
                 ob = self.store.entity(a["object_id"]) if a["object_id"] else None
                 view["fact"] = {"subject": s["name"] if s else None, "property": p.label if p else None,
-                                "object": ob["name"] if ob else a["value_norm"], "assertion_status": a["assertion_status"],
+                                "object": ob["name"] if ob else a["value_norm"], "assertion_status": a["assertion_status"], "state": a["status"],
                                 "evidence": self.store.evidence_for(a["id"])[:3]}
             elif it["kind"] == "retype":
                 e = self.store.entity(it["target_id"])
@@ -148,7 +165,9 @@ class Service:
                 "counts": {"documents": st.count(S.documents), "entities": len(st.active_entities()), "assertions": dict(by),
                            "open_review_items": st.count(S.review_items, S.review_items.c.status == "open"),
                            "proposed_changesets": st.count(S.change_sets, S.change_sets.c.status == "proposed"),
+                           "unreviewed_applied_changesets": st.count(S.change_sets, S.change_sets.c.status.in_(["applied", "partially_reviewed"])),
                            "rules": len(st.active_rules())},
+                "review_status": self.review_counts(),
                 "schema_review": {"decided_ops": len(ops), "accepted_unchanged": sum(1 for r in ops if r["status"] == "accepted"),
                                   "wec_per_10_ops": round(10 * cost / len(ops), 2) if ops else None},
                 "fact_review": {"decided_items": len(items), "accepted_unchanged": sum(1 for i in items if i["status"] == "accepted"),

@@ -35,6 +35,35 @@ def serve(host: str = "127.0.0.1", port: int = 8000, db: Optional[str] = None, b
 
 
 @app.command()
+def demo(db: str = typer.Option("sqlite:///demo.db", help="Database to fill. Use a fresh one."),
+         domain: str = typer.Option("saas_support", help="saas_support | insurance_claims"), serve_after: bool = typer.Option(True, "--serve/--no-serve"),
+         host: str = "127.0.0.1", port: int = 8000) -> None:
+    """Load the synthetic sample corpus, run both agents on it, and open the workbench on the result."""
+    from . import store as S
+    from .evals import gold as G
+    from .evals import harness as H
+
+    svc = _svc(db, "heuristic")
+    if svc.store.count(S.documents):
+        typer.echo("this database already has documents; serving it as it is", err=True)
+    else:
+        g = H.Gold(G.generate(domain))
+        H.ingest_gold(svc.store, g, g.data["documents"])
+        for kind in ("discovery", "population"):
+            run = svc.run(kind)
+            typer.echo(f"{kind}: {run['status']} {run['error'] or ''}")
+        m = svc.metrics()["counts"]
+        typer.echo(f"{m['documents']} sources, {m['entities']} entities, {sum(m['assertions'].values())} facts")
+    if serve_after:
+        import uvicorn
+
+        from .api import create_app
+
+        typer.echo(f"workbench: http://{host}:{port}/")
+        uvicorn.run(create_app(svc), host=host, port=port)
+
+
+@app.command()
 def ingest(path: Path, db: Optional[str] = None) -> None:
     """Ingest a file or a directory of transcripts (.json, .vtt, .srt, .txt) and pages (.html, .json)."""
     from . import ingest as I
@@ -45,14 +74,12 @@ def ingest(path: Path, db: Optional[str] = None) -> None:
 
 
 @app.command()
-def discover(db: Optional[str] = None, backend: Optional[str] = None, accept: bool = typer.Option(False, help="Accept the proposal without review (demo only).")) -> None:
-    """Propose schema changes from the ingested documents."""
+def discover(db: Optional[str] = None, backend: Optional[str] = None) -> None:
+    """Find schema changes in the ingested documents and apply them. Review corrects them afterwards
+    (set ONTOSVC_REVIEW_MODE=gated to hold them for review instead)."""
     svc = _svc(db, backend)
     run = svc.run("discovery")
     typer.echo(json.dumps({k: run[k] for k in ("status", "stats", "error")}, indent=1))
-    cs = (run["stats"] or {}).get("changeset_id")
-    if accept and cs:
-        typer.echo(json.dumps(svc.review.decide_changeset(cs, [], "cli", accept_rest=True), indent=1, default=str))
 
 
 @app.command()

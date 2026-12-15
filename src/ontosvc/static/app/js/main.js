@@ -1,0 +1,91 @@
+// Shell: navigation, global search, routing, toasts.
+import { html, render, useState, useEffect, useRef, useCallback, api, useData, useRoute, useOutside, bus, href, go, reviewer, setReviewer, setToken, plural, Glyph } from "./ui.js";
+import { OverviewView } from "./overview.js";
+import { OntologyView } from "./ontology.js";
+import { EntitiesView, EntityView } from "./entities.js";
+import { FactsView, Triple } from "./facts.js";
+import { SourcesView, DocumentView, SourceDrawer } from "./sources.js";
+import { ReviewView } from "./review.js";
+import { HistoryView } from "./history.js";
+import { GuidanceView } from "./guidance.js";
+
+const NAV = [["overview", "Overview"], ["ontology", "Ontology"], ["entities", "Entities"], ["facts", "Facts"], ["sources", "Sources"], null, ["review", "Review"], ["history", "History"], ["guidance", "Guidance"]];
+const SECTION = { classes: ["Classes", x => href("ontology", x.id)], properties: ["Properties", x => href("ontology", x.id)], entities: ["Entities", x => href("entities", x.id)], documents: ["Sources", null], facts: ["Facts", null] };
+
+function Search() {
+  const [q, setQ] = useState(""), [res, setRes] = useState(null), [cur, setCur] = useState(0);
+  const ref = useRef(), input = useRef(), timer = useRef();
+  useOutside(ref, useCallback(() => setRes(null), []));
+  useEffect(() => { const k = e => { if (e.key === "/" && !e.target.closest("input, textarea, select")) { e.preventDefault(); input.current.focus(); } };
+    document.addEventListener("keydown", k); return () => document.removeEventListener("keydown", k); }, []);
+  const type = v => { setQ(v); clearTimeout(timer.current); if (!v.trim()) return setRes(null);
+    timer.current = setTimeout(() => api("/ui/search", { params: { q: v } }).then(r => { setRes(r); setCur(0); }, () => {}), 140); };
+  const flat = [];
+  if (res) for (const k of ["classes", "properties", "entities", "facts", "documents"]) res[k].forEach(x => flat.push({ k, x,
+    to: k === "facts" ? (x.subject ? href("entities", x.subject.id) : href("facts", null, { q })) : k === "documents" ? href("sources", x.id, { find: q }) : SECTION[k][1](x) }));
+  const pick = to => { setRes(null); setQ(""); input.current.blur(); location.hash = to; };
+  const keys = e => { if (!res) return; if (e.key === "ArrowDown") { e.preventDefault(); setCur(c => Math.min(flat.length - 1, c + 1)); } else if (e.key === "ArrowUp") { e.preventDefault(); setCur(c => Math.max(0, c - 1)); }
+    else if (e.key === "Enter" && flat[cur]) pick(flat[cur].to); else if (e.key === "Escape") { setRes(null); input.current.blur(); } };
+  let i = -1, last = "";
+  return html`<div class="search" ref=${ref} role="search">
+    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="6" cy="6" r="4.3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9.3 9.3L13 13" stroke="currentColor" stroke-width="1.6"/></svg>
+    <input ref=${input} value=${q} placeholder="Search classes, entities, facts and source text" aria-label="Search everything" onInput=${e => type(e.target.value)} onKeyDown=${keys} onFocus=${() => q && type(q)}/>
+    ${!q && html`<kbd>/</kbd>`}
+    ${res && html`<div class="results">${flat.length ? flat.map(r => { i++; const head = r.k !== last ? (last = r.k, html`<h3>${SECTION[r.k][0]}</h3>`) : null; const n = i;
+      return html`${head}<a href=${r.to} aria-selected=${n === cur} onMouseEnter=${() => setCur(n)} onClick=${e => { e.preventDefault(); pick(r.to); }}>
+        ${r.k === "facts" ? html`<${Triple} f=${r.x} link=${false}/>` : r.k === "documents" ? html`<b>${r.x.title}</b><span class="hint">${r.x.snippet ? "…" + r.x.snippet + "…" : ""}</span>`
+          : html`<b>${r.x.label}</b><span class="hint">${r.x.hint}</span>`}</a>`; })
+      : html`<div class="empty" style="padding:10px"><b>Nothing matches “${q}”</b>Search looks at names, aliases, values and the text of every source.</div>`}</div>`}
+  </div>`;
+}
+
+function Toasts() {
+  const [list, setList] = useState([]);
+  useEffect(() => bus.on("toast", t => { if (!t.text) return; setList(l => [...l.slice(-2), t]); setTimeout(() => setList(l => l.filter(x => x.id !== t.id)), t.bad ? 7000 : 3800); }), []);
+  return html`<div class="toasts" role="status" aria-live="polite">${list.map(t => html`<div class="toast ${t.bad ? "bad" : ""}" key=${t.id}>${t.text}</div>`)}</div>`;
+}
+
+function App() {
+  const route = useRoute();
+  const graph = useData(() => api("/ui/graph"), []);
+  const summary = useData(() => api("/ui/summary"), []);
+  const [who, setWho] = useState(reviewer());
+  const [needToken, setNeedToken] = useState(false);
+  useEffect(() => bus.on("auth", () => setNeedToken(true)), []);
+  useEffect(() => { window.scrollTo(0, 0); }, [route.view, route.id]);
+  const g = graph.data, s = summary.data;
+  const open = s ? Object.values(s.open_items).reduce((a, b) => a + b, 0) + s.changesets_to_review.length : 0;
+  const titles = Object.fromEntries(NAV.filter(Boolean));
+  useEffect(() => { document.title = `${titles[route.view] || "Overview"} · Ontology workbench`; }, [route.view]);
+  let view;
+  if (needToken) view = html`<div class="panel empty"><b>This service needs an access token</b>Paste the API token your administrator set for this deployment. It is kept for this browser tab only.
+    <form class="row" style="margin-top:10px" onSubmit=${e => { e.preventDefault(); setToken(e.target.elements.t.value); setNeedToken(false); graph.reload(); summary.reload(); bus.emit("changed"); }}>
+      <input class="field" name="t" type="password" aria-label="API token"/><button class="btn primary">Use this token</button></form></div>`;
+  else if (!g) view = graph.error ? html`<div class="panel empty err"><b>Could not reach the service</b>${graph.error.message}</div>` : html`<div class="empty">Loading</div>`;
+  else if (route.view === "ontology") view = html`<${OntologyView} id=${route.id} query=${route.query} graph=${g}/>`;
+  else if (route.view === "entities") view = route.id ? html`<${EntityView} id=${route.id} graph=${g} key=${route.id}/>` : html`<${EntitiesView} query=${route.query} graph=${g}/>`;
+  else if (route.view === "facts") view = html`<${FactsView} query=${route.query} graph=${g}/>`;
+  else if (route.view === "sources") view = route.id ? html`<${DocumentView} id=${route.id} query=${route.query} graph=${g} key=${route.id}/>` : html`<${SourcesView} query=${route.query}/>`;
+  else if (route.view === "review") view = html`<${ReviewView} id=${route.id} query=${route.query} graph=${g}/>`;
+  else if (route.view === "history") view = html`<${HistoryView} id=${route.id} query=${route.query} graph=${g}/>`;
+  else if (route.view === "guidance") view = html`<${GuidanceView}/>`;
+  else view = html`<${OverviewView}/>`;
+  return html`<div class="shell">
+    <aside class="rail">
+      <a class="brand" href="#/overview"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="#fff" stroke-width="2"/><path d="M10 2a8 8 0 0 1 0 16z" fill="#fff"/></svg><span>Ontology workbench</span></a>
+      <nav aria-label="Sections">${NAV.map(n => n ? html`<a href=${href(n[0])} aria-current=${route.view === n[0] ? "page" : null}>${n[1]}${n[0] === "review" && open > 0 ? html`<span class="count">${open}</span>` : null}</a>` : html`<hr/>`)}</nav>
+      <div class="foot"><label>Reviewing as<input value=${who} aria-label="Your name, recorded with every change" onInput=${e => { setWho(e.target.value); setReviewer(e.target.value); }}/></label>
+        <span>Your name is recorded with every change you make.</span><a href="/docs" target="_blank" rel="noopener" style="text-decoration:underline">API reference</a></div>
+    </aside>
+    <div class="main">
+      <div class="topbar"><${Search}/><span class="grow"></span>${g && html`<a class="version" href=${href("history")} title="Ontology version">version ${g.version}</a>`}</div>
+      <main class="page">${view}</main>
+    </div>
+    ${g && html`<${SourceDrawer} graph=${g}/>`}
+    <${Toasts}/>
+  </div>`;
+}
+
+const root = document.getElementById("root");
+root.textContent = "";
+render(html`<${App}/>`, root);
