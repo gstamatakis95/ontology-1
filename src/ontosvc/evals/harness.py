@@ -40,6 +40,7 @@ class EvalConfig:
     commit_threshold: float = 0.75
     seed: int = 13
     use_rules: bool = True
+    judge_n: int = 40  # facts sent to the judge model for tier 4, when the backend has one
 
 
 class Gold:
@@ -519,6 +520,30 @@ def competency_coverage(store: Store, onto: Ontology, gold: Gold, al: Alignment,
             "mean_answer_f1": round(sum(r["answer_f1"] for r in results) / n, 4) if n else None, "questions": results}
 
 
+def judge_sample(store: Store, backend: Any, cfg: EvalConfig) -> dict[str, Any]:
+    """Tier 4 without gold: a stronger model reads each cited span alone and says whether it entails the fact."""
+    from ..backends.base import RawFact
+
+    onto = store.ontology()
+    live = [a for a in _live_assertions(store) if a["origin"] == "agent"]
+    random.Random(cfg.seed).shuffle(live)
+    rows, ok = [], 0
+    for a in live[: cfg.judge_n]:
+        ev = store.evidence_for(a["id"])
+        s, o, p = store.entity(a["subject_id"]), store.entity(a["object_id"]) if a["object_id"] else None, onto.properties.get(a["property_id"])
+        if not ev or s is None or p is None:
+            continue
+        fact = RawFact(subject=s["name"], predicate=p.label, object=o["name"] if o else None, value=None if o else str(a["value_norm"]),
+                       status=a["assertion_status"])
+        entailed, reason = backend.judge_entailment(fact, ev[0]["quote"])
+        ok += entailed
+        rows.append({"fact": [s["name"], p.label, o["name"] if o else a["value_norm"], a["assertion_status"]],
+                     "span": ev[0]["quote"], "entailed": entailed, "reason": reason})
+    return {"n": len(rows), "provenance_precision_judged": round(ok / len(rows), 4) if rows else None,
+            "judge_model": getattr(getattr(backend, "cfg", None), "models", {}).get("judge"),
+            "not_entailed": [r for r in rows if not r["entailed"]][:20]}
+
+
 # ---- orchestration ------------------------------------------------------------------------------------------
 
 def _class_keys(o: Ontology) -> tuple[set, set]:
@@ -564,6 +589,9 @@ def run_end_to_end(gold: Gold, backend_factory: Callable[[], StepBackend], cfg: 
                    "properties": len(onto.active_properties()), "entities": len(store.active_entities()),
                    "assertions": store.count(S.assertions)},
     }
+    if cfg.judge_n and hasattr(backend, "judge_entailment"):
+        res["t4_judge"] = judge_sample(store, backend, cfg)
+        res["usage"] = backend.usage.model_dump()
     res["t1_schema"]["competency_coverage"] = res["competency"]["coverage"]
     res["_store"], res["_located"], res["_link"], res["_alignment"] = store, located, link, al
     return res

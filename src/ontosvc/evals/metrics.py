@@ -187,15 +187,16 @@ def micro_f1(counts: list[tuple[float, float, float]]) -> float:
 
 def paired_bootstrap(a: list[tuple[float, float, float]], b: list[tuple[float, float, float]], n: int = 1000,
                      seed: int = 13) -> float:
-    """One-sided p-value that candidate `a` is worse than baseline `b` on micro-F1 over the same documents."""
+    """One-sided p-value for "candidate `a` is worse than baseline `b`" on micro-F1 over the same documents:
+    the share of document resamples in which the candidate is not worse. Small means a real regression."""
     assert len(a) == len(b)
     rng = random.Random(seed)
-    worse = 0
+    not_worse = 0
     for _ in range(n):
         idx = [rng.randrange(len(a)) for _ in a]
         if micro_f1([a[i] for i in idx]) >= micro_f1([b[i] for i in idx]):
-            worse += 1
-    return 1 - worse / n
+            not_worse += 1
+    return not_worse / n
 
 
 def holm(pvals: dict[str, float], alpha: float = 0.05) -> dict[str, bool]:

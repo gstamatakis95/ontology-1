@@ -35,7 +35,7 @@ REQ_RX = re.compile(r"^(?:[\w ]+, |[A-Za-z]+ ){0,2}(could you|can you|please|wou
 NAME_RX = re.compile(r"\b[A-Z][A-Za-z0-9]*(?:-\d+)?(?: (?:of |& )?[A-Z][A-Za-z0-9]*(?:-\d+)?)*")
 PRON_RX = re.compile(r"\b([Ww]e|[Oo]ur|I|[Mm]y|[Tt]hey|[Tt]heir|[Ii]t|[Ii]ts)\b")
 SENT_RX = re.compile(r"(?<=[.?!])\s+(?=[A-Z\[\"'])")
-PREFIX_RX = re.compile(r"(?:^|\s)(the|our|a|an|this|that|their|your)\s+((?:[a-z]+\s){1,3})$")
+PREFIX_RX = re.compile(r"(?:^|\s)(the|our|a|an|this|that|their|your)\s+((?:[a-z]+\s){1,3})$", re.I)
 GLOSS_RX = re.compile(r"^(?:-\s*)?([A-Z][a-z]+(?: [a-z]+){0,2}): (.+)$")
 GENUS_RX = re.compile(r"^(?:An?|The) ([a-z]+(?: [a-z]+)?) (?:that|which|who|where|caused|for|on|in|of|we|or|to)\b")
 ISA_RX = re.compile(r"\b(?:An?|Every|Each) ([a-z]+(?: [a-z]+){0,2}) is (?:a kind of|a type of|a sort of|an?) ([a-z]+(?: [a-z]+){0,2})\.", re.I)

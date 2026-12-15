@@ -1,0 +1,386 @@
+"""Claude backend: the same narrow steps as the heuristic backend, answered by Claude models.
+
+Credentials are never passed in code. The client is built with no arguments, so the SDK resolves, in
+order: ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, an `ant auth login` profile, or Workload Identity
+Federation for a service account (ANTHROPIC_FEDERATION_RULE_ID, ANTHROPIC_ORGANIZATION_ID,
+ANTHROPIC_SERVICE_ACCOUNT_ID and ANTHROPIC_IDENTITY_TOKEN_FILE). Google Vertex AI uses Application
+Default Credentials (a GCP service account) and Amazon Bedrock uses the AWS credential chain (an IAM
+role), so neither needs an API key.
+
+Spend is capped: every call is refused before it is sent if its worst case (prompt plus max_tokens of
+output) would take the ledger past the budget. The ledger is a file, so the cap holds across runs.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import threading
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from .base import BudgetExceeded, ConceptCard, Extraction, Mention, RawFact, SchemaView, TypeHint, Usage
+
+PROMPT_VERSION = "ccl-prompts-1"
+
+# USD per million tokens (input, output), first-party list prices as of 2026-11. Bedrock and Vertex set
+# their own prices: override with ONTOSVC_PRICES='{"model": [in, out]}' when running there.
+PRICES: dict[str, tuple[float, float]] = {
+    "claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.0, 10.0), "claude-opus-5-5": (4.0, 20.0),
+    "claude-fable-5-2": (8.0, 40.0),
+}
+DEFAULT_MODELS = {"extract": "claude-haiku-5-5", "verify": "claude-haiku-5-5", "cluster": "claude-haiku-5-5",
+                  "define": "claude-haiku-5-5", "same_concept": "claude-opus-5-5", "choose_parent": "claude-opus-5-5",
+                  "curate": "claude-opus-5-5", "judge": "claude-fable-5-2"}
+DEFAULT_EFFORT = {"extract": "low", "verify": "low", "cluster": "low", "define": "low", "same_concept": "medium",
+                  "choose_parent": "medium", "curate": "medium", "judge": "high"}
+MAX_TOKENS = {"extract": 8000, "verify": 600, "cluster": 1500, "define": 600, "same_concept": 1500,
+              "choose_parent": 1500, "curate": 3000, "judge": 2500}
+SERVER_FALLBACK_MODELS = ("claude-opus-5-5", "claude-fable-5-2")
+
+
+@dataclass
+class ClaudeConfig:
+    provider: str = "anthropic"  # anthropic | vertex | bedrock
+    models: dict[str, str] = field(default_factory=lambda: dict(DEFAULT_MODELS))
+    effort: dict[str, str] = field(default_factory=lambda: dict(DEFAULT_EFFORT))
+    budget_usd: float = 10.0
+    state_dir: str = ".ontosvc"
+    region: str | None = None
+    project_id: str | None = None
+    prices: dict[str, tuple[float, float]] = field(default_factory=lambda: dict(PRICES))
+
+    @classmethod
+    def from_env(cls) -> "ClaudeConfig":
+        c = cls(provider=os.environ.get("ONTOSVC_LLM_PROVIDER", "anthropic"),
+                budget_usd=float(os.environ.get("ONTOSVC_BUDGET_USD", "10")),
+                state_dir=os.environ.get("ONTOSVC_STATE_DIR", ".ontosvc"),
+                region=os.environ.get("ONTOSVC_LLM_REGION"), project_id=os.environ.get("ONTOSVC_GCP_PROJECT"))
+        for step in DEFAULT_MODELS:  # platform model ids differ on Vertex and Bedrock: set them per step
+            if v := os.environ.get(f"ONTOSVC_MODEL_{step.upper()}"):
+                c.models[step] = v
+            if v := os.environ.get(f"ONTOSVC_EFFORT_{step.upper()}"):
+                c.effort[step] = v
+        if v := os.environ.get("ONTOSVC_PRICES"):
+            c.prices.update({k: tuple(x) for k, x in json.loads(v).items()})
+        return c
+
+
+def make_client(cfg: ClaudeConfig) -> Any:
+    import anthropic
+
+    if cfg.provider == "anthropic":
+        return anthropic.Anthropic()  # API key, auth token, profile or workload identity federation
+    if cfg.provider == "vertex":
+        kw = {k: v for k, v in (("region", cfg.region), ("project_id", cfg.project_id)) if v}
+        return anthropic.AnthropicVertex(**kw)  # Application Default Credentials: a GCP service account
+    if cfg.provider == "bedrock":
+        return anthropic.AnthropicBedrockMantle(**({"aws_region": cfg.region} if cfg.region else {}))  # IAM role
+    raise ValueError(f"unknown provider {cfg.provider}")
+
+
+class Ledger:
+    """Cumulative spend on disk, shared by every run that points at the same state directory."""
+
+    def __init__(self, path: Path):
+        self.path, self.lock = path, threading.Lock()
+        self.data = json.loads(path.read_text()) if path.exists() else {"spent_usd": 0.0, "calls": 0, "by_model": {}}
+
+    @property
+    def spent(self) -> float:
+        return float(self.data["spent_usd"])
+
+    def add(self, model: str, cost: float) -> None:
+        with self.lock:
+            self.data["spent_usd"] = round(self.spent + cost, 6)
+            self.data["calls"] += 1
+            self.data["by_model"][model] = round(self.data["by_model"].get(model, 0.0) + cost, 6)
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            self.path.write_text(json.dumps(self.data, indent=1))
+
+
+def _obj(props: dict[str, Any]) -> dict[str, Any]:
+    return {"type": "object", "properties": props, "required": list(props), "additionalProperties": False}
+
+
+_S, _N, _B = {"type": "string"}, {"type": "number"}, {"type": "boolean"}
+SCHEMAS: dict[str, dict[str, Any]] = {
+    "extract": _obj({
+        "mentions": {"type": "array", "items": _obj({"text": _S, "type": _S})},
+        "facts": {"type": "array", "items": _obj({
+            "subject": _S, "subject_type": _S, "predicate": _S, "object": _S, "object_type": _S, "value": _S,
+            "datatype": {"type": "string", "enum": ["", "string", "integer", "number", "money", "date", "boolean"]},
+            "status": {"type": "string", "enum": ["asserted", "negated", "hypothetical", "requested"]},
+            "quote": _S, "speaker": _S, "confidence": _N})},
+        "hints": {"type": "array", "items": _obj({
+            "kind": {"type": "string", "enum": ["subclass", "synonym", "definition"]}, "a": _S, "b": _S, "quote": _S})}}),
+    "define": _obj({"definition": _S}),
+    "same_concept": _obj({"verdict": {"type": "string", "enum": ["same", "narrower", "broader", "different"]}, "confidence": _N}),
+    "choose_parent": _obj({"index": {"type": "integer"}, "confidence": _N}),
+    "verify": _obj({"supported": _B, "confidence": _N}),
+    "judge": _obj({"entailed": _B, "reason": _S}),
+    "cluster": _obj({"groups": {"type": "array", "items": {"type": "array", "items": {"type": "integer"}}}}),
+    "curate": _obj({"ops": {"type": "array", "items": _obj({
+        "op": {"type": "string", "enum": ["rename", "merge", "split", "set_parent", "deprecate", "add_class", "lock",
+                                          "set_definition", "add_alias"]},
+        "target": _S, "source": _S, "label": _S, "parent": _S, "definition": _S, "alias": _S,
+        "into": {"type": "array", "items": _S}})}}),
+}
+
+EXTRACT_SYSTEM = """You extract knowledge from business documents: customer call transcripts and wiki pages.
+Return every entity mention and every fact the text states, as JSON.
+
+Rules
+- A fact is (subject, predicate, object) between two named entities, or (subject, predicate, value) for an attribute.
+  Put the entity name in "object" and leave "value" empty, or the literal in "value" and leave "object" empty.
+- "quote" is the exact sentence or table row from the text that states the fact, copied character for character.
+  A fact without a verbatim quote is discarded downstream.
+- Resolve pronouns and "we", "they", "it" to the entity name they refer to, using the speaker labels.
+- "status": asserted for a statement of fact (hedges like "I think" or "if I remember correctly" are still asserted);
+  negated when the text says it is not so; hypothetical for plans, options and conditionals; requested when someone
+  asks for it to become true. Antonym predicates count as negated facts of the positive property when the schema has
+  only the positive one (for example "excludes" against a property "includes").
+- "datatype" is set for attribute values (date, money, integer, number, boolean, string), empty for relations.
+- "confidence" is your probability, 0 to 1, that a careful reviewer would accept the fact as extracted.
+- Do not infer facts the text does not state. Small talk carries no facts.
+- "hints" record schema knowledge stated in the text: "X is a kind of Y" (subclass a=X b=Y), "X, also called Y"
+  (synonym), "An X is ..." (definition a=X b=the definition).
+{mode}
+{schema}"""
+
+OPEN_MODE = """- Schema mode: OPEN. Use the classes and properties below when they fit. When nothing fits, name a new type or
+  predicate in the words of the text (short, lower case, singular types, verb-phrase predicates)."""
+CLOSED_MODE = """- Schema mode: CLOSED. Use only the classes and properties below, with their exact labels. A statement that fits
+  none of them is left out."""
+
+
+class ClaudeBackend:
+    needs_lexicon_passes = False
+
+    def __init__(self, cfg: ClaudeConfig | None = None, client: Any = None):
+        self.cfg = cfg or ClaudeConfig.from_env()
+        self.client = client if client is not None else make_client(self.cfg)
+        self.name = f"claude:{self.cfg.provider}:{self.cfg.models['extract']}+{self.cfg.models['same_concept']}"
+        self.usage = Usage()
+        state = Path(self.cfg.state_dir)
+        self.ledger = Ledger(state / "spend.json")
+        self.cache_path = state / "llm_cache.jsonl"
+        self.cache: dict[str, Any] = {}
+        if self.cache_path.exists():
+            for line in self.cache_path.read_text(encoding="utf-8").splitlines():
+                if line.strip():
+                    rec = json.loads(line)
+                    self.cache[rec["k"]] = rec["v"]
+        self.failures: list[dict[str, Any]] = []
+
+    # ---- the one place a model is called -------------------------------------------------
+    def _price(self, model: str) -> tuple[float, float]:
+        for k, v in self.cfg.prices.items():
+            if k in model:
+                return v
+        return max(self.cfg.prices.values())  # unknown model id: assume the most expensive
+
+    def _call(self, step: str, system: str, user: str) -> dict[str, Any] | None:
+        model, schema = self.cfg.models[step], SCHEMAS[step]
+        key = hashlib.sha256(json.dumps([PROMPT_VERSION, step, model, self.cfg.effort[step], system, user],
+                                        sort_keys=True).encode()).hexdigest()
+        if key in self.cache:
+            self.usage.cache_hits += 1
+            return self.cache[key]
+        p_in, p_out = self._price(model)
+        max_tokens = MAX_TOKENS[step]
+        worst = ((len(system) + len(user)) / 2.5 * p_in + max_tokens * p_out) / 1e6
+        if self.ledger.spent + worst > self.cfg.budget_usd:
+            raise BudgetExceeded(f"budget ${self.cfg.budget_usd:.2f} reached: spent ${self.ledger.spent:.4f}, "
+                                 f"next {step} call could cost up to ${worst:.4f}")
+        kwargs: dict[str, Any] = dict(
+            model=model, max_tokens=max_tokens,
+            system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
+            messages=[{"role": "user", "content": user}],
+            output_config={"effort": self.cfg.effort[step], "format": {"type": "json_schema", "schema": schema}})
+        if self.cfg.provider == "anthropic" and any(m in model for m in SERVER_FALLBACK_MODELS):
+            # a safety decline is re-run on a fallback model inside the same request
+            resp = self.client.beta.messages.create(betas=["server-side-fallback-2026-07-01"], fallbacks="default", **kwargs)
+        else:
+            resp = self.client.messages.create(**kwargs)
+        u = resp.usage
+        cost = (u.input_tokens * p_in + (getattr(u, "cache_read_input_tokens", 0) or 0) * p_in * 0.1
+                + (getattr(u, "cache_creation_input_tokens", 0) or 0) * p_in * 1.25 + u.output_tokens * p_out) / 1e6
+        self.ledger.add(model, cost)
+        self.usage.calls += 1
+        self.usage.input_tokens += u.input_tokens + (getattr(u, "cache_read_input_tokens", 0) or 0) + (
+            getattr(u, "cache_creation_input_tokens", 0) or 0)
+        self.usage.output_tokens += u.output_tokens
+        self.usage.cost_usd = round(self.usage.cost_usd + cost, 6)
+        if resp.stop_reason in ("refusal", "max_tokens"):
+            self.failures.append({"step": step, "stop_reason": resp.stop_reason})
+            return None
+        text = next((b.text for b in resp.content if b.type == "text"), None)
+        if text is None:
+            self.failures.append({"step": step, "stop_reason": "no_text"})
+            return None
+        try:
+            out = json.loads(text)
+        except json.JSONDecodeError:
+            self.failures.append({"step": step, "stop_reason": "invalid_json"})
+            return None
+        self.cache[key] = out
+        self.cache_path.parent.mkdir(parents=True, exist_ok=True)
+        with self.cache_path.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps({"k": key, "v": out}) + "\n")
+        return out
+
+    # ---- steps ---------------------------------------------------------------------------
+    def prepare(self, chunks: list[Any]) -> dict[str, Any]:
+        meta = chunks[0].doc_meta if chunks else {}
+        return {"title": meta.get("title", ""), "date": meta.get("date", ""), "head": chunks[0].text[:400] if chunks else ""}
+
+    @staticmethod
+    def _render_schema(schema: SchemaView) -> str:
+        lines = ["", "Classes:"]
+        for c in schema.classes:
+            extra = "; ".join(x for x in (f"also: {', '.join(c['aliases'])}" if c.get("aliases") else "",
+                                          f"kind of {c['parent']}" if c.get("parent") else "",
+                                          f"e.g. {', '.join(c['examples'][:3])}" if c.get("examples") else "") if x)
+            lines.append(f"- {c['label']}: {c.get('definition') or ''}" + (f" ({extra})" if extra else ""))
+        lines.append("Properties:")
+        for p in schema.properties:
+            al = [a for a in p.get("aliases", []) if not a.startswith("~")]
+            inv = [a[1:] for a in p.get("aliases", []) if a.startswith("~")]
+            enum = f"; one of {p['enum_values']}" if p.get("enum_values") else ""
+            lines.append(f"- {p['label']} ({p['domain']} -> {p['range']}{enum}): {p.get('definition') or ''}"
+                         + (f" Also worded: {', '.join(al)}." if al else "")
+                         + (f" Inverse wordings (swap subject and object): {', '.join(inv)}." if inv else ""))
+        if not schema.classes and not schema.properties:
+            lines = ["", "The ontology is empty so far."]
+        if schema.type_lexicon:
+            lines.append("Type words seen so far: " + ", ".join(schema.type_lexicon[:60]))
+        if schema.forbidden:
+            lines.append("Reviewers rejected these as types or properties, never use them: " + ", ".join(schema.forbidden))
+        if schema.examples:
+            lines.append("Reviewer corrections to learn from:")
+            lines += [f"- {json.dumps(e, ensure_ascii=False)}" for e in schema.examples[-12:]]
+        return "\n".join(lines)
+
+    def extract(self, chunk: Any, schema: SchemaView, context: dict[str, Any]) -> Extraction:
+        system = EXTRACT_SYSTEM.format(mode=CLOSED_MODE if schema.closed else OPEN_MODE, schema=self._render_schema(schema))
+        user = (f"Document: {context.get('title', '')} ({chunk.source_type}, dated {context.get('date', '') or 'unknown'})\n"
+                f"Text:\n<<<\n{chunk.text}\n>>>")
+        data = self._call("extract", system, user)
+        out = Extraction()
+        if not data:
+            return out
+        seen: set[tuple[int, int]] = set()
+        for m in data.get("mentions", []):
+            name = (m.get("text") or "").strip()
+            if not name:
+                continue
+            for hit in re.finditer(re.escape(name), chunk.text):
+                if (hit.start(), hit.end()) not in seen:
+                    seen.add((hit.start(), hit.end()))
+                    out.mentions.append(Mention(text=name, start=hit.start(), end=hit.end(), type_label=(m.get("type") or "").lower() or None))
+        for f in data.get("facts", []):
+            quote = (f.get("quote") or "").strip()
+            pos = chunk.text.find(quote) if quote else -1
+            if pos < 0 or not f.get("subject") or not f.get("predicate"):
+                continue  # ungrounded: dropped here, counted by the grounding filter upstream when the span is wrong
+            obj, val = (f.get("object") or "").strip() or None, (f.get("value") or "").strip() or None
+            if not obj and not val:
+                continue
+            out.facts.append(RawFact(
+                subject=f["subject"].strip(), subject_type=(f.get("subject_type") or "").lower() or None,
+                predicate=f["predicate"].strip().lower(), object=obj, object_type=(f.get("object_type") or "").lower() or None,
+                value=None if obj else val, datatype=(f.get("datatype") or None) if not obj else None,
+                status=f.get("status") or "asserted", quote=quote, start=pos, end=pos + len(quote),
+                speaker=f.get("speaker") or None, confidence=max(0.0, min(1.0, float(f.get("confidence", 0.8))))))
+        for h in data.get("hints", []):
+            quote = (h.get("quote") or "").strip()
+            pos = max(0, chunk.text.find(quote)) if quote else 0
+            if h.get("a") and h.get("b"):
+                out.hints.append(TypeHint(kind=h["kind"], a=h["a"], b=h["b"], quote=quote, start=pos, end=pos + len(quote)))
+        return out
+
+    def define(self, card: ConceptCard, usages: list[str]) -> str:
+        if card.definition:
+            return card.definition
+        data = self._call("define", "Write a one-sentence glossary definition for a term in a business ontology. "
+                          "Say what it is, not how often it appears. No examples, no hedging.",
+                          f"Term ({card.kind}): {card.label}\nExamples: {card.examples[:5]}\nUsages:\n" + "\n".join(f"- {u}" for u in usages[:5]))
+        return (data or {}).get("definition") or f"{card.label} (definition pending review)."
+
+    @staticmethod
+    def _card(c: ConceptCard) -> str:
+        return f"label: {c.label}\ndefinition: {c.definition or 'n/a'}\nexamples: {', '.join(c.examples[:6]) or 'n/a'}"
+
+    def same_concept(self, a: ConceptCard, b: ConceptCard) -> tuple[str, float]:
+        data = self._call("same_concept",
+                          "Two candidate ontology elements were found in business documents. Decide how A relates to B: "
+                          "same (one concept, two wordings; for properties, the same relation, or its inverse with the "
+                          "arguments swapped), narrower (every A is a B), broader (every B is an A), or different. "
+                          "Opposites (includes vs excludes) are different. Give your confidence from 0 to 1.",
+                          f"Kind: {a.kind}\nA\n{self._card(a)}\n\nB\n{self._card(b)}")
+        return ((data["verdict"], float(data["confidence"])) if data else ("different", 0.0))
+
+    def choose_parent(self, child: ConceptCard, candidates: list[ConceptCard]) -> tuple[int | None, float]:
+        if not candidates:
+            return None, 0.0
+        opts = "\n".join(f"{i}. {c.label}: {c.definition or 'n/a'}" for i, c in enumerate(candidates))
+        data = self._call("choose_parent",
+                          "Pick the direct parent class (is-a) for a class in a business ontology. Answer with the index of "
+                          "the most specific candidate such that every instance of the class is an instance of it, or -1 "
+                          "when none qualifies. Part-of and related-to are not is-a.",
+                          f"Class\n{self._card(child)}\n\nCandidates\n{opts}")
+        if not data or not (0 <= int(data["index"]) < len(candidates)):
+            return None, float((data or {}).get("confidence", 0.0))
+        return int(data["index"]), float(data["confidence"])
+
+    @staticmethod
+    def _fact(f: RawFact) -> str:
+        tail = f.object if f.object is not None else f.value
+        return f"({f.subject}) -[{f.predicate}]-> ({tail}), status: {f.status}"
+
+    def verify(self, fact: RawFact, span_text: str) -> tuple[bool, float]:
+        data = self._call("verify", "Check one extracted fact against its source span. supported is true only when the "
+                          "span, read on its own with pronouns resolved as given, states the fact with that status.",
+                          f"Span: {span_text}\nFact: {self._fact(fact)}")
+        return (bool(data["supported"]), float(data["confidence"])) if data else (False, 0.0)
+
+    def judge_entailment(self, fact: RawFact, span_text: str) -> tuple[bool, str]:
+        """Tier 4 judge on a stronger model than the extractor (used on samples by the evaluation harness)."""
+        data = self._call("judge", "You are grading a knowledge extraction system. Decide whether the span entails the fact, "
+                          "including its status (asserted, negated, hypothetical, requested). Be strict: world knowledge "
+                          "does not count, only what the span says.", f"Span: {span_text}\nFact: {self._fact(fact)}")
+        return (bool(data["entailed"]), data.get("reason", "")) if data else (False, "judge unavailable")
+
+    def cluster_entities(self, records: list[dict[str, Any]]) -> list[list[int]]:
+        listing = "\n".join(f"{i}. {json.dumps(r, ensure_ascii=False)}" for i, r in enumerate(records))
+        data = self._call("cluster", "Group records that refer to the same real-world entity (spelling and transcription "
+                          "variants of one name). Different people or companies with similar names stay apart. Every index "
+                          "appears in exactly one group.", listing)
+        groups = (data or {}).get("groups") or []
+        seen = {i for g in groups for i in g}
+        return [[i for i in g if 0 <= i < len(records)] for g in groups] + [[i] for i in range(len(records)) if i not in seen]
+
+    def curate(self, message: str, ontology: dict[str, Any]) -> list[dict[str, Any]]:
+        cl = ontology.get("classes", [])
+        cl = list(cl.values()) if isinstance(cl, dict) else cl
+        pr = ontology.get("properties", [])
+        pr = list(pr.values()) if isinstance(pr, dict) else pr
+        ids = {c["id"]: c["label"] for c in cl}
+        classes = [f"{c['label']} (parent: {ids.get(c.get('parent') or '', 'none')})" for c in cl if c.get("status") != "deprecated"]
+        props = [p["label"] for p in pr if p.get("status") != "deprecated"]
+        data = self._call("curate", "Turn an ontology edit request into a list of operations. Refer to elements by their "
+                          "label. Fields that an operation does not use are empty strings; 'into' lists the new class labels "
+                          "of a split. Ops: rename(target,label), merge(source,target), split(source,into), "
+                          "set_parent(target,parent), deprecate(target), add_class(label,parent), lock(target), "
+                          "set_definition(target,definition), add_alias(target,alias).",
+                          f"Classes: {classes}\nProperties: {props}\nRequest: {message}")
+        ops = []
+        for o in (data or {}).get("ops", []):
+            op = {k: v for k, v in o.items() if v not in ("", [], None)}
+            if op.get("op") == "split":
+                op["into"] = [{"label": x} for x in o.get("into", [])]
+            ops.append(op)
+        return ops
