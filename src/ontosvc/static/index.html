@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ontology review</title>
+<style>
+  :root { --bg:#f6f5f1; --card:#fff; --ink:#1c1b19; --mute:#6a675f; --line:#dedbd2; --accent:#1b64be; --ok:#0a7a1c; --bad:#b3261e; --warn:#8a5a00; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#171716; --card:#201f1d; --ink:#efede8; --mute:#a09c92; --line:#34322e; --accent:#6aabf1; --ok:#4cc35e; --bad:#f0736b; --warn:#e2b04a; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 system-ui, sans-serif; background:var(--bg); color:var(--ink); }
+  header { display:flex; gap:16px; align-items:baseline; padding:14px 22px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  header h1 { font-size:16px; margin:0; }
+  header .v { color:var(--mute); }
+  nav { display:flex; gap:4px; padding:10px 22px 0; flex-wrap:wrap; }
+  nav button { border:1px solid transparent; border-bottom:none; background:none; color:var(--mute); padding:8px 12px; border-radius:8px 8px 0 0; cursor:pointer; font:inherit; }
+  nav button[aria-selected=true] { background:var(--card); color:var(--ink); border-color:var(--line); }
+  main { padding:18px 22px 60px; max-width:1100px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:12px; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .grow { flex:1; min-width:200px; }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
+  .tile b { display:block; font-size:22px; }
+  .tile span { color:var(--mute); font-size:12px; }
+  button.act { font:inherit; padding:5px 10px; border-radius:6px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; }
+  button.act.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button.act.ok { color:var(--ok); } button.act.bad { color:var(--bad); }
+  code, .mono { font:12px ui-monospace, Menlo, monospace; }
+  .pill { font-size:11px; padding:1px 7px; border-radius:99px; border:1px solid var(--line); color:var(--mute); }
+  .pill.lock { color:var(--warn); border-color:var(--warn); }
+  .quote { color:var(--mute); border-left:3px solid var(--line); padding-left:8px; margin:6px 0 0; }
+  .conf { font-variant-numeric:tabular-nums; color:var(--mute); }
+  ul.tree, ul.tree ul { list-style:none; margin:0; padding-left:18px; } ul.tree { padding-left:0; }
+  input, textarea, select { font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--ink); }
+  textarea { width:100%; min-height:60px; }
+  h2 { font-size:14px; margin:18px 0 8px; } .mute { color:var(--mute); }
+  #toast { position:fixed; bottom:16px; right:16px; background:var(--ink); color:var(--bg); padding:8px 12px; border-radius:8px; display:none; max-width:60ch; }
+</style>
+</head>
+<body>
+<header><h1>Ontology review</h1><span class="v" id="ver"></span><span class="grow"></span>
+  <label class="mute">Reviewer <input id="who" value="reviewer" size="12"></label>
+  <label class="mute">API token <input id="tok" type="password" size="10" placeholder="optional"></label></header>
+<nav id="tabs"></nav>
+<main id="view"></main>
+<div id="toast" role="status"></div>
+<script>
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const who = () => $("#who").value || "reviewer";
+async function api(path, opt={}) {
+  const h = {"content-type":"application/json"}; if ($("#tok").value) h.authorization = "Bearer " + $("#tok").value;
+  const r = await fetch(path, {...opt, headers:h, body: opt.body ? JSON.stringify(opt.body) : undefined});
+  const t = await r.text(); let d; try { d = JSON.parse(t); } catch { d = t; }
+  if (!r.ok) { toast((d && d.detail) || t); throw new Error(t); }
+  return d;
+}
+function toast(m) { const t = $("#toast"); t.textContent = typeof m === "string" ? m : JSON.stringify(m); t.style.display = "block"; setTimeout(() => t.style.display = "none", 5000); }
+const TABS = {Overview: overview, "Schema proposals": proposals, "Fact review": queue, Ontology: ontology, Entities: entities, Curator: curator};
+let current = "Overview";
+function nav() { $("#tabs").innerHTML = Object.keys(TABS).map(t => `<button aria-selected="${t===current}" data-t="${t}">${t}</button>`).join("");
+  $("#tabs").onclick = e => { if (e.target.dataset.t) { current = e.target.dataset.t; render(); } }; }
+async function render() { nav(); const h = await api("/health"); $("#ver").textContent = `v${h.ontology_version} · backend ${h.backend}`; $("#view").innerHTML = ""; await TABS[current]($("#view")); }
+
+async function overview(el) {
+  const m = await api("/metrics"), c = m.counts, a = c.assertions || {};
+  el.innerHTML = `<div class="tiles">${[["Documents",c.documents],["Entities",c.entities],["Committed facts",a.committed||0],["Facts awaiting review",c.open_review_items],["Schema proposals",c.proposed_changesets],["Rules learned",c.rules]]
+    .map(([k,v]) => `<div class="card tile"><b>${v}</b><span>${k}</span></div>`).join("")}</div>
+  <div class="card"><h2 style="margin-top:0">Run the agents</h2><div class="row">
+    <button class="act primary" id="disc">Discover schema changes</button><button class="act primary" id="pop">Extract facts from new documents</button>
+    <button class="act" id="val">Validate</button><button class="act" id="cal">Refit confidence from reviews</button></div>
+    <p class="mute">Discovery only proposes. Nothing in the ontology changes until a proposal is accepted under Schema proposals.</p><pre class="mono" id="out"></pre></div>
+  <div class="card"><h2 style="margin-top:0">Review effort so far</h2>
+    <div>Schema: ${m.schema_review.accepted_unchanged} of ${m.schema_review.decided_ops} proposed changes accepted unchanged, cost per 10 changes ${m.schema_review.wec_per_10_ops ?? "n/a"}</div>
+    <div>Facts: ${m.fact_review.accepted_unchanged} of ${m.fact_review.decided_items} reviewed facts accepted unchanged, cost per 100 reviewed ${m.fact_review.wec_at_100_reviewed ?? "n/a"}</div></div>`;
+  const show = d => $("#out").textContent = JSON.stringify(d.stats || d, null, 1);
+  $("#disc").onclick = async () => show(await api("/runs/discovery", {method:"POST", body:{wait:true}}));
+  $("#pop").onclick = async () => show(await api("/runs/population", {method:"POST", body:{wait:true, only_new:true}}));
+  $("#val").onclick = async () => { const v = await api("/validate"); show({total_violations:v.total, counts:v.counts, first:v.violations.slice(0,5)}); };
+  $("#cal").onclick = async () => show(await api("/review/calibrate", {method:"POST"}));
+}
+
+function opText(op, labels) {
+  const L = id => esc(labels[id] || id || "none");
+  switch (op.op) {
+    case "add_class": return `New class <b>${esc(op.label)}</b>${op.parent ? " under " + L(op.parent) : ""}<div class="mute">${esc(op.definition||"")}</div>`;
+    case "add_property": return `New ${op.kind === "object" ? "relation" : "attribute"} <b>${esc(op.label)}</b>: ${L(op.domain)} to ${op.kind === "object" ? L(op.range) : esc(op.range)} (${esc(op.cardinality||"many")})${(op.aliases||[]).length ? `<div class="mute">also worded: ${esc(op.aliases.join(", "))}</div>` : ""}`;
+    case "add_alias": return `Treat <b>${esc(op.alias)}</b> as another name for ${L(op.target)}`;
+    case "set_parent": return `Put ${L(op.target)} under <b>${L(op.parent)}</b>`;
+    case "set_key": return `${L(op.property)} identifies a ${L(op.target)}`;
+    case "set_disjoint": return `${L(op.a)} and ${L(op.b)} never overlap`;
+    default: return `<code>${esc(JSON.stringify(op))}</code>`;
+  }
+}
+async function proposals(el) {
+  const sets = (await api("/changesets")).filter(c => ["proposed","partially_decided"].includes(c.status));
+  if (!sets.length) { el.innerHTML = `<div class="card mute">No open schema proposals. Run discovery from the Overview tab.</div>`; return; }
+  const onto = await api("/ontology"); const labels = {};
+  [...onto.classes, ...onto.properties].forEach(e => labels[e.id] = e.label);
+  for (const s of sets) {
+    const cs = await api("/changesets/" + s.id);
+    cs.ops.forEach(r => { if (r.op.id) labels[r.op.id] = r.op.label; });
+    const open = cs.ops.filter(r => r.status === "proposed");
+    const box = document.createElement("div");
+    box.innerHTML = `<div class="card"><div class="row"><b>${esc(cs.rationale || cs.kind)}</b><span class="pill">${open.length} open of ${cs.ops.length}</span><span class="grow"></span>
+      <button class="act primary" data-all>Accept all remaining</button></div></div>` + open.map(r => `<div class="card" data-op="${r.id}"><div class="row"><div class="grow">${opText(r.op, labels)}</div>
+      <span class="conf">confidence ${(r.confidence ?? 0).toFixed(2)} · seen ${r.support ?? 0}×</span>
+      <button class="act ok" data-a="accept">Accept</button><button class="act" data-a="edit">Rename</button><button class="act bad" data-a="reject">Reject</button></div>
+      ${(r.evidence||[]).slice(0,2).map(e => `<div class="quote">${esc(e.quote)}</div>`).join("")}</div>`).join("");
+    box.onclick = async e => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.all !== undefined) { await api(`/changesets/${cs.id}/decisions`, {method:"POST", body:{accept_rest:true, reviewer:who()}}); return render(); }
+      const id = b.closest("[data-op]").dataset.op; const d = {op_id:id, action:b.dataset.a};
+      if (d.action === "edit") { const label = prompt("New label"); if (!label) return; d.op = {label}; }
+      if (d.action === "reject") d.reason = "not_relevant";
+      const res = await api(`/changesets/${cs.id}/decisions`, {method:"POST", body:{decisions:[d], reviewer:who()}});
+      if (res.failed && res.failed.length) toast(res.failed[0].error); render();
+    };
+    el.appendChild(box);
+  }
+}
+
+async function queue(el) {
+  const items = await api("/review/items?limit=60");
+  if (!items.length) { el.innerHTML = `<div class="card mute">The fact review queue is empty.</div>`; return; }
+  el.innerHTML = items.map(it => { const f = it.fact;
+    const body = f ? `<b>${esc(f.subject)}</b> ${esc(f.property)} <b>${esc(f.object)}</b> ${f.assertion_status !== "asserted" ? `<span class="pill">${esc(f.assertion_status)}</span>` : ""}${(f.evidence||[]).map(e => `<div class="quote">${esc(e.quote)}</div>`).join("")}`
+      : it.kind === "retype" ? `<b>${esc(it.entity?.name)}</b> is a ${esc(it.entity?.class)}; the text also calls it a <b>${esc(it.suggested_class)}</b>` : `<code>${esc(JSON.stringify(it.payload))}</code>`;
+    const why = (it.payload?.violations||[]).length ? `<div style="color:var(--bad)">${esc(it.payload.violations.join("; "))}</div>` : "";
+    return `<div class="card" data-id="${it.id}"><div class="row"><span class="pill">${esc(it.kind)}</span><div class="grow">${body}${why}</div><span class="conf">${(it.confidence ?? 0).toFixed(2)}</span>
+      <button class="act ok" data-a="accept">Accept</button><button class="act bad" data-a="reject">Reject</button><button class="act" data-a="defer">Later</button></div></div>`; }).join("");
+  el.onclick = async e => { const b = e.target.closest("button[data-a]"); if (!b) return;
+    await api(`/review/items/${b.closest("[data-id]").dataset.id}/decision`, {method:"POST", body:{action:b.dataset.a, reason:b.dataset.a === "reject" ? "hallucinated" : null, reviewer:who()}}); render(); };
+}
+
+async function ontology(el) {
+  const o = await api("/ontology"); const cls = o.classes.filter(c => c.status !== "deprecated" && !c.merged_into), props = o.properties.filter(p => p.status !== "deprecated" && !p.merged_into);
+  const byId = Object.fromEntries(o.classes.map(c => [c.id, c])); const L = id => esc((byId[id] || {}).label || id);
+  const kids = p => cls.filter(c => (c.parent || null) === p).sort((a,b) => a.label.localeCompare(b.label));
+  const node = c => `<li><span data-id="${c.id}"><b>${esc(c.label)}</b> ${c.locked ? '<span class="pill lock">locked</span>' : ""} <span class="mute">${esc((c.aliases||[]).join(", "))}</span>
+    <button class="act" data-a="rename">Rename</button> <button class="act" data-a="pin">Pin</button> <button class="act bad" data-a="deprecate">Remove</button></span><ul>${kids(c.id).map(node).join("")}</ul></li>`;
+  el.innerHTML = `<div class="card"><div class="row"><b>Version ${esc(o.version)}</b><span class="grow"></span>${["owl","shacl","linkml","jsonschema"].map(f => `<a class="act" style="text-decoration:none" href="/ontology/export?format=${f}" target="_blank">${f}</a>`).join("")}</div>
+    <h2>Classes</h2><ul class="tree">${kids(null).map(node).join("")}</ul>
+    <h2>Relations and attributes</h2>${props.map(p => `<div data-id="${p.id}" style="margin:4px 0"><b>${esc(p.label)}</b>: ${L(p.domain)} to ${p.kind === "object" ? L(p.range) : esc(p.range)} <span class="pill">${esc(p.cardinality)}</span> ${p.locked ? '<span class="pill lock">locked</span>' : ""}
+      <span class="mute">${esc((p.aliases||[]).join(", "))}</span> <button class="act" data-a="rename">Rename</button> <button class="act bad" data-a="deprecate">Remove</button></div>`).join("")}</div>`;
+  el.onclick = async e => { const b = e.target.closest("button[data-a]"); if (!b) return; const id = b.closest("[data-id]").dataset.id; let ops;
+    if (b.dataset.a === "rename") { const label = prompt("New label"); if (!label) return; ops = [{op:"rename", target:id, label}]; }
+    else if (b.dataset.a === "pin") ops = [{op:"lock", target:id}];
+    else { if (!confirm("Remove this element? Agents will not propose it again.")) return; ops = [{op:"deprecate", target:id}]; }
+    const r = await api("/ontology/ops", {method:"POST", body:{ops, reviewer:who()}}); if (r.failed.length) toast(r.failed[0].error); render(); };
+}
+
+async function entities(el) {
+  el.innerHTML = `<div class="card row"><input id="q" class="grow" placeholder="Search entities by name"><button class="act primary" id="go">Search</button></div><div id="res"></div>`;
+  const go = async () => { const list = await api("/entities?limit=50&q=" + encodeURIComponent($("#q").value));
+    $("#res").innerHTML = list.map(e => `<div class="card" data-id="${e.id}" style="cursor:pointer"><b>${esc(e.name)}</b> <span class="mute">${esc((e.aliases||[]).join(", "))}</span></div>`).join("") || `<div class="card mute">Nothing found.</div>`; };
+  $("#go").onclick = go; $("#q").onkeydown = e => e.key === "Enter" && go();
+  $("#res").onclick = async e => { const c = e.target.closest("[data-id]"); if (!c || c.dataset.open) return; c.dataset.open = 1; const v = await api("/entities/" + c.dataset.id);
+    c.innerHTML += `<div class="mute">${esc(v.class)}</div>` + v.assertions.filter(a => a.status !== "rejected").map(a => `<div style="margin-top:6px">${esc(a.subject)} <i>${esc(a.property)}</i> ${esc(a.object ?? a.value_norm)} <span class="pill">${esc(a.status)}</span>${a.assertion_status !== "asserted" ? ` <span class="pill">${esc(a.assertion_status)}</span>` : ""}
+      ${(a.evidence||[]).slice(0,1).map(x => `<div class="quote">${esc(x.quote)}</div>`).join("")}</div>`).join(""); };
+  go();
+}
+
+async function curator(el) {
+  el.innerHTML = `<div class="card"><p class="mute" style="margin-top:0">Describe an edit in plain language, for example: rename client to customer; merge incident into outage; move bug under issue.</p>
+    <textarea id="msg"></textarea><div class="row" style="margin-top:8px"><button class="act primary" id="draft">Draft the change</button></div><div id="draftOut"></div></div>`;
+  $("#draft").onclick = async () => { const d = await api("/curator", {method:"POST", body:{message:$("#msg").value, reviewer:who()}});
+    $("#draftOut").innerHTML = `<h2>Draft</h2><pre class="mono">${esc(JSON.stringify({ops:d.ops, problems:d.problems, diff:d.diff}, null, 1))}</pre>` + (d.changeset_id ? `<button class="act primary" id="apply">Apply this change</button>` : "");
+    if (d.changeset_id) $("#apply").onclick = async () => { const r = await api(`/curator/${d.changeset_id}/apply?reviewer=${encodeURIComponent(who())}`, {method:"POST"}); toast("Applied, version " + r.version); render(); }; };
+}
+render();
+</script>
+</body>
+</html>
