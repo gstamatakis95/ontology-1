@@ -171,6 +171,10 @@ def test_review_tags_follow_what_people_do():
     assert ent["review"] == "UNREVIEWED"
     c.post("/review/tags", json={"kind": "entity", "id": ent["id"], "review": "ACCEPTED"})
     assert c.get(f"/entities/{ent['id']}").json()["review"] == "ACCEPTED"
+    r = c.post("/review/tags/bulk", json={"items": [{"kind": "fact", "id": live[2]["id"], "review": "ACCEPTED"},
+                                                    {"kind": "fact", "id": "nope", "review": "ACCEPTED"}]}).json()
+    assert r["tagged"] == 1 and len(r["failed"]) == 1
+    c.post("/review/tags", json={"kind": "fact", "id": live[2]["id"], "review": "UNREVIEWED"})
     m = c.get("/metrics").json()["review_status"]
     assert m["facts"]["ACCEPTED"] == 1 and m["classes"]["REJECTED"] == 1
     assert c.get("/validate").json()["total"] == 0

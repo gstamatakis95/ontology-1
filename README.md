@@ -58,7 +58,7 @@ Review is a set of corrections on live data, not a gate.
 | Confirm, edit or remove a schema change that is already live | `POST /changesets/{id}/decisions` |
 | Edit the schema directly | `POST /ontology/ops` |
 | Confirm, edit or reject a fact from the review items | `POST /review/items/{id}/decision` |
-| Tag any fact, entity, class or property | `POST /review/tags` |
+| Tag any fact, entity, class or property | `POST /review/tags`, or `POST /review/tags/bulk` for many |
 | Read only what people have confirmed | `GET /assertions?review=ACCEPTED` |
 
 Facts under the confidence threshold are available and get a review item. Only facts that would break validity are held. To hold everything for review instead, set `ONTOSVC_REVIEW_MODE=gated`.

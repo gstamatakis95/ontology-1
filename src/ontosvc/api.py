@@ -58,6 +58,10 @@ class TagIn(BaseModel):
     reviewer: str = "reviewer"
 
 
+class TagsIn(BaseModel):
+    items: list[TagIn]
+
+
 class DecisionsIn(BaseModel):
     decisions: list[Decision] = Field(default_factory=list)
     accept_rest: bool = False
@@ -300,6 +304,17 @@ def create_app(service: Service | None = None) -> FastAPI:
     def set_review_tag(body: TagIn) -> dict[str, Any]:
         """Tag a fact, entity, class or property as UNREVIEWED, REVIEWED, ACCEPTED or REJECTED."""
         return guard(svc.review.tag, body.kind, body.id, body.review.upper(), body.reviewer)
+
+    @app.post("/review/tags/bulk", dependencies=dep)
+    def set_review_tags(body: TagsIn) -> dict[str, Any]:
+        """Tag many targets in one call. Each item succeeds or fails on its own."""
+        done, failed = [], []
+        for it in body.items:
+            try:
+                done.append(svc.review.tag(it.kind, it.id, it.review.upper(), it.reviewer))
+            except (KeyError, ValueError, OpError) as e:
+                failed.append({"kind": it.kind, "id": it.id, "error": str(e)})
+        return {"tagged": len(done), "failed": failed}
 
     # ---- guidance ----------------------------------------------------------------------
     @app.get("/rules", dependencies=dep)
