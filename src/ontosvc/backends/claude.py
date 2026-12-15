@@ -23,7 +23,7 @@ from typing import Any
 
 from .base import BudgetExceeded, ConceptCard, Extraction, Mention, RawFact, SchemaView, TypeHint, Usage
 
-PROMPT_VERSION = "ccl-prompts-2"
+PROMPT_VERSION = "ccl-prompts-3"
 
 # USD per million tokens (input, output), first-party list prices as of 2026-11. Bedrock and Vertex set
 # their own prices: override with ONTOSVC_PRICES='{"model": [in, out]}' when running there.
@@ -33,13 +33,13 @@ PRICES: dict[str, tuple[float, float]] = {
 }
 DEFAULT_MODELS = {"extract": "claude-haiku-5-5", "verify": "claude-haiku-5-5", "cluster": "claude-haiku-5-5",
                   "define": "claude-haiku-5-5", "same_concept": "claude-opus-5-5", "choose_parent": "claude-opus-5-5",
-                  "curate": "claude-opus-5-5", "canonicalize": "claude-opus-5-5", "judge": "claude-fable-5-2"}
+                  "curate": "claude-opus-5-5", "canon_types": "claude-opus-5-5", "canon_preds": "claude-opus-5-5", "judge": "claude-fable-5-2"}
 DEFAULT_EFFORT = {"extract": "low", "verify": "low", "cluster": "low", "define": "low", "same_concept": "medium",
-                  "choose_parent": "medium", "curate": "medium", "canonicalize": "medium", "judge": "high"}
+                  "choose_parent": "medium", "curate": "medium", "canon_types": "high", "canon_preds": "high", "judge": "high"}
 # Thinking is always on for these models and its tokens count against max_tokens, so short answers still need
 # headroom: a response cut off at the limit is billed and then discarded.
 MAX_TOKENS = {"extract": 16000, "verify": 2000, "cluster": 4000, "define": 2000, "same_concept": 3000,
-              "choose_parent": 3000, "curate": 6000, "canonicalize": 16000, "judge": 6000}
+              "choose_parent": 3000, "curate": 6000, "canon_types": 16000, "canon_preds": 16000, "judge": 6000}
 SERVER_FALLBACK_MODELS = ("claude-opus-5-5", "claude-fable-5-2")
 
 
@@ -134,10 +134,10 @@ SCHEMAS: dict[str, dict[str, Any]] = {
     "verify": _obj({"supported": _B, "confidence": _N}),
     "judge": _obj({"entailed": _B, "reason": _S}),
     "cluster": _obj({"groups": {"type": "array", "items": {"type": "array", "items": {"type": "integer"}}}}),
-    "canonicalize": _obj({
-        "types": {"type": "array", "items": _obj({"id": {"type": "integer"}, "canonical": _S,
-                                                  "kind": {"type": "string", "enum": ["class", "value", "drop"]}})},
-        "predicates": {"type": "array", "items": _obj({"id": {"type": "integer"}, "canonical": _S, "inverse": _B})}}),
+    "canon_types": _obj({"types": {"type": "array", "items": _obj({
+        "id": {"type": "integer"}, "kind": {"type": "string", "enum": ["class", "value", "drop"]}, "canonical": _S, "parent": _S})}}),
+    "canon_preds": _obj({"predicates": {"type": "array", "items": _obj({"id": {"type": "integer"}, "canonical": _S, "inverse": _B,
+                                                                       "single_valued": _B})}}),
     "curate": _obj({"ops": {"type": "array", "items": _obj({
         "op": {"type": "string", "enum": ["rename", "merge", "split", "set_parent", "deprecate", "add_class", "lock",
                                           "set_definition", "add_alias"]},
@@ -161,6 +161,8 @@ Rules
 - "datatype" is set for attribute values (date, money, integer, number, boolean, string), empty for relations.
 - "confidence" is your probability, 0 to 1, that a careful reviewer would accept the fact as extracted.
 - Do not infer facts the text does not state. Small talk carries no facts.
+- Type an entity by the most specific role the text gives it in this business ("pilot", "passenger", "airline"),
+  not by a generic category ("person", "organization"), whenever the text makes the role clear.
 - Name an entity by its name alone, without the type word or article around it: "Berlin", not "the Berlin office".
 - Copy a value exactly as the text writes it. Do not reformat dates, numbers or amounts, and treat a redaction
   placeholder such as [EMAIL_1a2b3c4d] as the value it stands for.
@@ -171,34 +173,50 @@ Rules
 {mode}
 {schema}"""
 
-CANON_SYSTEM = """You are consolidating the raw vocabulary that an open information extraction pass produced over
-a company's call transcripts and wiki pages, so that it can become a clean ontology. You get every type word
-(with example entities) and every predicate wording (with the types it connects and an example sentence).
+CANON_TYPES_SYSTEM = """You are consolidating the raw vocabulary that an open information extraction pass produced
+over a company's call transcripts and wiki pages, so that it can become a clean ontology. You get every type word
+it used, with how many entities carry it and some examples.
 
 For each type word (id is the number after T) give:
+- kind: "class" for a kind of entity; "value" when the word names a literal or measurement rather than a kind of
+  entity (date, amount of money, count, price, email address, job title, status, priority or severity level,
+  percentage, duration); "drop" when the word is not a kind of business entity at all: a word for the document
+  itself or a part of it (page, brief, call, table, section), or a tagging slip whose examples plainly belong to
+  other types.
 - canonical: the one type word, chosen from the list, that should name its concept. Type words that name the same
   kind of thing share one canonical word. Keep a genuinely narrower kind (a subclass with its own instances, such
   as a kind of vehicle or a kind of document) as its own canonical word; do not fold subclasses into their parent,
   and do not fold a parent word into one of its kinds: when the list has a broad word and narrower kinds of it
-  ("vehicle" beside "truck" and "van"), each keeps its own canonical word.
-- kind: "class" for a kind of entity; "value" when the word names a literal or measurement rather than a kind of entity (date, amount of money,
-  count, price, email address, job title, status, priority or severity level, percentage, duration);
-  "drop" when the word is not a kind of business entity at all: a word for the document itself or a part of it
-  (page, brief, call, table, section), or a tagging slip whose examples plainly belong to other types. Its
-  canonical is then its own label.
+  ("vehicle" beside "truck" and "van"), each keeps its own canonical word. For "value" and "drop" words the
+  canonical is the word itself.
+- parent: for a class, the canonical word of its direct parent (every instance of this class is an instance of the
+  parent) when that parent is in the list, else an empty string. Part-of and related-to are not is-a.
+Prefer the most frequent natural word of a group as its canonical word. Answer for every id."""
 
-For each predicate (id is the number after P) give:
-- canonical: one short wording, lower case, chosen from the list where possible, shared by every predicate that
+CANON_PREDS_SYSTEM = """You are consolidating the raw vocabulary that an open information extraction pass produced
+over a company's call transcripts and wiki pages, so that it can become a clean ontology. You get every predicate
+wording it used, split by the types it connects (subject type -> object type, or -> a datatype for attributes),
+with a fact count and an example sentence. The same wording can appear on several rows with different types, and
+may then mean different relations.
+
+For each row (id is the number after P) give:
+- canonical: one short wording, lower case, chosen from the list where possible, shared by every row that
   expresses the same relation or attribute between the same kinds of things. Merge differences of wording, tense
   and modality ("might hire", "is hiring"), events whose result is the relation ("joined department X",
-  "was moved to department X" and "is in department X" all say which department the employee has), and a wording
-  specialised to a subtype of the same relation ("drives truck" is "operates vehicle" when trucks are vehicles).
+  "was moved to department X" and "is in department X" all say which department the employee has), a wording
+  specialised to a subtype of the same relation ("drives truck" is "operates vehicle" when trucks are vehicles),
+  and rows that differ only because one side was typed more broadly or more narrowly.
   Keep apart predicates that mean different things even between the same types (height and width; start date
-  and end date), and never merge antonyms that name different relations.
+  and end date), never merge antonyms that name different relations, and never merge rows whose subject or
+  object types are unrelated kinds of things, even when the wording is identical.
   Negation and uncertainty are recorded separately as a status on each fact, so "does not own", "no longer owns"
   and "is considering buying" belong to the same canonical predicate as "owns".
-- inverse: true when this wording states the canonical relation with subject and object swapped ("employee managed by
-  manager" against canonical "manager manages employee").
+- inverse: true when this row states the canonical relation with subject and object swapped ("employee managed by
+  manager" against canonical "manager manages employee"). All rows of one canonical predicate must read in the
+  same direction once inverse rows are swapped.
+- single_valued: true when one subject can have only one value of the canonical predicate at a time, even if it
+  changes over time (a person's date of birth, an employee's current department), false when a subject can have
+  several at once (a person's skills).
 Choose as canonical the most frequent natural wording of its group, and use it consistently. Answer for every id."""
 
 OPEN_MODE = """- Schema mode: OPEN. Use the classes and properties below when they fit. When nothing fits, name a new type or
@@ -236,9 +254,9 @@ class ClaudeBackend:
                 return v
         return max(self.cfg.prices.values())  # unknown model id: assume the most expensive
 
-    def _call(self, step: str, system: str, user: str) -> dict[str, Any] | None:
+    def _call(self, step: str, system: str, user: str, sample: int = 0) -> dict[str, Any] | None:
         model, schema = self.cfg.models[step], SCHEMAS[step]
-        key = hashlib.sha256(json.dumps([PROMPT_VERSION + self.cfg.cache_salt, step, model, self.cfg.effort[step], system, user],
+        key = hashlib.sha256(json.dumps([PROMPT_VERSION + self.cfg.cache_salt + (f"#s{sample}" if sample else ""), step, model, self.cfg.effort[step], system, user],
                                         sort_keys=True).encode()).hexdigest()
         while True:  # one request per distinct prompt, even when threads ask for it at the same time
             with self._lock:
@@ -436,20 +454,28 @@ class ClaudeBackend:
         seen = {i for g in groups for i in g}
         return [[i for i in g if 0 <= i < len(records)] for g in groups] + [[i] for i in range(len(records)) if i not in seen]
 
-    def canonicalize(self, types: list[dict[str, Any]], predicates: list[dict[str, Any]]) -> dict[str, Any]:
-        """One global pass over the whole open vocabulary: which type words and predicate wordings mean the same
-        thing. Pairwise checks only see candidates that share instances; this sees everything at once."""
+    consensus_samples = 3  # independent answers per consolidation pass; discovery keeps what a majority agrees on
+
+    def canonicalize_types(self, types: list[dict[str, Any]], sample: int = 0) -> dict[str, tuple[str, str, str]]:
+        """One global pass over every type word: label -> (canonical label, kind, parent label)."""
         tl = "\n".join(f"T{i} | {t['label']} | {t['n']} entities | e.g. {', '.join(t['examples'][:4])}" for i, t in enumerate(types))
+        data = self._call("canon_types", CANON_TYPES_SYSTEM, f"Type words\n{tl}", sample)
+        out: dict[str, tuple[str, str, str]] = {}
+        for t in (data or {}).get("types", []):
+            if 0 <= int(t["id"]) < len(types):
+                lab = types[int(t["id"])]["label"]
+                out[lab] = ((t.get("canonical") or lab).strip().lower(), t["kind"], (t.get("parent") or "").strip().lower())
+        return out
+
+    def canonicalize_predicates(self, predicates: list[dict[str, Any]], sample: int = 0) -> dict[str, tuple[str, bool, bool]]:
+        """One global pass over every predicate wording per type signature: key -> (canonical wording, inverse, single valued)."""
         pl = "\n".join(f"P{i} | {p['label']} | {p['subject_type'] or '?'} -> {p['object_type'] or '?'} | {p['n']} facts | "
                        f"e.g. {p['example'][:160]}" for i, p in enumerate(predicates))
-        data = self._call("canonicalize", CANON_SYSTEM, f"Type words\n{tl}\n\nPredicates\n{pl}")
-        out: dict[str, Any] = {"types": {}, "predicates": {}}
-        for t in (data or {}).get("types", []):
-            if 0 <= int(t["id"]) < len(types) and (t.get("canonical") or "").strip():
-                out["types"][types[int(t["id"])]["label"]] = (t["canonical"].strip().lower(), t["kind"])
+        data = self._call("canon_preds", CANON_PREDS_SYSTEM, f"Predicates\n{pl}", sample)
+        out: dict[str, tuple[str, bool, bool]] = {}
         for q in (data or {}).get("predicates", []):
             if 0 <= int(q["id"]) < len(predicates) and (q.get("canonical") or "").strip():
-                out["predicates"][predicates[int(q["id"])]["key"]] = (q["canonical"].strip().lower(), bool(q["inverse"]))
+                out[predicates[int(q["id"])]["key"]] = (q["canonical"].strip().lower(), bool(q["inverse"]), bool(q.get("single_valued")))
         return out
 
     def curate(self, message: str, ontology: dict[str, Any]) -> list[dict[str, Any]]:

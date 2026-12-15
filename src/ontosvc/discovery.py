@@ -117,65 +117,141 @@ class Discovery:
 
     # ---- vocabulary consolidation ------------------------------------------------------
     def _canonicalize(self, dxs: list[DocExtraction]) -> None:
-        """Ask the backend, once, which type words and predicate wordings mean the same thing. The answer only
-        adds merge edges (and marks literal-valued type words); thresholds and evidence rules still apply."""
+        """Ask the backend, in two global passes, which type words and which predicate wordings mean the same
+        thing. Pairwise checks only see candidates that already share instances; this sees the whole vocabulary.
+        The answer adds merge edges, parent hints and literal-valued type words; evidence thresholds still apply."""
         self.type_canon: dict[str, str] = {}
+        self.type_parent: dict[str, str] = {}
         self.literal_types: set[str] = set()
         self.dropped_types: set[str] = set()
         self.pred_canon: dict[str, tuple[str, bool]] = {}
-        if not hasattr(self.backend, "canonicalize"):
+        self.sig_keys = hasattr(self.backend, "canonicalize_types") and hasattr(self.backend, "canonicalize_predicates")
+        if not self.sig_keys:
             return
         tinst: dict[str, set[str]] = defaultdict(set)
         tlab: dict[str, Counter] = defaultdict(Counter)
         tex: dict[str, Counter] = defaultdict(Counter)
-        preds: dict[str, dict[str, Any]] = {}
+
+        def see(label: str | None, name: str | None) -> None:
+            k = norm_label(label or "")
+            if k and name:
+                tinst[k].add(name_key(name))
+                tlab[k][(label or "").lower()] += 1
+                tex[k][name] += 1
+
         for dx in dxs:
             for m in dx.mentions:
-                if m.type_label and not m.pronoun and norm_label(m.type_label):
-                    k = norm_label(m.type_label)
-                    tinst[k].add(name_key(m.text))
-                    tlab[k][m.type_label.lower()] += 1
-                    tex[k][m.text] += 1
+                if not m.pronoun:
+                    see(m.type_label, m.text)
             for f in dx.facts:
-                for name, tl in ((f.subject, f.subject_type), (f.object, f.object_type)):
-                    if name and tl and norm_label(tl):
-                        k = norm_label(tl)
-                        tinst[k].add(name_key(name))
-                        tlab[k][tl.lower()] += 1
-                        tex[k][name] += 1
-                k = pred_key(f.predicate)
+                see(f.subject_type, f.subject)
+                if f.object:
+                    see(f.object_type, f.object)
+        types = [{"label": sorted(tlab[k].items(), key=lambda kv: (-kv[1], kv[0]))[0][0], "key": k, "n": len(v),
+                  "examples": [x for x, _ in sorted(tex[k].items(), key=lambda kv: (-kv[1], kv[0]))[:4]]}
+                 for k, v in sorted(tinst.items())]
+        k_samples = max(1, int(getattr(self.backend, "consensus_samples", 1)))
+        need = k_samples // 2 + 1
+        if types:
+            by_label = {t["label"]: t["key"] for t in types}
+            votes_kind: dict[str, Counter] = defaultdict(Counter)
+            votes_parent: dict[str, Counter] = defaultdict(Counter)
+            votes_head: Counter = Counter()
+            co: Counter = Counter()
+            for i in range(k_samples):
+                res = self.backend.canonicalize_types(types, i)
+                groups: dict[str, list[str]] = defaultdict(list)
+                for lab, (canon, kind, parent) in res.items():
+                    k, ck, pk = by_label[lab], norm_label(canon), norm_label(parent)
+                    votes_kind[k][kind] += 1
+                    if kind == "class":
+                        groups[ck if ck in tinst else k].append(k)
+                        votes_head[ck if ck in tinst else k] += 1
+                        if pk and pk in tinst:
+                            votes_parent[k][pk] += 1
+                for ms in groups.values():
+                    for x in ms:
+                        for y in ms:
+                            if x < y:
+                                co[(x, y)] += 1
+            kind_of = {k: v.most_common(1)[0][0] for k, v in votes_kind.items() if v.most_common(1)[0][1] >= need}
+            self.dropped_types = {k for k, v in kind_of.items() if v == "drop"}
+            self.literal_types = {k for k, v in kind_of.items() if v == "value"}
+            tg = Groups()
+            for k in sorted(tinst):
+                tg.add(k)
+            for (x, y), n in sorted(co.items()):
+                if n >= need and kind_of.get(x) == "class" and kind_of.get(y) == "class":
+                    tg.union(x, y)
+            head_of: dict[str, str] = {}
+            for root, members in tg.members.items():
+                head = sorted(members, key=lambda m: (-votes_head[m], -len(tinst[m]), m))[0]
+                for m in members:
+                    head_of[m] = head
+                    if m != head:
+                        self.type_canon[m] = head
+            for k, v in votes_parent.items():
+                par, n = v.most_common(1)[0]
+                if n >= need and kind_of.get(k) == "class" and head_of.get(par, par) != head_of.get(k, k):
+                    self.type_parent[k] = par
+        preds: dict[str, dict[str, Any]] = {}
+        for dx in dxs:
+            for f in dx.facts:
+                k = self._pkey(f)
                 if not k:
                     continue
-                d = preds.setdefault(k, {"key": k, "labels": Counter(), "st": Counter(), "ot": Counter(), "n": 0, "example": f.quote})
+                st, ot = k.split("#")[1].split(">")
+                d = preds.setdefault(k, {"key": k, "labels": Counter(), "n": 0, "example": f.quote, "subject_type": st, "object_type": ot})
                 d["labels"][f.predicate.lower()] += 1
                 d["n"] += 1
-                if f.subject_type:
-                    d["st"][norm_label(f.subject_type)] += 1
-                d["ot"][norm_label(f.object_type) if (f.object and f.object_type) else (f.datatype or "value")] += 1
-        types = [{"label": tlab[k].most_common(1)[0][0], "key": k, "n": len(v), "examples": [x for x, _ in tex[k].most_common(4)]}
-                 for k, v in sorted(tinst.items())]
-        plist = [{"key": k, "label": sorted(d["labels"].items(), key=lambda kv: (-kv[1], kv[0]))[0][0], "n": d["n"],
-                  "subject_type": d["st"].most_common(1)[0][0] if d["st"] else "",
-                  "object_type": d["ot"].most_common(1)[0][0] if d["ot"] else "", "example": d["example"]}
-                 for k, d in sorted(preds.items())]
-        if not types and not plist:
-            return
-        res = self.backend.canonicalize(types, plist)
-        by_label = {t["label"]: t["key"] for t in types}
-        for lab, (canon, kind) in res.get("types", {}).items():
-            k = by_label.get(lab)
-            if not k:
-                continue
-            if kind == "drop":
-                self.dropped_types.add(k)
-            elif kind == "value":
-                self.literal_types.add(k)
-            elif norm_label(canon) and norm_label(canon) != k:
-                self.type_canon[k] = norm_label(canon)
-        self.literal_types -= set(self.type_canon.values())
-        self.dropped_types -= set(self.type_canon.values())
-        for k, (canon, inv) in res.get("predicates", {}).items():
-            self.pred_canon[k] = (canon, inv)
+        plist = [{**d, "label": sorted(d["labels"].items(), key=lambda kv: (-kv[1], kv[0]))[0][0]} for _, d in sorted(preds.items())]
+        self.pred_single: dict[str, bool] = {}
+        if plist:
+            pco: dict[tuple[str, str], Counter] = defaultdict(Counter)
+            single: dict[str, Counter] = defaultdict(Counter)
+            for i in range(k_samples):
+                res = self.backend.canonicalize_predicates(plist, i)
+                pgroups: dict[str, list[tuple[str, bool]]] = defaultdict(list)
+                for k, (canon, inv, one) in res.items():
+                    pgroups[canon].append((k, inv))
+                    single[k][one] += 1
+                for ms in pgroups.values():
+                    for x, fx in ms:
+                        for y, fy in ms:
+                            if x < y:
+                                pco[(x, y)][fx ^ fy] += 1
+            pg = Groups()
+            for k in sorted(preds):
+                pg.add(k)
+            for (x, y), v in sorted(pco.items()):
+                flip, n = v.most_common(1)[0]
+                if sum(v.values()) >= need and n >= need:
+                    pg.union(x, y, flip)
+            for root, members in pg.members.items():
+                for m, fl in members.items():
+                    self.pred_canon[m] = (root, fl)
+            self.pred_single = {k: v[True] >= need for k, v in single.items()}
+
+    def _sig_type(self, label: str | None) -> str:
+        k = norm_label(label or "")
+        if not k or k in self.dropped_types:
+            return "?"
+        if k in self.literal_types:
+            return "value"
+        return self.type_canon.get(k, k)
+
+    def _pkey(self, f: Any) -> str:
+        """Observation key of a fact's predicate. With a consolidating backend the key carries the type signature,
+        so one wording used for two different relations is not forced into one property."""
+        key = pred_key(f.predicate)
+        if not key:
+            return ""
+        if f.quote.startswith("|") and f.subject_type:
+            key += "@" + norm_label(f.subject_type)  # a column header only has meaning within its table
+        if getattr(self, "sig_keys", False):
+            ot = self._sig_type(f.object_type) if f.object is not None else (f.datatype or "value")
+            key += f"#{self._sig_type(f.subject_type)}>{ot}"
+        return key
 
     # ---- observations ---------------------------------------------------------------
     def _observe(self, dxs: list[DocExtraction]) -> None:
@@ -221,11 +297,9 @@ class Discovery:
                     is_rel = False  # the "entity" is never typed or described: treat it as a literal value
                 elif not is_rel and f.datatype is None and name_key(f.value or "") in typed:
                     is_rel, ok = True, name_key(f.value or "")
-                key = pred_key(f.predicate)
+                key = self._pkey(f)
                 if not key:
                     continue
-                if f.quote.startswith("|") and f.subject_type:
-                    key += "@" + norm_label(f.subject_type)  # a column header only has meaning within its table
                 if is_rel:
                     o = self.rels[key]
                     o.any_pairs.add((sk, ok))  # type: ignore[arg-type]
@@ -383,6 +457,10 @@ class Discovery:
             ca, cb = self.t2c.get(a), self.t2c.get(b)
             if kind in ("subclass", "genus") and ca and cb and ca != cb:
                 cands[ca][cb] += 1.0 if kind == "subclass" else 0.7
+        for a, b in sorted(getattr(self, "type_parent", {}).items()):  # the backend's global view of the hierarchy
+            ca, cb = self.t2c.get(a), self.t2c.get(b)
+            if ca and cb and ca != cb:
+                cands[ca][cb] += 0.9
         for t in sorted(cl):  # cover rule: a type word spanning several mostly disjoint types is their parent
             it = cl[t]["inst"]
             if len(it) < 2:
@@ -463,7 +541,7 @@ class Discovery:
     # ---- properties ---------------------------------------------------------------------
     def _cluster_preds(self, obs: dict[str, PredObs], allow_inverse: bool) -> Groups:
         g = Groups()
-        keys = sorted(k for k in obs if k.split("@")[0] not in self.forbid_prop)
+        keys = sorted(k for k in obs if k.split("#")[0].split("@")[0] not in self.forbid_prop)
         for k in keys:
             g.add(k)
         scored = []
@@ -488,7 +566,7 @@ class Discovery:
                     scored.append(best)
         by_canon: dict[str, list[tuple[str, bool]]] = defaultdict(list)
         for k in keys:  # the backend's global consolidation: wordings of one relation, with their orientation
-            canon = getattr(self, "pred_canon", {}).get(k.split("@")[0])
+            canon = getattr(self, "pred_canon", {}).get(k)
             if canon:
                 by_canon[canon[0]].append((k, canon[1] and allow_inverse))
         for canon_label, members in sorted(by_canon.items()):
@@ -504,6 +582,13 @@ class Discovery:
                 continue
             g.union(a, b, flip)
         return g
+
+    def _prop_card(self, c: dict[str, Any]) -> ConceptCard:
+        if not getattr(self, "sig_keys", False):
+            return ConceptCard(label=c["label"], kind="property")
+        lab = lambda k: self.cl[k]["label"] if k in self.cl else (k or "?")  # noqa: E731
+        sig = f"relates {lab(c['domain'])} to {lab(c['range'])}" if c["kind"] == "object" else f"attribute of {lab(c['domain'])}"
+        return ConceptCard(label=c["label"], kind="property", definition=sig, examples=[e["quote"][:140] for e in c["ev"][:3]])
 
     def _properties(self, onto: Ontology) -> None:
         p = self.p
@@ -557,7 +642,7 @@ class Discovery:
         def bind(c: dict[str, Any]) -> None:
             c["bound"], c["bound_inv"] = None, False
             for m in c["members"]:
-                mk = m.split("@")[0]
+                mk = m.split("#")[0].split("@")[0]
                 if c["kind"] == "object" and mk in bound_obj:
                     c["bound"], c["bound_inv"] = bound_obj[mk][0], bound_obj[mk][1] ^ c["flip"][m]
                     return
@@ -576,7 +661,7 @@ class Discovery:
             c["domain"] = self._lca(c["sig_s"]) if c["sig_s"] else None
             c["range"] = (self._lca(c["sig_o"]) if c["sig_o"] else None) if c["kind"] == "object" else None
             subjects = {s for s, _ in c["pairs"]}
-            tabular = any("@" in m for m in c["members"])  # a table column with enough rows is evidence on its own
+            tabular = any("@" in m.split("#")[0] for m in c["members"])  # a table column with enough rows is evidence on its own
             ok = len(c["pairs"]) >= p.min_pairs and (len(c["docs"]) >= p.min_docs or tabular) and c["domain"] and (
                 c["kind"] == "data" or c["range"])
             if c["kind"] == "data" and (len(subjects) < p.min_pairs or len({v for _, v in c["pairs"]}) < 2):
@@ -591,8 +676,7 @@ class Discovery:
                     continue
                 if not (under(a["domain"], b["domain"]) and (a["kind"] == "data" or under(a["range"], b["range"]))):
                     continue
-                verdict, conf = self.backend.same_concept(ConceptCard(label=a["label"], kind="property"),
-                                                          ConceptCard(label=b["label"], kind="property"))
+                verdict, conf = self.backend.same_concept(self._prop_card(a), self._prop_card(b))
                 if verdict == "different" and conf >= 0.8:
                     continue
                 # extensional test: both look functional, share subjects, and never disagree on one
@@ -605,7 +689,10 @@ class Discovery:
                 functional = all(len(v) == 1 for v in va.values()) and all(len(v) == 1 for v in vb.values())
                 compatible = functional and len(shared) >= 1 and all(va[x] == vb[x] for x in shared) and (
                     min(len(va), len(vb)) >= p.min_pairs)
-                if (verdict == "same" and conf >= 0.8) or compatible:
+                # with a consolidating backend the cards carry signature and usage, so a confident "one is a
+                # narrower wording of the other" between the same types is also one property
+                nested = getattr(self, "sig_keys", False) and verdict in ("narrower", "broader") and conf >= 0.8
+                if (verdict == "same" and conf >= 0.8) or nested or compatible:
                     for m in b["members"]:
                         a["members"].append(m)
                         a["flip"][m], a["labels"][m] = b["flip"][m], b["labels"][m]
@@ -640,6 +727,10 @@ class Discovery:
             single = sum(1 for v in groups if len(v) == 1) / max(1, len(groups))
             per_subject = len(c["pairs"]) / max(1, len(subjects))
             c["cardinality"] = "one" if (single >= p.functional_share and per_subject <= 1.5 and len(subjects) >= 4) else "many"
+            ps = getattr(self, "pred_single", {})
+            votes = [ps[m] for m in c["members"] if m in ps]
+            if votes:  # the backend's reading of the relation decides, unless the data plainly contradicts it
+                c["cardinality"] = "one" if (sum(votes) * 2 > len(votes) and single >= 0.8) else "many"
             aliases = [("~" if c["flip"][m] else "") + c["labels"][m] for m in c["members"] if c["labels"][m] != c["label"]]
             c["aliases"] = sorted(set(aliases + c.get("extra_aliases", [])) - {c["label"]})
             if c["kind"] == "data":
