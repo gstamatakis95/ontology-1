@@ -8,6 +8,7 @@ from typing import Any
 import sqlalchemy as sa
 from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Query, Response
 from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import __version__
@@ -129,9 +130,21 @@ def create_app(service: Service | None = None) -> FastAPI:
     def health() -> dict[str, Any]:
         return {"status": "ok", "version": __version__, "backend": svc.backend.name, "ontology_version": st.ontology().version_str}
 
+    static = Path(__file__).parent / "static"
+
     @app.get("/", response_class=HTMLResponse, include_in_schema=False)
     def ui() -> str:
-        return (Path(__file__).parent / "static" / "index.html").read_text(encoding="utf-8")
+        """The workbench: browse, search, correct. Its data comes from the /ui routes in explore.py."""
+        return (static / "app" / "index.html").read_text(encoding="utf-8")
+
+    @app.get("/classic", response_class=HTMLResponse, include_in_schema=False)
+    def classic_ui() -> str:
+        return (static / "index.html").read_text(encoding="utf-8")
+
+    app.mount("/app", StaticFiles(directory=static / "app"), name="app")
+    from .explore import build_router
+
+    app.include_router(build_router(svc, dep))
 
     # ---- sources -----------------------------------------------------------------------
     @app.post("/documents", dependencies=dep, status_code=201)

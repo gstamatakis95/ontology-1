@@ -24,7 +24,7 @@ flowchart LR
 
 Read this before trusting any number.
 
-- Everything in the list under "What is here" is implemented and covered by tests (29 pass, 1 Postgres test runs when a database URL is set).
+- Everything in the list under "What is here" is implemented and covered by tests (32 pass, 1 Postgres test runs when a database URL is set).
 - All evaluation scores in this repository come from the **offline heuristic backend on synthetic gold data**. They prove the pipeline, the store, the review loop and the evaluation harness work end to end. They do not tell you how the service does on real calls.
 - The **Claude backend has never been run against the API**. It is unit-tested against a fake client only. Its first live run is the next step and has a hard spend cap.
 - All 21 release gates pass on the SaaS domain and 19 of 21 on insurance, including every hard gate. On insurance, competency-question coverage and calibration error after review fail. Details are in [docs/05-evaluation-report.md](docs/05-evaluation-report.md).
@@ -41,13 +41,20 @@ ontosvc gold generate                 # synthetic gold sets into data/gold
 ontosvc ingest path/to/transcripts-or-pages
 ontosvc discover                      # finds schema changes and applies them
 ontosvc populate                      # extracts facts, available at once
-ontosvc serve                         # API and review UI on http://127.0.0.1:8000, for corrections
+ontosvc serve                         # API and the workbench UI on http://127.0.0.1:8000
+ontosvc demo                          # or: load sample data, run both agents, open the workbench
 ontosvc export owl                    # owl | shacl | linkml | jsonschema | json
 ontosvc validate                      # tier 3 validity checks, exit 1 on violation
 ontosvc mcp                           # MCP server on stdio
 ```
 
 SQLite is the default store. Set `ONTOSVC_DATABASE_URL=postgresql+psycopg://...` for Postgres, or run `docker compose up` for the API with Postgres 16.
+
+## Workbench
+
+A web UI for browsing and correcting everything: the ontology as a map, entities and facts with links back to the source text, inline edit, merge and resolve, status filters and bulk actions, version history with undo. See [docs/06-workbench.md](docs/06-workbench.md).
+
+![The ontology map](docs/img/workbench/ontology-map.png)
 
 ## Review
 

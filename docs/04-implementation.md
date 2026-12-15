@@ -61,6 +61,7 @@ flowchart TB
 | `review.py` | Change-set decisions, review items, human ops, revert, migration, curator, rules from feedback |
 | `validate.py`, `export.py` | Tier 3 checks (native, lock replay, pySHACL); OWL, SHACL, LinkML, JSON Schema, RDF graph |
 | `api.py`, `static/`, `mcp_server.py`, `cli.py`, `service.py` | HTTP API, review UI, MCP tools, command line, shared use cases |
+| `explore.py`, `static/app/` | Read models and extra writes under `/ui`, and the workbench UI that uses them ([06-workbench.md](06-workbench.md)) |
 | `evals/` | Gold generator, alignment, metrics, harness, reviewer simulation, gates, regression test, report |
 
 ## Discovery loop
