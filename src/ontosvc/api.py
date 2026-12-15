@@ -51,10 +51,22 @@ class Decision(BaseModel):
     note: str | None = None
 
 
+class TagIn(BaseModel):
+    kind: str  # fact | entity | class | property
+    id: str
+    review: str  # UNREVIEWED | REVIEWED | ACCEPTED | REJECTED
+    reviewer: str = "reviewer"
+
+
+class TagsIn(BaseModel):
+    items: list[TagIn]
+
+
 class DecisionsIn(BaseModel):
     decisions: list[Decision] = Field(default_factory=list)
     accept_rest: bool = False
     reviewer: str = "reviewer"
+    repopulate: bool = False  # after correcting a live change set, extract again with the corrected schema
 
 
 class ItemDecision(BaseModel):
@@ -152,7 +164,7 @@ def create_app(service: Service | None = None) -> FastAPI:
     # ---- ontology ----------------------------------------------------------------------
     @app.get("/ontology", dependencies=dep)
     def ontology(version: str | None = None) -> dict[str, Any]:
-        return guard(st.ontology, version).to_dict()
+        return guard(svc.ontology_view, version)
 
     @app.get("/ontology/versions", dependencies=dep)
     def versions() -> list[dict[str, Any]]:
@@ -225,8 +237,11 @@ def create_app(service: Service | None = None) -> FastAPI:
 
     @app.post("/changesets/{cs_id}/decisions", dependencies=dep)
     def decide(cs_id: str, body: DecisionsIn) -> dict[str, Any]:
-        return guard(svc.review.decide_changeset, cs_id, [d.model_dump(exclude_none=True) for d in body.decisions],
-                     body.reviewer, body.accept_rest)
+        res = guard(svc.review.decide_changeset, cs_id, [d.model_dump(exclude_none=True) for d in body.decisions],
+                    body.reviewer, body.accept_rest)
+        if body.repopulate and res.get("applied") and "revalidation" in res:
+            res["repopulation"] = svc.run("population")["stats"]
+        return res
 
     @app.post("/changesets/{cs_id}/revert", dependencies=dep)
     def revert(cs_id: str, reviewer: str = "reviewer", force: bool = False) -> dict[str, Any]:
@@ -247,14 +262,16 @@ def create_app(service: Service | None = None) -> FastAPI:
 
     # ---- knowledge base ----------------------------------------------------------------
     @app.get("/entities", dependencies=dep)
-    def entities(class_id: str | None = None, q: str | None = None, limit: int = 200) -> list[dict[str, Any]]:
+    def entities(class_id: str | None = None, q: str | None = None, review: str | None = None, limit: int = 200) -> list[dict[str, Any]]:
         where: list[Any] = [S.entities.c.status == "active"]
         if class_id:
             o = st.ontology()
             where.append(S.entities.c.class_id.in_([class_id, *o.descendants(class_id)]))
         if q:
             where.append(S.entities.c.name.ilike(f"%{q}%"))
-        return st.rows(S.entities, *where, order=S.entities.c.name, limit=limit)
+        tags = st.tags("entity")
+        rows = [{**e, "review": st.tag_of(e, tags)} for e in st.rows(S.entities, *where, order=S.entities.c.name)]
+        return [e for e in rows if not review or e["review"] == review.upper()][:limit]
 
     @app.get("/entities/{eid}", dependencies=dep)
     def entity(eid: str) -> dict[str, Any]:
@@ -275,11 +292,29 @@ def create_app(service: Service | None = None) -> FastAPI:
 
     @app.get("/assertions", dependencies=dep)
     def assertions(subject_id: str | None = None, property_id: str | None = None, status: str | None = None,
-                   limit: int = 200) -> list[dict[str, Any]]:
+                   review: str | None = None, limit: int = 200) -> list[dict[str, Any]]:
         where = [c == v for c, v in ((S.assertions.c.subject_id, subject_id), (S.assertions.c.property_id, property_id),
                                      (S.assertions.c.status, status)) if v]
-        rows = st.rows(S.assertions, *where, limit=limit)
+        tags = st.tags("fact")
+        rows = [{**a, "review": st.tag_of(a, tags)} for a in st.rows(S.assertions, *where)]
+        rows = [a for a in rows if not review or a["review"] == review.upper()][:limit]
         return [{**a, "evidence": st.evidence_for(a["id"])} for a in rows]
+
+    @app.post("/review/tags", dependencies=dep)
+    def set_review_tag(body: TagIn) -> dict[str, Any]:
+        """Tag a fact, entity, class or property as UNREVIEWED, REVIEWED, ACCEPTED or REJECTED."""
+        return guard(svc.review.tag, body.kind, body.id, body.review.upper(), body.reviewer)
+
+    @app.post("/review/tags/bulk", dependencies=dep)
+    def set_review_tags(body: TagsIn) -> dict[str, Any]:
+        """Tag many targets in one call. Each item succeeds or fails on its own."""
+        done, failed = [], []
+        for it in body.items:
+            try:
+                done.append(svc.review.tag(it.kind, it.id, it.review.upper(), it.reviewer))
+            except (KeyError, ValueError, OpError) as e:
+                failed.append({"kind": it.kind, "id": it.id, "error": str(e)})
+        return {"tagged": len(done), "failed": failed}
 
     # ---- guidance ----------------------------------------------------------------------
     @app.get("/rules", dependencies=dep)

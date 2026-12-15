@@ -34,6 +34,7 @@ class PopParams:
     fuzzy_names: bool = True
     use_rules: bool = True
     use_grounding: bool = True
+    hold_low_confidence: bool = False  # True restores the gated flow: facts under the threshold wait for a reviewer
 
 
 FEATURES = ["bias", "logit_p0", "verified", "log_support", "signature_mapped", "pronoun", "type_inferred", "table"]
@@ -188,6 +189,7 @@ class Population:
         for e in self.store.active_entities():
             self._index_entity(e)
         self.cannot_link, self.must_link = set(), {}
+        self.no_entity: set[str] = set()  # names a reviewer rejected as entities
         self.blocked: set[tuple] = set()
         self.polarity: dict[tuple[str, str], str] = {}
         if not self.p.use_rules:
@@ -198,6 +200,8 @@ class Population:
                 self.cannot_link.add(frozenset((p["a"], p["b"])))
             elif r["kind"] == "must_link":
                 self.must_link[name_key(p["name"])] = p["entity_id"]
+            elif r["kind"] == "forbid_entity":
+                self.no_entity.add(name_key(p["name"]))
             elif r["kind"] == "block_fact":
                 self.blocked.add((p["subject"], p["property"], p["object"]))
             elif r["kind"] == "predicate_status":  # a reviewer fixed how this wording should be read
@@ -213,6 +217,8 @@ class Population:
         """Returns (entity id, created). Blocking by normalised name and aliases, then class compatibility;
         near-miss names go to the backend's set clustering. Human must-link and cannot-link rules win."""
         k = name_key(name)
+        if k in self.no_entity:
+            return None, False
         forced = self.must_link.get(k)
         if forced and (e := self.store.entity(forced)):
             return e["id"], False
@@ -413,6 +419,17 @@ class Population:
                 violations.append(f"datatype: expected {prop.range}, got {dtype}")
             if prop.range == "enum" and prop.enum_values and value_norm not in prop.enum_values:
                 violations.append(f"enum: {value_norm!r} not in {prop.enum_values}")
+        # A property implies the type of what it connects: an entity typed with an ancestor of the required class
+        # is narrowed to it (unless a person fixed its type), so the fact is available instead of held.
+        for eid, need in ((s_id, prop.domain), (o_id if prop.kind == "object" else None, prop.range)):
+            e = self.ents.get(eid or "")
+            if e and not e["locked"] and e["class_id"] != need and onto.is_a(need, e["class_id"]):
+                st.update(S.entities, S.entities.c.id == e["id"], class_id=need)
+                st.log_abox({"op": "retype_entity", "id": e["id"], "from": e["class_id"], "to": need, "why": "implied by " + prop.label},
+                            "agent", "population")
+                e["class_id"] = need
+                type_inferred = True
+                self.stats["retyped"] += 1
         s_cls = self.ents[s_id]["class_id"]
         if not (onto.is_a(s_cls, prop.domain)):
             violations.append(f"domain: {onto.classes[s_cls].label} is not a {onto.classes[prop.domain].label}")
@@ -441,6 +458,11 @@ class Population:
                 vf = a["valid_from"]
                 if dx.date and vf and dx.date < vf and a["status"] != "superseded":
                     upd["valid_from"] = vf = dx.date
+                if a["status"] == "committed" and feats.get("flagged") and conf >= self.p.commit_threshold:
+                    feats["flagged"] = False  # more evidence arrived: no longer worth a reviewer's time
+                    st.update(S.review_items, (S.review_items.c.target_id == a["id"]) & (S.review_items.c.status == "open") &
+                              (S.review_items.c.kind == "assertion"), status="superseded")
+                    self.stats["flagged"] -= 1
                 if (a["status"] == "pending" and not a["locked"] and conf >= self.p.commit_threshold
                         and not feats.get("violations")):
                     new_status, valid_to = "committed", None
@@ -461,7 +483,10 @@ class Population:
                  "predicate": pred_key(f.predicate),
                  "violations": violations}
         conf = self.cal.score(feats)
-        status = "committed" if (conf >= self.p.commit_threshold and not violations) else "pending"
+        # Non-blocking: every fact that fits the schema is available at once. A low score only flags it for a look.
+        low = conf < self.p.commit_threshold
+        feats["flagged"] = bool(low and not violations and not self.p.hold_low_confidence)
+        status = "pending" if (violations or (low and self.p.hold_low_confidence)) else "committed"
         valid_from, valid_to, reason = dx.date or None, None, None
         if status == "committed" and f.status == "asserted" and prop.cardinality == "one":
             status, valid_to, reason = self._reconcile(s_id, pid, valid_from, None)
@@ -479,6 +504,11 @@ class Population:
                       payload={"violations": violations, "quote": f.quote, "doc_id": dx.doc_id})
             self.stats["queued"] += 1
             self.stats["violations_queued"] += 1 if violations else 0
+        elif status == "committed" and feats["flagged"]:
+            self.stats["committed"] += 1
+            self.stats["flagged"] += 1
+            st.insert(S.review_items, kind="assertion", target_id=aid, status="open", confidence=conf,
+                      priority=round(1 - abs(conf - 0.5), 3), payload={"quote": f.quote, "doc_id": dx.doc_id, "available": True})
         elif status == "committed":
             self.stats["committed"] += 1
             if int(hashlib.sha256(aid.encode()).hexdigest(), 16) % 10_000 < (self.p.audit_rate if self.cal.w is not None else self.p.audit_rate_cold) * 10_000:

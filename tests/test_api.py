@@ -32,21 +32,22 @@ def test_full_loop_over_http():
     assert run["status"] == "done", run
     cs_id = run["stats"]["changeset_id"]
     assert cs_id, run["stats"]
-    assert c.get("/ontology").json()["classes"] == []  # a proposal changes nothing by itself
+    # non-blocking: the schema is live as soon as discovery finishes, and facts are available before anyone reviews
+    assert {x["label"] for x in c.get("/ontology").json()["classes"]} >= {"account", "plan", "feature"}
+    assert c.get(f"/changesets/{cs_id}").json()["status"] == "applied"
+    pop = c.post("/runs/population", json={"wait": True}).json()
+    assert pop["status"] == "done" and pop["stats"]["entities_created"] >= 8, pop
+    assert pop["stats"]["committed"] >= 1 and c.get("/validate").json()["total"] == 0
 
+    # a person corrects the live schema afterwards; the element keeps its id, so the facts stay attached
     ops = c.get(f"/changesets/{cs_id}").json()["ops"]
-    labels = {o["op"].get("label") for o in ops}
-    assert {"account", "plan", "feature"} <= labels
     plan = next(o for o in ops if o["op"].get("label") == "plan")
     r = c.post(f"/changesets/{cs_id}/decisions", json={"decisions": [{"op_id": plan["id"], "action": "edit", "op": {"label": "subscription plan"}}],
                                                        "accept_rest": True, "reviewer": "george"}).json()
-    assert r["status"] == "accepted" and r["version"] != "0.0.0", r
+    assert r["status"] == "reviewed" and r["applied"] == 1 and not r["failed"], r
     onto = c.get("/ontology").json()
     renamed = next(x for x in onto["classes"] if x["label"] == "subscription plan")
-    assert renamed["locked"] and "plan" in renamed["aliases"]
-
-    pop = c.post("/runs/population", json={"wait": True}).json()
-    assert pop["status"] == "done" and pop["stats"]["entities_created"] >= 8, pop
+    assert renamed["locked"] and "plan" in renamed["aliases"] and renamed["id"] == plan["op"]["id"]
     assert c.get("/validate").json()["total"] == 0
 
     acme = c.get("/entities", params={"q": "Acme"}).json()[0]
@@ -95,3 +96,85 @@ def test_bearer_token_is_enforced_when_configured():
     assert c.get("/ontology").status_code == 401
     assert c.get("/ontology", headers={"authorization": "Bearer s3cret"}).status_code == 200
     assert c.get("/health").status_code == 200
+
+
+def test_low_confidence_facts_are_available_and_flagged_not_held():
+    c, svc = client()
+    for ref, text in CALLS:
+        c.post("/documents", json={"format": "transcript_text", "content": text.replace(". ", ".\n").replace("Agent:", "\nAgent:"), "ref": ref})
+    c.post("/runs/discovery", json={"wait": True})
+    stats = c.post("/runs/population", json={"wait": True, "commit_threshold": 0.99}).json()["stats"]
+    assert stats["flagged"] >= 1 and stats["committed"] >= stats["flagged"]
+    item = c.get("/review/items").json()[0]
+    S = __import__("ontosvc.store", fromlist=["x"])
+    assert svc.store.get(S.assertions, item["target_id"])["status"] == "committed"
+
+
+def test_rejecting_a_live_class_removes_it_and_its_properties_without_breaking_validity():
+    c, svc = client()
+    for ref, text in CALLS:
+        c.post("/documents", json={"format": "transcript_text", "content": text.replace(". ", ".\n").replace("Agent:", "\nAgent:"), "ref": ref})
+    cs = c.post("/runs/discovery", json={"wait": True}).json()["stats"]["changeset_id"]
+    c.post("/runs/population", json={"wait": True})
+    ops = c.get(f"/changesets/{cs}").json()["ops"]
+    feat = next(o for o in ops if o["op"].get("label") == "feature")
+    r = c.post(f"/changesets/{cs}/decisions", json={"decisions": [{"op_id": feat["id"], "action": "reject", "reason": "not_relevant"}]}).json()
+    assert r["status"] == "partially_reviewed" and not r["failed"], r
+    onto = c.get("/ontology").json()
+    gone = next(x for x in onto["classes"] if x["id"] == feat["op"]["id"])
+    assert gone["status"] == "deprecated"
+    assert not [p for p in onto["properties"] if p["status"] != "deprecated" and feat["op"]["id"] in (p["domain"], p["range"])]
+    assert c.get("/validate").json()["total"] == 0
+    again = c.post("/runs/discovery", json={"wait": True}).json()["stats"]  # the rejection is remembered
+    live = [x["label"] for x in c.get("/ontology").json()["classes"] if x["status"] != "deprecated"]
+    assert "feature" not in live, again
+
+
+def test_gated_mode_still_holds_changes_for_review():
+    svc = Service(Store(), HeuristicBackend(), Settings(database_url="sqlite://", review_mode="gated"))
+    c = TestClient(create_app(svc))
+    for ref, text in CALLS:
+        c.post("/documents", json={"format": "transcript_text", "content": text.replace(". ", ".\n").replace("Agent:", "\nAgent:"), "ref": ref})
+    cs = c.post("/runs/discovery", json={"wait": True}).json()["stats"]["changeset_id"]
+    assert c.get("/ontology").json()["classes"] == []
+    assert c.post(f"/changesets/{cs}/decisions", json={"accept_rest": True}).json()["status"] == "accepted"
+
+
+def test_review_tags_follow_what_people_do():
+    c, svc = client()
+    for ref, text in CALLS:
+        c.post("/documents", json={"format": "transcript_text", "content": text.replace(". ", ".\n").replace("Agent:", "\nAgent:"), "ref": ref})
+    cs = c.post("/runs/discovery", json={"wait": True}).json()["stats"]["changeset_id"]
+    c.post("/runs/population", json={"wait": True})
+    onto = c.get("/ontology").json()
+    assert {x["review"] for x in onto["classes"]} == {"UNREVIEWED"}
+    facts = c.get("/assertions", params={"status": "committed"}).json()
+    assert facts and {f["review"] for f in facts} == {"UNREVIEWED"}
+
+    ops = c.get(f"/changesets/{cs}").json()["ops"]
+    plan = next(o for o in ops if o["op"].get("label") == "plan")
+    acct = next(o for o in ops if o["op"].get("label") == "account")
+    feat = next(o for o in ops if o["op"].get("label") == "feature")
+    c.post(f"/changesets/{cs}/decisions", json={"decisions": [
+        {"op_id": plan["id"], "action": "edit", "op": {"label": "subscription plan"}},
+        {"op_id": acct["id"], "action": "accept"}, {"op_id": feat["id"], "action": "reject"}]})
+    tag = {x["label"]: x["review"] for x in c.get("/ontology").json()["classes"]}
+    assert tag["subscription plan"] == "REVIEWED" and tag["account"] == "ACCEPTED" and tag["feature"] == "REJECTED", tag
+
+    live = c.get("/assertions", params={"status": "committed"}).json()
+    a, b = live[0], live[1]
+    assert c.post("/review/tags", json={"kind": "fact", "id": a["id"], "review": "accepted"}).json()["review"] == "ACCEPTED"
+    assert c.post("/review/tags", json={"kind": "fact", "id": b["id"], "review": "REJECTED"}).status_code == 200
+    assert [f["id"] for f in c.get("/assertions", params={"review": "ACCEPTED"}).json()] == [a["id"]]
+    assert b["id"] in [f["id"] for f in c.get("/assertions", params={"review": "REJECTED"}).json()]
+    ent = c.get("/entities", params={"q": "Acme"}).json()[0]
+    assert ent["review"] == "UNREVIEWED"
+    c.post("/review/tags", json={"kind": "entity", "id": ent["id"], "review": "ACCEPTED"})
+    assert c.get(f"/entities/{ent['id']}").json()["review"] == "ACCEPTED"
+    r = c.post("/review/tags/bulk", json={"items": [{"kind": "fact", "id": live[2]["id"], "review": "ACCEPTED"},
+                                                    {"kind": "fact", "id": "nope", "review": "ACCEPTED"}]}).json()
+    assert r["tagged"] == 1 and len(r["failed"]) == 1
+    c.post("/review/tags", json={"kind": "fact", "id": live[2]["id"], "review": "UNREVIEWED"})
+    m = c.get("/metrics").json()["review_status"]
+    assert m["facts"]["ACCEPTED"] == 1 and m["classes"]["REJECTED"] == 1
+    assert c.get("/validate").json()["total"] == 0

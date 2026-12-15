@@ -40,7 +40,7 @@ def summary_markdown(res: dict[str, Any]) -> str:
 def _tiers(res: dict[str, Any]) -> str:
     e, g, r = res["end_to_end"], res["gold_schema"], res["review_sim"]
     t1, t2, g2 = e["t1_schema"], e["t2_instances"], g["t2_instances"]
-    out = ["**T1 schema (end-to-end, discovered from the train split, auto-accepted)**", "",
+    out = ["**T1 schema (end-to-end, discovered from the train split, applied without review)**", "",
            "| Element | Strict P / R / F1 | Fuzzy P / R / F1 | Typed F1 | Predicted | Gold |", "| --- | --- | --- | --- | --- | --- |"]
     for k in ("class", "relation", "attribute"):
         s, f = t1[k]["strict"], t1[k]["fuzzy"]
@@ -81,9 +81,11 @@ def _tiers(res: dict[str, Any]) -> str:
             f"lock override proposals {r['headline']['lock_override_proposals']}, unrequested overrides "
             f"{r['headline']['unrequested_lock_overrides']}; schema churn {_fmt(r['headline']['schema_churn_half_to_full_corpus'])} when the corpus "
             f"doubles, {_fmt(r['headline']['schema_churn_after_review'])} after review. Calibration (ECE): {_fmt(cf['calibration']['ece'])} "
-            f"before any review, {_fmt(r['headline']['ece_with_review'])} after the first reviewed batch. Auto-commit precision "
+            f"before any review, {_fmt(r['headline']['ece_with_review'])} after the first reviewed batch. Precision of unflagged facts "
             f"{_fmt(cf['auto_commit']['precision'])} (n={cf['auto_commit']['n']}, Wilson lower bound {_fmt(cf['auto_commit']['wilson_lower_95'])}); "
-            f"review queue {cf['review_queue']['n']} facts. Seed stability: class Jaccard {_fmt(res['stability']['class_jaccard'])}, "
+            f"{_fmt(cf['available']['share_of_all_facts'])} of facts available with no human action "
+            f"(precision {_fmt(cf['available']['precision'])}); {cf['review_queue']['flagged_but_available']} of those flagged for a look, "
+            f"{cf['review_queue']['held']} held for a schema violation or a conflicting value. Seed stability: class Jaccard {_fmt(res['stability']['class_jaccard'])}, "
             f"edge Jaccard {_fmt(res['stability']['edge_jaccard'])}; on 85% subsamples {_fmt(res['stability']['subsample_class_jaccard'])} "
             f"and {_fmt(res['stability']['subsample_edge_jaccard'])} (reported, not gated)."]
     return "\n".join(out)
@@ -254,9 +256,9 @@ flowchart LR
   G[Gold set<br/>ontology, KB, tagged documents] --> I[Ingest train and eval documents]
   I --> D[Discovery on train]
   D --> A{{Setting}}
-  A -- end-to-end --> AA[Auto-accept proposal]
+  A -- end-to-end --> AA[Schema applied at once, nobody reviews]
   A -- gold-schema --> GS[Seed the gold ontology]
-  A -- review simulation --> OR[Oracle reviewer decides every op]
+  A -- review simulation --> OR[First batch populated, then an oracle reviewer<br/>corrects the live schema and the facts]
   AA --> P[Population on train, then eval split]
   GS --> P
   OR --> P

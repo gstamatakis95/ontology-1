@@ -1,33 +1,33 @@
 # ontology-1
 
-A service that extracts an ontology (classes, relations, attributes, constraints) and its instances from customer call transcripts and wiki pages, and lets people correct both. Corrections become rules, so the same mistake is not proposed twice.
+A service that extracts an ontology (classes, relations, attributes, constraints) and its instances from customer call transcripts and wiki pages, and lets people correct both. Nothing waits for a person: the schema and the facts are available as soon as a run finishes, tagged UNREVIEWED. People fix, modify, resolve and update afterwards. What they touch is locked against later agent runs, and each correction becomes a rule, so the same mistake is not made twice.
 
 ```mermaid
 flowchart LR
   T["Call transcripts<br/>(.json .vtt .srt .txt)"] --> I[Ingest and segment]
   P["Wiki pages<br/>(.html .json, Confluence sync)"] --> I
-  I --> D["Discovery loop<br/>proposes schema changes"]
+  I --> D["Discovery loop<br/>finds schema changes"]
   I --> Q["Population loop<br/>extracts facts"]
-  D --> R{Human review}
-  R -- accept, edit, reject --> O[("Versioned ontology<br/>append-only op log")]
+  D -- applied at once --> O[("Versioned ontology<br/>append-only op log")]
   O --> Q
-  Q -- confident --> G[("Instance graph")]
-  Q -- uncertain or conflicting --> R
-  R -- corrections --> L["Learned rules"]
+  Q -- available at once --> G[("Instance graph<br/>every item tagged UNREVIEWED,<br/>REVIEWED, ACCEPTED or REJECTED")]
+  O --> X["API, OWL, SHACL, LinkML,<br/>JSON Schema, MCP"]
+  G --> X
+  R(["People, whenever they have time"]) -- "fix, rename, merge, remove" --> O
+  R -- "confirm, edit, reject" --> G
+  R -- corrections --> L["Locks and learned rules"]
   L --> D
   L --> Q
-  O --> X["OWL, SHACL, LinkML,<br/>JSON Schema, MCP"]
-  G --> X
 ```
 
 ## Status
 
 Read this before trusting any number.
 
-- Everything in the list under "What is here" is implemented and covered by tests (25 pass, 1 Postgres test runs when a database URL is set).
+- Everything in the list under "What is here" is implemented and covered by tests (29 pass, 1 Postgres test runs when a database URL is set).
 - All evaluation scores in this repository come from the **offline heuristic backend on synthetic gold data**. They prove the pipeline, the store, the review loop and the evaluation harness work end to end. They do not tell you how the service does on real calls.
 - The **Claude backend has never been run against the API**. It is unit-tested against a fake client only. Its first live run is the next step and has a hard spend cap.
-- 17 or 18 of the 19 release gates pass per run, including every hard gate. Competency-question coverage fails in all four runs, and calibration error after review fails on the insurance domain. Details are in [docs/05-evaluation-report.md](docs/05-evaluation-report.md).
+- All 21 release gates pass on the SaaS domain and 19 of 21 on insurance, including every hard gate. On insurance, competency-question coverage and calibration error after review fail. Details are in [docs/05-evaluation-report.md](docs/05-evaluation-report.md).
 - Not built: see the list at the end of [docs/04-implementation.md](docs/04-implementation.md).
 
 ## Quick start
@@ -39,15 +39,29 @@ pytest -q
 
 ontosvc gold generate                 # synthetic gold sets into data/gold
 ontosvc ingest path/to/transcripts-or-pages
-ontosvc discover                      # proposes a change set for review
-ontosvc serve                         # API and review UI on http://127.0.0.1:8000
-ontosvc populate                      # extracts facts against the accepted ontology
+ontosvc discover                      # finds schema changes and applies them
+ontosvc populate                      # extracts facts, available at once
+ontosvc serve                         # API and review UI on http://127.0.0.1:8000, for corrections
 ontosvc export owl                    # owl | shacl | linkml | jsonschema | json
 ontosvc validate                      # tier 3 validity checks, exit 1 on violation
 ontosvc mcp                           # MCP server on stdio
 ```
 
 SQLite is the default store. Set `ONTOSVC_DATABASE_URL=postgresql+psycopg://...` for Postgres, or run `docker compose up` for the API with Postgres 16.
+
+## Review
+
+Review is a set of corrections on live data, not a gate.
+
+| You want to | Call |
+| --- | --- |
+| Confirm, edit or remove a schema change that is already live | `POST /changesets/{id}/decisions` |
+| Edit the schema directly | `POST /ontology/ops` |
+| Confirm, edit or reject a fact from the review items | `POST /review/items/{id}/decision` |
+| Tag any fact, entity, class or property | `POST /review/tags`, or `POST /review/tags/bulk` for many |
+| Read only what people have confirmed | `GET /assertions?review=ACCEPTED` |
+
+Facts under the confidence threshold are available and get a review item. Only facts that would break validity are held. To hold everything for review instead, set `ONTOSVC_REVIEW_MODE=gated`.
 
 ## Evaluation
 
@@ -57,7 +71,7 @@ ontosvc eval --domain insurance_claims --split holdout
 ontosvc report                                           # docs/05-evaluation-report.md and charts
 ```
 
-`ontosvc eval` runs all five tiers (schema, instances, validity, grounding, human edit cost with a simulated reviewer), the ablations and the 19 release gates. It exits 1 when a hard gate fails or when `--baseline` shows a regression.
+`ontosvc eval` runs all five tiers (schema, instances, validity, grounding, human edit cost with a simulated reviewer), the ablations and the 21 release gates. It exits 1 when a hard gate fails or when `--baseline` shows a regression.
 
 ## Running with Claude
 

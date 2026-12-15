@@ -1,5 +1,7 @@
 # Ontology extraction: formal evaluation criteria
 
+> **Change of 15 December 2026 (after this snapshot).** Review no longer gates anything: schema changes and facts are available at once and people correct them afterwards. Two gates were added to match, and one was renamed. "Auto-commit precision" is now "precision of unflagged facts" (same threshold). New: at least 95% of facts available with no human action, and precision of all available facts before any review at least 0.90. Both are starting guesses like the rest. See [04-implementation.md](04-implementation.md).
+
 Dec 15, 2026 · @George Stamatakis
 
 ## Summary

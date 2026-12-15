@@ -413,12 +413,19 @@ def instance_metrics(store: Store, onto: Ontology, gold: Gold, al: Alignment, li
                         "hallucination_split": dict(halluc), "unjudged_facts_unaligned_property": len(unjudged),
                         "note": "exact on synthetic gold (span entailment is known) for facts whose property aligns to gold; facts of "
                                 "unaligned properties are counted in T1 and T2 precision, not here; production uses an NLI or LLM judge"}
-    committed = [(c, ok) for c, ok, state in conf_rows if state in ("committed", "superseded")]
-    queued = [(c, ok) for c, ok, state in conf_rows if state == "pending"]
+    thr = cfg.commit_threshold
+    avail = [(c, ok) for c, ok, state in conf_rows if state in ("committed", "superseded")]
+    committed = [(c, ok) for c, ok in avail if c >= thr]  # available and not flagged for a look
+    flagged = [(c, ok) for c, ok in avail if c < thr]     # available at once, with an open review item
+    held = [(c, ok) for c, ok, state in conf_rows if state == "pending"]  # schema violation or conflicting value
+    share = lambda xs: round(sum(not ok for _, ok in xs) / len(xs), 4) if xs else None  # noqa: E731
     out["confidence"] = {"calibration": M.ece([c for c, _, _ in conf_rows], [ok for _, ok, _ in conf_rows]),
                          "auto_commit": {"n": len(committed), "precision": round(sum(ok for _, ok in committed) / len(committed), 4) if committed else None,
                                          "wilson_lower_95": M.wilson_lower(sum(ok for _, ok in committed), len(committed))},
-                         "review_queue": {"n": len(queued), "share_needing_change": round(sum(not ok for _, ok in queued) / len(queued), 4) if queued else None}}
+                         "available": {"n": len(avail), "share_of_all_facts": round(len(avail) / len(conf_rows), 4) if conf_rows else None,
+                                       "precision": round(sum(ok for _, ok in avail) / len(avail), 4) if avail else None},
+                         "review_queue": {"n": len(flagged) + len(held), "flagged_but_available": len(flagged), "held": len(held),
+                                          "share_needing_change": share(flagged + held)}}
     out["per_doc"] = per_doc
     out["errors"] = {k: v[:30] for k, v in errors.items()}
     return out

@@ -1,5 +1,7 @@
 # Human-in-the-loop ontology service: architecture
 
+> **Change of 15 December 2026 (after this snapshot).** This doc says every schema change is reviewed before it applies and that only confident facts auto-commit. That is no longer the default. Schema changes and facts are available at once, tagged UNREVIEWED, and people fix, modify, resolve and update afterwards; their edits are locked against later agent runs. The gated flow is still available as a setting. See [04-implementation.md](04-implementation.md).
+
 Dec 15, 2026 · @George Stamatakis
 
 ## Summary

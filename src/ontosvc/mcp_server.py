@@ -26,12 +26,14 @@ def build_server(service: Service | None = None) -> Any:
     def get_ontology(version: str | None = None) -> dict[str, Any]:
         """The accepted ontology: classes with parents and definitions, relations and attributes with domain and range."""
         o = st.ontology(version)
+        v = svc.ontology_view(version)
+        rv = {e["id"]: e["review"] for e in [*v["classes"], *v["properties"]]}
         lab = lambda i: o.classes[i].label if i in o.classes else i  # noqa: E731
         return {"version": o.version_str,
                 "classes": [{"id": c.id, "label": c.label, "parent": lab(c.parent) if c.parent else None, "definition": c.definition,
-                             "aliases": c.aliases, "locked": c.locked} for c in o.active_classes()],
+                             "aliases": c.aliases, "locked": c.locked, "review": rv.get(c.id, "UNREVIEWED")} for c in o.active_classes()],
                 "properties": [{"id": p.id, "label": p.label, "kind": p.kind, "domain": lab(p.domain), "range": lab(p.range),
-                                "cardinality": p.cardinality, "definition": p.definition, "aliases": p.aliases}
+                                "cardinality": p.cardinality, "definition": p.definition, "aliases": p.aliases, "review": rv.get(p.id, "UNREVIEWED")}
                                for p in o.active_properties()]}
 
     @server.tool()
@@ -48,9 +50,9 @@ def build_server(service: Service | None = None) -> Any:
         v = svc.entity_view(entity_id)
         if v is None:
             return {"error": "no such entity"}
-        return {"id": v["id"], "name": v["name"], "class": v["class"],
+        return {"id": v["id"], "name": v["name"], "class": v["class"], "review": v["review"],
                 "facts": [{"subject": a["subject"], "property": a["property"], "object": a["object"] or a["value_norm"],
-                           "state": a["status"], "assertion_status": a["assertion_status"], "valid_from": a["valid_from"],
+                           "state": a["status"], "review": a["review"], "assertion_status": a["assertion_status"], "valid_from": a["valid_from"],
                            "valid_to": a["valid_to"], "confidence": a["confidence"],
                            "evidence": [e["quote"] for e in a["evidence"][:3]]} for a in v["assertions"] if a["status"] != "rejected"]}
 

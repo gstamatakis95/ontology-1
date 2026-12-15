@@ -13,9 +13,16 @@ jobs:
         ports: ["5432:5432"]
         options: --health-cmd "pg_isready -U onto -d ontotest" --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
-      # The repository uses SHA-256 object ids. checkout@v4 only recognises 40-character ids, so fetch by ref name.
-      - uses: actions/checkout@v4
-        with: {ref: "${{ github.ref }}"}
+      # The repository uses SHA-256 object ids. actions/checkout@v4 initialises a SHA-1 repository and cannot
+      # fetch from it ("mismatched algorithms"), so check out with git directly.
+      - name: Check out (SHA-256 repository)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/${{ github.repository }}.git"
+          git -c "http.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" fetch --depth 1 origin "${{ github.ref }}"
+          git checkout --detach FETCH_HEAD
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install -e ".[dev,postgres,claude,mcp,report]"

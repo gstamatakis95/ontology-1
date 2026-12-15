@@ -33,7 +33,9 @@ GATES: list[tuple[str, str, str, str, str, float]] = [
     ("B-cubed F1, entity resolution", "T2", "floor", "b_cubed_f1", ">=", 0.90),
     ("False-merge rate, high-stakes types", "T2", "floor", "false_merge_rate", "<", 0.01),
     ("Calibration error vs acceptance, after review (ECE, 10 bins)", "T5", "floor", "ece", "<=", 0.05),
-    ("Auto-commit precision, Wilson 95% lower bound", "T5", "floor", "auto_commit_wilson", ">=", 0.95),
+    ("Precision of unflagged facts, Wilson 95% lower bound", "T5", "floor", "auto_commit_wilson", ">=", 0.95),
+    ("Facts available without waiting for review", "T5", "floor", "available_share", ">=", 0.95),
+    ("Precision of all available facts, before any review", "T5", "floor", "available_precision", ">=", 0.90),
     ("WEC@100 with review", "T5", "slo", "wec_at_100", "<=", 15),
     ("Schema churn per run", "T5", "slo", "schema_churn", "<=", 0.02),
 ]
@@ -58,6 +60,8 @@ def gate_inputs(res: dict[str, Any]) -> dict[str, Any]:
         "false_merge_rate": t2["entity_resolution"]["false_merge_rate_high_stakes"],
         "ece": r["headline"]["ece_with_review"], "ece_prior_no_review": t2["confidence"]["calibration"]["ece"],
         "auto_commit_wilson": t2["confidence"]["auto_commit"]["wilson_lower_95"],
+        "available_share": t2["confidence"]["available"]["share_of_all_facts"],
+        "available_precision": t2["confidence"]["available"]["precision"],
         "wec_at_100": r["headline"]["wec_at_100_with_review"],
         "schema_churn": max(r["headline"]["schema_churn_half_to_full_corpus"], r["headline"]["schema_churn_after_review"]),
     }
