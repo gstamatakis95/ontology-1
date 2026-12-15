@@ -37,7 +37,7 @@ ontosvc = "ontosvc.cli:app"
 where = ["src"]
 
 [tool.setuptools.package-data]
-ontosvc = ["static/*.html"]
+ontosvc = ["static/*.html", "static/app/*", "static/app/**/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
