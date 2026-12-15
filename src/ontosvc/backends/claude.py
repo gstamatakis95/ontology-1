@@ -50,6 +50,8 @@ class ClaudeConfig:
     effort: dict[str, str] = field(default_factory=lambda: dict(DEFAULT_EFFORT))
     budget_usd: float = 10.0
     state_dir: str = ".ontosvc"
+    cache_salt: str = ""  # a different salt forces fresh samples (used to measure seed stability honestly)
+    workers: int = 8  # parallel requests when the pipeline prefetches a batch of extractions
     region: str | None = None
     project_id: str | None = None
     prices: dict[str, tuple[float, float]] = field(default_factory=lambda: dict(PRICES))
@@ -59,6 +61,7 @@ class ClaudeConfig:
         c = cls(provider=os.environ.get("ONTOSVC_LLM_PROVIDER", "anthropic"),
                 budget_usd=float(os.environ.get("ONTOSVC_BUDGET_USD", "10")),
                 state_dir=os.environ.get("ONTOSVC_STATE_DIR", ".ontosvc"),
+                workers=int(os.environ.get("ONTOSVC_LLM_WORKERS", "8")),
                 region=os.environ.get("ONTOSVC_LLM_REGION"), project_id=os.environ.get("ONTOSVC_GCP_PROJECT"))
         for step in DEFAULT_MODELS:  # platform model ids differ on Vertex and Bedrock: set them per step
             if v := os.environ.get(f"ONTOSVC_MODEL_{step.upper()}"):
@@ -176,6 +179,9 @@ class ClaudeBackend:
                     rec = json.loads(line)
                     self.cache[rec["k"]] = rec["v"]
         self.failures: list[dict[str, Any]] = []
+        self.workers = self.cfg.workers
+        self._lock = threading.Lock()  # guards the cache, the usage counters and in-flight keys
+        self._inflight: dict[str, threading.Event] = {}
 
     # ---- the one place a model is called -------------------------------------------------
     def _price(self, model: str) -> tuple[float, float]:
@@ -186,11 +192,28 @@ class ClaudeBackend:
 
     def _call(self, step: str, system: str, user: str) -> dict[str, Any] | None:
         model, schema = self.cfg.models[step], SCHEMAS[step]
-        key = hashlib.sha256(json.dumps([PROMPT_VERSION, step, model, self.cfg.effort[step], system, user],
+        key = hashlib.sha256(json.dumps([PROMPT_VERSION + self.cfg.cache_salt, step, model, self.cfg.effort[step], system, user],
                                         sort_keys=True).encode()).hexdigest()
-        if key in self.cache:
-            self.usage.cache_hits += 1
-            return self.cache[key]
+        while True:  # one request per distinct prompt, even when threads ask for it at the same time
+            with self._lock:
+                if key in self.cache:
+                    self.usage.cache_hits += 1
+                    return self.cache[key]
+                waiter = self._inflight.get(key)
+                if waiter is None:
+                    self._inflight[key] = threading.Event()
+                    break
+            waiter.wait()
+            with self._lock:
+                if key not in self.cache:  # the other thread's request failed: do not repeat it here
+                    return None
+        try:
+            return self._request(step, model, schema, key, system, user)
+        finally:
+            with self._lock:
+                self._inflight.pop(key).set()
+
+    def _request(self, step: str, model: str, schema: dict[str, Any], key: str, system: str, user: str) -> dict[str, Any] | None:
         p_in, p_out = self._price(model)
         max_tokens = MAX_TOKENS[step]
         worst = ((len(system) + len(user)) / 2.5 * p_in + max_tokens * p_out) / 1e6
@@ -211,11 +234,12 @@ class ClaudeBackend:
         cost = (u.input_tokens * p_in + (getattr(u, "cache_read_input_tokens", 0) or 0) * p_in * 0.1
                 + (getattr(u, "cache_creation_input_tokens", 0) or 0) * p_in * 1.25 + u.output_tokens * p_out) / 1e6
         self.ledger.add(model, cost)
-        self.usage.calls += 1
-        self.usage.input_tokens += u.input_tokens + (getattr(u, "cache_read_input_tokens", 0) or 0) + (
-            getattr(u, "cache_creation_input_tokens", 0) or 0)
-        self.usage.output_tokens += u.output_tokens
-        self.usage.cost_usd = round(self.usage.cost_usd + cost, 6)
+        with self._lock:
+            self.usage.calls += 1
+            self.usage.input_tokens += u.input_tokens + (getattr(u, "cache_read_input_tokens", 0) or 0) + (
+                getattr(u, "cache_creation_input_tokens", 0) or 0)
+            self.usage.output_tokens += u.output_tokens
+            self.usage.cost_usd = round(self.usage.cost_usd + cost, 6)
         if resp.stop_reason in ("refusal", "max_tokens"):
             self.failures.append({"step": step, "stop_reason": resp.stop_reason})
             return None
@@ -228,10 +252,11 @@ class ClaudeBackend:
         except json.JSONDecodeError:
             self.failures.append({"step": step, "stop_reason": "invalid_json"})
             return None
-        self.cache[key] = out
-        self.cache_path.parent.mkdir(parents=True, exist_ok=True)
-        with self.cache_path.open("a", encoding="utf-8") as fh:
-            fh.write(json.dumps({"k": key, "v": out}) + "\n")
+        with self._lock:
+            self.cache[key] = out
+            self.cache_path.parent.mkdir(parents=True, exist_ok=True)
+            with self.cache_path.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps({"k": key, "v": out}) + "\n")
         return out
 
     # ---- steps ---------------------------------------------------------------------------

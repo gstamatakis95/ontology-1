@@ -18,7 +18,7 @@ import numpy as np
 from . import store as S
 from .backends.base import RawFact, StepBackend
 from .backends.heuristic import pred_key
-from .extraction import DocExtraction, evidence_of, extract_document, name_key, schema_view
+from .extraction import DocExtraction, evidence_of, extract_document, name_key, prefetch, schema_view
 from .ontology import Ontology
 from .store import Store
 from .text import HashEmbedder, cosine, norm_label
@@ -267,6 +267,7 @@ class Population:
         self._load_entities()
         self.cal = Calibrator.load(self.store)
         view = schema_view(onto, self.store if self.p.use_rules else None, closed=True)
+        prefetch(self.store, self.backend, doc_ids, view, verify=True)
         for doc_id in doc_ids:
             dx = extract_document(self.store, self.backend, doc_id, view)
             self.stats["dropped_ungrounded"] += dx.dropped_ungrounded

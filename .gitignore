@@ -5,3 +5,4 @@ __pycache__/
 .venv/
 .cache/
 runs/
+.ontosvc/llm_cache.jsonl

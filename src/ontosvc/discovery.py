@@ -20,7 +20,7 @@ from typing import Any
 from . import store as S
 from .backends.base import ConceptCard, RawFact, StepBackend
 from .backends.heuristic import pred_key
-from .extraction import DocExtraction, evidence_of, extract_document, name_key, schema_view
+from .extraction import DocExtraction, evidence_of, extract_document, name_key, prefetch, schema_view
 from .ontology import Ontology, OpError, apply_op
 from .store import Store
 from .text import HashEmbedder, cosine, new_id, norm_label
@@ -92,6 +92,7 @@ def gather(store: Store, backend: StepBackend, doc_ids: list[str], onto: Ontolog
     dxs: list[DocExtraction] = []
     for _ in range(passes):
         view = schema_view(onto, store, closed=False, lexicon=lexicon)
+        prefetch(store, backend, doc_ids, view)
         dxs = [extract_document(store, backend, d, view) for d in doc_ids]
         inst: dict[str, set[str]] = defaultdict(set)
         for dx in dxs:

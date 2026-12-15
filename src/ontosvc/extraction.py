@@ -85,6 +85,39 @@ def ground(chunk_text: str, ex: Extraction) -> tuple[Extraction, int]:
     return Extraction(mentions=ments, facts=kept, hints=ex.hints), dropped
 
 
+def prefetch(store: Store, backend: StepBackend, doc_ids: list[str], schema: SchemaView, verify: bool = False) -> None:
+    """Warm a caching backend in parallel: every chunk's extraction and, optionally, every grounded fact's
+    verification. The sequential pipeline then reads the answers from the backend's cache, so results do
+    not depend on thread timing. A no-op for backends without a `workers` attribute (the heuristic one)."""
+    workers = int(getattr(backend, "workers", 0) or 0)
+    if workers <= 1:
+        return
+    from concurrent.futures import ThreadPoolExecutor
+
+    jobs = []
+    for d in doc_ids:
+        chunks = load_chunks(store, d)
+        context = backend.prepare(chunks)
+        jobs += [(ch, context) for ch in chunks]
+
+    def one(job: tuple[Any, dict[str, Any]]) -> list[RawFact]:
+        ch, context = job
+        try:
+            return ground(ch.text, backend.extract(ch, schema, context))[0].facts
+        except Exception:  # budget or transport errors surface again, in order, in the sequential pass
+            return []
+
+    with ThreadPoolExecutor(workers) as pool:
+        facts = [f for fs in pool.map(one, jobs) for f in fs]
+        if verify:
+            def ver(f: RawFact) -> None:
+                try:
+                    backend.verify(f, f.quote)
+                except Exception:
+                    pass
+            list(pool.map(ver, facts))
+
+
 def extract_document(store: Store, backend: StepBackend, doc_id: str, schema: SchemaView) -> DocExtraction:
     doc = store.get(S.documents, doc_id)
     assert doc is not None, doc_id
