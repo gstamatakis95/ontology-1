@@ -52,6 +52,24 @@ def schema_view(onto: Ontology, store: Store | None = None, closed: bool = False
                       closed=closed, type_lexicon=lexicon or [])
 
 
+def context_of(text: str, start: int, width: int = 300) -> str:
+    """What a reader needs before a quote to resolve "we", "they" and a table row: the preceding text, and for a
+    table row the header line of its table."""
+    head = ""
+    line_start = text.rfind("\n", 0, start) + 1
+    if text[line_start:line_start + 1] == "|":
+        pos = line_start
+        while pos > 0:
+            prev = text.rfind("\n", 0, pos - 1) + 1
+            if text[prev:prev + 1] != "|":
+                break
+            pos = prev
+        if pos < line_start:
+            head = text[pos:text.find("\n", pos)] + "\n"
+    before = text[max(0, start - width):start]
+    return (head if head.strip() and head.strip() not in before else "") + before
+
+
 def ground(chunk_text: str, ex: Extraction) -> tuple[Extraction, int]:
     """Grounding filter: a fact survives only if its quote occurs in the chunk and names its arguments.
 
@@ -79,6 +97,7 @@ def ground(chunk_text: str, ex: Extraction) -> tuple[Extraction, int]:
         if target and norm_text(target) not in nq and name_key(target) not in nq.replace(" ", ""):
             dropped += 1
             continue
+        f.context = context_of(chunk_text, f.start)
         kept.append(f)
     ments = [m for m in ex.mentions if m.pronoun or chunk_text[m.start:m.end] == m.text
              or norm_text(m.text) in norm_text(chunk_text[max(0, m.start - 5):m.end + 5])]

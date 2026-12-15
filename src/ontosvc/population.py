@@ -56,6 +56,8 @@ class Calibrator:
             p *= 0.7
         if not f.get("verified", True):
             p *= 0.5
+        elif f.get("verify_conf", 0.0) >= 0.85:
+            p = 1 - (1 - p) * 0.4  # an independent verifier that is itself sure: both must be wrong for the fact to be wrong
         if f.get("type_inferred"):
             p *= 0.9
         return float(min(0.99, 1 - (1 - p) * 0.6 ** (max(1, f.get("support", 1)) - 1)))
@@ -75,7 +77,7 @@ class Calibrator:
 
     @classmethod
     def fit(cls, rows: list[tuple[dict[str, Any], bool]], l2: float = 1.0, steps: int = 800) -> "Calibrator":
-        if len(rows) < 30:
+        if len(rows) < 15:
             return cls()
         X = np.stack([cls.vector(f) for f, _ in rows])
         y = np.array([1.0 if ok else 0.0 for _, ok in rows])
@@ -493,8 +495,9 @@ class Population:
                 st.update(S.assertions, S.assertions.c.id == a["id"], **upd)
             self.stats["support_added"] += 1
             return
-        verified, _ = self.backend.verify(f, f.quote)
-        feats = {"backend_conf": f.confidence, "verified": bool(verified), "support": 1, "mapped_by": how,
+        verified, vconf = self.backend.verify(f, f.quote)
+        feats = {"backend_conf": f.confidence, "verified": bool(verified),
+                 "verify_conf": round(float(vconf), 3) if getattr(self.backend, "independent_verifier", False) else 0.0, "support": 1, "mapped_by": how,
                  "pronoun": f.confidence < 0.75, "type_inferred": type_inferred, "table": f.quote.startswith("|"),
                  "predicate": pred_key(f.predicate),
                  "violations": violations}

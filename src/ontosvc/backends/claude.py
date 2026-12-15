@@ -227,6 +227,7 @@ CLOSED_MODE = """- Schema mode: CLOSED. Use only the classes and properties belo
 
 class ClaudeBackend:
     needs_lexicon_passes = False
+    independent_verifier = True  # verify() is a second model reading the span, so its confidence is evidence of its own
 
     def __init__(self, cfg: ClaudeConfig | None = None, client: Any = None):
         self.cfg = cfg or ClaudeConfig.from_env()
@@ -433,9 +434,11 @@ class ClaudeBackend:
         return f"({f.subject}) -[{f.predicate}]-> ({tail}), status: {f.status}"
 
     def verify(self, fact: RawFact, span_text: str) -> tuple[bool, float]:
+        ctx = f"Text before the span (use it only to resolve pronouns, speakers and table column headers):\n{fact.context}\n\n" if fact.context else ""
         data = self._call("verify", "Check one extracted fact against its source span. supported is true only when the "
-                          "span, read on its own with pronouns resolved as given, states the fact with that status.",
-                          f"Span: {span_text}\nFact: {self._fact(fact)}")
+                          "span states the fact with that status, once pronouns and column headers are resolved from the "
+                          "text before it. The fact's predicate may be a paraphrase of the span's wording.",
+                          f"{ctx}Span: {span_text}\nFact: {self._fact(fact)}")
         return (bool(data["supported"]), float(data["confidence"])) if data else (False, 0.0)
 
     def judge_entailment(self, fact: RawFact, span_text: str) -> tuple[bool, str]:

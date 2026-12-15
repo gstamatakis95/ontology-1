@@ -158,8 +158,7 @@ class Discovery:
             votes_parent: dict[str, Counter] = defaultdict(Counter)
             votes_head: Counter = Counter()
             co: Counter = Counter()
-            for i in range(k_samples):
-                res = self.backend.canonicalize_types(types, i)
+            for res in self._samples(lambda i: self.backend.canonicalize_types(types, i), k_samples):
                 groups: dict[str, list[str]] = defaultdict(list)
                 for lab, (canon, kind, parent) in res.items():
                     k, ck, pk = by_label[lab], norm_label(canon), norm_label(parent)
@@ -209,8 +208,7 @@ class Discovery:
         if plist:
             pco: dict[tuple[str, str], Counter] = defaultdict(Counter)
             single: dict[str, Counter] = defaultdict(Counter)
-            for i in range(k_samples):
-                res = self.backend.canonicalize_predicates(plist, i)
+            for res in self._samples(lambda i: self.backend.canonicalize_predicates(plist, i), k_samples):
                 pgroups: dict[str, list[tuple[str, bool]]] = defaultdict(list)
                 for k, (canon, inv, one) in res.items():
                     pgroups[canon].append((k, inv))
@@ -231,6 +229,16 @@ class Discovery:
                 for m, fl in members.items():
                     self.pred_canon[m] = (root, fl)
             self.pred_single = {k: v[True] >= need for k, v in single.items()}
+
+    @staticmethod
+    def _samples(fn: Any, k: int) -> list[Any]:
+        """The k independent answers of one consolidation pass, asked at the same time, returned in order."""
+        if k <= 1:
+            return [fn(0)]
+        from concurrent.futures import ThreadPoolExecutor
+
+        with ThreadPoolExecutor(k) as pool:
+            return list(pool.map(fn, range(k)))
 
     def _sig_type(self, label: str | None) -> str:
         k = norm_label(label or "")
@@ -609,6 +617,10 @@ class Discovery:
             for root, members in g.members.items():
                 ms = sorted(members)
                 canon = sorted(ms, key=lambda m: (-sum(obs[m].labels.values()), m))[0]
+                if getattr(self, "sig_keys", False):  # a sentence wording names a property better than a column header
+                    worded = [m for m in ms if "@" not in m.split("#")[0] and sum(obs[m].labels.values()) >= 2]
+                    if worded:
+                        canon = sorted(worded, key=lambda m: (-sum(obs[m].labels.values()), m))[0]
                 flip0 = members[canon]
                 pairs: dict[tuple[str, str], set[str]] = defaultdict(set)
                 anyp: set[tuple[str, str]] = set()
