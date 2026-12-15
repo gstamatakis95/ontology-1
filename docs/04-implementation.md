@@ -81,6 +81,26 @@ flowchart LR
   V -- "cycle, duplicate" --> X[Dropped]
 ```
 
+With a model backend, discovery adds a consolidation stage between extraction and observation. It was added after the first live run, where pairwise merge checks alone left several properties per relation (see [05-evaluation-report.md](05-evaluation-report.md)).
+
+```mermaid
+flowchart TD
+  V[Raw vocabulary from open extraction] --> TP[Type pass, asked 3 times<br/>each type word: class, value or drop; canonical word; parent]
+  TP --> TV{{Majority vote}}
+  TV --> SIG[Predicate rows keyed by wording and type signature<br/>subject type -> object type or datatype]
+  SIG --> PP2[Predicate pass, asked 3 times<br/>canonical wording, inverse, single-valued]
+  PP2 --> PV{{Majority vote on co-clustering and orientation}}
+  TV --> OUT[Merge edges for classes, parent hints, literal type words]
+  PV --> OUT2[Merge edges for properties with orientation, cardinality reading]
+  OUT --> REST[Existing stages: thresholds, hierarchy, constraints]
+  OUT2 --> REST
+```
+
+- The passes only add merge edges, parent candidates and value-word marks. Evidence thresholds, lock checks, reviewer rules (`cannot_merge`, forbidden terms) and the validity check on a copy still decide what is applied.
+- A predicate is keyed by wording and type signature, so "belongs to" between a ticket and an account and "belongs to" between a person and an account are separate candidates.
+- Each pass is asked three times in parallel and only majority decisions are kept, which lowers run-to-run variance. `consensus_samples` on the backend sets the count.
+- The heuristic backend has no consolidation methods, so its path and its scores are unchanged.
+
 A discovery run applies every valid op at once and records them as an `applied` change set. Nothing waits for a person. Review happens afterwards on the live schema, see the next section. Setting `ONTOSVC_REVIEW_MODE=gated` restores the older behaviour, where a change set stays `proposed` until someone decides it.
 
 ## Population loop
@@ -184,17 +204,23 @@ The ontology at any version is the fold of the op log up to that version. A chan
 | extract | regular expressions over sentences and tables, pronoun resolution from speaker turns | `claude-haiku-5-5`, structured output, verbatim quote required |
 | verify, cluster entities, define | string checks | `claude-haiku-5-5` |
 | same concept, choose parent, curate | identical keys, head nouns, command patterns | `claude-opus-5-5` (refusal fallback enabled) |
+| consolidate type words, consolidate predicates | not available | `claude-opus-5-5`, high effort, 3 samples each, majority vote |
 | tier 4 judge | not available | `claude-fable-5-2` on a sample |
 
 Credentials: the Claude client is created with no arguments, so it uses whatever the environment provides: an API key, or Workload Identity Federation for a service account (`ANTHROPIC_FEDERATION_RULE_ID`, `ANTHROPIC_ORGANIZATION_ID`, `ANTHROPIC_SERVICE_ACCOUNT_ID`, `ANTHROPIC_IDENTITY_TOKEN_FILE`). `ONTOSVC_LLM_PROVIDER=vertex` uses a GCP service account through Application Default Credentials; `bedrock` uses the AWS credential chain (IAM role). Model ids differ on those platforms: set `ONTOSVC_MODEL_<STEP>`.
 
 Spend: every call is refused before it is sent if its worst case would take the on-disk ledger (`.ontosvc/spend.json`) past `ONTOSVC_BUDGET_USD`. Responses are cached by prompt version, model and input, so a rerun costs nothing for unchanged inputs.
 
-**The Claude backend has not been run against the API from this branch.** It is unit-tested with a fake client (request shape, cache, ledger, cap, refusal handling). Its scores, prompts and cost per run are unmeasured until someone runs it with credentials:
+The Claude backend has been run live; scores, the changes the first run led to and the spend are in [05-evaluation-report.md](05-evaluation-report.md). Notes for running it:
+
+- Extraction and verification for a batch of documents are prefetched in parallel (`ONTOSVC_LLM_WORKERS`, default 8) into the response cache; the pipeline then runs in order and reads the cache, so results do not depend on thread timing.
+- The ledger is safe to share between processes. Use a separate `ONTOSVC_STATE_DIR` per concurrent run if you also want separate caches.
+- The verifier reads the quote plus the text before it (and the table header for a table row), so a sentence that says "we" can still be checked. Its confidence is combined with the extractor's when both agree.
+- A full evaluation of one domain and split takes about an hour and a few dollars; most of the time is the review simulation.
 
 ```bash
-export ONTOSVC_BUDGET_USD=15          # hard cap for this state directory
-ontosvc eval --backend claude --domain saas_support --split test --runs 1 --budget-usd 15
+export ANTHROPIC_API_KEY=...            # or a service account, see above
+ontosvc eval --backend claude --domain saas_support --split test --budget-usd 15 --no-ablations
 ontosvc report                         # adds the Claude results next to the heuristic ones
 ```
 
@@ -234,7 +260,7 @@ Still failing on insurance: **competency-question coverage** (0.74 and 0.76 agai
 
 ## Not built or not measured
 
-- Live Claude results and cost per run (no credentials were available in the build session).
+- Claude backend: ablations and three-run worst-case gates were not run (single run per split, `--no-ablations`), to stay inside the budget.
 - Layer 1 public benchmarks (Text2KGBench, OLLM, LLMs4OL, DialogRE) and the Layer 3 real annotated set. Only the synthetic Layer 2 set exists.
 - Review time in minutes and the effort-saved study: tier 5 is simulated.
 - The Confluence REST connector is written against the v2 API but has not been run against a live site.

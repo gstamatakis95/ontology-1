@@ -1,9 +1,9 @@
 {
- "spent_usd": 1.324098,
- "calls": 2010,
+ "spent_usd": 8.738001,
+ "calls": 7091,
  "by_model": {
-  "claude-haiku-5-5": 0.425578,
-  "claude-opus-5-5": 0.440328,
-  "claude-fable-5-2": 0.458208
+  "claude-haiku-5-5": 1.744691,
+  "claude-opus-5-5": 5.755005,
+  "claude-fable-5-2": 1.238296
  }
 }

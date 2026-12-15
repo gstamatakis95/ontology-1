@@ -289,7 +289,7 @@ flowchart LR
 
 
 COMPARE = [("class_f1_fuzzy", "Class F1"), ("relation_f1_typed", "Typed relation F1"), ("e2e_triple_f1", "Triple F1, end-to-end"),
-           ("triple_f1_gold_schema", "Triple F1, gold schema"), ("cq_coverage", "Question coverage"),
+           ("triple_f1_gold_schema", "Triple F1, gold schema"), ("cq_coverage", "Question, coverage"),
            ("stability_class", "Stability, classes"), ("stability_edge", "Stability, edges")]
 
 CLAUDE_INTRO = """## Live Claude backend
@@ -397,10 +397,27 @@ def claude_section(results: list[dict[str, Any]], results_dir: Path, img_dir: Pa
         key = (r["domain"], r["split"])
         for k, lab in COMPARE + extra:
             cells = [_fmt(_cmp_row(x).get(k)) if x else "not run" for x in (heur.get(key), base.get(key), r)]
+            lab = lab.replace("Question, coverage", "Question coverage")
             rows.append(f"| {r['domain']} | {r['split']} | {lab} | {cells[0]} | {cells[1]} | {cells[2]} |")
     parts += ["\n".join(rows), "",
               "The first live run predates the non-blocking review loop, so its gate table had 19 rows, not 21; the metrics "
               "above are computed the same way in all three columns.", ""]
+    parts += ["### What still misses, and why", "",
+              "- **Seed stability of edges** (0.53 to 0.69 against a floor of 0.85) fails on every Claude run. Classes are stable "
+              "(0.86 and 0.95), but an edge counts as the same only when the property label and both end classes are identical, "
+              "and a fresh model sample words the same relation differently (\"raised by\" in one run, \"opened by\" in the "
+              "next) or attaches it one level up the hierarchy. The majority vote did not fix this. Comparing edges after alignment "
+              "instead of by label, or pinning labels once a person has seen them, are the next things to try.",
+              "- **Question coverage on the SaaS test split** (0.77 against 0.80) misses on two rare relations that have one or two "
+              "facts in the training documents, which is under the evidence threshold for proposing a property.",
+              "- **Calibration after review on the insurance holdout** (0.067 against 0.05): every fact was right, and the stated "
+              "confidence was lower than that. The model is under-confident, not over-confident.",
+              "- **The heuristic backend is not a fair rival.** It scores higher on some rows because its patterns and the "
+              "synthetic text come from the same author. The Claude backend had no such help and is the one that should carry "
+              "over to real calls.",
+              "- Each split was run once, without ablations. The gate rule for a sampling backend is the worst of three runs, so "
+              "these are single-run numbers. Seed stability is measured on the training documents, so it is the same number for "
+              "the test and holdout rows of a domain.", ""]
     # judge
     jr = ["| Domain | Split | Facts judged | Entailed by the cited span alone | Judge |", "| --- | --- | --- | --- | --- |"]
     notes = []
@@ -415,8 +432,11 @@ def claude_section(results: list[dict[str, Any]], results_dir: Path, img_dir: Pa
                   "Gold spans are the oracle for tier 4 on synthetic data. As a second, gold-free check, Fable read a random "
                   "sample of committed facts with nothing but the cited span.", "", "\n".join(jr), ""]
         if notes:
-            parts += ["What it rejected is mostly a provenance question, not a wrong fact: the cited sentence uses a pronoun, or "
-                      "is a table row without its header, so the span alone does not carry the whole fact.", "", "\n".join(notes[:6]), ""]
+            parts += ["Fable accepts 80 to 88 percent, well under the gold-based provenance precision of 0.99 to 1.0. Against gold the "
+                      "rejected facts are correct. What Fable objects to is the evidence: the cited sentence uses a pronoun, or is a "
+                      "table row without its header, so the span alone does not carry the whole fact. That is a real gap for a "
+                      "reviewer who reads only the quote, and the fix is to store the header and the resolved speaker with the "
+                      "evidence span (the verifier already reads them).", "", "\n".join(notes[:6]), ""]
     # spend
     sp = results_dir / "meta" / "spend.json"
     if sp.exists():
