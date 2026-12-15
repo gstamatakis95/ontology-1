@@ -209,9 +209,24 @@ class Population:
             if e not in self.ent_ix[name_key(n)]:
                 self.ent_ix[name_key(n)].append(e)
 
+    def _bare_name(self, name: str, cls: str | None) -> str:
+        """"the Apex plan" and "Nordics territory" name the entities "Apex" and "Nordics": drop a leading article and
+        a trailing type word when that word is a label or alias of the entity's own class branch."""
+        words = name.split()
+        if len(words) > 1 and words[0].lower() in ("the", "a", "an", "our", "their"):
+            words = words[1:]
+        for n in (2, 1):
+            if len(words) > n:
+                tail = self.cls_ix.get(norm_label(" ".join(words[-n:])))
+                if tail and (cls is None or self.onto.is_a(cls, tail) or self.onto.is_a(tail, cls)):
+                    words = words[:-n]
+                    break
+        return " ".join(words) or name
+
     def _resolve(self, name: str, cls: str | None, version: str) -> tuple[str | None, bool]:
         """Returns (entity id, created). Blocking by normalised name and aliases, then class compatibility;
         near-miss names go to the backend's set clustering. Human must-link and cannot-link rules win."""
+        name = self._bare_name(name, cls)
         k = name_key(name)
         forced = self.must_link.get(k)
         if forced and (e := self.store.entity(forced)):

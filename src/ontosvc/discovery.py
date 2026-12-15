@@ -114,6 +114,68 @@ class Discovery:
         self.store, self.backend, self.p = store, backend, params or Params()
         self.embedder = embedder or HashEmbedder()
 
+    # ---- vocabulary consolidation ------------------------------------------------------
+    def _canonicalize(self, dxs: list[DocExtraction]) -> None:
+        """Ask the backend, once, which type words and predicate wordings mean the same thing. The answer only
+        adds merge edges (and marks literal-valued type words); thresholds and evidence rules still apply."""
+        self.type_canon: dict[str, str] = {}
+        self.literal_types: set[str] = set()
+        self.dropped_types: set[str] = set()
+        self.pred_canon: dict[str, tuple[str, bool]] = {}
+        if not hasattr(self.backend, "canonicalize"):
+            return
+        tinst: dict[str, set[str]] = defaultdict(set)
+        tlab: dict[str, Counter] = defaultdict(Counter)
+        tex: dict[str, Counter] = defaultdict(Counter)
+        preds: dict[str, dict[str, Any]] = {}
+        for dx in dxs:
+            for m in dx.mentions:
+                if m.type_label and not m.pronoun and norm_label(m.type_label):
+                    k = norm_label(m.type_label)
+                    tinst[k].add(name_key(m.text))
+                    tlab[k][m.type_label.lower()] += 1
+                    tex[k][m.text] += 1
+            for f in dx.facts:
+                for name, tl in ((f.subject, f.subject_type), (f.object, f.object_type)):
+                    if name and tl and norm_label(tl):
+                        k = norm_label(tl)
+                        tinst[k].add(name_key(name))
+                        tlab[k][tl.lower()] += 1
+                        tex[k][name] += 1
+                k = pred_key(f.predicate)
+                if not k:
+                    continue
+                d = preds.setdefault(k, {"key": k, "labels": Counter(), "st": Counter(), "ot": Counter(), "n": 0, "example": f.quote})
+                d["labels"][f.predicate.lower()] += 1
+                d["n"] += 1
+                if f.subject_type:
+                    d["st"][norm_label(f.subject_type)] += 1
+                d["ot"][norm_label(f.object_type) if (f.object and f.object_type) else (f.datatype or "value")] += 1
+        types = [{"label": tlab[k].most_common(1)[0][0], "key": k, "n": len(v), "examples": [x for x, _ in tex[k].most_common(4)]}
+                 for k, v in sorted(tinst.items())]
+        plist = [{"key": k, "label": sorted(d["labels"].items(), key=lambda kv: (-kv[1], kv[0]))[0][0], "n": d["n"],
+                  "subject_type": d["st"].most_common(1)[0][0] if d["st"] else "",
+                  "object_type": d["ot"].most_common(1)[0][0] if d["ot"] else "", "example": d["example"]}
+                 for k, d in sorted(preds.items())]
+        if not types and not plist:
+            return
+        res = self.backend.canonicalize(types, plist)
+        by_label = {t["label"]: t["key"] for t in types}
+        for lab, (canon, kind) in res.get("types", {}).items():
+            k = by_label.get(lab)
+            if not k:
+                continue
+            if kind == "drop":
+                self.dropped_types.add(k)
+            elif kind == "value":
+                self.literal_types.add(k)
+            elif norm_label(canon) and norm_label(canon) != k:
+                self.type_canon[k] = norm_label(canon)
+        self.literal_types -= set(self.type_canon.values())
+        self.dropped_types -= set(self.type_canon.values())
+        for k, (canon, inv) in res.get("predicates", {}).items():
+            self.pred_canon[k] = (canon, inv)
+
     # ---- observations ---------------------------------------------------------------
     def _observe(self, dxs: list[DocExtraction]) -> None:
         self.types: dict[str, TypeObs] = defaultdict(TypeObs)
@@ -185,7 +247,7 @@ class Discovery:
 
     def _type_ev(self, label: str, ek: str, dx: DocExtraction, start: int, end: int, quote: str) -> None:
         tk = norm_label(label)
-        if not tk:
+        if not tk or tk in getattr(self, "literal_types", ()):
             return
         t = self.types[tk]
         t.labels[label.lower()] += 1
@@ -222,7 +284,7 @@ class Discovery:
             for lab in [c.label, *c.aliases]:
                 existing[norm_label(lab)] = c.id
         cand = {k for k, t in self.types.items()
-                if k not in self.forbid_type and (k in existing or t.definition
+                if k not in self.forbid_type and (k in existing or k not in getattr(self, "dropped_types", ())) and (k in existing or t.definition
                                                   or (len(t.inst) >= p.min_instances and len(t.docs) >= p.min_docs))}
         g = Groups()
         for k in sorted(cand):
@@ -270,6 +332,15 @@ class Discovery:
                 verdict, conf = self.backend.same_concept(self._card(a), self._card(b))
                 if verdict == "same" and conf >= 0.8:
                     g.union(a, b)
+        for a, b in sorted(getattr(self, "type_canon", {}).items()):  # the backend's global consolidation
+            if a in self.types and b in self.types and (a in cand or b in cand) and self._may_merge(a, b) \
+                    and a not in self.forbid_type and b not in self.forbid_type \
+                    and (a, b) not in hinted and (b, a) not in hinted:
+                for k in (a, b):
+                    if k not in cand:
+                        cand.add(k)
+                        g.add(k)
+                g.union(a, b)
         for a, b in self.must:
             if a in cand and b in cand:
                 g.union(a, b)
@@ -280,7 +351,8 @@ class Discovery:
             ms = sorted(members)
             bound = next((existing[m] for m in ms if m in existing), None)
             defined = [m for m in ms if self.types[m].definition]
-            head = (defined or sorted(ms, key=lambda m: (-len(self.types[m].inst), m)))[0]
+            canon_heads = [m for m in ms if m in set(getattr(self, "type_canon", {}).values())]
+            head = (defined or canon_heads or sorted(ms, key=lambda m: (-len(self.types[m].inst), m)))[0]
             inst = set().union(*(self.types[m].inst for m in ms))
             docs = set().union(*(self.types[m].docs for m in ms))
             if not bound and not defined and (len(inst) < p.min_instances or len(docs) < p.min_docs):
@@ -413,7 +485,18 @@ class Discovery:
                         best = cand if best is None or cand < best else best
                 if best:
                     scored.append(best)
+        by_canon: dict[str, list[tuple[str, bool]]] = defaultdict(list)
+        for k in keys:  # the backend's global consolidation: wordings of one relation, with their orientation
+            canon = getattr(self, "pred_canon", {}).get(k.split("@")[0])
+            if canon:
+                by_canon[canon[0]].append((k, canon[1] and allow_inverse))
+        for canon_label, members in sorted(by_canon.items()):
+            (a, fa) = members[0]
+            for b, fb in members[1:]:
+                g.union(a, b, fa ^ fb)
         for _, _, a, b, flip in sorted(scored):
+            if g.same(a, b):
+                continue
             la, lb = obs[a].labels.most_common(1)[0][0], obs[b].labels.most_common(1)[0][0]
             verdict, conf = self.backend.same_concept(ConceptCard(label=la, kind="property"), ConceptCard(label=lb, kind="property"))
             if verdict == "different" and conf >= 0.8:
@@ -581,6 +664,7 @@ class Discovery:
         onto = self.store.ontology()
         self._load_rules()
         dxs = gather(self.store, self.backend, doc_ids, onto, self.p)
+        self._canonicalize(dxs)
         self._observe(dxs)
         self._classes(onto)
         self._hierarchy(onto)
