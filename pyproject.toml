@@ -7,7 +7,7 @@ name = "ontosvc"
 version = "0.1.0"
 description = "Human-in-the-loop ontology and instance extraction service"
 requires-python = ">=3.11"
-license = { text = "MIT" }
+license = { text = "Apache-2.0" }
 dependencies = [
   "fastapi>=0.110",
   "uvicorn>=0.29",

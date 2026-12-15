@@ -1,0 +1,25 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: {POSTGRES_USER: onto, POSTGRES_PASSWORD: onto, POSTGRES_DB: ontotest}
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -e ".[dev,postgres,claude,mcp,report]"
+      - run: pytest -q
+        env:
+          ONTOSVC_TEST_PG_URL: postgresql+psycopg://onto:onto@localhost:5432/ontotest
+      # Offline release gates on the synthetic set: fails on any hard gate or on a regression against the committed results.
+      - run: ontosvc eval --domain saas_support --split test --out /tmp/eval --baseline eval_results/saas_support-test-heuristic.json
+      - run: ontosvc eval --domain insurance_claims --split test --out /tmp/eval --baseline eval_results/insurance_claims-test-heuristic.json
