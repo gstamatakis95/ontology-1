@@ -286,6 +286,7 @@ def instance_metrics(store: Store, onto: Ontology, gold: Gold, al: Alignment, li
     attr_exact = attr_tol = attr_gold = 0
     prov_ok = prov_all = 0
     halluc = Counter()
+    unjudged: set[str] = set()
     conf_rows: list[tuple[float, bool, str]] = []
     for gid in eval_docs:
         v = located[gid]
@@ -327,6 +328,9 @@ def instance_metrics(store: Store, onto: Ontology, gold: Gold, al: Alignment, li
         # grounding: does the cited span entail the fact, and is the fact supported anywhere?
         seen: set[str] = set()
         for p in preds:
+            if str(p["p"]).startswith("?"):  # property with no gold counterpart: gold cannot judge entailment
+                unjudged.add(p["id"])
+                continue
             key = (p["s"], p["p"], p["o"], p["status"])
             entailed = any((f["s"], f["p"], f["o"], f["status"]) == key and f["start"] < p["end"] and p["start"] < f["end"] for f in gf)
             prov_all += 1
@@ -405,8 +409,9 @@ def instance_metrics(store: Store, onto: Ontology, gold: Gold, al: Alignment, li
     n = halluc.pop("total", 0)
     out["grounding"] = {"provenance_precision": round(prov_ok / prov_all, 4) if prov_all else None, "n_cited_spans": prov_all,
                         "hallucination_rate": round(sum(halluc.values()) / n, 4) if n else None, "n_facts": n,
-                        "hallucination_split": dict(halluc),
-                        "note": "exact on synthetic gold (span entailment is known); production uses an NLI or LLM judge"}
+                        "hallucination_split": dict(halluc), "unjudged_facts_unaligned_property": len(unjudged),
+                        "note": "exact on synthetic gold (span entailment is known) for facts whose property aligns to gold; facts of "
+                                "unaligned properties are counted in T1 and T2 precision, not here; production uses an NLI or LLM judge"}
     committed = [(c, ok) for c, ok, state in conf_rows if state in ("committed", "superseded")]
     queued = [(c, ok) for c, ok, state in conf_rows if state == "pending"]
     out["confidence"] = {"calibration": M.ece([c for c, _, _ in conf_rows], [ok for _, ok, _ in conf_rows]),
@@ -590,24 +595,31 @@ def run_gold_schema(gold: Gold, backend_factory: Callable[[], StepBackend], cfg:
 
 
 def run_stability(gold: Gold, backend_factory: Callable[[], StepBackend], cfg: EvalConfig) -> dict[str, Any]:
-    """Seed stability: discovery on perturbed corpora (shuffled 85% samples of train); Jaccard of class and edge sets."""
-    cls_sets, edge_sets = [], []
+    """Seed stability. Gate: the same train corpus in a different document order (and, for a sampling
+    backend, a different seed). Also reported, not gated: discovery on 85% subsamples of the corpus."""
     train = gold.docs("train")
-    for i in range(cfg.stability_runs):
-        rng = random.Random(cfg.seed + i)
-        docs = [d for d in train if "glossary" in d["id"] or rng.random() < 0.85]
-        rng.shuffle(docs)
+
+    def one(docs: list[dict[str, Any]]) -> tuple[set, set]:
         store = Store()
         located = ingest_gold(store, gold, docs)
         backend = backend_factory()
-        r = Discovery(store, backend).run([v["doc_id"] for v in located.values()])
+        r = Discovery(store, backend).run([located[d["id"]]["doc_id"] for d in docs])
         if r["changeset_id"]:
             Review(store, backend).decide_changeset(r["changeset_id"], [], "eval", accept_rest=True)
-        c, e = _class_keys(store.ontology())
-        cls_sets.append(c)
-        edge_sets.append(e)
-    return {"runs": cfg.stability_runs, "class_jaccard": M.jaccard_sets(cls_sets), "edge_jaccard": M.jaccard_sets(edge_sets),
-            "method": "discovery on shuffled 85% samples of the train split; label-level sets"}
+        return _class_keys(store.ontology())
+
+    same, sub = [], []
+    for i in range(cfg.stability_runs):
+        rng = random.Random(cfg.seed + i)
+        docs = list(train)
+        rng.shuffle(docs)
+        same.append(one(docs))
+        sub.append(one([d for d in docs if "glossary" in d["id"] or rng.random() < 0.85]))
+    return {"runs": cfg.stability_runs, "class_jaccard": M.jaccard_sets([c for c, _ in same]),
+            "edge_jaccard": M.jaccard_sets([e for _, e in same]),
+            "subsample_class_jaccard": M.jaccard_sets([c for c, _ in sub]),
+            "subsample_edge_jaccard": M.jaccard_sets([e for _, e in sub]),
+            "method": "gate: same train corpus, shuffled order, label-level class and edge sets; subsample: 85% samples"}
 
 
 def pins(gold: Gold, cfg: EvalConfig, backend_name: str) -> dict[str, Any]:

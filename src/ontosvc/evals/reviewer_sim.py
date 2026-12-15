@@ -252,10 +252,12 @@ def review_batch(store: Store, gold: H.Gold, located: dict[str, dict[str, Any]],
              if it["kind"] in ("assertion", "audit", "conflict", "violation")}
     cost, kinds = 0, Counter()
     buckets: dict[str, list[bool]] = defaultdict(list)
+    pairs: list[tuple[float, bool]] = []
     for aid, p in new.items():
         key = (p["s"], p["p"], p["o"])
         ok = p["status"] in all_gold.get(key, ())
         buckets[_bucket(p["confidence"])].append(ok)
+        pairs.append((p["confidence"], ok))
         if ok:
             if apply and aid in items:
                 rv.decide_item(items[aid]["id"], "accept", REVIEWER)
@@ -286,7 +288,7 @@ def review_batch(store: Store, gold: H.Gold, located: dict[str, dict[str, Any]],
             "wrong": kinds["delete"] + kinds["edit_status"], "missing": len(missing),
             "acceptance_rate": round(sum(sum(b) for b in buckets.values()) / n, 4) if n else None,
             "edits_by_type": dict(kinds), "buckets": {k: (len(v), sum(v)) for k, v in buckets.items()},
-            "seen": set(facts)}
+            "seen": set(facts), "pairs": pairs}
 
 
 def _churn(before: Ontology, after: Ontology) -> dict[str, Any]:
@@ -323,6 +325,7 @@ def run_review_sim(gold: H.Gold, backend_factory: Callable[[], StepBackend], cfg
         locked = {e.id: (e.label, getattr(e, "parent", None), getattr(e, "domain", None), getattr(e, "range", None))
                   for e in [*v1.classes.values(), *v1.properties.values()] if e.locked}
         curve, seen, done = [], set(), {}
+        later: list[tuple[float, bool]] = []
         repeat_blocked = 0
         agg: dict[str, list[int]] = defaultdict(lambda: [0, 0])
         for i, part in enumerate(parts):
@@ -331,6 +334,9 @@ def run_review_sim(gold: H.Gold, backend_factory: Callable[[], StepBackend], cfg
             done.update({d["id"]: located[d["id"]] for d in part})
             rb = review_batch(store, gold, done, [d["id"] for d in part], seen, cfg, emb, arm == "treated", be)
             seen = rb.pop("seen") | seen
+            pr = rb.pop("pairs")
+            if i > 0:
+                later.extend(pr)
             for k, (n, ok) in rb.pop("buckets").items():
                 agg[k][0] += n
                 agg[k][1] += ok
@@ -343,7 +349,8 @@ def run_review_sim(gold: H.Gold, backend_factory: Callable[[], StepBackend], cfg
                                "wec_at_100": round(100 * tot_cost / tot_n, 2) if tot_n else None,
                                "instance_acceptance_rate": round(sum(v[1] for v in agg.values()) / max(1, sum(v[0] for v in agg.values())), 4),
                                "acceptance_by_confidence": {k: {"n": v[0], "accepted": round(v[1] / v[0], 4)} for k, v in sorted(agg.items()) if v[0]},
-                               "repeat_errors_blocked_by_rules": repeat_blocked}
+                               "repeat_errors_blocked_by_rules": repeat_blocked,
+                               "calibration_after_first_batch": M.ece([c for c, _ in later], [ok for _, ok in later])}
         # growing corpus: discover again on everything, without a human, and see what moved
         before = store.ontology().copy()
         all_ids = [v["doc_id"] for v in located.values()]
@@ -395,6 +402,8 @@ def run_review_sim(gold: H.Gold, backend_factory: Callable[[], StepBackend], cfg
                          "schema_acceptance_rate": t["schema_review"].get("acceptance_rate"),
                          "instance_acceptance_rate": t["instance_acceptance_rate"],
                          "learning_curve_slope": round(slope, 3),
+                         "ece_no_human": c["calibration_after_first_batch"]["ece"],
+                         "ece_with_review": t["calibration_after_first_batch"]["ece"],
                          "repeat_error_rate": round(t["stability"]["rejected_facts_reasserted"] / wrong_seen, 4) if wrong_seen else 0.0,
                          "schema_churn_unreviewed": c["stability"]["schema_churn"]["churn"],
                          "schema_churn_half_to_full_corpus": grow[1]["churn"],

@@ -29,6 +29,7 @@ from .values import compatible, normalize
 class PopParams:
     commit_threshold: float = 0.75
     audit_rate: float = 0.02
+    audit_rate_cold: float = 0.25  # share of auto-commits sampled for review until a calibrator has been fitted
     embed_map: float = 0.8
     fuzzy_names: bool = True
     use_rules: bool = True
@@ -73,10 +74,13 @@ class Calibrator:
 
     @classmethod
     def fit(cls, rows: list[tuple[dict[str, Any], bool]], l2: float = 1.0, steps: int = 800) -> "Calibrator":
-        if len(rows) < 50 or len({y for _, y in rows}) < 2:
+        if len(rows) < 30:
             return cls()
         X = np.stack([cls.vector(f) for f, _ in rows])
         y = np.array([1.0 if ok else 0.0 for _, ok in rows])
+        # two pseudo-observations at the mean keep the fit finite when reviewers accepted (or rejected) everything
+        X = np.vstack([X, X.mean(axis=0), X.mean(axis=0)])
+        y = np.r_[y, 1.0, 0.0]
         w = np.zeros(X.shape[1])
         w[1] = 1.0
         for _ in range(steps):
@@ -234,10 +238,25 @@ class Population:
                 return e["id"], False
         if cls is None:
             return None, False
+        for e in cands:  # same name, different branch: one thing unless the two classes are declared disjoint
+            if frozenset((k, e["id"])) in self.cannot_link or name_key(e["name"]) != k or self._disjoint(cls, e["class_id"]):
+                continue
+            if not self.store.count(S.review_items, S.review_items.c.target_id == e["id"], S.review_items.c.kind == "retype",
+                                    S.review_items.c.status == "open"):
+                self.store.insert(S.review_items, kind="retype", target_id=e["id"], status="open", confidence=0.5, priority=0.6,
+                                  payload={"suggested": cls, "current": e["class_id"], "name": name,
+                                           "note": "the same name was used with two unrelated classes"})
+            self.stats["type_conflicts"] += 1
+            return e["id"], False
         eid = self.store.add_entity(cls, name, "agent", version=version)
         self._index_entity(self.store.get(S.entities, eid))  # type: ignore[arg-type]
         self.stats["entities_created"] += 1
         return eid, True
+
+    def _disjoint(self, a: str, b: str) -> bool:
+        o = self.onto
+        xs, ys = [a, *o.ancestors(a)], {b, *o.ancestors(b)}
+        return any(d in ys for x in xs if x in o.classes for d in o.classes[x].disjoint_with)
 
     # ---- per document ---------------------------------------------------------------------
     def run(self, doc_ids: list[str], run_id: str | None = None) -> dict[str, Any]:
@@ -462,7 +481,7 @@ class Population:
             self.stats["violations_queued"] += 1 if violations else 0
         elif status == "committed":
             self.stats["committed"] += 1
-            if int(hashlib.sha256(aid.encode()).hexdigest(), 16) % 10_000 < self.p.audit_rate * 10_000:
+            if int(hashlib.sha256(aid.encode()).hexdigest(), 16) % 10_000 < (self.p.audit_rate if self.cal.w is not None else self.p.audit_rate_cold) * 10_000:
                 st.insert(S.review_items, kind="audit", target_id=aid, status="open", confidence=conf, priority=0.2,
                           payload={"quote": f.quote, "doc_id": dx.doc_id})
 
