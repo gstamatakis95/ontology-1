@@ -27,7 +27,7 @@ from .project import KINDS, LIVE, Projector, iso, now_us
 SEARCHABLE = ("entities", "facts", "chunks", "schema", "documents")
 RRF_K = 60
 #: the marker a request must see applied before it reads (set from the cookie a write handed out)
-WANT_SEQ: contextvars.ContextVar[int] = contextvars.ContextVar("onto_want_seq", default=0)
+WANT_SEQ: contextvars.ContextVar[tuple[str, int]] = contextvars.ContextVar("onto_want_seq", default=("", 0))
 #: (valid_at, tx_at) for a time-travel read, when the caller asked for one
 _WORD = re.compile(r"[a-z0-9]+")
 
@@ -201,7 +201,9 @@ class LocalIndex:
                     idf = math.log(1 + (n - self.df[kind].get(t, 0) + 0.5) / (self.df[kind].get(t, 0) + 0.5))
                     s += idf * f * 2.2 / (f + 1.2 * (0.25 + 0.75 * len(toks) / avg))
             if s > 0:
-                scores[i] = s
+                head = _WORD.findall(str(docs[i].get("name") or docs[i].get("label") or docs[i].get("title") or "").lower())
+                # a match in the name counts for more than one in the running text, as the field boosts do in Elasticsearch
+                scores[i] = s * (1 + 2 * sum(1 for t in qt if any(h.startswith(t) for h in head)) / len(qt))
         out["lexical"] = sorted(scores, key=lambda i: (-scores[i], i))[:size]
         if qvec is not None and kind in HAS_VECTOR:
             sims = {i: sum(a * b for a, b in zip(qvec, d["vector"])) for i, d in docs.items() if d.get("vector")}
@@ -223,7 +225,7 @@ class Search:
                               verify=os.environ.get("ONTOSVC_ES_CA_CERTS") or True)
         self.local = LocalIndex(self.projector)
         self.wait_ms = int(os.environ.get("ONTOSVC_SYNC_WAIT_MS", "1500"))
-        self._seen_seq = 0
+        self._seen: tuple[str, int] = ("", 0)
 
     @property
     def enabled(self) -> bool:
@@ -252,10 +254,19 @@ class Search:
         """Build each read model into a new index, then move the alias. Readers see the old index until the switch."""
         assert self.es is not None
         out = {}
-        for kind in kinds or list(KINDS):
+        if kinds is None:
+            # Without a versions table the versions index is itself the record of history (built from the change stream),
+            # so a routine rebuild leaves it alone. Name it explicitly to start history afresh from the current rows.
+            keep_history = not self.projector.has_versions_table() and self.es.serving("versions") is not None
+            kinds = [k for k in KINDS if not (k == "versions" and keep_history)]
+        for kind in kinds:
             new = self.es.create(kind)
             n = 0
             if kind == "versions":
+                if not self.projector.has_versions_table():
+                    from .cdc import wal_lsn
+
+                    self.es.set_checkpoint(history_floor_lsn=wal_lsn(self.st))
                 for docs in self.projector.version_pages():
                     self.es.bulk(kind, docs, version=now_us(), only=new)
                     n += len(docs)
@@ -298,17 +309,19 @@ class Search:
     def fresh(self) -> bool:
         """Wait, briefly, until the change stream has applied the caller's own last write. Reads are eventually consistent;
         this only keeps a person from seeing the list as it was before the edit they just made."""
-        want = WANT_SEQ.get()
-        if not self.es or want <= self._seen_seq or self.wait_ms <= 0:
+        epoch, want = WANT_SEQ.get()
+        if not self.es or not want or (epoch, want) <= self._seen or self.wait_ms <= 0:
             return True
         end = time.time() + self.wait_ms / 1000
         while True:
-            self._seen_seq = max(self._seen_seq, int(self.es.checkpoint().get("seq") or 0))
-            if self._seen_seq >= want:
-                return True
+            cp = self.es.checkpoint()
+            if cp.get("epoch") == epoch:
+                self._seen = (epoch, max(int(cp.get("seq") or 0), self._seen[1] if self._seen[0] == epoch else 0))
+                if self._seen[1] >= want:
+                    return True
             if time.time() >= end:
                 return False
-            time.sleep(0.04)
+            time.sleep(0.03)
 
     # ---- hybrid search -----------------------------------------------------------------------------------
     @staticmethod

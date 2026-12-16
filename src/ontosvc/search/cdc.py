@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import os
 import time
+import uuid
 from collections import defaultdict
 from datetime import datetime, timezone
 from typing import Any, Iterable
@@ -37,20 +38,32 @@ FULL_IDENTITY = ("evidence", "mentions", "review_tags", "review_items")
 _UNAVAILABLE = "__debezium_unavailable_value"
 _JSON_COLS = ("aliases", "value", "features", "payload", "meta", "op", "inverse", "data")
 
+# `epoch` names this database's run of marker numbers. A restored or recreated database starts a new run, and markers
+# of an old run still in the topic are then never mistaken for the new ones.
 marks = sa.Table("cdc_marks", sa.MetaData(), sa.Column("id", sa.Integer, primary_key=True), sa.Column("seq", sa.BigInteger),
-                 sa.Column("at", sa.String(40)))
+                 sa.Column("at", sa.String(40)), sa.Column("epoch", sa.String(40)))
 
 
 def is_postgres(store: Any) -> bool:
     return store.engine.dialect.name == "postgresql"
 
 
-def bump_marker(store: Any) -> int:
-    """Write a numbered marker row. It travels through the same stream as the data, so once the projector has seen
-    marker n, every change committed before it has been applied. A reader that just wrote waits for its own marker."""
+def bump_marker(store: Any) -> tuple[str, int]:
+    """Write a numbered marker row; returns (epoch, number). It travels through the same stream as the data, so once the
+    projector has seen marker n, every change committed before it has been applied. A reader that just wrote waits for its own marker."""
     with store.engine.begin() as c:
-        return int(c.execute(sa.text("INSERT INTO cdc_marks (id, seq, at) VALUES (1, 1, :at) ON CONFLICT (id) DO UPDATE "
-                                     "SET seq = cdc_marks.seq + 1, at = :at RETURNING seq"), {"at": S.now()}).scalar())
+        row = c.execute(sa.text("INSERT INTO cdc_marks (id, seq, at, epoch) VALUES (1, 1, :at, :epoch) ON CONFLICT (id) DO UPDATE "
+                                "SET seq = cdc_marks.seq + 1, at = :at RETURNING epoch, seq"), {"at": S.now(), "epoch": uuid.uuid4().hex[:12]}).one()
+        return str(row[0]), int(row[1])
+
+
+def wal_lsn(store: Any) -> int:
+    """Postgres' current write-ahead-log position as a number (0 on another database)."""
+    if not is_postgres(store):
+        return 0
+    with store.engine.connect() as c:
+        hi, lo = str(c.execute(sa.text("SELECT pg_current_wal_lsn()")).scalar()).split("/")
+        return (int(hi, 16) << 32) + int(lo, 16)
 
 
 def captured_tables(store: Any) -> list[str]:
@@ -96,7 +109,7 @@ def connector_config(store: Any, db_host: str | None = None, db_port: int | None
         "snapshot.mode": "no_data",
         "tombstones.on.delete": "false",
         "decimal.handling.mode": "string",
-        "poll.interval.ms": "100",
+        "poll.interval.ms": "50",
         # One topic, one partition: events arrive in commit order, which the freshness marker and the derived history rely on.
         "transforms": "route",
         "transforms.route.type": "org.apache.kafka.connect.transforms.RegexRouter",
@@ -115,6 +128,10 @@ def register_connector(connect_url: str, config: dict[str, str], wait: float = 6
         r = h.put(f"/connectors/{CONNECTOR}/config", json=config)
         if r.status_code >= 400:
             raise RuntimeError(f"Kafka Connect refused the connector: {r.status_code} {r.text[:500]}")
+        # A restart makes the connector re-read the table list and bring the publication in line with it
+        # (needed after an upgrade added tables). It resumes from the slot, so nothing is skipped.
+        time.sleep(1)
+        h.post(f"/connectors/{CONNECTOR}/restart", params={"includeTasks": "true", "onlyFailed": "false"})
         end = time.time() + wait
         while True:
             st = h.get(f"/connectors/{CONNECTOR}/status")
@@ -180,7 +197,8 @@ class Syncer:
         derived: list[tuple[str, str, str, dict[str, Any] | None, int]] = []  # (table, id, commit time, row or None, lsn)
         gone_docs: set[str] = set()
         seq = lsn = n = 0
-        last_ts = None
+        epoch = last_ts = None
+        floor = int(self.es.checkpoint().get("history_floor_lsn") or 0)
         for ev in events:
             if not ev or "source" not in ev:
                 continue  # heartbeats, schema-change notices
@@ -191,7 +209,8 @@ class Syncer:
             lsn = max(lsn, int(src.get("lsn") or 0))
             last_ts = src.get("ts_ms") or ev.get("ts_ms") or last_ts
             if table == "cdc_marks":
-                seq = max(seq, int((after or {}).get("seq") or 0))
+                if after:
+                    epoch, seq = after.get("epoch") or "", int(after.get("seq") or 0)  # the stream is ordered: the last marker is the newest
                 continue
             if table == "versions":
                 if not after:
@@ -211,7 +230,7 @@ class Syncer:
                 gone_docs.add(row["id"])
             if not self.native_versions and table in VERSIONED:
                 pk = row.get("target_id") if table == "review_tags" else row.get("id")
-                if pk:
+                if pk and int(src.get("lsn") or 0) > floor:  # older than the rows the history was last rebuilt from: already in it
                     derived.append((table, pk, _commit_time(src, ev.get("ts_ms")), after if op != "d" else None, int(src.get("lsn") or 0)))
         if affected.get("facts"):  # an edited fact may have pointed at other entities before: their counts change too
             old = self.es.mget("facts", sorted(affected["facts"]), ["ends", "doc_ids"])
@@ -227,9 +246,8 @@ class Syncer:
         touched = [k for k in stats]
         if n:
             self.es.refresh(touched)
-            cp = self.es.checkpoint()
-            self.es.set_checkpoint(seq=max(seq, int(cp.get("seq") or 0)), lsn=max(lsn, int(cp.get("lsn") or 0)), event_ts_ms=last_ts,
-                                   applied_at=S.now(), events=int(cp.get("events") or 0) + n)
+            mark = {"epoch": epoch, "seq": seq} if epoch is not None else {}
+            self.es.set_checkpoint(lsn=lsn, event_ts_ms=last_ts, applied_at=S.now(), batch_events=n, **mark)
         for k, s in stats.items():
             self.totals[k] += s["indexed"] + s["deleted"]
         self.totals["events"] += n
@@ -238,20 +256,23 @@ class Syncer:
     def _derive(self, changes: list[tuple[str, str, str, dict[str, Any] | None, int]]) -> dict[str, dict[str, Any]]:
         """Transaction-time history from the stream: close the open version of each changed row, open the new one."""
         keys = sorted({f"{t}:{i}" for t, i, *_ in changes})
-        open_: dict[str, dict[str, Any]] = {}
+        latest: dict[str, dict[str, Any]] = {}  # the newest version of each row, open or closed
         for i in range(0, len(keys), 500):
-            r = self.es.search("versions", {"size": 1000, "query": {"bool": {"filter": [{"terms": {"key": keys[i:i + 500]}}, {"term": {"current": True}}]}}})
-            open_.update({h["_source"]["key"]: h["_source"] for h in r["hits"]["hits"]})
+            r = self.es.search("versions", {"size": 500, "query": {"terms": {"key": keys[i:i + 500]}}, "collapse": {"field": "key"},
+                                            "sort": [{"lsn": {"order": "desc", "missing": "_last"}}, {"tx_from": "desc"}]})
+            latest.update({h["_source"]["key"]: h["_source"] for h in r["hits"]["hits"]})
+        open_ = {k: d for k, d in latest.items() if d.get("current")}
+        seen = {k: max(int(d.get("lsn") or 0), int(d.get("closed_lsn") or 0)) for k, d in latest.items()}
         out: dict[str, dict[str, Any]] = {}
         for table, id_, at, row, lsn in changes:
             key = f"{table}:{id_}"
-            prev = open_.get(key)
+            if lsn <= seen.get(key, -1):
+                continue  # a replayed event: this state is already recorded
+            seen[key] = lsn
+            prev = open_.pop(key, None)
             if prev is not None:
-                if row is not None and prev.get("lsn") and prev["lsn"] >= lsn:
-                    continue  # a replayed event: this state is already recorded
-                closed = {**prev, "tx_to": at, "current": False, "tx": {**prev["tx"], "lt": at} if at > prev["tx"]["gte"] else prev["tx"]}
+                closed = {**prev, "tx_to": at, "current": False, "closed_lsn": lsn, "tx": {**prev["tx"], "lt": at} if at > prev["tx"]["gte"] else prev["tx"]}
                 out[closed["vid"]] = closed
-                open_.pop(key)
             if row is not None:
                 doc = self.p.version_doc(table, id_, f"{key}:{lsn}", row, row.get("valid_from"), row.get("valid_to"), at, None, lsn=lsn,
                                          prev_vid=prev["vid"] if prev else None)
@@ -260,23 +281,24 @@ class Syncer:
         return out
 
 
-def run(search: Search, bootstrap: str, topic: str = TOPIC, group: str = "onto-projector", batch: int = 500, linger: float = 0.2,
-        max_batches: int | None = None, idle_exit: float | None = None, log: Any = print) -> dict[str, int]:
+def run(search: Search, bootstrap: str, topic: str = TOPIC, group: str = "onto-projector", batch: int = 500, linger: float = 0.05,
+        max_batches: int | None = None, idle_exit: float | None = None, log: Any = print, stop: Any = None, start_at: str = "earliest",
+        ready: Any = None) -> dict[str, int]:
     """Consume the change topic and apply it, batch by batch. Offsets are committed after the batch is in Elasticsearch,
     so a crash replays the last batch, which is harmless."""
     from confluent_kafka import Consumer  # optional dependency: pip install "ontosvc[cdc]"
 
     syncer = Syncer(search)
-    c = Consumer({"bootstrap.servers": bootstrap, "group.id": group, "enable.auto.commit": False, "auto.offset.reset": "earliest"})
-    c.subscribe([topic])
+    c = Consumer({"bootstrap.servers": bootstrap, "group.id": group, "enable.auto.commit": False, "auto.offset.reset": start_at})
+    c.subscribe([topic], on_assign=lambda *_: ready.set() if ready is not None else None)
     done, idle_since = 0, time.time()
     try:
-        while max_batches is None or done < max_batches:
-            msgs = c.consume(batch, timeout=1.0)
+        while (max_batches is None or done < max_batches) and not (stop is not None and stop.is_set()):
+            msgs = c.consume(batch, timeout=0.25)
             if msgs:
                 end = time.time() + linger
                 while len(msgs) < batch and time.time() < end:  # gather the rest of a burst into one bulk write
-                    msgs += c.consume(batch - len(msgs), timeout=0.05)
+                    msgs += c.consume(batch - len(msgs), timeout=0.02)
             events = []
             for m in msgs:
                 if m.error():

@@ -12,6 +12,11 @@ jobs:
         env: {POSTGRES_USER: onto, POSTGRES_PASSWORD: onto, POSTGRES_DB: ontotest}
         ports: ["5432:5432"]
         options: --health-cmd "pg_isready -U onto -d ontotest" --health-interval 5s --health-timeout 5s --health-retries 10
+      elasticsearch:
+        image: docker.elastic.co/elasticsearch/elasticsearch:9.5.8
+        env: {discovery.type: single-node, xpack.security.enabled: "false", ES_JAVA_OPTS: "-Xms512m -Xmx512m"}
+        ports: ["9200:9200"]
+        options: --health-cmd "curl -fs localhost:9200/_cluster/health" --health-interval 5s --health-timeout 5s --health-retries 40
     steps:
       # The repository uses SHA-256 object ids. actions/checkout@v4 initialises a SHA-1 repository and cannot
       # fetch from it ("mismatched algorithms"), so check out with git directly.
@@ -25,12 +30,39 @@ jobs:
           git checkout --detach FETCH_HEAD
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install -e ".[dev,postgres,claude,mcp,report]"
+      - run: pip install -e ".[dev,postgres,claude,mcp,report,cdc]"
       - run: pytest -q
         env:
           ONTOSVC_TEST_PG_URL: postgresql+psycopg://onto:onto@localhost:5432/ontotest
+          ONTOSVC_TEST_ES_URL: http://localhost:9200  # the read models, compared answer by answer with the database
       # Offline release gates on the synthetic set: fails on any hard gate or on a regression against the committed results.
       - run: ontosvc eval --domain saas_support --split test --out /tmp/eval --baseline eval_results/saas_support-test-heuristic.json
       - run: ontosvc eval --domain insurance_claims --split test --out /tmp/eval --baseline eval_results/insurance_claims-test-heuristic.json
       # Entity resolution, contradiction handling and summaries on the planted scenario (no model call).
       - run: ontosvc eval-knowledge
+
+  # The whole change stream on real services: Postgres WAL -> Debezium -> Kafka -> projector -> Elasticsearch.
+  cdc:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out (SHA-256 repository)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/${{ github.repository }}.git"
+          git -c "http.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" fetch --depth 1 origin "${{ github.ref }}"
+          git checkout --detach FETCH_HEAD
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -e ".[dev,postgres,cdc]"
+      - run: docker compose up -d --wait db es kafka connect
+        env: {ES_JAVA_OPTS: "-Xms512m -Xmx512m"}
+      - run: pytest -q -s tests/test_cdc_e2e.py
+        env:
+          ONTOSVC_TEST_CDC: "1"
+          ONTOSVC_TEST_PG_URL: postgresql+psycopg://onto:onto@localhost:5432/onto
+          ONTOSVC_TEST_ES_URL: http://localhost:9200
+          ONTOSVC_CDC_DB_HOST: db
+      - if: failure()
+        run: docker compose logs --tail 80 connect kafka

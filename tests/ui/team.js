@@ -11,7 +11,8 @@ const fs = require("fs");
 
 const base = process.argv[2] || "http://127.0.0.1:8766";
 const shots = process.argv[3];
-const as = name => ({ "x-ontosvc-actor": encodeURIComponent(name), "content-type": "application/json" });
+// "x-onto-sync: now" makes a read wait for every write so far when the reads come from Elasticsearch.
+const as = name => ({ "x-ontosvc-actor": encodeURIComponent(name), "content-type": "application/json", "x-onto-sync": "now" });
 const get = async (p, who = "George") => (await fetch(base + p, { headers: as(who) })).json();
 const post = async (p, body, who) => (await fetch(base + p, { method: "POST", headers: as(who), body: JSON.stringify(body) })).json();
 let failed = 0;

@@ -3,8 +3,10 @@ from __future__ import annotations
 
 from typing import Any
 
+import anyio
 from fastapi import APIRouter, HTTPException
 
+from . import cdc
 from .core import WANT_SEQ, When
 
 COOKIE = "onto_sync"
@@ -122,7 +124,8 @@ class SyncMarker:
 
     After a successful write it commits a numbered marker row; the number goes back to the caller in a cookie and a header.
     The marker flows through the change stream behind the write, so when the projector has applied marker n, the write is
-    in Elasticsearch. A later read that carries n waits (ONTOSVC_SYNC_WAIT_MS at most) for it. Nothing else ever waits."""
+    in Elasticsearch. A later read that carries n waits (ONTOSVC_SYNC_WAIT_MS at most) for it. A read with the header
+    `x-onto-sync: now` waits for everything committed up to that moment. Nothing else ever waits."""
 
     def __init__(self, app: Any, svc: Any):
         self.app, self.svc = app, svc
@@ -130,8 +133,6 @@ class SyncMarker:
 
     def active(self) -> bool:
         if self._active is None:
-            from . import cdc
-
             st = self.svc.store
             self._active = bool(self.svc.search.enabled and cdc.is_postgres(st) and "cdc_marks" in __import__("sqlalchemy").inspect(st.engine).get_table_names())
         return self._active
@@ -140,15 +141,18 @@ class SyncMarker:
         if scope["type"] != "http" or not self.active():
             return await self.app(scope, receive, send)
         if scope["method"] in ("GET", "HEAD", "OPTIONS"):
-            want = 0
+            want = ("", 0)
             for k, v in scope["headers"]:
-                if k == b"x-onto-sync" and v.isdigit():
-                    want = max(want, int(v))
+                if k == b"x-onto-sync" and v == b"now":  # a script that wants to see everything committed so far
+                    want = await anyio.to_thread.run_sync(cdc.bump_marker, self.svc.store)
+                    break
+                if k == b"x-onto-sync":
+                    want = max(want, _mark(v.decode("latin-1")))
                 elif k == b"cookie":
                     for part in v.decode("latin-1").split(";"):
                         name, _, val = part.strip().partition("=")
-                        if name == COOKIE and val.isdigit():
-                            want = max(want, int(val))
+                        if name == COOKIE:
+                            want = max(want, _mark(val))
             token = WANT_SEQ.set(want)
             try:
                 return await self.app(scope, receive, send)
@@ -157,19 +161,21 @@ class SyncMarker:
 
         async def marked(msg: dict[str, Any]) -> None:
             if msg["type"] == "http.response.start" and msg["status"] < 400:
-                import anyio
-
-                from . import cdc
-
                 try:
-                    seq = await anyio.to_thread.run_sync(cdc.bump_marker, self.svc.store)
-                    msg = {**msg, "headers": [*msg.get("headers", []), (b"x-onto-sync", str(seq).encode()),
-                                              (b"set-cookie", f"{COOKIE}={seq}; Path=/; SameSite=Lax".encode())]}
+                    epoch, seq = await anyio.to_thread.run_sync(cdc.bump_marker, self.svc.store)
+                    mark = f"{epoch}.{seq}"
+                    msg = {**msg, "headers": [*msg.get("headers", []), (b"x-onto-sync", mark.encode()),
+                                              (b"set-cookie", f"{COOKIE}={mark}; Path=/; SameSite=Lax".encode())]}
                 except Exception:  # the marker is a courtesy; a write must not fail because of it
                     pass
             await send(msg)
 
         await self.app(scope, receive, marked)
+
+
+def _mark(v: str) -> tuple[str, int]:
+    epoch, _, seq = v.partition(".")
+    return (epoch, int(seq)) if seq.isdigit() else ("", 0)
 
 
 def register_tools(server: Any, svc: Any) -> None:

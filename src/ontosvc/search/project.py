@@ -331,13 +331,16 @@ class Projector:
                        for r in rows]
                 last = rows[-1]["vid"]
             return
+        from .cdc import wal_lsn
+
+        floor = wal_lsn(self.st)  # stream events up to here describe states these rows already include
         for name in VERSIONED:
             table = S.md.tables[name]
             pk = "target_id" if name == "review_tags" else "id"
             last = ""
             while rows := self.q(sa.select(table).where(table.c[pk] > last).order_by(table.c[pk]).limit(size)):
                 yield [self.version_doc(name, r[pk], f"{name}:{r[pk]}:0", r, r.get("valid_from"), r.get("valid_to"),
-                                        r.get("created_at") or r.get("at"), None) for r in rows]
+                                        r.get("created_at") or r.get("at"), None, lsn=floor) for r in rows]
                 last = rows[-1][pk]
 
     # ---- dependency map --------------------------------------------------------------------------------

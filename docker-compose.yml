@@ -3,7 +3,7 @@
 #   docker compose up -d                 # everything
 #   docker compose up -d db api          # Postgres only: the service falls back to in-process reads and search
 #
-# See docs/11-elasticsearch-and-cdc.md for the data flow and the operations (reindex, lag, replay).
+# See docs/12-elasticsearch-and-cdc.md for the data flow and the operations (reindex, lag, replay).
 services:
   db:
     image: postgres:16
