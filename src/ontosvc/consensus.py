@@ -89,6 +89,7 @@ def _prop_keys(p: dict[str, Any]) -> set[tuple[str, bool]]:
 
 
 CLEAR_SHARE = 0.6  # a type seen on at least this share is the domain or range without looking further
+COVER_SHARE = 0.7  # share of a class's instances that other classes must account for before it is folded into their parent
 NOISE_SHARE = 0.1  # a type seen on less than this share of a property's subjects (or objects) is a typing slip
 
 
@@ -213,6 +214,37 @@ def merge(views: list[Any], need: int | None = None) -> dict[str, Any]:
             if not cycle(w, h):
                 parent[w] = h
                 cl[w]["parent"] = h
+                break
+
+    # A generic word beside the role words. One reading types a caller "person" where another types the same
+    # caller "policyholder", so the union of the readings shows what no single reading can: nearly every instance
+    # of the generic class is, elsewhere, an instance of one of several classes that already share a parent.
+    # The generic class is then another name for that parent, not a class of its own beside its children.
+    for w in sorted(cl):
+        if w not in cl or cl[w]["bound"] or not cl[w]["inst"]:
+            continue
+        inst = cl[w]["inst"]
+        by_parent: dict[str, list[str]] = defaultdict(list)
+        for h in sorted(cl):
+            if h != w and parent.get(h) and parent[h] != w and len(cl[h]["inst"] & inst) >= 2:
+                by_parent[parent[h]].append(h)
+        for par, kids in sorted(by_parent.items()):
+            covered = set().union(*(cl[h]["inst"] & inst for h in kids))
+            if par in cl and len(kids) >= 2 and len(covered) >= COVER_SHARE * len(inst) and not cycle(w, par) and par != w:
+                tgt, src = cl[par], cl.pop(w)
+                tgt["aliases"] = sorted({*tgt["aliases"], src["label"], *src["aliases"]} - {tgt["label"]})
+                tgt["members"] = sorted({*tgt["members"], *src["members"]})
+                tgt["inst"] |= src["inst"]
+                tgt["docs"] |= src["docs"]
+                for it, word in list(gid.items()):
+                    if word == w:
+                        gid[it] = par
+                for h, p_ in list(parent.items()):
+                    if p_ == w:
+                        parent[h] = par
+                        cl[h]["parent"] = par
+                parent.pop(w, None)
+                report.setdefault("classes_folded", []).append({"label": src["label"], "into": tgt["label"], "covered_by": [cl[h]["label"] for h in kids]})
                 break
 
     def to_group(v: int, c: str | None) -> str | None:
