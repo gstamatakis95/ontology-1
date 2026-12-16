@@ -1,0 +1,846 @@
+{
+ "pins": {
+  "gold_version": "synthetic-saas_support-seed7-v2",
+  "pipeline_version": "ccl-0.1.0",
+  "backend": "claude:anthropic:claude-haiku-5-5+claude-opus-5-5",
+  "embedder": "hash-ngram-v1-1024",
+  "theta": 0.5,
+  "alpha": 0.5,
+  "split": "test",
+  "bootstrap": 1000,
+  "stability_runs": 3,
+  "commit_threshold": 0.75,
+  "seed": 13,
+  "use_rules": true,
+  "judge_n": 40
+ },
+ "domain": "saas_support",
+ "split": "test",
+ "gate_inputs": {
+  "violations_e2e": 0,
+  "violations_gold_schema": 0,
+  "provenance_precision": 1.0,
+  "hallucination_rate": 0.0,
+  "lock_overrides": 0,
+  "class_f1_fuzzy": 0.8824,
+  "taxonomic_f1": 0.8889,
+  "relation_f1_typed": 0.8571,
+  "cq_coverage": 0.7727,
+  "stability_class": 0.8316,
+  "stability_edge": 0.5458,
+  "triple_f1_gold_schema": 0.9973,
+  "nil_precision": 1.0,
+  "b_cubed_f1": 0.9922,
+  "false_merge_rate": 0.0,
+  "ece": 0.0403,
+  "ece_prior_no_review": 0.0954,
+  "auto_commit_wilson": 0.9816,
+  "available_share": 1.0,
+  "available_precision": 1.0,
+  "wec_at_100": 2.06,
+  "schema_churn": 0.0645
+ },
+ "gates": [
+  {
+   "gate": "T3 violations, end-to-end",
+   "tier": "T3",
+   "kind": "hard",
+   "metric": "violations_e2e",
+   "value": 0,
+   "op": "<=",
+   "threshold": 0,
+   "passed": true
+  },
+  {
+   "gate": "T3 violations, gold-schema",
+   "tier": "T3",
+   "kind": "hard",
+   "metric": "violations_gold_schema",
+   "value": 0,
+   "op": "<=",
+   "threshold": 0,
+   "passed": true
+  },
+  {
+   "gate": "Provenance precision",
+   "tier": "T4",
+   "kind": "hard",
+   "metric": "provenance_precision",
+   "value": 1.0,
+   "op": ">=",
+   "threshold": 0.95,
+   "passed": true
+  },
+  {
+   "gate": "Hallucination rate",
+   "tier": "T4",
+   "kind": "hard",
+   "metric": "hallucination_rate",
+   "value": 0.0,
+   "op": "<=",
+   "threshold": 0.02,
+   "passed": true
+  },
+  {
+   "gate": "Unrequested override of a human lock",
+   "tier": "T3",
+   "kind": "hard",
+   "metric": "lock_overrides",
+   "value": 0,
+   "op": "<=",
+   "threshold": 0,
+   "passed": true
+  },
+  {
+   "gate": "Fuzzy class F1 (end-to-end)",
+   "tier": "T1",
+   "kind": "floor",
+   "metric": "class_f1_fuzzy",
+   "value": 0.8824,
+   "op": ">=",
+   "threshold": 0.7,
+   "passed": true
+  },
+  {
+   "gate": "Taxonomic F1",
+   "tier": "T1",
+   "kind": "floor",
+   "metric": "taxonomic_f1",
+   "value": 0.8889,
+   "op": ">=",
+   "threshold": 0.6,
+   "passed": true
+  },
+  {
+   "gate": "Typed relation F1",
+   "tier": "T1",
+   "kind": "floor",
+   "metric": "relation_f1_typed",
+   "value": 0.8571,
+   "op": ">=",
+   "threshold": 0.55,
+   "passed": true
+  },
+  {
+   "gate": "Competency-question coverage",
+   "tier": "T1",
+   "kind": "floor",
+   "metric": "cq_coverage",
+   "value": 0.7727,
+   "op": ">=",
+   "threshold": 0.8,
+   "passed": false
+  },
+  {
+   "gate": "Seed stability, class Jaccard",
+   "tier": "T5",
+   "kind": "floor",
+   "metric": "stability_class",
+   "value": 0.8316,
+   "op": ">=",
+   "threshold": 0.85,
+   "passed": false
+  },
+  {
+   "gate": "Seed stability, edge Jaccard",
+   "tier": "T5",
+   "kind": "floor",
+   "metric": "stability_edge",
+   "value": 0.5458,
+   "op": ">=",
+   "threshold": 0.85,
+   "passed": false
+  },
+  {
+   "gate": "Strict triple F1, gold-schema",
+   "tier": "T2",
+   "kind": "floor",
+   "metric": "triple_f1_gold_schema",
+   "value": 0.9973,
+   "op": ">=",
+   "threshold": 0.65,
+   "passed": true
+  },
+  {
+   "gate": "Entity linking NIL precision",
+   "tier": "T2",
+   "kind": "floor",
+   "metric": "nil_precision",
+   "value": 1.0,
+   "op": ">=",
+   "threshold": 0.9,
+   "passed": true
+  },
+  {
+   "gate": "B-cubed F1, entity resolution",
+   "tier": "T2",
+   "kind": "floor",
+   "metric": "b_cubed_f1",
+   "value": 0.9922,
+   "op": ">=",
+   "threshold": 0.9,
+   "passed": true
+  },
+  {
+   "gate": "False-merge rate, high-stakes types",
+   "tier": "T2",
+   "kind": "floor",
+   "metric": "false_merge_rate",
+   "value": 0.0,
+   "op": "<",
+   "threshold": 0.01,
+   "passed": true
+  },
+  {
+   "gate": "Calibration error vs acceptance, after review (ECE, 10 bins)",
+   "tier": "T5",
+   "kind": "floor",
+   "metric": "ece",
+   "value": 0.0403,
+   "op": "<=",
+   "threshold": 0.05,
+   "passed": true
+  },
+  {
+   "gate": "Precision of unflagged facts, Wilson 95% lower bound",
+   "tier": "T5",
+   "kind": "floor",
+   "metric": "auto_commit_wilson",
+   "value": 0.9816,
+   "op": ">=",
+   "threshold": 0.95,
+   "passed": true
+  },
+  {
+   "gate": "Facts available without waiting for review",
+   "tier": "T5",
+   "kind": "floor",
+   "metric": "available_share",
+   "value": 1.0,
+   "op": ">=",
+   "threshold": 0.95,
+   "passed": true
+  },
+  {
+   "gate": "Precision of all available facts, before any review",
+   "tier": "T5",
+   "kind": "floor",
+   "metric": "available_precision",
+   "value": 1.0,
+   "op": ">=",
+   "threshold": 0.9,
+   "passed": true
+  },
+  {
+   "gate": "WEC@100 with review",
+   "tier": "T5",
+   "kind": "slo",
+   "metric": "wec_at_100",
+   "value": 2.06,
+   "op": "<=",
+   "threshold": 15,
+   "passed": true
+  },
+  {
+   "gate": "Schema churn per run",
+   "tier": "T5",
+   "kind": "slo",
+   "metric": "schema_churn",
+   "value": 0.0645,
+   "op": "<=",
+   "threshold": 0.02,
+   "passed": false
+  }
+ ],
+ "summary": {
+  "hard_gates_passed": true,
+  "gates_passed": 17,
+  "gates_total": 21,
+  "failed": [
+   "Competency-question coverage",
+   "Seed stability, class Jaccard",
+   "Seed stability, edge Jaccard",
+   "Schema churn per run"
+  ],
+  "seconds": 2253.3,
+  "usage": {
+   "calls": 1048,
+   "input_tokens": 1485134,
+   "output_tokens": 349023,
+   "cost_usd": 1.379471,
+   "cache_hits": 927
+  }
+ },
+ "stability": {
+  "runs": 3,
+  "class_jaccard": 0.8316,
+  "run_sets": [
+   {
+    "classes": [
+     "account",
+     "bug",
+     "competitor",
+     "contact",
+     "employee",
+     "feature",
+     "feature request",
+     "integration",
+     "issue",
+     "organization",
+     "person",
+     "plan",
+     "product",
+     "region",
+     "support agent",
+     "team",
+     "ticket",
+     "vendor"
+    ],
+    "edges": [
+     [
+      "isa",
+      "account",
+      "organization"
+     ],
+     [
+      "isa",
+      "contact",
+      "person"
+     ],
+     [
+      "isa",
+      "employee",
+      "person"
+     ],
+     [
+      "isa",
+      "feature request",
+      "issue"
+     ],
+     [
+      "isa",
+      "integration",
+      "feature"
+     ],
+     [
+      "isa",
+      "support agent",
+      "employee"
+     ],
+     [
+      "isa",
+      "vendor",
+      "organization"
+     ],
+     [
+      "prop",
+      "account",
+      "a",
+      "string"
+     ],
+     [
+      "prop",
+      "account",
+      "annual contract valu",
+      "money"
+     ],
+     [
+      "prop",
+      "account",
+      "bas in",
+      "region"
+     ],
+     [
+      "prop",
+      "account",
+      "evaluat",
+      "competitor"
+     ],
+     [
+      "prop",
+      "account",
+      "rais",
+      "ticket"
+     ],
+     [
+      "prop",
+      "account",
+      "renewal dat",
+      "date"
+     ],
+     [
+      "prop",
+      "account",
+      "seat count",
+      "integer"
+     ],
+     [
+      "prop",
+      "account",
+      "subscrib to",
+      "plan"
+     ],
+     [
+      "prop",
+      "account",
+      "use",
+      "feature"
+     ],
+     [
+      "prop",
+      "contact",
+      "email",
+      "string"
+     ],
+     [
+      "prop",
+      "contact",
+      "job titl",
+      "enum"
+     ],
+     [
+      "prop",
+      "contact",
+      "work at",
+      "account"
+     ],
+     [
+      "prop",
+      "feature",
+      "a",
+      "plan"
+     ],
+     [
+      "prop",
+      "feature",
+      "affect by",
+      "issue"
+     ],
+     [
+      "prop",
+      "issue",
+      "severity",
+      "string"
+     ],
+     [
+      "prop",
+      "person",
+      "rol",
+      "string"
+     ],
+     [
+      "prop",
+      "plan",
+      "monthly pric",
+      "money"
+     ],
+     [
+      "prop",
+      "support agent",
+      "handl",
+      "ticket"
+     ],
+     [
+      "prop",
+      "support agent",
+      "team",
+      "team"
+     ],
+     [
+      "prop",
+      "ticket",
+      "priority",
+      "enum"
+     ],
+     [
+      "prop",
+      "ticket",
+      "statu",
+      "enum"
+     ]
+    ]
+   },
+   {
+    "classes": [
+     "account",
+     "bug",
+     "competitor",
+     "contact",
+     "document",
+     "employee",
+     "feature",
+     "feature request",
+     "integration",
+     "issue",
+     "outage",
+     "person",
+     "plan",
+     "product",
+     "region",
+     "support agent",
+     "team",
+     "ticket"
+    ],
+    "edges": [
+     [
+      "isa",
+      "bug",
+      "issue"
+     ],
+     [
+      "isa",
+      "contact",
+      "person"
+     ],
+     [
+      "isa",
+      "employee",
+      "person"
+     ],
+     [
+      "isa",
+      "feature request",
+      "issue"
+     ],
+     [
+      "isa",
+      "integration",
+      "feature"
+     ],
+     [
+      "isa",
+      "outage",
+      "issue"
+     ],
+     [
+      "isa",
+      "support agent",
+      "employee"
+     ],
+     [
+      "prop",
+      "account",
+      "a",
+      "feature"
+     ],
+     [
+      "prop",
+      "account",
+      "annual contract valu",
+      "money"
+     ],
+     [
+      "prop",
+      "account",
+      "bas in",
+      "region"
+     ],
+     [
+      "prop",
+      "account",
+      "evaluat",
+      "competitor"
+     ],
+     [
+      "prop",
+      "account",
+      "plan",
+      "enum"
+     ],
+     [
+      "prop",
+      "account",
+      "region",
+      "enum"
+     ],
+     [
+      "prop",
+      "account",
+      "renewal dat",
+      "date"
+     ],
+     [
+      "prop",
+      "account",
+      "seat count",
+      "integer"
+     ],
+     [
+      "prop",
+      "account",
+      "subscrib to",
+      "plan"
+     ],
+     [
+      "prop",
+      "account",
+      "use",
+      "feature"
+     ],
+     [
+      "prop",
+      "contact",
+      "email",
+      "string"
+     ],
+     [
+      "prop",
+      "employee",
+      "team",
+      "team"
+     ],
+     [
+      "prop",
+      "feature",
+      "affect by",
+      "issue"
+     ],
+     [
+      "prop",
+      "issue",
+      "severity",
+      "string"
+     ],
+     [
+      "prop",
+      "person",
+      "job titl",
+      "enum"
+     ],
+     [
+      "prop",
+      "person",
+      "work for",
+      "account"
+     ],
+     [
+      "prop",
+      "plan",
+      "monthly pric",
+      "money"
+     ],
+     [
+      "prop",
+      "support agent",
+      "handl",
+      "ticket"
+     ],
+     [
+      "prop",
+      "ticket",
+      "open by",
+      "account"
+     ],
+     [
+      "prop",
+      "ticket",
+      "priority",
+      "enum"
+     ],
+     [
+      "prop",
+      "ticket",
+      "statu",
+      "enum"
+     ]
+    ]
+   },
+   {
+    "classes": [
+     "account",
+     "bug",
+     "competitor",
+     "contact",
+     "document",
+     "feature",
+     "feature request",
+     "integration",
+     "issue",
+     "organization",
+     "person",
+     "plan",
+     "product",
+     "region",
+     "support agent",
+     "team",
+     "ticket",
+     "vendor"
+    ],
+    "edges": [
+     [
+      "isa",
+      "account",
+      "organization"
+     ],
+     [
+      "isa",
+      "bug",
+      "issue"
+     ],
+     [
+      "isa",
+      "contact",
+      "person"
+     ],
+     [
+      "isa",
+      "feature request",
+      "issue"
+     ],
+     [
+      "isa",
+      "integration",
+      "feature"
+     ],
+     [
+      "isa",
+      "support agent",
+      "person"
+     ],
+     [
+      "isa",
+      "vendor",
+      "organization"
+     ],
+     [
+      "prop",
+      "account",
+      "a",
+      "ticket"
+     ],
+     [
+      "prop",
+      "account",
+      "annual contract valu",
+      "money"
+     ],
+     [
+      "prop",
+      "account",
+      "bas in",
+      "region"
+     ],
+     [
+      "prop",
+      "account",
+      "evaluat",
+      "competitor"
+     ],
+     [
+      "prop",
+      "account",
+      "open",
+      "ticket"
+     ],
+     [
+      "prop",
+      "account",
+      "plan",
+      "enum"
+     ],
+     [
+      "prop",
+      "account",
+      "region",
+      "enum"
+     ],
+     [
+      "prop",
+      "account",
+      "renewal dat",
+      "date"
+     ],
+     [
+      "prop",
+      "account",
+      "seat count",
+      "integer"
+     ],
+     [
+      "prop",
+      "account",
+      "subscrib to",
+      "plan"
+     ],
+     [
+      "prop",
+      "account",
+      "typ",
+      "string"
+     ],
+     [
+      "prop",
+      "account",
+      "use",
+      "feature"
+     ],
+     [
+      "prop",
+      "contact",
+      "email",
+      "string"
+     ],
+     [
+      "prop",
+      "contact",
+      "job titl",
+      "enum"
+     ],
+     [
+      "prop",
+      "contact",
+      "work for",
+      "account"
+     ],
+     [
+      "prop",
+      "feature",
+      "affect by",
+      "issue"
+     ],
+     [
+      "prop",
+      "issue",
+      "severity",
+      "string"
+     ],
+     [
+      "prop",
+      "plan",
+      "monthly pric",
+      "money"
+     ],
+     [
+      "prop",
+      "support agent",
+      "handl",
+      "ticket"
+     ],
+     [
+      "prop",
+      "support agent",
+      "team",
+      "team"
+     ],
+     [
+      "prop",
+      "ticket",
+      "priority",
+      "enum"
+     ],
+     [
+      "prop",
+      "ticket",
+      "statu",
+      "enum"
+     ]
+    ]
+   }
+  ],
+  "edge_jaccard": 0.5458,
+  "subsample_class_jaccard": 0.9,
+  "subsample_edge_jaccard": 0.4738,
+  "method": "gate: same train corpus, shuffled order, fresh model samples for runs after the first, label-level class and edge sets; subsample: 85% samples"
+ },
+ "note": "Results of the previous code (commit 79e880a), reduced to gates and stability run sets."
+}

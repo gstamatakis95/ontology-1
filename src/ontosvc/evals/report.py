@@ -86,8 +86,12 @@ def _tiers(res: dict[str, Any]) -> str:
             f"{_fmt(cf['available']['share_of_all_facts'])} of facts available with no human action "
             f"(precision {_fmt(cf['available']['precision'])}); {cf['review_queue']['flagged_but_available']} of those flagged for a look, "
             f"{cf['review_queue']['held']} held for a schema violation or a conflicting value. Seed stability: class Jaccard {_fmt(res['stability']['class_jaccard'])}, "
-            f"edge Jaccard {_fmt(res['stability']['edge_jaccard'])}; on 85% subsamples {_fmt(res['stability']['subsample_class_jaccard'])} "
-            f"and {_fmt(res['stability']['subsample_edge_jaccard'])} (reported, not gated)."]
+            f"edge Jaccard {_fmt(res['stability']['edge_jaccard'])} over the three runs"
+            + (f"; {_fmt(res['stability']['resampled']['class_jaccard'])} and {_fmt(res['stability']['resampled']['edge_jaccard'])} as the mean over "
+               f"{res['stability']['resampled']['pairs']} pairs of resampled runs, which is the gate value (10th percentile of the edge value "
+               f"{_fmt(res['stability']['resampled']['edge_p10'])})" if res['stability'].get('resampled') else "")
+            + (f"; on 85% subsamples {_fmt(res['stability']['subsample_class_jaccard'])} and {_fmt(res['stability']['subsample_edge_jaccard'])} (reported, not gated)."
+               if res['stability'].get('subsample_edge_jaccard') is not None else "; 85% subsamples not run.")]
     return "\n".join(out)
 
 
@@ -294,7 +298,7 @@ COMPARE = [("class_f1_fuzzy", "Class F1"), ("relation_f1_typed", "Typed relation
 
 CLAUDE_INTRO = """## Live Claude backend
 
-The numbers in this section are from the rerun of 16 December 2026, after the changes that the public benchmarks led to (extraction effort, a gleaning pass, cited evidence context; see [07-public-benchmarks.md](07-public-benchmarks.md)). The story of the first live runs follows.
+The numbers in this section are from the rerun of 16 December 2026, after the changes that the public benchmarks led to (extraction effort, a gleaning pass, cited evidence context; see [07-public-benchmarks.md](07-public-benchmarks.md)), and after discovery was changed to merge three independent readings of the corpus by majority vote ([09-consensus-discovery.md](09-consensus-discovery.md)). The story of the first live runs follows.
 
 The Claude backend first ran live on 15 December 2026: Claude Haiku 5.5 extracts, verifies and clusters, Claude
 Opus 5.5 consolidates the vocabulary, merges concepts and picks parents, and Claude Fable 5.2 judges a sample of facts
@@ -413,8 +417,9 @@ def claude_section(results: list[dict[str, Any]], results_dir: Path, img_dir: Pa
                 failing.setdefault(g["gate"], []).append(f"{r['domain']} {r['split']} {_fmt(g['value'])} (needs {g['op']} {_fmt(g['threshold'])})")
     why = {
         "Seed stability, edge Jaccard": "A fresh model sample of the open extraction picks other type words and wordings for the same "
-                                        "sentences, and consolidation then cleans up a different vocabulary. The diagnosis and what was "
-                                        "tried are in [07-public-benchmarks.md](07-public-benchmarks.md).",
+                                        "sentences, and consolidation then cleans up a different vocabulary. Discovery now votes over "
+                                        "three readings, which is what [09-consensus-discovery.md](09-consensus-discovery.md) describes; "
+                                        "a row that still fails here was produced by the previous code.",
         "Seed stability, class Jaccard": "Same cause as the edge gate: classes with few instances appear in some samples and not in others.",
         "Schema churn per run": "A discovery run over the same documents after review touched schema elements the reviewer had already "
                                 "seen. It touched none before the gleaning pass was added, which makes a rerun find more.",
@@ -423,16 +428,23 @@ def claude_section(results: list[dict[str, Any]], results_dir: Path, img_dir: Pa
         "Calibration error vs acceptance, after review (ECE, 10 bins)": "Every fact was right and the stated confidence was lower than "
                                                                         "that: the model is under-confident, not over-confident.",
     }
-    parts += ["### What still misses, and why", "",
+    old = [f"{r['domain']} {r['split']}" for r in claude if not r["stability"].get("resampled")]
+    parts += ["### What still misses, and why", ""]
+    if old and len(old) < len(claude):
+        parts += [f"**Not rerun with consensus discovery: {', '.join(old)}.** The budget covered a rerun of the other rows only, so these rows "
+                  "show the previous code: one reading per discovery run and the three-run stability number.", ""]
+    parts += [
               f"Edge stability across seeds is {_fmt(se[0])} to {_fmt(se[-1])} and class stability {_fmt(sc[0])} to {_fmt(sc[-1])} "
-              "(floor 0.85 for both). Gates that fail on at least one run:", ""]
+              "(floor 0.85 for both; rows rerun with consensus discovery show the mean over resampled pairs of runs, the others "
+              "the three-run number). Gates that fail on at least one run:", ""]
     parts += [f"- **{g}**: {'; '.join(v)}. {why.get(g, '')}" for g, v in failing.items()]
     parts += ["- **The heuristic backend is not a fair rival.** It scores higher on some rows because its patterns and the "
               "synthetic text come from the same author. The Claude backend had no such help and is the one that should carry "
               "over to other data.",
               "- Each split was run once, without ablations. The gate rule for a sampling backend is the worst of three runs, so "
-              "these are single-run numbers, and schema metrics move by several points between runs for the reason above. Seed "
-              "stability is measured on the training documents, so it is the same number for the test and holdout rows of a domain.", ""]
+              "these are single-run numbers, and schema metrics still move by a few points between runs. Seed "
+              "stability is measured on the training documents, so it is the same number for the test and holdout rows of a domain "
+              "when both were produced by the same code.", ""]
     # judge
     jr = ["| Domain | Split | Facts judged | Entailed by the cited span alone | Judge |", "| --- | --- | --- | --- | --- |"]
     notes = []
@@ -471,9 +483,10 @@ def claude_section(results: list[dict[str, Any]], results_dir: Path, img_dir: Pa
         plt.close(fig)
         parts += ["### Spend", "",
                   f"Every live call of the project, including the smoke test, the baseline runs, tuning, the final runs and the public "
-                  f"benchmark work of [07-public-benchmarks.md](07-public-benchmarks.md), cost "
+                  f"benchmark work of [07-public-benchmarks.md](07-public-benchmarks.md) and the stability work of "
+                  f"[09-consensus-discovery.md](09-consensus-discovery.md), cost "
                   f"**${d['spent_usd']:.2f}** in total ({d['calls']:,} calls; responses are cached, so re-runs of unchanged steps "
-                  f"are free). The hard cap was $80.", "", "![Spend by model](img/eval-claude-spend.png)", ""]
+                  f"are free). The hard cap was ${d.get('cap_usd', 80):g}.", "", "![Spend by model](img/eval-claude-spend.png)", ""]
         if d.get("notes"):
             parts += [d["notes"], ""]
     return "\n".join(parts)

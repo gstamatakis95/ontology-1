@@ -100,6 +100,7 @@ flowchart TD
 - The passes only add merge edges, parent candidates and value-word marks. Evidence thresholds, lock checks, reviewer rules (`cannot_merge`, forbidden terms) and the validity check on a copy still decide what is applied.
 - A predicate is keyed by wording and type signature, so "belongs to" between a ticket and an account and "belongs to" between a person and an account are separate candidates.
 - Each pass is asked three times in parallel and only majority decisions are kept, which lowers run-to-run variance. `consensus_samples` on the backend sets the count.
+- Since 16 December 2026 discovery with the Claude backend makes three complete readings of the corpus (its own extraction sample, one consolidation sample each) and merges them by majority vote in `consensus.py`, with labels, direction, domains and ranges decided on the pooled counts. This replaced the three-sample vote inside one reading and is what brought seed stability over its gate. `ONTOSVC_DISCOVERY_VIEWS` sets the number of readings (1 restores the single reading). The method, the rules and the measurements are in [09-consensus-discovery.md](09-consensus-discovery.md).
 - The heuristic backend has no consolidation methods, so its path and its scores are unchanged.
 
 A discovery run applies every valid op at once and records them as an `applied` change set. Nothing waits for a person. Review happens afterwards on the live schema, see the next section. Setting `ONTOSVC_REVIEW_MODE=gated` restores the older behaviour, where a change set stays `proposed` until someone decides it.
@@ -205,7 +206,7 @@ The ontology at any version is the fold of the op log up to that version. A chan
 | extract | regular expressions over sentences and tables, pronoun resolution from speaker turns | `claude-haiku-5-5` at medium effort, structured output, verbatim quote required, one gleaning pass that asks only for what the first pass missed (`ONTOSVC_GLEANINGS`) |
 | verify, cluster entities, define | string checks | `claude-haiku-5-5` |
 | same concept, choose parent, curate | identical keys, head nouns, command patterns | `claude-opus-5-5` (refusal fallback enabled) |
-| consolidate type words, consolidate predicates | not available | `claude-opus-5-5`, high effort, 3 samples each, majority vote |
+| consolidate type words, consolidate predicates | not available | `claude-opus-5-5`, high effort, one sample per reading, majority vote across the 3 readings (3 samples in one reading when `ONTOSVC_DISCOVERY_VIEWS=1`) |
 | taxonomy for a given list of types (`propose_parents`) | not available | `claude-opus-5-5`, high effort, 3 samples, majority vote |
 | tier 4 judge | not available | `claude-fable-5-2` on a sample |
 

@@ -134,7 +134,8 @@ def eval_cmd(domain: str = typer.Option("saas_support", help="saas_support | ins
              baseline: Optional[Path] = typer.Option(None, help="Previous results file for the regression test."),
              gold_file: Optional[Path] = typer.Option(None, help="Gold JSON; default regenerates the synthetic set from its seed."),
              budget_usd: Optional[float] = typer.Option(None, help="Hard spend cap for the Claude backend."),
-             ablations: bool = True, strict: bool = typer.Option(False, help="Exit 1 unless every gate passes.")) -> None:
+             ablations: bool = True, subsample: bool = typer.Option(True, help="Also measure stability on 85% subsamples (three more discoveries)."),
+             strict: bool = typer.Option(False, help="Exit 1 unless every gate passes.")) -> None:
     """Run all five tiers and the release gates. Exit code 1 if a hard gate fails or a regression is found."""
     from .config import make_backend
     from .evals import gold as G
@@ -144,7 +145,7 @@ def eval_cmd(domain: str = typer.Option("saas_support", help="saas_support | ins
 
     g = H.Gold.load(gold_file) if gold_file else H.Gold(G.generate(domain))
     kw = {"budget_usd": budget_usd} if (backend == "claude" and budget_usd is not None) else {}
-    res = R.run_all(g, lambda: make_backend(backend, **kw), H.EvalConfig(split=split), runs=runs, ablations=ablations,
+    res = R.run_all(g, lambda: make_backend(backend, **kw), H.EvalConfig(split=split, subsample=subsample), runs=runs, ablations=ablations,
                     log=lambda s: typer.echo(s, err=True))
     tag = backend if backend == "heuristic" else "claude"
     path = R.save(res, out / f"{g.data['domain']}-{split}-{tag}.json")

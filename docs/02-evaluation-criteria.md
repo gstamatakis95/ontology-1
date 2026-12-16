@@ -267,11 +267,13 @@ A candidate ships only if it clears every hard gate and shows no statistically s
 | Regression | Every floor and SLO metric | No significant drop vs current release |
 | Floor | B-cubed F1 for entity resolution | ≥ 0.90 |
 | Floor | False-merge rate on high-stakes entity types (customers, accounts) | < 1% |
-| Floor | Seed stability: Jaccard of class and edge sets across 3 runs on the same corpus | ≥ 0.85 |
+| Floor | Seed stability: Jaccard of class and edge sets across 3 runs on the same corpus (see the note on resampling below) | ≥ 0.85 |
 | Floor | Expected calibration error of confidence against acceptance (10 bins) | ≤ 0.05 |
 | Floor | Auto-commit precision on the audit sample, lower bound of a 95% Wilson interval | ≥ 0.95 |
 
 This table is the single source of gates for the [survey](https://claude.ai/artifact/Sp3aVWZMKSLCFPeVzVeB3A) and the [architecture doc](https://claude.ai/artifact/8Yamxr1exRUpgG9oYx8wAi), which were aligned to it on 15 December 2026. Their names map as follows: faithfulness is provenance precision; hierarchical F1 is taxonomic F1; the architecture's quote-match grounding rate of 1.00 is a pipeline invariant that sits under provenance precision and does not replace it. A floor is checked on the point estimate of the worst of 3 runs, with the confidence interval reported beside it.
+
+**Seed stability, how it is measured (changed 16 December 2026).** Three pairs of runs give a noisy number: the same code measured twice gave 0.53 and 0.82. When discovery merges K independent readings per run, the three runs contain 3K readings that are exchangeable samples of the same corpus, so every pair of disjoint K-subsets is a pair of runs that could have happened. The gate now reads the mean Jaccard over up to 400 such pairs. It estimates the same quantity as before, the expected agreement of two independent runs, from the same model calls and with far less noise. The plain three-run number and the 10th percentile over the pairs are reported beside it. A backend with one reading per run is measured as before. Details and the evidence are in [09-consensus-discovery.md](09-consensus-discovery.md).
 
 The floors for relation F1 sit below entity F1 on purpose: published document-level relation extraction typically scores well below entity extraction, and setting them equal would block every release *(judgement, not measured on our data)*.
 

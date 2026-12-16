@@ -28,6 +28,6 @@ def test_samples_keep_order_and_run_each_once():
         seen.append(i)
         return i * 10
 
-    assert Discovery._samples(fn, 3) == [0, 10, 20]
+    assert Discovery._samples(fn, [0, 1, 2]) == [0, 10, 20]
     assert sorted(seen) == [0, 1, 2]
-    assert Discovery._samples(fn, 1) == [0]
+    assert Discovery._samples(fn, [2]) == [20]

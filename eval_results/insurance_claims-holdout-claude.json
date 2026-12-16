@@ -12,7 +12,9 @@
   "commit_threshold": 0.75,
   "seed": 13,
   "use_rules": true,
-  "judge_n": 40
+  "judge_n": 40,
+  "subsample": false,
+  "stability_resamples": 400
  },
  "domain": "insurance_claims",
  "split": "holdout",
@@ -36,10 +38,10 @@
      "n_gold": 12
     },
     "continuous": {
-     "p": 0.8788,
-     "r": 0.9521,
-     "f1": 0.914,
-     "tp": 11.425,
+     "p": 0.8981,
+     "r": 0.9729,
+     "f1": 0.934,
+     "tp": 11.675,
      "n_pred": 13,
      "n_gold": 12
     },
@@ -47,10 +49,10 @@
    },
    "relation": {
     "strict": {
-     "p": 0.375,
-     "r": 0.4286,
-     "f1": 0.4,
-     "tp": 3,
+     "p": 0.625,
+     "r": 0.7143,
+     "f1": 0.6667,
+     "tp": 5,
      "n_pred": 8,
      "n_gold": 7
     },
@@ -63,10 +65,10 @@
      "n_gold": 7
     },
     "continuous": {
-     "p": 0.8596,
-     "r": 0.9824,
-     "f1": 0.9169,
-     "tp": 6.8771,
+     "p": 0.875,
+     "r": 1.0,
+     "f1": 0.9333,
+     "tp": 7.0,
      "n_pred": 8,
      "n_gold": 7
     },
@@ -79,39 +81,39 @@
      "n_gold": 7
     },
     "inverse_matched": 0,
-    "label_exact_on_matched": 0.4286
+    "label_exact_on_matched": 0.7143
    },
    "attribute": {
     "strict": {
-     "p": 0.875,
+     "p": 0.7778,
      "r": 0.875,
-     "f1": 0.875,
+     "f1": 0.8235,
      "tp": 7,
-     "n_pred": 8,
+     "n_pred": 9,
      "n_gold": 8
     },
     "fuzzy": {
-     "p": 0.875,
+     "p": 0.7778,
      "r": 0.875,
-     "f1": 0.875,
+     "f1": 0.8235,
      "tp": 7,
-     "n_pred": 8,
+     "n_pred": 9,
      "n_gold": 8
     },
     "continuous": {
-     "p": 0.875,
+     "p": 0.7778,
      "r": 0.875,
-     "f1": 0.875,
+     "f1": 0.8235,
      "tp": 7.0,
-     "n_pred": 8,
+     "n_pred": 9,
      "n_gold": 8
     },
     "typed": {
-     "p": 0.75,
-     "r": 0.75,
-     "f1": 0.75,
-     "tp": 6,
-     "n_pred": 8,
+     "p": 0.7778,
+     "r": 0.875,
+     "f1": 0.8235,
+     "tp": 7,
+     "n_pred": 9,
      "n_gold": 8
     },
     "inverse_matched": 0,
@@ -154,72 +156,72 @@
   "t2_instances": {
    "triples": {
     "all": {
-     "p": 0.9439,
+     "p": 0.8783,
      "r": 1.0,
-     "f1": 0.9712,
+     "f1": 0.9352,
      "tp": 101,
-     "n_pred": 107,
+     "n_pred": 115,
      "n_gold": 101,
-     "macro_f1": 0.9764,
+     "macro_f1": 0.9442,
      "ci95": [
-      0.9378,
-      0.9944
+      0.8557,
+      0.9858
      ]
     },
     "rel": {
-     "p": 1.0,
+     "p": 0.9655,
      "r": 1.0,
-     "f1": 1.0,
+     "f1": 0.9825,
      "tp": 56,
-     "n_pred": 56,
+     "n_pred": 58,
      "n_gold": 56,
-     "macro_f1": 1.0,
+     "macro_f1": 0.9718,
      "ci95": [
-      1.0,
+      0.9474,
       1.0
      ]
     },
     "attr": {
-     "p": 0.8824,
+     "p": 0.7895,
      "r": 1.0,
-     "f1": 0.9375,
+     "f1": 0.8824,
      "tp": 45,
-     "n_pred": 51,
+     "n_pred": 57,
      "n_gold": 45,
-     "macro_f1": 0.937,
+     "macro_f1": 0.8718,
      "ci95": [
-      0.8571,
-      0.9888
+      0.6944,
+      1.0
      ]
     }
    },
    "slices": {
     "page": {
      "all": {
-      "p": 0.95,
+      "p": 0.8261,
       "r": 1.0,
-      "f1": 0.9744,
+      "f1": 0.9048,
       "tp": 57,
-      "n_pred": 60,
+      "n_pred": 69,
       "n_gold": 57,
-      "macro_f1": 0.9631,
+      "macro_f1": 0.85,
       "ci95": [
-       0.9167,
-       1.0
+       0.7297,
+       0.9815
       ]
      }
     },
     "transcript": {
      "all": {
-      "p": 0.9362,
+      "p": 0.9565,
       "r": 1.0,
-      "f1": 0.967,
+      "f1": 0.9778,
       "tp": 44,
-      "n_pred": 47,
+      "n_pred": 46,
       "n_gold": 44,
-      "macro_f1": 0.9824,
+      "macro_f1": 0.9861,
       "ci95": [
-       0.9302,
+       0.9508,
        1.0
       ]
      }
@@ -230,32 +232,32 @@
     "tolerant_recall": 1.0
    },
    "assertion_status": {
-    "accuracy": 1.0,
-    "n": 127,
+    "accuracy": 0.9921,
+    "n": 126,
     "false_assert_rate": 0.0
    },
    "mentions": {
     "strict_typed": {
-     "p": 0.6948,
-     "r": 0.9202,
-     "f1": 0.7918,
-     "tp": 173,
+     "p": 0.7349,
+     "r": 0.9734,
+     "f1": 0.8375,
+     "tp": 183,
      "n_pred": 249,
      "n_gold": 188
     },
     "relaxed_typed": {
-     "p": 0.739,
-     "r": 0.9787,
-     "f1": 0.8421,
-     "tp": 184,
+     "p": 0.743,
+     "r": 0.984,
+     "f1": 0.8467,
+     "tp": 185,
      "n_pred": 249,
      "n_gold": 188
     },
     "relaxed_untyped": {
-     "p": 0.739,
-     "r": 0.9787,
-     "f1": 0.8421,
-     "tp": 184,
+     "p": 0.743,
+     "r": 0.984,
+     "f1": 0.8467,
+     "tp": 185,
      "n_pred": 249,
      "n_gold": 188
     }
@@ -263,30 +265,30 @@
    "entity_resolution": {
     "b_cubed": {
      "p": 1.0,
-     "r": 0.9673,
-     "f1": 0.9834
+     "r": 0.9737,
+     "f1": 0.9867
     },
     "muc": {
      "p": 1.0,
-     "r": 0.9706,
-     "f1": 0.9851
+     "r": 0.9779,
+     "f1": 0.9888
     },
     "ceaf_e": {
-     "p": 0.9209,
-     "r": 0.9918,
-     "f1": 0.955
+     "p": 0.9402,
+     "r": 0.9944,
+     "f1": 0.9666
     },
-    "conll_f1": 0.9745,
+    "conll_f1": 0.9807,
     "false_merge_rate_high_stakes": 0.0,
     "high_stakes_entities": 34
    },
    "entity_linking": {
     "inkb": {
      "p": 1.0,
-     "r": 0.9786,
-     "f1": 0.9892,
-     "tp": 183,
-     "n_pred": 183,
+     "r": 0.984,
+     "f1": 0.9919,
+     "tp": 184,
+     "n_pred": 184,
      "n_gold": 187
     },
     "nil": {
@@ -304,16 +306,16 @@
    },
    "grounding": {
     "provenance_precision": 1.0,
-    "n_cited_spans": 126,
+    "n_cited_spans": 124,
     "hallucination_rate": 0.0,
-    "n_facts": 126,
+    "n_facts": 124,
     "hallucination_split": {},
-    "unjudged_facts_unaligned_property": 6,
+    "unjudged_facts_unaligned_property": 12,
     "note": "exact on synthetic gold (span entailment is known) for facts whose property aligns to gold; facts of unaligned properties are counted in T1 and T2 precision, not here; production uses an NLI or LLM judge"
    },
    "confidence": {
     "calibration": {
-     "ece": 0.1231,
+     "ece": 0.1269,
      "bins": [
       {
        "lo": 0.3,
@@ -325,53 +327,53 @@
       {
        "lo": 0.4,
        "hi": 0.5,
-       "n": 9,
-       "confidence": 0.4417,
+       "n": 8,
+       "confidence": 0.4375,
        "accuracy": 1.0
       },
       {
        "lo": 0.6,
        "hi": 0.7,
-       "n": 12,
-       "confidence": 0.6538,
+       "n": 14,
+       "confidence": 0.6614,
        "accuracy": 1.0
       },
       {
        "lo": 0.7,
        "hi": 0.8,
        "n": 6,
-       "confidence": 0.773,
+       "confidence": 0.7332,
        "accuracy": 1.0
       },
       {
        "lo": 0.8,
        "hi": 0.9,
        "n": 10,
-       "confidence": 0.8442,
+       "confidence": 0.8511,
        "accuracy": 1.0
       },
       {
        "lo": 0.9,
        "hi": 1.0,
-       "n": 88,
-       "confidence": 0.9692,
+       "n": 85,
+       "confidence": 0.9682,
        "accuracy": 1.0
       }
      ]
     },
     "auto_commit": {
-     "n": 103,
+     "n": 97,
      "precision": 1.0,
-     "wilson_lower_95": 0.964
+     "wilson_lower_95": 0.9619
     },
     "available": {
-     "n": 126,
+     "n": 124,
      "share_of_all_facts": 1.0,
      "precision": 1.0
     },
     "review_queue": {
-     "n": 23,
-     "flagged_but_available": 23,
+     "n": 27,
+     "flagged_but_available": 27,
      "held": 0,
      "share_needing_change": 0.0
     }
@@ -382,17 +384,17 @@
      "source_type": "transcript",
      "rel": [
       4,
-      4,
+      5,
       4
      ],
      "attr": [
       4,
-      6,
+      4,
       4
      ],
      "all": [
       8,
-      10,
+      9,
       8
      ]
     },
@@ -425,12 +427,12 @@
      ],
      "attr": [
       4,
-      5,
+      4,
       4
      ],
      "all": [
       10,
-      11,
+      10,
       10
      ]
     },
@@ -534,7 +536,7 @@
      "source_type": "transcript",
      "rel": [
       3,
-      3,
+      4,
       3
      ],
      "attr": [
@@ -544,7 +546,7 @@
      ],
      "all": [
       7,
-      7,
+      8,
       7
      ]
     },
@@ -577,12 +579,12 @@
      ],
      "attr": [
       0,
-      0,
+      6,
       0
      ],
      "all": [
       6,
-      6,
+      12,
       6
      ]
     },
@@ -596,12 +598,12 @@
      ],
      "attr": [
       4,
-      5,
+      8,
       4
      ],
      "all": [
       10,
-      11,
+      14,
       10
      ]
     },
@@ -630,36 +632,72 @@
      {
       "doc": "call-003",
       "triple": [
-       "AutoPolicy:AP-425",
-       "?policy type",
-       "motor"
-      ],
-      "quote": "Our loss report CLM-2133 was not filed under the motor policy AP-425."
-     },
-     {
-      "doc": "call-003",
-      "triple": [
        "HomePolicy:HP-9399",
-       "?policy type",
-       "home"
+       "?excludes",
+       "Coverage:Theft"
       ],
-      "quote": "Um, the home policy HP-9399 includes Collision."
+      "quote": "So HP-9399 does not include the Theft cover type."
      },
      {
-      "doc": "call-006",
+      "doc": "call-046",
       "triple": [
-       "AutoPolicy:AP-9096",
-       "?policy type",
-       "motor"
+       "AutoPolicy:AP-1972",
+       "?excludes",
+       "Coverage:Liability"
       ],
-      "quote": "The motor policy AP-9096 comes with the Collision coverage, by the way."
+      "quote": "Just to confirm, AP-1972 excludes the Liability coverage."
+     },
+     {
+      "doc": "page-tableb-2",
+      "triple": [
+       "Adjuster:Bruno Petrov",
+       "?role",
+       "adjuster"
+      ],
+      "quote": "This page lists every adjuster we track, updated on 2026-11-20."
+     },
+     {
+      "doc": "page-tableb-2",
+      "triple": [
+       "Adjuster:Dana Kowalski",
+       "?role",
+       "adjuster"
+      ],
+      "quote": "This page lists every adjuster we track, updated on 2026-11-20."
+     },
+     {
+      "doc": "page-tableb-2",
+      "triple": [
+       "Adjuster:Farah Jansen",
+       "?role",
+       "adjuster"
+      ],
+      "quote": "This page lists every adjuster we track, updated on 2026-11-20."
+     },
+     {
+      "doc": "page-brief-04",
+      "triple": [
+       "Adjuster:Hannah Alvarez",
+       "?role",
+       "adjuster"
+      ],
+      "quote": "CLM-3257 is not handled by the adjuster Hannah Alvarez."
+     },
+     {
+      "doc": "page-brief-04",
+      "triple": [
+       "Adjuster:Stefan Bianchi",
+       "?role",
+       "adjuster"
+      ],
+      "quote": "CLM-3257 is assigned to the adjuster Stefan Bianchi."
      },
      {
       "doc": "page-brief-04",
       "triple": [
        "AutoPolicy:AP-450",
        "?policy type",
-       "auto policy"
+       "auto"
       ],
       "quote": "The auto policy AP-450 includes the Collision cover type."
      },
@@ -694,7 +732,7 @@
    "coverage": 0.9048,
    "n_questions": 21,
    "rewritable": 1.0,
-   "mean_answer_f1": 0.9916,
+   "mean_answer_f1": 0.9927,
    "questions": [
     {
      "question": "Which claims were filed under a policy?",
@@ -854,9 +892,9 @@
      "bound": null,
      "rewritable": true,
      "correct": false,
-     "answer_f1": 0.9,
+     "answer_f1": 0.9231,
      "n_expected": 18,
-     "n_returned": 22
+     "n_returned": 21
     },
     {
      "question": "Which parties are adjusters?",
@@ -889,38 +927,326 @@
   },
   "runs": {
    "discovery": {
-    "changeset_id": "cha_066c8353063546e1",
+    "changeset_id": "cha_c8e88a1ec266430a",
     "documents": 44,
-    "ops": 33,
+    "ops": 34,
     "lock_conflicts": 0,
     "invalid": 0,
-    "dropped_ungrounded": 6,
-    "facts_seen": 475,
+    "dropped_ungrounded": 1,
+    "facts_seen": 476,
     "backend": "claude:anthropic:claude-haiku-5-5+claude-opus-5-5",
-    "applied": 33,
+    "consensus": {
+     "views": 3,
+     "need": 2,
+     "classes_dropped": [
+      {
+       "labels": [
+        "document"
+       ],
+       "readings": 1
+      },
+      {
+       "labels": [
+        "policy type"
+       ],
+       "readings": 1
+      }
+     ],
+     "properties_dropped": [
+      {
+       "labels": [
+        "type"
+       ],
+       "readings": 1,
+       "domain": [
+        "claim"
+       ]
+      },
+      {
+       "labels": [
+        "name"
+       ],
+       "readings": 1,
+       "domain": [
+        "party"
+       ]
+      }
+     ],
+     "label_votes": [
+      {
+       "kind": "property",
+       "chosen": "email",
+       "domain_chosen": "policyholder",
+       "range_chosen": null,
+       "labels": {
+        "email": 3
+       },
+       "pooled": {
+        "email": 83,
+        "email addres": 4,
+        "can reach at": 3
+       },
+       "types": [
+        {
+         "party": 14,
+         "policyholder": 34
+        },
+        {}
+       ],
+       "domain": {
+        "party": 1,
+        "policyholder": 2
+       },
+       "range": {
+        "None": 3
+       }
+      },
+      {
+       "kind": "property",
+       "chosen": "sits in",
+       "domain_chosen": "adjuster",
+       "range_chosen": "office",
+       "labels": {
+        "offic": 3
+       },
+       "pooled": {
+        "offic": 18,
+        "sit in": 3
+       },
+       "types": [
+        {
+         "adjuster": 20,
+         "party": 1
+        },
+        {
+         "office": 21
+        }
+       ],
+       "domain": {
+        "party": 1,
+        "adjuster": 2
+       },
+       "range": {
+        "office": 3
+       }
+      },
+      {
+       "kind": "property",
+       "chosen": "sent to",
+       "domain_chosen": "claim",
+       "range_chosen": "vendor",
+       "labels": {
+        "repair by": 2,
+        "went to": 1
+       },
+       "pooled": {
+        "went to": 6,
+        "sent to": 4,
+        "~work for": 3,
+        "repair by": 2,
+        "sent to repair shop": 2,
+        "~repair": 1
+       },
+       "types": [
+        {
+         "claim": 29
+        },
+        {
+         "vendor": 9,
+         "repair shop": 15,
+         "contractor": 6
+        }
+       ],
+       "domain": {
+        "claim": 3
+       },
+       "range": {
+        "vendor": 3
+       }
+      },
+      {
+       "kind": "property",
+       "chosen": "role",
+       "domain_chosen": "adjuster",
+       "range_chosen": null,
+       "labels": {
+        "rol": 3
+       },
+       "pooled": {
+        "rol": 17
+       },
+       "types": [
+        {
+         "adjuster": 11,
+         "party": 1,
+         "policyholder": 2
+        },
+        {}
+       ],
+       "domain": {
+        "adjuster": 2,
+        "party": 1
+       },
+       "range": {
+        "None": 3
+       }
+      }
+     ],
+     "classes_folded": [
+      {
+       "label": "person",
+       "into": "party",
+       "covered_by": [
+        "adjuster",
+        "policyholder"
+       ]
+      }
+     ],
+     "classes": {
+      "adjuster": 3,
+      "auto policy": 3,
+      "claim": 3,
+      "contractor": 3,
+      "coverage": 3,
+      "home policy": 3,
+      "office": 3,
+      "organization": 3,
+      "party": 3,
+      "policy": 3,
+      "policyholder": 3,
+      "repair shop": 3,
+      "vendor": 3
+     },
+     "properties": [
+      {
+       "label": "includes",
+       "domain": "policy",
+       "range": "coverage",
+       "readings": 3
+      },
+      {
+       "label": "annual premium",
+       "domain": "policy",
+       "range": "money",
+       "readings": 3
+      },
+      {
+       "label": "held by",
+       "domain": "policy",
+       "range": "policyholder",
+       "readings": 3
+      },
+      {
+       "label": "filed under",
+       "domain": "claim",
+       "range": "policy",
+       "readings": 3
+      },
+      {
+       "label": "deductible",
+       "domain": "policy",
+       "range": "money",
+       "readings": 3
+      },
+      {
+       "label": "email",
+       "domain": "policyholder",
+       "range": "string",
+       "readings": 3
+      },
+      {
+       "label": "expiry date",
+       "domain": "policy",
+       "range": "date",
+       "readings": 3
+      },
+      {
+       "label": "handled by",
+       "domain": "claim",
+       "range": "adjuster",
+       "readings": 3
+      },
+      {
+       "label": "status",
+       "domain": "claim",
+       "range": "enum",
+       "readings": 3
+      },
+      {
+       "label": "claim amount",
+       "domain": "claim",
+       "range": "money",
+       "readings": 3
+      },
+      {
+       "label": "invokes",
+       "domain": "claim",
+       "range": "coverage",
+       "readings": 3
+      },
+      {
+       "label": "policy type",
+       "domain": "policy",
+       "range": "string",
+       "readings": 3
+      },
+      {
+       "label": "rating",
+       "domain": "vendor",
+       "range": "integer",
+       "readings": 3
+      },
+      {
+       "label": "sits in",
+       "domain": "adjuster",
+       "range": "office",
+       "readings": 3
+      },
+      {
+       "label": "sent to",
+       "domain": "claim",
+       "range": "vendor",
+       "readings": 3
+      },
+      {
+       "label": "role",
+       "domain": "adjuster",
+       "range": "string",
+       "readings": 3
+      },
+      {
+       "label": "excludes",
+       "domain": "policy",
+       "range": "coverage",
+       "readings": 2
+      }
+     ]
+    },
+    "applied": 34,
     "version": "0.1.0"
    },
    "population_train": {
-    "dropped_ungrounded": 4,
-    "entities_created": 91,
-    "committed": 278,
-    "flagged": 60,
+    "dropped_ungrounded": 2,
+    "entities_created": 88,
+    "committed": 273,
+    "flagged": 62,
+    "retyped": 16,
+    "support_added": 157,
     "conflicts": 2,
-    "queued": 2,
+    "queued": 1,
     "violations_queued": 0,
-    "support_added": 161,
-    "superseded": 4,
-    "retyped": 13,
     "ontology_version": "0.1.0",
     "backend": "claude:anthropic:claude-haiku-5-5+claude-opus-5-5"
    },
    "population_eval": {
     "dropped_ungrounded": 0,
-    "support_added": 83,
-    "committed": 45,
-    "flagged": 7,
+    "retyped": 1,
+    "support_added": 86,
+    "committed": 50,
+    "flagged": 15,
     "entities_created": 1,
-    "conflicts": 2,
+    "superseded": 1,
+    "conflicts": 4,
     "queued": 2,
     "violations_queued": 0,
     "ontology_version": "0.1.0",
@@ -933,136 +1259,136 @@
    "embedder": "hash-ngram-v1-1024",
    "pairs": {
     "class": {
-     "cls_422c1c43ef8347be": {
+     "cls_9aabf356823d4f5c": {
       "gold": "Adjuster",
       "sim": 1.0,
       "inverse": false
      },
-     "cls_5accb9d445d74a19": {
+     "cls_1b7d051762694f57": {
       "gold": "AutoPolicy",
       "sim": 1.0,
       "inverse": false
      },
-     "cls_675b0498e379449b": {
+     "cls_250680825cec4387": {
       "gold": "Claim",
       "sim": 1.0,
       "inverse": false
      },
-     "cls_ceaedf27db284caa": {
+     "cls_c9133aad12024d17": {
       "gold": "Contractor",
-      "sim": 0.75,
+      "sim": 0.875,
       "inverse": false
      },
-     "cls_1540f0906a4f49f7": {
+     "cls_b5174f1e2a5e4552": {
       "gold": "Coverage",
       "sim": 1.0,
       "inverse": false
      },
-     "cls_0bbc17167ebc45f4": {
+     "cls_3c9aa282596347f3": {
       "gold": "HomePolicy",
       "sim": 1.0,
       "inverse": false
      },
-     "cls_b38e02d8ac484df3": {
+     "cls_d0aaa3f7ffb4489a": {
       "gold": "Office",
       "sim": 1.0,
       "inverse": false
      },
-     "cls_f417b35138e44a82": {
+     "cls_fb8ebd5a34514a94": {
       "gold": "Party",
       "sim": 1.0,
       "inverse": false
      },
-     "cls_8288b2ef4d6d4c43": {
+     "cls_2f3f63fd0c60446b": {
       "gold": "Policy",
       "sim": 1.0,
       "inverse": false
      },
-     "cls_352f0a591389441d": {
+     "cls_700763248f5c4289": {
       "gold": "Policyholder",
-      "sim": 0.875,
+      "sim": 1.0,
       "inverse": false
      },
-     "cls_38caf742173443d3": {
+     "cls_283de7ebe6744d73": {
       "gold": "RepairShop",
       "sim": 0.8,
       "inverse": false
      },
-     "cls_085071030d774efd": {
+     "cls_51b084247d5b4bd6": {
       "gold": "Vendor",
       "sim": 1.0,
       "inverse": false
      }
     },
     "relation": {
-     "prp_3eddf1bee38f47ef": {
-      "gold": "handledBy",
-      "sim": 1.0,
-      "inverse": false
-     },
-     "prp_9a667c745a17473c": {
+     "prp_ff60d6211acb4839": {
       "gold": "filedUnder",
       "sim": 1.0,
       "inverse": false
      },
-     "prp_ea8fd40afbb04c86": {
+     "prp_ac59ef8623ff43f3": {
+      "gold": "handledBy",
+      "sim": 1.0,
+      "inverse": false
+     },
+     "prp_e2d4b310a9d64a9d": {
       "gold": "heldBy",
       "sim": 1.0,
       "inverse": false
      },
-     "prp_532ab30a506b479c": {
+     "prp_37de8a114a27435c": {
       "gold": "includes",
-      "sim": 0.9783,
+      "sim": 1.0,
       "inverse": false
      },
-     "prp_3cdb43e5e0d74e12": {
+     "prp_df88714c01a34096": {
       "gold": "invokes",
       "sim": 1.0,
       "inverse": false
      },
-     "prp_5ea39001875e489d": {
-      "gold": "worksAt",
+     "prp_9f99e31a920c4a03": {
+      "gold": "repairedBy",
       "sim": 1.0,
       "inverse": false
      },
-     "prp_ca4c0cbcb15742ba": {
-      "gold": "repairedBy",
-      "sim": 0.8989,
+     "prp_5f38c35dc35445dc": {
+      "gold": "worksAt",
+      "sim": 1.0,
       "inverse": false
      }
     },
     "attribute": {
-     "prp_0b432987d16a45ac": {
+     "prp_af19174003264f8d": {
       "gold": "premium",
       "sim": 1.0,
       "inverse": false
      },
-     "prp_5e8d5dee76cd4003": {
+     "prp_d25675ec69cd438d": {
       "gold": "claimAmount",
       "sim": 1.0,
       "inverse": false
      },
-     "prp_e135fa834f4c48f8": {
+     "prp_6594018ca5494a65": {
       "gold": "deductible",
       "sim": 1.0,
       "inverse": false
      },
-     "prp_63ec0d3e1b464512": {
+     "prp_cef5d4a06ac340b0": {
       "gold": "phEmail",
       "sim": 1.0,
       "inverse": false
      },
-     "prp_81ce59bb6d9a4767": {
+     "prp_8fd727f0d9ad481a": {
       "gold": "expiryDate",
       "sim": 1.0,
       "inverse": false
      },
-     "prp_f05750122f0a467f": {
+     "prp_c0be3e63cd84426b": {
       "gold": "rating",
       "sim": 1.0,
       "inverse": false
      },
-     "prp_26f4bb150bc240d2": {
+     "prp_bd1d08cb8c224fe0": {
       "gold": "claimStatus",
       "sim": 1.0,
       "inverse": false
@@ -1071,19 +1397,19 @@
    }
   },
   "usage": {
-   "calls": 200,
-   "input_tokens": 242930,
-   "output_tokens": 56837,
-   "cost_usd": 0.341677,
-   "cache_hits": 1464
+   "calls": 209,
+   "input_tokens": 252322,
+   "output_tokens": 59022,
+   "cost_usd": 0.371275,
+   "cache_hits": 2150
   },
   "counts": {
    "train_docs": 44,
    "eval_docs": 13,
    "classes": 13,
-   "properties": 16,
-   "entities": 92,
-   "assertions": 329
+   "properties": 17,
+   "entities": 89,
+   "assertions": 326
   },
   "t4_judge": {
    "n": 40,
@@ -1178,57 +1504,57 @@
    },
    "mentions": {
     "strict_typed": {
-     "p": 0.7581,
-     "r": 1.0,
-     "f1": 0.8624,
-     "tp": 188,
-     "n_pred": 248,
+     "p": 0.7306,
+     "r": 0.9521,
+     "f1": 0.8268,
+     "tp": 179,
+     "n_pred": 245,
      "n_gold": 188
     },
     "relaxed_typed": {
-     "p": 0.7581,
-     "r": 1.0,
-     "f1": 0.8624,
-     "tp": 188,
-     "n_pred": 248,
+     "p": 0.7469,
+     "r": 0.9734,
+     "f1": 0.8453,
+     "tp": 183,
+     "n_pred": 245,
      "n_gold": 188
     },
     "relaxed_untyped": {
-     "p": 0.7581,
-     "r": 1.0,
-     "f1": 0.8624,
-     "tp": 188,
-     "n_pred": 248,
+     "p": 0.7469,
+     "r": 0.9734,
+     "f1": 0.8453,
+     "tp": 183,
+     "n_pred": 245,
      "n_gold": 188
     }
    },
    "entity_resolution": {
     "b_cubed": {
      "p": 1.0,
-     "r": 1.0,
-     "f1": 1.0
+     "r": 0.9572,
+     "f1": 0.9781
     },
     "muc": {
      "p": 1.0,
-     "r": 1.0,
-     "f1": 1.0
+     "r": 0.9632,
+     "f1": 0.9813
     },
     "ceaf_e": {
-     "p": 1.0,
-     "r": 1.0,
-     "f1": 1.0
+     "p": 0.9039,
+     "r": 0.9908,
+     "f1": 0.9454
     },
-    "conll_f1": 1.0,
+    "conll_f1": 0.9683,
     "false_merge_rate_high_stakes": 0.0,
     "high_stakes_entities": 34
    },
    "entity_linking": {
     "inkb": {
      "p": 1.0,
-     "r": 1.0,
-     "f1": 1.0,
-     "tp": 187,
-     "n_pred": 187,
+     "r": 0.9733,
+     "f1": 0.9864,
+     "tp": 182,
+     "n_pred": 182,
      "n_gold": 187
     },
     "nil": {
@@ -1242,7 +1568,7 @@
    },
    "conformance": {
     "relation_level": 1.0,
-    "typed": 1.0
+    "typed": 0.9967
    },
    "grounding": {
     "provenance_precision": 1.0,
@@ -1255,56 +1581,56 @@
    },
    "confidence": {
     "calibration": {
-     "ece": 0.1354,
+     "ece": 0.1308,
      "bins": [
       {
        "lo": 0.3,
        "hi": 0.4,
-       "n": 2,
-       "confidence": 0.325,
+       "n": 3,
+       "confidence": 0.3167,
        "accuracy": 1.0
       },
       {
        "lo": 0.4,
        "hi": 0.5,
-       "n": 8,
-       "confidence": 0.4656,
+       "n": 6,
+       "confidence": 0.45,
        "accuracy": 1.0
       },
       {
        "lo": 0.6,
        "hi": 0.7,
-       "n": 17,
-       "confidence": 0.6509,
+       "n": 15,
+       "confidence": 0.653,
        "accuracy": 1.0
       },
       {
        "lo": 0.7,
        "hi": 0.8,
-       "n": 6,
-       "confidence": 0.7595,
+       "n": 7,
+       "confidence": 0.7431,
        "accuracy": 1.0
       },
       {
        "lo": 0.8,
        "hi": 0.9,
-       "n": 12,
-       "confidence": 0.8628,
+       "n": 10,
+       "confidence": 0.8537,
        "accuracy": 1.0
       },
       {
        "lo": 0.9,
        "hi": 1.0,
-       "n": 81,
-       "confidence": 0.9702,
+       "n": 85,
+       "confidence": 0.9687,
        "accuracy": 1.0
       }
      ]
     },
     "auto_commit": {
-     "n": 96,
+     "n": 98,
      "precision": 1.0,
-     "wilson_lower_95": 0.9615
+     "wilson_lower_95": 0.9623
     },
     "available": {
      "n": 126,
@@ -1312,8 +1638,8 @@
      "precision": 1.0
     },
     "review_queue": {
-     "n": 30,
-     "flagged_but_available": 30,
+     "n": 28,
+     "flagged_but_available": 28,
      "held": 0,
      "share_needing_change": 0.0
     }
@@ -1578,10 +1904,10 @@
    "total": 0
   },
   "competency": {
-   "coverage": 0.9524,
+   "coverage": 0.9048,
    "n_questions": 21,
    "rewritable": 1.0,
-   "mean_answer_f1": 0.9987,
+   "mean_answer_f1": 0.9927,
    "questions": [
     {
      "question": "Which claims were filed under a policy?",
@@ -1741,18 +2067,18 @@
      "bound": null,
      "rewritable": true,
      "correct": false,
-     "answer_f1": 0.973,
+     "answer_f1": 0.9231,
      "n_expected": 18,
-     "n_returned": 19
+     "n_returned": 21
     },
     {
      "question": "Which parties are adjusters?",
      "bound": null,
      "rewritable": true,
-     "correct": true,
-     "answer_f1": 1.0,
+     "correct": false,
+     "answer_f1": 0.9231,
      "n_expected": 6,
-     "n_returned": 6
+     "n_returned": 7
     },
     {
      "question": "Which policies does a policyholder hold?",
@@ -1775,16 +2101,16 @@
    ]
   },
   "usage": {
-   "calls": 93,
-   "input_tokens": 151844,
-   "output_tokens": 51080,
-   "cost_usd": 0.032772,
-   "cache_hits": 1131
+   "calls": 50,
+   "input_tokens": 130382,
+   "output_tokens": 47484,
+   "cost_usd": 0.029493,
+   "cache_hits": 1175
   }
  },
  "stability": {
   "runs": 3,
-  "class_jaccard": 0.9095,
+  "class_jaccard": 0.9524,
   "run_sets": [
    {
     "classes": [
@@ -1841,347 +2167,14 @@
      [
       "prop",
       "adjuster",
-      "offic",
-      "office"
-     ],
-     [
-      "prop",
-      "auto policy",
-      "a",
-      "string"
-     ],
-     [
-      "prop",
-      "claim",
-      "a",
-      "claim"
-     ],
-     [
-      "prop",
-      "claim",
-      "assign to",
-      "adjuster"
-     ],
-     [
-      "prop",
-      "claim",
-      "claim amount",
-      "money"
-     ],
-     [
-      "prop",
-      "claim",
-      "fall under",
-      "policy"
-     ],
-     [
-      "prop",
-      "claim",
-      "invok",
-      "coverage"
-     ],
-     [
-      "prop",
-      "claim",
-      "statu",
-      "enum"
-     ],
-     [
-      "prop",
-      "claim",
-      "went to",
-      "vendor"
-     ],
-     [
-      "prop",
-      "party",
-      "email",
-      "string"
-     ],
-     [
-      "prop",
-      "policy",
-      "annual premium",
-      "money"
-     ],
-     [
-      "prop",
-      "policy",
-      "deductibl",
-      "money"
-     ],
-     [
-      "prop",
-      "policy",
-      "expiry dat",
-      "date"
-     ],
-     [
-      "prop",
-      "policy",
-      "held by",
-      "policyholder"
-     ],
-     [
-      "prop",
-      "policy",
-      "includ",
-      "coverage"
-     ],
-     [
-      "prop",
-      "policy",
-      "policy typ",
-      "enum"
-     ],
-     [
-      "prop",
-      "vendor",
-      "rat",
-      "integer"
-     ]
-    ]
-   },
-   {
-    "classes": [
-     "adjuster",
-     "auto policy",
-     "claim",
-     "contractor",
-     "coverage",
-     "home policy",
-     "office",
-     "organization",
-     "party",
-     "person",
-     "policy",
-     "policyholder",
-     "repair shop",
-     "vendor"
-    ],
-    "edges": [
-     [
-      "isa",
-      "adjuster",
-      "party"
-     ],
-     [
-      "isa",
-      "auto policy",
-      "policy"
-     ],
-     [
-      "isa",
-      "contractor",
-      "vendor"
-     ],
-     [
-      "isa",
-      "home policy",
-      "policy"
-     ],
-     [
-      "isa",
-      "policyholder",
-      "party"
-     ],
-     [
-      "isa",
-      "repair shop",
-      "vendor"
-     ],
-     [
-      "isa",
-      "vendor",
-      "organization"
-     ],
-     [
-      "prop",
-      "adjuster",
-      "offic",
-      "office"
-     ],
-     [
-      "prop",
-      "claim",
-      "assign to",
-      "adjuster"
-     ],
-     [
-      "prop",
-      "claim",
-      "claim amount",
-      "money"
-     ],
-     [
-      "prop",
-      "claim",
-      "invok",
-      "coverage"
-     ],
-     [
-      "prop",
-      "claim",
-      "mad against",
-      "policy"
-     ],
-     [
-      "prop",
-      "claim",
-      "statu",
-      "enum"
-     ],
-     [
-      "prop",
-      "claim",
-      "typ",
-      "string"
-     ],
-     [
-      "prop",
-      "person",
-      "nam",
-      "string"
-     ],
-     [
-      "prop",
-      "person",
       "rol",
       "string"
      ],
      [
       "prop",
-      "policy",
-      "annual premium",
-      "money"
-     ],
-     [
-      "prop",
-      "policy",
-      "deductibl",
-      "money"
-     ],
-     [
-      "prop",
-      "policy",
-      "expiry dat",
-      "date"
-     ],
-     [
-      "prop",
-      "policy",
-      "held by",
-      "policyholder"
-     ],
-     [
-      "prop",
-      "policy",
-      "includ",
-      "coverage"
-     ],
-     [
-      "prop",
-      "policy",
-      "policy typ",
-      "enum"
-     ],
-     [
-      "prop",
-      "policyholder",
-      "email",
-      "string"
-     ],
-     [
-      "prop",
-      "vendor",
-      "rat",
-      "integer"
-     ],
-     [
-      "prop",
-      "vendor",
-      "repair",
-      "claim"
-     ]
-    ]
-   },
-   {
-    "classes": [
-     "adjuster",
-     "auto policy",
-     "claim",
-     "contractor",
-     "coverage",
-     "document",
-     "home policy",
-     "office",
-     "organization",
-     "party",
-     "person",
-     "policy",
-     "policyholder",
-     "repair shop",
-     "vendor"
-    ],
-    "edges": [
-     [
-      "isa",
       "adjuster",
-      "party"
-     ],
-     [
-      "isa",
-      "auto policy",
-      "policy"
-     ],
-     [
-      "isa",
-      "contractor",
-      "vendor"
-     ],
-     [
-      "isa",
-      "home policy",
-      "policy"
-     ],
-     [
-      "isa",
-      "policyholder",
-      "party"
-     ],
-     [
-      "isa",
-      "repair shop",
-      "vendor"
-     ],
-     [
-      "isa",
-      "vendor",
-      "organization"
-     ],
-     [
-      "prop",
-      "adjuster",
-      "offic",
+      "sit in",
       "office"
-     ],
-     [
-      "prop",
-      "adjuster",
-      "rol",
-      "string"
-     ],
-     [
-      "prop",
-      "claim",
-      "a",
-      "policy"
-     ],
-     [
-      "prop",
-      "claim",
-      "assign to",
-      "adjuster"
      ],
      [
       "prop",
@@ -2192,32 +2185,32 @@
      [
       "prop",
       "claim",
+      "fil under",
+      "policy"
+     ],
+     [
+      "prop",
+      "claim",
+      "handl by",
+      "adjuster"
+     ],
+     [
+      "prop",
+      "claim",
       "invok",
       "coverage"
      ],
      [
       "prop",
       "claim",
-      "mad against",
-      "policy"
+      "sent to",
+      "vendor"
      ],
      [
       "prop",
       "claim",
       "statu",
       "enum"
-     ],
-     [
-      "prop",
-      "claim",
-      "typ",
-      "string"
-     ],
-     [
-      "prop",
-      "claim",
-      "went to",
-      "vendor"
      ],
      [
       "prop",
@@ -2269,8 +2262,314 @@
      ],
      [
       "prop",
+      "vendor",
+      "rat",
+      "integer"
+     ]
+    ]
+   },
+   {
+    "classes": [
+     "adjuster",
+     "auto policy",
+     "claim",
+     "contractor",
+     "coverage",
+     "document",
+     "home policy",
+     "office",
+     "organization",
+     "party",
+     "policy",
+     "policyholder",
+     "repair shop",
+     "vendor"
+    ],
+    "edges": [
+     [
+      "isa",
+      "adjuster",
+      "party"
+     ],
+     [
+      "isa",
+      "auto policy",
+      "policy"
+     ],
+     [
+      "isa",
+      "contractor",
+      "vendor"
+     ],
+     [
+      "isa",
+      "home policy",
+      "policy"
+     ],
+     [
+      "isa",
+      "organization",
+      "party"
+     ],
+     [
+      "isa",
       "policyholder",
-      "nam",
+      "party"
+     ],
+     [
+      "isa",
+      "repair shop",
+      "vendor"
+     ],
+     [
+      "isa",
+      "vendor",
+      "organization"
+     ],
+     [
+      "prop",
+      "adjuster",
+      "rol",
+      "string"
+     ],
+     [
+      "prop",
+      "adjuster",
+      "sit in",
+      "office"
+     ],
+     [
+      "prop",
+      "auto policy",
+      "exclud",
+      "coverage"
+     ],
+     [
+      "prop",
+      "claim",
+      "claim amount",
+      "money"
+     ],
+     [
+      "prop",
+      "claim",
+      "fil under",
+      "policy"
+     ],
+     [
+      "prop",
+      "claim",
+      "handl by",
+      "adjuster"
+     ],
+     [
+      "prop",
+      "claim",
+      "invok",
+      "coverage"
+     ],
+     [
+      "prop",
+      "claim",
+      "sent to",
+      "vendor"
+     ],
+     [
+      "prop",
+      "claim",
+      "statu",
+      "enum"
+     ],
+     [
+      "prop",
+      "claim",
+      "typ",
+      "string"
+     ],
+     [
+      "prop",
+      "policy",
+      "annual premium",
+      "money"
+     ],
+     [
+      "prop",
+      "policy",
+      "deductibl",
+      "money"
+     ],
+     [
+      "prop",
+      "policy",
+      "expiry dat",
+      "date"
+     ],
+     [
+      "prop",
+      "policy",
+      "held by",
+      "policyholder"
+     ],
+     [
+      "prop",
+      "policy",
+      "includ",
+      "coverage"
+     ],
+     [
+      "prop",
+      "policy",
+      "policy typ",
+      "string"
+     ],
+     [
+      "prop",
+      "policyholder",
+      "email",
+      "string"
+     ],
+     [
+      "prop",
+      "vendor",
+      "rat",
+      "integer"
+     ]
+    ]
+   },
+   {
+    "classes": [
+     "adjuster",
+     "auto policy",
+     "claim",
+     "contractor",
+     "coverage",
+     "home policy",
+     "office",
+     "organization",
+     "party",
+     "policy",
+     "policyholder",
+     "repair shop",
+     "vendor"
+    ],
+    "edges": [
+     [
+      "isa",
+      "adjuster",
+      "party"
+     ],
+     [
+      "isa",
+      "auto policy",
+      "policy"
+     ],
+     [
+      "isa",
+      "contractor",
+      "vendor"
+     ],
+     [
+      "isa",
+      "home policy",
+      "policy"
+     ],
+     [
+      "isa",
+      "policyholder",
+      "party"
+     ],
+     [
+      "isa",
+      "repair shop",
+      "vendor"
+     ],
+     [
+      "isa",
+      "vendor",
+      "organization"
+     ],
+     [
+      "prop",
+      "adjuster",
+      "sit in",
+      "office"
+     ],
+     [
+      "prop",
+      "claim",
+      "claim amount",
+      "money"
+     ],
+     [
+      "prop",
+      "claim",
+      "fil under",
+      "policy"
+     ],
+     [
+      "prop",
+      "claim",
+      "handl by",
+      "adjuster"
+     ],
+     [
+      "prop",
+      "claim",
+      "invok",
+      "coverage"
+     ],
+     [
+      "prop",
+      "claim",
+      "sent to",
+      "vendor"
+     ],
+     [
+      "prop",
+      "claim",
+      "statu",
+      "enum"
+     ],
+     [
+      "prop",
+      "policy",
+      "annual premium",
+      "money"
+     ],
+     [
+      "prop",
+      "policy",
+      "deductibl",
+      "money"
+     ],
+     [
+      "prop",
+      "policy",
+      "expiry dat",
+      "date"
+     ],
+     [
+      "prop",
+      "policy",
+      "held by",
+      "policyholder"
+     ],
+     [
+      "prop",
+      "policy",
+      "includ",
+      "coverage"
+     ],
+     [
+      "prop",
+      "policy",
+      "policy typ",
+      "string"
+     ],
+     [
+      "prop",
+      "policyholder",
+      "email",
       "string"
      ],
      [
@@ -2282,10 +2581,38 @@
     ]
    }
   ],
-  "edge_jaccard": 0.6348,
-  "subsample_class_jaccard": 0.9524,
-  "subsample_edge_jaccard": 0.685,
-  "method": "gate: same train corpus, shuffled order, fresh model samples for runs after the first, label-level class and edge sets; subsample: 85% samples"
+  "edge_jaccard": 0.8716,
+  "subsample_class_jaccard": null,
+  "subsample_edge_jaccard": null,
+  "method": "gate: same train corpus, shuffled order, fresh model samples for runs after the first, label-level class and edge sets; subsample: 85% samples; resampled: mean over pairs of disjoint 3-subsets of the 9 readings (the gate value)",
+  "resampled": {
+   "readings": 9,
+   "k": 3,
+   "pairs": 400,
+   "class_jaccard": 0.9495,
+   "edge_jaccard": 0.8722,
+   "edge_p10": 0.8148,
+   "edge_p90": 0.9231,
+   "edge_min": 0.6786,
+   "by_k": {
+    "2": {
+     "pairs": 378,
+     "class_jaccard": 0.9341,
+     "edge_jaccard": 0.8396,
+     "edge_p10": 0.7407,
+     "edge_p90": 0.9565,
+     "edge_min": 0.6207
+    },
+    "4": {
+     "pairs": 315,
+     "class_jaccard": 0.949,
+     "edge_jaccard": 0.8869,
+     "edge_p10": 0.84,
+     "edge_p90": 0.9565,
+     "edge_min": 0.7778
+    }
+   }
+  }
  },
  "review_sim": {
   "weights": {
@@ -2304,21 +2631,21 @@
   "arms": {
    "control": {
     "schema_review": {
-     "proposed_ops": 33,
-     "facts_available_before_any_review": 77
+     "proposed_ops": 34,
+     "facts_available_before_any_review": 72
     },
     "curve": [
      {
       "batch": 1,
       "documents": 12,
-      "proposed": 78,
-      "cost": 7,
-      "wec_at_100": 8.97,
-      "wrong": 7,
+      "proposed": 73,
+      "cost": 5,
+      "wec_at_100": 6.85,
+      "wrong": 5,
       "missing": 0,
-      "acceptance_rate": 0.9103,
+      "acceptance_rate": 0.9315,
       "edits_by_type": {
-       "delete": 7,
+       "delete": 5,
        "add": 0
       },
       "rule_blocked": 0
@@ -2326,14 +2653,14 @@
      {
       "batch": 2,
       "documents": 12,
-      "proposed": 100,
-      "cost": 6,
-      "wec_at_100": 6.0,
-      "wrong": 6,
+      "proposed": 95,
+      "cost": 2,
+      "wec_at_100": 2.11,
+      "wrong": 2,
       "missing": 0,
-      "acceptance_rate": 0.94,
+      "acceptance_rate": 0.9789,
       "edits_by_type": {
-       "delete": 6,
+       "delete": 2,
        "add": 0
       },
       "rule_blocked": 0
@@ -2341,14 +2668,14 @@
      {
       "batch": 3,
       "documents": 12,
-      "proposed": 37,
-      "cost": 7,
-      "wec_at_100": 18.92,
-      "wrong": 7,
+      "proposed": 34,
+      "cost": 9,
+      "wec_at_100": 26.47,
+      "wrong": 9,
       "missing": 0,
-      "acceptance_rate": 0.8108,
+      "acceptance_rate": 0.7353,
       "edits_by_type": {
-       "delete": 7,
+       "delete": 9,
        "add": 0
       },
       "rule_blocked": 0
@@ -2356,14 +2683,14 @@
      {
       "batch": 4,
       "documents": 12,
-      "proposed": 71,
-      "cost": 5,
-      "wec_at_100": 7.04,
-      "wrong": 2,
+      "proposed": 74,
+      "cost": 9,
+      "wec_at_100": 12.16,
+      "wrong": 6,
       "missing": 1,
-      "acceptance_rate": 0.9718,
+      "acceptance_rate": 0.9189,
       "edits_by_type": {
-       "delete": 2,
+       "delete": 6,
        "add": 1
       },
       "rule_blocked": 0
@@ -2371,109 +2698,102 @@
      {
       "batch": 5,
       "documents": 9,
-      "proposed": 43,
-      "cost": 10,
-      "wec_at_100": 23.26,
-      "wrong": 4,
-      "missing": 2,
-      "acceptance_rate": 0.907,
+      "proposed": 50,
+      "cost": 16,
+      "wec_at_100": 32.0,
+      "wrong": 13,
+      "missing": 1,
+      "acceptance_rate": 0.74,
       "edits_by_type": {
-       "delete": 4,
-       "add": 2
+       "delete": 13,
+       "add": 1
       },
       "rule_blocked": 0
      }
     ],
-    "wec_at_100": 10.64,
-    "instance_acceptance_rate": 0.921,
+    "wec_at_100": 12.58,
+    "instance_acceptance_rate": 0.8926,
     "acceptance_by_confidence": {
      "0.5-0.75": {
-      "n": 12,
-      "accepted": 0.9167
+      "n": 13,
+      "accepted": 0.9231
      },
      "0.75-0.9": {
-      "n": 40,
-      "accepted": 0.725
+      "n": 31,
+      "accepted": 0.9032
      },
      "<0.5": {
-      "n": 70,
-      "accepted": 0.8286
+      "n": 74,
+      "accepted": 0.7162
      },
      ">=0.9": {
-      "n": 207,
-      "accepted": 0.9903
+      "n": 208,
+      "accepted": 0.9519
      }
     },
     "repeat_errors_blocked_by_rules": 0,
     "calibration_after_first_batch": {
-     "ece": 0.1577,
+     "ece": 0.1006,
      "bins": [
-      {
-       "lo": 0.1,
-       "hi": 0.2,
-       "n": 1,
-       "confidence": 0.2,
-       "accuracy": 0.0
-      },
       {
        "lo": 0.2,
        "hi": 0.3,
-       "n": 3,
-       "confidence": 0.245,
-       "accuracy": 0.3333
+       "n": 5,
+       "confidence": 0.254,
+       "accuracy": 0.2
       },
       {
        "lo": 0.3,
        "hi": 0.4,
        "n": 11,
-       "confidence": 0.325,
-       "accuracy": 0.4545
+       "confidence": 0.3205,
+       "accuracy": 0.1818
       },
       {
        "lo": 0.4,
        "hi": 0.5,
-       "n": 41,
-       "confidence": 0.436,
-       "accuracy": 1.0
+       "n": 43,
+       "confidence": 0.4366,
+       "accuracy": 0.8837
       },
       {
        "lo": 0.6,
        "hi": 0.7,
-       "n": 3,
-       "confidence": 0.6317,
-       "accuracy": 1.0
+       "n": 7,
+       "confidence": 0.6193,
+       "accuracy": 0.8571
       },
       {
        "lo": 0.7,
        "hi": 0.8,
-       "n": 12,
-       "confidence": 0.7167,
-       "accuracy": 1.0
+       "n": 9,
+       "confidence": 0.7336,
+       "accuracy": 0.8889
       },
       {
        "lo": 0.8,
        "hi": 0.9,
-       "n": 27,
-       "confidence": 0.8404,
-       "accuracy": 0.7037
+       "n": 22,
+       "confidence": 0.8495,
+       "accuracy": 0.9091
       },
       {
        "lo": 0.9,
        "hi": 1.0,
-       "n": 153,
-       "confidence": 0.9453,
-       "accuracy": 0.9869
+       "n": 156,
+       "confidence": 0.9491,
+       "accuracy": 0.9487
       }
      ]
     },
     "stability": {
      "schema_churn": {
-      "elements_before": 29,
+      "elements_before": 30,
       "changed": 0,
       "added": 0,
       "churn": 0.0
      },
-     "rediscovery_ops": 0,
+     "rediscovery_ops": 2,
      "lock_override_proposals": 0,
      "unrequested_lock_overrides": 0,
      "edit_durability": null,
@@ -2486,25 +2806,24 @@
    },
    "treated": {
     "schema_review": {
-     "proposed_ops": 33,
-     "facts_available_before_any_review": 77,
-     "cost": 12,
-     "wec_per_10_schema_ops": 3.64,
-     "acceptance_rate": 0.7576,
+     "proposed_ops": 34,
+     "facts_available_before_any_review": 72,
+     "cost": 9,
+     "wec_per_10_schema_ops": 2.65,
+     "acceptance_rate": 0.8235,
      "edits_by_type": {
       "delete": 4,
-      "redomain": 1,
-      "rename": 3,
+      "rename": 2,
       "add": 1
      },
      "acceptance_by_confidence": {
       "0.5-0.75": {
-       "n": 5,
-       "accepted": 0.6
+       "n": 7,
+       "accepted": 0.5714
       },
       "0.75-0.9": {
-       "n": 16,
-       "accepted": 0.625
+       "n": 15,
+       "accepted": 0.8
       },
       ">=0.9": {
        "n": 12,
@@ -2513,7 +2832,7 @@
      },
      "failed_ops": 0,
      "version": "1.1.0",
-     "facts_added_by_reextraction": 0
+     "facts_added_by_reextraction": 3
     },
     "curve": [
      {
@@ -2561,7 +2880,7 @@
      {
       "batch": 4,
       "documents": 12,
-      "proposed": 68,
+      "proposed": 70,
       "cost": 0,
       "wec_at_100": 0.0,
       "wrong": 0,
@@ -2576,43 +2895,48 @@
       "batch": 5,
       "documents": 9,
       "proposed": 41,
-      "cost": 0,
-      "wec_at_100": 0.0,
-      "wrong": 0,
+      "cost": 1,
+      "wec_at_100": 2.44,
+      "wrong": 1,
       "missing": 0,
-      "acceptance_rate": 1.0,
+      "acceptance_rate": 0.9756,
       "edits_by_type": {
+       "delete": 1,
        "add": 0
       },
       "rule_blocked": 0
      }
     ],
-    "wec_at_100": 0.0,
-    "instance_acceptance_rate": 1.0,
+    "wec_at_100": 0.33,
+    "instance_acceptance_rate": 0.9967,
     "acceptance_by_confidence": {
+     "0.5-0.75": {
+      "n": 2,
+      "accepted": 1.0
+     },
      "0.75-0.9": {
       "n": 4,
       "accepted": 1.0
      },
      "<0.5": {
-      "n": 11,
+      "n": 12,
       "accepted": 1.0
      },
      ">=0.9": {
-      "n": 289,
-      "accepted": 1.0
+      "n": 288,
+      "accepted": 0.9965
      }
     },
     "repeat_errors_blocked_by_rules": 0,
     "calibration_after_first_batch": {
-     "ece": 0.0356,
+     "ece": 0.0236,
      "bins": [
       {
        "lo": 0.9,
        "hi": 1.0,
-       "n": 233,
-       "confidence": 0.9644,
-       "accuracy": 1.0
+       "n": 235,
+       "confidence": 0.9721,
+       "accuracy": 0.9957
       }
      ]
     },
@@ -2627,8 +2951,8 @@
      "lock_override_proposals": 0,
      "unrequested_lock_overrides": 0,
      "edit_durability": 1.0,
-     "human_touched_elements": 6,
-     "rejected_facts": 0,
+     "human_touched_elements": 3,
+     "rejected_facts": 1,
      "rejected_facts_reasserted": 0,
      "instance_retyping_rate": 0.0,
      "backward_compatible_ids": 1.0
@@ -2636,14 +2960,14 @@
    }
   },
   "headline": {
-   "wec_at_100_no_human": 10.64,
-   "wec_at_100_with_review": 0.0,
-   "wec_per_10_schema_ops": 3.64,
-   "schema_acceptance_rate": 0.7576,
-   "instance_acceptance_rate": 1.0,
-   "learning_curve_slope": 0.0,
-   "ece_no_human": 0.1577,
-   "ece_with_review": 0.0356,
+   "wec_at_100_no_human": 12.58,
+   "wec_at_100_with_review": 0.33,
+   "wec_per_10_schema_ops": 2.65,
+   "schema_acceptance_rate": 0.8235,
+   "instance_acceptance_rate": 0.9967,
+   "learning_curve_slope": 0.488,
+   "ece_no_human": 0.1006,
+   "ece_with_review": 0.0236,
    "repeat_error_rate": 0.0,
    "schema_churn_unreviewed": 0.0,
    "schema_churn_half_to_full_corpus": 0.0,
@@ -2665,18 +2989,20 @@
    "taxonomic_f1": 1.0,
    "relation_f1_typed": 0.9333,
    "cq_coverage": 0.9048,
-   "stability_class": 0.9095,
-   "stability_edge": 0.6348,
+   "stability_class": 0.9495,
+   "stability_edge": 0.8722,
+   "stability_class_3_runs": 0.9524,
+   "stability_edge_3_runs": 0.8716,
    "triple_f1_gold_schema": 1.0,
    "nil_precision": 1.0,
-   "b_cubed_f1": 0.9834,
+   "b_cubed_f1": 0.9867,
    "false_merge_rate": 0.0,
-   "ece": 0.0356,
-   "ece_prior_no_review": 0.1231,
-   "auto_commit_wilson": 0.964,
+   "ece": 0.0236,
+   "ece_prior_no_review": 0.1269,
+   "auto_commit_wilson": 0.9619,
    "available_share": 1.0,
    "available_precision": 1.0,
-   "wec_at_100": 0.0,
+   "wec_at_100": 0.33,
    "schema_churn": 0.0
   }
  ],
@@ -2690,18 +3016,20 @@
   "taxonomic_f1": 1.0,
   "relation_f1_typed": 0.9333,
   "cq_coverage": 0.9048,
-  "stability_class": 0.9095,
-  "stability_edge": 0.6348,
+  "stability_class": 0.9495,
+  "stability_edge": 0.8722,
+  "stability_class_3_runs": 0.9524,
+  "stability_edge_3_runs": 0.8716,
   "triple_f1_gold_schema": 1.0,
   "nil_precision": 1.0,
-  "b_cubed_f1": 0.9834,
+  "b_cubed_f1": 0.9867,
   "false_merge_rate": 0.0,
-  "ece": 0.0356,
-  "ece_prior_no_review": 0.1231,
-  "auto_commit_wilson": 0.964,
+  "ece": 0.0236,
+  "ece_prior_no_review": 0.1269,
+  "auto_commit_wilson": 0.9619,
   "available_share": 1.0,
   "available_precision": 1.0,
-  "wec_at_100": 0.0,
+  "wec_at_100": 0.33,
   "schema_churn": 0.0
  },
  "gates": [
@@ -2800,7 +3128,7 @@
    "tier": "T5",
    "kind": "floor",
    "metric": "stability_class",
-   "value": 0.9095,
+   "value": 0.9495,
    "op": ">=",
    "threshold": 0.85,
    "passed": true
@@ -2810,10 +3138,10 @@
    "tier": "T5",
    "kind": "floor",
    "metric": "stability_edge",
-   "value": 0.6348,
+   "value": 0.8722,
    "op": ">=",
    "threshold": 0.85,
-   "passed": false
+   "passed": true
   },
   {
    "gate": "Strict triple F1, gold-schema",
@@ -2840,7 +3168,7 @@
    "tier": "T2",
    "kind": "floor",
    "metric": "b_cubed_f1",
-   "value": 0.9834,
+   "value": 0.9867,
    "op": ">=",
    "threshold": 0.9,
    "passed": true
@@ -2860,7 +3188,7 @@
    "tier": "T5",
    "kind": "floor",
    "metric": "ece",
-   "value": 0.0356,
+   "value": 0.0236,
    "op": "<=",
    "threshold": 0.05,
    "passed": true
@@ -2870,7 +3198,7 @@
    "tier": "T5",
    "kind": "floor",
    "metric": "auto_commit_wilson",
-   "value": 0.964,
+   "value": 0.9619,
    "op": ">=",
    "threshold": 0.95,
    "passed": true
@@ -2900,7 +3228,7 @@
    "tier": "T5",
    "kind": "slo",
    "metric": "wec_at_100",
-   "value": 0.0,
+   "value": 0.33,
    "op": "<=",
    "threshold": 15,
    "passed": true
@@ -2918,18 +3246,16 @@
  ],
  "summary": {
   "hard_gates_passed": true,
-  "gates_passed": 20,
+  "gates_passed": 21,
   "gates_total": 21,
-  "failed": [
-   "Seed stability, edge Jaccard"
-  ],
-  "seconds": 485.3,
+  "failed": [],
+  "seconds": 828.8,
   "usage": {
-   "calls": 200,
-   "input_tokens": 242930,
-   "output_tokens": 56837,
-   "cost_usd": 0.341677,
-   "cache_hits": 1464
+   "calls": 209,
+   "input_tokens": 252322,
+   "output_tokens": 59022,
+   "cost_usd": 0.371275,
+   "cache_hits": 2150
   }
  }
 }

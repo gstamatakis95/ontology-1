@@ -50,10 +50,10 @@ flowchart LR
 
 | Domain | Split | Backend | Gates passed | Hard gates | Failing gates |
 | --- | --- | --- | --- | --- | --- |
-| saas_support | test | claude:anthropic:claude-haiku-5-5+claude-opus-5-5 | 17 of 21 | pass | Competency-question coverage, Seed stability, class Jaccard, Seed stability, edge Jaccard, Schema churn per run |
-| saas_support | holdout | claude:anthropic:claude-haiku-5-5+claude-opus-5-5 | 17 of 21 | pass | Competency-question coverage, Seed stability, class Jaccard, Seed stability, edge Jaccard, Schema churn per run |
-| insurance_claims | test | claude:anthropic:claude-haiku-5-5+claude-opus-5-5 | 20 of 21 | pass | Seed stability, edge Jaccard |
-| insurance_claims | holdout | claude:anthropic:claude-haiku-5-5+claude-opus-5-5 | 20 of 21 | pass | Seed stability, edge Jaccard |
+| saas_support | test | claude:anthropic:claude-haiku-5-5+claude-opus-5-5 | 20 of 21 | pass | Competency-question coverage |
+| saas_support | holdout | claude:anthropic:claude-haiku-5-5+claude-opus-5-5 | 20 of 21 | pass | Competency-question coverage |
+| insurance_claims | test | claude:anthropic:claude-haiku-5-5+claude-opus-5-5 | 21 of 21 | pass | none |
+| insurance_claims | holdout | claude:anthropic:claude-haiku-5-5+claude-opus-5-5 | 21 of 21 | pass | none |
 | saas_support | test | heuristic-v1 | 21 of 21 | pass | none |
 | saas_support | holdout | heuristic-v1 | 21 of 21 | pass | none |
 | insurance_claims | test | heuristic-v1 | 19 of 21 | pass | Competency-question coverage, Calibration error vs acceptance, after review (ECE, 10 bins) |
@@ -69,7 +69,7 @@ flowchart LR
 
 ## Live Claude backend
 
-The numbers in this section are from the rerun of 16 December 2026, after the changes that the public benchmarks led to (extraction effort, a gleaning pass, cited evidence context; see [07-public-benchmarks.md](07-public-benchmarks.md)). The story of the first live runs follows.
+The numbers in this section are from the rerun of 16 December 2026, after the changes that the public benchmarks led to (extraction effort, a gleaning pass, cited evidence context; see [07-public-benchmarks.md](07-public-benchmarks.md)), and after discovery was changed to merge three independent readings of the corpus by majority vote ([09-consensus-discovery.md](09-consensus-discovery.md)). The story of the first live runs follows.
 
 The Claude backend first ran live on 15 December 2026: Claude Haiku 5.5 extracts, verifies and clusters, Claude
 Opus 5.5 consolidates the vocabulary, merges concepts and picks parents, and Claude Fable 5.2 judges a sample of facts
@@ -120,63 +120,60 @@ flowchart LR
 
 | Domain | Split | Metric | Heuristic | Claude, first live run | Claude, after the changes |
 | --- | --- | --- | --- | --- | --- |
-| saas_support | test | Class F1 | 1 | 0.842 | 0.882 |
-| saas_support | test | Typed relation F1 | 0.9 | 0.518 | 0.857 |
-| saas_support | test | Triple F1, end-to-end | 0.995 | 0.734 | 0.984 |
+| saas_support | test | Class F1 | 1 | 0.842 | 0.941 |
+| saas_support | test | Typed relation F1 | 0.9 | 0.518 | 0.8 |
+| saas_support | test | Triple F1, end-to-end | 0.995 | 0.734 | 0.995 |
 | saas_support | test | Triple F1, gold schema | 0.992 | 0.956 | 0.997 |
 | saas_support | test | Question coverage | 0.818 | 0.5 | 0.773 |
-| saas_support | test | Stability, classes | 1 | 0.836 | 0.832 |
-| saas_support | test | Stability, edges | 1 | 0.57 | 0.546 |
+| saas_support | test | Stability, classes | 1 | 0.836 | 0.922 |
+| saas_support | test | Stability, edges | 1 | 0.57 | 0.93 |
 | saas_support | test | Hallucination rate | 0 | 0.038 | 0 |
 | saas_support | test | Provenance precision | 1 | 0.962 | 1 |
 | saas_support | test | NIL precision | 1 | 0.2 | 1 |
-| saas_support | test | Auto-commit precision, Wilson lower bound | 0.982 | 0.931 | 0.982 |
-| saas_support | holdout | Class F1 | 1 | not run | 0.882 |
-| saas_support | holdout | Typed relation F1 | 0.9 | not run | 0.857 |
-| saas_support | holdout | Triple F1, end-to-end | 0.983 | not run | 0.979 |
-| saas_support | holdout | Triple F1, gold schema | 0.965 | not run | 1 |
+| saas_support | test | Auto-commit precision, Wilson lower bound | 0.982 | 0.931 | 0.981 |
+| saas_support | holdout | Class F1 | 1 | not run | 0.941 |
+| saas_support | holdout | Typed relation F1 | 0.9 | not run | 0.8 |
+| saas_support | holdout | Triple F1, end-to-end | 0.983 | not run | 0.983 |
+| saas_support | holdout | Triple F1, gold schema | 0.965 | not run | 0.993 |
 | saas_support | holdout | Question coverage | 0.809 | not run | 0.762 |
-| saas_support | holdout | Stability, classes | 1 | not run | 0.832 |
-| saas_support | holdout | Stability, edges | 1 | not run | 0.519 |
+| saas_support | holdout | Stability, classes | 1 | not run | 0.922 |
+| saas_support | holdout | Stability, edges | 1 | not run | 0.93 |
 | saas_support | holdout | Hallucination rate | 0 | not run | 0 |
 | saas_support | holdout | Provenance precision | 1 | not run | 1 |
 | saas_support | holdout | NIL precision | 1 | not run | 1 |
-| saas_support | holdout | Auto-commit precision, Wilson lower bound | 0.978 | not run | 0.978 |
+| saas_support | holdout | Auto-commit precision, Wilson lower bound | 0.978 | not run | 0.977 |
 | insurance_claims | test | Class F1 | 0.917 | 0.8 | 0.96 |
 | insurance_claims | test | Typed relation F1 | 0.769 | 0.353 | 0.933 |
-| insurance_claims | test | Triple F1, end-to-end | 0.966 | 0.786 | 0.967 |
+| insurance_claims | test | Triple F1, end-to-end | 0.966 | 0.786 | 0.944 |
 | insurance_claims | test | Triple F1, gold schema | 0.926 | 0.771 | 1 |
 | insurance_claims | test | Question coverage | 0.737 | 0.21 | 0.895 |
-| insurance_claims | test | Stability, classes | 1 | 0.801 | 0.909 |
-| insurance_claims | test | Stability, edges | 1 | 0.606 | 0.653 |
+| insurance_claims | test | Stability, classes | 1 | 0.801 | 0.95 |
+| insurance_claims | test | Stability, edges | 1 | 0.606 | 0.872 |
 | insurance_claims | test | Hallucination rate | 0 | 0.029 | 0 |
 | insurance_claims | test | Provenance precision | 1 | 0.971 | 1 |
 | insurance_claims | test | NIL precision | 1 | 1 | 1 |
 | insurance_claims | test | Auto-commit precision, Wilson lower bound | 0.97 | 0.894 | 0.972 |
 | insurance_claims | holdout | Class F1 | 0.917 | not run | 0.96 |
 | insurance_claims | holdout | Typed relation F1 | 0.769 | not run | 0.933 |
-| insurance_claims | holdout | Triple F1, end-to-end | 0.945 | not run | 0.971 |
+| insurance_claims | holdout | Triple F1, end-to-end | 0.945 | not run | 0.935 |
 | insurance_claims | holdout | Triple F1, gold schema | 0.98 | not run | 1 |
 | insurance_claims | holdout | Question coverage | 0.762 | not run | 0.905 |
-| insurance_claims | holdout | Stability, classes | 1 | not run | 0.909 |
-| insurance_claims | holdout | Stability, edges | 1 | not run | 0.635 |
+| insurance_claims | holdout | Stability, classes | 1 | not run | 0.95 |
+| insurance_claims | holdout | Stability, edges | 1 | not run | 0.872 |
 | insurance_claims | holdout | Hallucination rate | 0 | not run | 0 |
 | insurance_claims | holdout | Provenance precision | 1 | not run | 1 |
 | insurance_claims | holdout | NIL precision | 1 | not run | 1 |
-| insurance_claims | holdout | Auto-commit precision, Wilson lower bound | 0.965 | not run | 0.964 |
+| insurance_claims | holdout | Auto-commit precision, Wilson lower bound | 0.965 | not run | 0.962 |
 
 The first live run predates the non-blocking review loop, so its gate table had 19 rows, not 21; the metrics above are computed the same way in all three columns.
 
 ### What still misses, and why
 
-Edge stability across seeds is 0.519 to 0.653 and class stability 0.832 to 0.909 (floor 0.85 for both). Gates that fail on at least one run:
+Edge stability across seeds is 0.872 to 0.93 and class stability 0.922 to 0.95 (floor 0.85 for both; rows rerun with consensus discovery show the mean over resampled pairs of runs, the others the three-run number). Gates that fail on at least one run:
 
 - **Competency-question coverage**: saas_support test 0.773 (needs >= 0.8); saas_support holdout 0.762 (needs >= 0.8). Rare relations with one or two facts in the training documents stay under the evidence threshold for proposing a property.
-- **Seed stability, class Jaccard**: saas_support test 0.832 (needs >= 0.85); saas_support holdout 0.832 (needs >= 0.85). Same cause as the edge gate: classes with few instances appear in some samples and not in others.
-- **Seed stability, edge Jaccard**: saas_support test 0.546 (needs >= 0.85); saas_support holdout 0.519 (needs >= 0.85); insurance_claims test 0.653 (needs >= 0.85); insurance_claims holdout 0.635 (needs >= 0.85). A fresh model sample of the open extraction picks other type words and wordings for the same sentences, and consolidation then cleans up a different vocabulary. The diagnosis and what was tried are in [07-public-benchmarks.md](07-public-benchmarks.md).
-- **Schema churn per run**: saas_support test 0.065 (needs <= 0.02); saas_support holdout 0.065 (needs <= 0.02). A discovery run over the same documents after review touched schema elements the reviewer had already seen. It touched none before the gleaning pass was added, which makes a rerun find more.
 - **The heuristic backend is not a fair rival.** It scores higher on some rows because its patterns and the synthetic text come from the same author. The Claude backend had no such help and is the one that should carry over to other data.
-- Each split was run once, without ablations. The gate rule for a sampling backend is the worst of three runs, so these are single-run numbers, and schema metrics move by several points between runs for the reason above. Seed stability is measured on the training documents, so it is the same number for the test and holdout rows of a domain.
+- Each split was run once, without ablations. The gate rule for a sampling backend is the worst of three runs, so these are single-run numbers, and schema metrics still move by a few points between runs. Seed stability is measured on the training documents, so it is the same number for the test and holdout rows of a domain when both were produced by the same code.
 
 ### Judge check (Claude Fable 5.2)
 
@@ -184,26 +181,27 @@ Gold spans are the oracle for tier 4 on synthetic data. As a second, gold-free c
 
 | Domain | Split | Facts judged | Entailed by the cited span alone | Judge |
 | --- | --- | --- | --- | --- |
-| saas_support | test | 40 | 0.975 | claude-fable-5-2 |
+| saas_support | test | 40 | 0.95 | claude-fable-5-2 |
 | saas_support | holdout | 40 | 1 | claude-fable-5-2 |
 | insurance_claims | test | 40 | 1 | claude-fable-5-2 |
 | insurance_claims | holdout | 40 | 1 | claude-fable-5-2 |
 
-Fable accepts 97.5 to 100.0 percent. Since 16 December 2026 the cited evidence is the quote plus its context lines (table header, resolved speaker, the sentence that names what a pronoun refers to). Before that change the judge read the bare quote and accepted 80 to 88 percent, rejecting correct facts whose quote was a table row without its header or a sentence with an unresolved pronoun.
+Fable accepts 95.0 to 100.0 percent. Since 16 December 2026 the cited evidence is the quote plus its context lines (table header, resolved speaker, the sentence that names what a pronoun refers to). Before that change the judge read the bare quote and accepted 80 to 88 percent, rejecting correct facts whose quote was a table row without its header or a sentence with an unresolved pronoun.
 
 Facts the judge still rejects:
 
-- `['Juniper Labs', 'uses', 'Auto Triage', 'negated']` from "We have not enabled the capability Auto Triage.": The quote says "We" have not enabled Auto Triage, but the speaker, Luca Karimi, refers to Juniper Labs in the third person ("From what I can see, Juniper Labs relies on..."), which suggests Luca is not speaking as Juniper Labs. The evidence does not establish that "We" means Juniper Labs, so the negated use is not clearly attributed to that subject.
+- `['Ironclad Freight', 'uses', 'Custom Roles', 'negated']` from "Um, we have not enabled Custom Roles.": The quote says "we" have not enabled Custom Roles, but the evidence does not establish that "we" is Ironclad Freight. The earlier sentence refers to Ironclad Freight in the third person and does not state the speaker's affiliation, so the subject of the negated fact is not supported.
+- `['Juniper Labs', 'uses', 'Auto Triage', 'negated']` from "We have not enabled the capability Auto Triage.": The quote says "We" have not enabled Auto Triage, but "We" refers to the speaker Luca Karimi's group. Luca refers to Juniper Labs in the third person ("From what I can see, Juniper Labs relies on..."), so the evidence does not establish that "We" is Juniper Labs. The negated use of Auto Triage cannot be attributed to Juniper Labs.
 
 ### Spend
 
-Every live call of the project, including the smoke test, the baseline runs, tuning, the final runs and the public benchmark work of [07-public-benchmarks.md](07-public-benchmarks.md), cost **$69.12** in total (48,770 calls; responses are cached, so re-runs of unchanged steps are free). The hard cap was $80.
+Every live call of the project, including the smoke test, the baseline runs, tuning, the final runs and the public benchmark work of [07-public-benchmarks.md](07-public-benchmarks.md) and the stability work of [09-consensus-discovery.md](09-consensus-discovery.md), cost **$96.33** in total (66,572 calls; responses are cached, so re-runs of unchanged steps are free). The hard cap was $100.
 
 ![Spend by model](img/eval-claude-spend.png)
 
 ## saas_support, test split, claude:anthropic:claude-haiku-5-5+claude-opus-5-5
 
-Pins: gold `synthetic-saas_support-seed7-v2`, pipeline `ccl-0.1.0`, embedder `hash-ngram-v1-1024`, alignment θ=0.5 α=0.5, commit threshold 0.75, seed 13, 45 train and 16 evaluation documents, runtime 2253.3 s, model spend $1.379.
+Pins: gold `synthetic-saas_support-seed7-v2`, pipeline `ccl-0.1.0`, embedder `hash-ngram-v1-1024`, alignment θ=0.5 α=0.5, commit threshold 0.75, seed 13, 45 train and 16 evaluation documents, runtime 1600.0 s, model spend $0.52.
 
 | Gate | Tier | Type | Value | Threshold | Result |
 | --- | --- | --- | --- | --- | --- |
@@ -212,61 +210,57 @@ Pins: gold `synthetic-saas_support-seed7-v2`, pipeline `ccl-0.1.0`, embedder `ha
 | Provenance precision | T4 | hard | 1 | >= 0.95 | pass |
 | Hallucination rate | T4 | hard | 0 | <= 0.02 | pass |
 | Unrequested override of a human lock | T3 | hard | 0 | <= 0 | pass |
-| Fuzzy class F1 (end-to-end) | T1 | floor | 0.882 | >= 0.7 | pass |
-| Taxonomic F1 | T1 | floor | 0.889 | >= 0.6 | pass |
-| Typed relation F1 | T1 | floor | 0.857 | >= 0.55 | pass |
+| Fuzzy class F1 (end-to-end) | T1 | floor | 0.941 | >= 0.7 | pass |
+| Taxonomic F1 | T1 | floor | 1 | >= 0.6 | pass |
+| Typed relation F1 | T1 | floor | 0.8 | >= 0.55 | pass |
 | Competency-question coverage | T1 | floor | 0.773 | >= 0.8 | **FAIL** |
-| Seed stability, class Jaccard | T5 | floor | 0.832 | >= 0.85 | **FAIL** |
-| Seed stability, edge Jaccard | T5 | floor | 0.546 | >= 0.85 | **FAIL** |
+| Seed stability, class Jaccard | T5 | floor | 0.922 | >= 0.85 | pass |
+| Seed stability, edge Jaccard | T5 | floor | 0.93 | >= 0.85 | pass |
 | Strict triple F1, gold-schema | T2 | floor | 0.997 | >= 0.65 | pass |
 | Entity linking NIL precision | T2 | floor | 1 | >= 0.9 | pass |
-| B-cubed F1, entity resolution | T2 | floor | 0.992 | >= 0.9 | pass |
+| B-cubed F1, entity resolution | T2 | floor | 0.995 | >= 0.9 | pass |
 | False-merge rate, high-stakes types | T2 | floor | 0 | < 0.01 | pass |
-| Calibration error vs acceptance, after review (ECE, 10 bins) | T5 | floor | 0.04 | <= 0.05 | pass |
-| Precision of unflagged facts, Wilson 95% lower bound | T5 | floor | 0.982 | >= 0.95 | pass |
-| Facts available without waiting for review | T5 | floor | 1 | >= 0.95 | pass |
+| Calibration error vs acceptance, after review (ECE, 10 bins) | T5 | floor | 0.017 | <= 0.05 | pass |
+| Precision of unflagged facts, Wilson 95% lower bound | T5 | floor | 0.981 | >= 0.95 | pass |
+| Facts available without waiting for review | T5 | floor | 0.991 | >= 0.95 | pass |
 | Precision of all available facts, before any review | T5 | floor | 1 | >= 0.9 | pass |
-| WEC@100 with review | T5 | slo | 2.06 | <= 15 | pass |
-| Schema churn per run | T5 | slo | 0.065 | <= 0.02 | **FAIL** |
+| WEC@100 with review | T5 | slo | 0 | <= 15 | pass |
+| Schema churn per run | T5 | slo | 0 | <= 0.02 | pass |
 
 **T1 schema (end-to-end, discovered from the train split, applied without review)**
 
 | Element | Strict P / R / F1 | Fuzzy P / R / F1 | Typed F1 | Predicted | Gold |
 | --- | --- | --- | --- | --- | --- |
-| class | 0.833 / 0.938 / 0.882 | 0.833 / 0.938 / 0.882 | n/a | 18 | 16 |
-| relation | 0.2 / 0.182 / 0.191 | 0.9 / 0.818 / 0.857 | 0.857 | 10 | 11 |
-| attribute | 0.9 / 0.9 / 0.9 | 0.9 / 0.9 / 0.9 | 0.9 | 10 | 10 |
+| class | 0.889 / 1 / 0.941 | 0.889 / 1 / 0.941 | n/a | 18 | 16 |
+| relation | 0.222 / 0.182 / 0.2 | 1 / 0.818 / 0.9 | 0.8 | 9 | 11 |
+| attribute | 0.889 / 0.8 / 0.842 | 1 / 0.9 / 0.947 | 0.947 | 9 | 10 |
 
-Taxonomy: TF 0.889, TF' 0.913, edge F1 0.533, motif distance 0.333, depth error 0.056. Competency questions: coverage 0.773 over 22 bound questions, mean answer F1 0.808, rewritable 0.818. Structure: orphan rate 0.056, redundant pairs 0, synonym recall 0.933.
+Taxonomy: TF 1, TF' 1, edge F1 0.941, motif distance 0, depth error 0. Competency questions: coverage 0.773 over 22 bound questions, mean answer F1 0.848, rewritable 0.864. Structure: orphan rate 0.056, redundant pairs 0, synonym recall 1.
 
 **T2 instances**
 
 | Setting | Triple P | R | F1 (95% CI) | Macro F1 | Relation F1 | Attribute F1 | Status accuracy |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| End-to-end | 0.989 | 0.979 | 0.984 (0.972 to 0.995) | 0.984 | 0.992 | 0.97 | 1 |
+| End-to-end | 1 | 0.989 | 0.995 (0.986 to 1) | 0.994 | 0.992 | 1 | 1 |
 | Gold-schema | 1 | 0.995 | 0.997 (0.991 to 1) | 0.997 | 0.996 | 1 | 1 |
 
-By source type (end-to-end): page F1 0.982, transcript F1 0.985.
-Mentions: strict typed F1 0.858, relaxed typed 0.861. Entity resolution: B-cubed 0.992, MUC 0.992, CEAF-e 0.966, CoNLL 0.983; false merges on high-stakes types 0 over 14 entities. Linking new mentions: in-KB F1 0.994, NIL precision 1 (n=1).
+By source type (end-to-end): page F1 1, transcript F1 0.99.
+Mentions: strict typed F1 0.819, relaxed typed 0.821. Entity resolution: B-cubed 0.995, MUC 0.996, CEAF-e 0.983, CoNLL 0.992; false merges on high-stakes types 0 over 14 entities. Linking new mentions: in-KB F1 0.997, NIL precision 1 (n=1).
 
 **T3 validity**: 0 violations end-to-end, 0 in the gold-schema setting (native checks, lock replay and pySHACL).
 
-**T4 grounding**: provenance precision 1 over 221 cited spans; hallucination rate 0 over 220 facts ; 2 facts of properties with no gold counterpart are not judged here.
+**T4 grounding**: provenance precision 1 over 223 cited spans; hallucination rate 0 over 222 facts ; 0 facts of properties with no gold counterpart are not judged here.
 
-**T5 human effort (oracle reviewer simulation)**: WEC@100 2.06 with review against 10.4 with no human; schema review cost 6.41 per 10 proposed changes, 0.795 accepted unchanged; facts accepted unchanged 0.995; learning-curve slope 2.33 per batch; repeat-error rate 0; edit durability 1; lock override proposals 0, unrequested overrides 0; schema churn 0.065 when the corpus doubles, 0 after review. Calibration (ECE): 0.095 before any review, 0.04 after the first reviewed batch. Precision of unflagged facts 1 (n=205, Wilson lower bound 0.982); 1 of facts available with no human action (precision 1); 15 of those flagged for a look, 0 held for a schema violation or a conflicting value. Seed stability: class Jaccard 0.832, edge Jaccard 0.546; on 85% subsamples 0.9 and 0.474 (reported, not gated).
+**T5 human effort (oracle reviewer simulation)**: WEC@100 0 with review against 5.76 with no human; schema review cost 5.12 per 10 proposed changes, 0.78 accepted unchanged; facts accepted unchanged 1; learning-curve slope 0 per batch; repeat-error rate 0; edit durability 1; lock override proposals 0, unrequested overrides 0; schema churn 0 when the corpus doubles, 0 after review. Calibration (ECE): 0.101 before any review, 0.017 after the first reviewed batch. Precision of unflagged facts 1 (n=203, Wilson lower bound 0.981); 0.991 of facts available with no human action (precision 1); 17 of those flagged for a look, 2 held for a schema violation or a conflicting value. Seed stability: class Jaccard 0.93, edge Jaccard 0.928 over the three runs; 0.922 and 0.93 as the mean over 400 pairs of resampled runs, which is the gate value (10th percentile of the edge value 0.857); 85% subsamples not run.
 
 **Error sample (end-to-end)**
 
-- extra: `Account:Juniper Labs | ?role | client` from "Luca Karimi from the client Juniper Labs joined the call." (call-029)
-- extra: `Account:Meridian Health | ?role | account` from "The renewal date for the account Meridian Health is 22 August 2027." (page-brief-12)
 - missed: `Team:Platform | owns | Feature:Custom Roles` (call-024)
 - missed: `Team:Onboarding | owns | Feature:Auto Triage` (call-035)
-- missed: `Contact:Elena Petrov | jobTitle | head of support` (page-tableb-2)
-- missed: `Contact:Rafael Ishikawa | jobTitle | head of support` (page-tableb-2)
 
 ## saas_support, holdout split, claude:anthropic:claude-haiku-5-5+claude-opus-5-5
 
-Pins: gold `synthetic-saas_support-seed7-v2`, pipeline `ccl-0.1.0`, embedder `hash-ngram-v1-1024`, alignment θ=0.5 α=0.5, commit threshold 0.75, seed 13, 45 train and 13 evaluation documents, runtime 962.1 s, model spend $0.496.
+Pins: gold `synthetic-saas_support-seed7-v2`, pipeline `ccl-0.1.0`, embedder `hash-ngram-v1-1024`, alignment θ=0.5 α=0.5, commit threshold 0.75, seed 13, 45 train and 13 evaluation documents, runtime 780.4 s, model spend $0.461.
 
 | Gate | Tier | Type | Value | Threshold | Result |
 | --- | --- | --- | --- | --- | --- |
@@ -275,60 +269,60 @@ Pins: gold `synthetic-saas_support-seed7-v2`, pipeline `ccl-0.1.0`, embedder `ha
 | Provenance precision | T4 | hard | 1 | >= 0.95 | pass |
 | Hallucination rate | T4 | hard | 0 | <= 0.02 | pass |
 | Unrequested override of a human lock | T3 | hard | 0 | <= 0 | pass |
-| Fuzzy class F1 (end-to-end) | T1 | floor | 0.882 | >= 0.7 | pass |
-| Taxonomic F1 | T1 | floor | 0.889 | >= 0.6 | pass |
-| Typed relation F1 | T1 | floor | 0.857 | >= 0.55 | pass |
+| Fuzzy class F1 (end-to-end) | T1 | floor | 0.941 | >= 0.7 | pass |
+| Taxonomic F1 | T1 | floor | 1 | >= 0.6 | pass |
+| Typed relation F1 | T1 | floor | 0.8 | >= 0.55 | pass |
 | Competency-question coverage | T1 | floor | 0.762 | >= 0.8 | **FAIL** |
-| Seed stability, class Jaccard | T5 | floor | 0.832 | >= 0.85 | **FAIL** |
-| Seed stability, edge Jaccard | T5 | floor | 0.519 | >= 0.85 | **FAIL** |
-| Strict triple F1, gold-schema | T2 | floor | 1 | >= 0.65 | pass |
+| Seed stability, class Jaccard | T5 | floor | 0.922 | >= 0.85 | pass |
+| Seed stability, edge Jaccard | T5 | floor | 0.93 | >= 0.85 | pass |
+| Strict triple F1, gold-schema | T2 | floor | 0.993 | >= 0.65 | pass |
 | Entity linking NIL precision | T2 | floor | 1 | >= 0.9 | pass |
-| B-cubed F1, entity resolution | T2 | floor | 0.984 | >= 0.9 | pass |
+| B-cubed F1, entity resolution | T2 | floor | 0.99 | >= 0.9 | pass |
 | False-merge rate, high-stakes types | T2 | floor | 0 | < 0.01 | pass |
-| Calibration error vs acceptance, after review (ECE, 10 bins) | T5 | floor | 0.049 | <= 0.05 | pass |
-| Precision of unflagged facts, Wilson 95% lower bound | T5 | floor | 0.978 | >= 0.95 | pass |
-| Facts available without waiting for review | T5 | floor | 1 | >= 0.95 | pass |
+| Calibration error vs acceptance, after review (ECE, 10 bins) | T5 | floor | 0.016 | <= 0.05 | pass |
+| Precision of unflagged facts, Wilson 95% lower bound | T5 | floor | 0.977 | >= 0.95 | pass |
+| Facts available without waiting for review | T5 | floor | 0.972 | >= 0.95 | pass |
 | Precision of all available facts, before any review | T5 | floor | 1 | >= 0.9 | pass |
-| WEC@100 with review | T5 | slo | 0.54 | <= 15 | pass |
-| Schema churn per run | T5 | slo | 0.065 | <= 0.02 | **FAIL** |
+| WEC@100 with review | T5 | slo | 0 | <= 15 | pass |
+| Schema churn per run | T5 | slo | 0 | <= 0.02 | pass |
 
 **T1 schema (end-to-end, discovered from the train split, applied without review)**
 
 | Element | Strict P / R / F1 | Fuzzy P / R / F1 | Typed F1 | Predicted | Gold |
 | --- | --- | --- | --- | --- | --- |
-| class | 0.833 / 0.938 / 0.882 | 0.833 / 0.938 / 0.882 | n/a | 18 | 16 |
-| relation | 0.2 / 0.182 / 0.191 | 0.9 / 0.818 / 0.857 | 0.857 | 10 | 11 |
-| attribute | 0.9 / 0.9 / 0.9 | 0.9 / 0.9 / 0.9 | 0.9 | 10 | 10 |
+| class | 0.889 / 1 / 0.941 | 0.889 / 1 / 0.941 | n/a | 18 | 16 |
+| relation | 0.222 / 0.182 / 0.2 | 1 / 0.818 / 0.9 | 0.8 | 9 | 11 |
+| attribute | 0.889 / 0.8 / 0.842 | 1 / 0.9 / 0.947 | 0.947 | 9 | 10 |
 
-Taxonomy: TF 0.889, TF' 0.913, edge F1 0.533, motif distance 0.333, depth error 0.056. Competency questions: coverage 0.762 over 21 bound questions, mean answer F1 0.799, rewritable 0.809. Structure: orphan rate 0.056, redundant pairs 0, synonym recall 0.933.
+Taxonomy: TF 1, TF' 1, edge F1 0.941, motif distance 0, depth error 0. Competency questions: coverage 0.762 over 21 bound questions, mean answer F1 0.841, rewritable 0.857. Structure: orphan rate 0.056, redundant pairs 0, synonym recall 1.
 
 **T2 instances**
 
 | Setting | Triple P | R | F1 (95% CI) | Macro F1 | Relation F1 | Attribute F1 | Status accuracy |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| End-to-end | 1 | 0.96 | 0.979 (0.952 to 1) | 0.976 | 0.974 | 0.99 | 1 |
-| Gold-schema | 1 | 1 | 1 (1 to 1) | 1 | 1 | 1 | 1 |
+| End-to-end | 1 | 0.966 | 0.983 (0.961 to 1) | 0.98 | 0.979 | 0.99 | 1 |
+| Gold-schema | 0.993 | 0.993 | 0.993 (0.983 to 1) | 0.992 | 0.99 | 1 | 1 |
 
-By source type (end-to-end): page F1 0.954, transcript F1 0.995.
-Mentions: strict typed F1 0.836, relaxed typed 0.842. Entity resolution: B-cubed 0.984, MUC 0.986, CEAF-e 0.943, CoNLL 0.971; false merges on high-stakes types 0 over 14 entities. Linking new mentions: in-KB F1 0.989, NIL precision 1 (n=4).
+By source type (end-to-end): page F1 0.964, transcript F1 0.995.
+Mentions: strict typed F1 0.773, relaxed typed 0.794. Entity resolution: B-cubed 0.99, MUC 0.993, CEAF-e 0.975, CoNLL 0.986; false merges on high-stakes types 0 over 14 entities. Linking new mentions: in-KB F1 0.995, NIL precision 1 (n=4).
 
 **T3 validity**: 0 violations end-to-end, 0 in the gold-schema setting (native checks, lock replay and pySHACL).
 
-**T4 grounding**: provenance precision 1 over 180 cited spans; hallucination rate 0 over 179 facts ; 0 facts of properties with no gold counterpart are not judged here.
+**T4 grounding**: provenance precision 1 over 182 cited spans; hallucination rate 0 over 181 facts ; 0 facts of properties with no gold counterpart are not judged here.
 
-**T5 human effort (oracle reviewer simulation)**: WEC@100 0.54 with review against 12.3 with no human; schema review cost 6.41 per 10 proposed changes, 0.795 accepted unchanged; facts accepted unchanged 0.995; learning-curve slope -0.344 per batch; repeat-error rate 0; edit durability 1; lock override proposals 0, unrequested overrides 0; schema churn 0.065 when the corpus doubles, 0 after review. Calibration (ECE): 0.088 before any review, 0.049 after the first reviewed batch. Precision of unflagged facts 1 (n=168, Wilson lower bound 0.978); 1 of facts available with no human action (precision 1); 11 of those flagged for a look, 0 held for a schema violation or a conflicting value. Seed stability: class Jaccard 0.832, edge Jaccard 0.519; on 85% subsamples 0.9 and 0.491 (reported, not gated).
+**T5 human effort (oracle reviewer simulation)**: WEC@100 0 with review against 8.66 with no human; schema review cost 5.12 per 10 proposed changes, 0.78 accepted unchanged; facts accepted unchanged 1; learning-curve slope 0 per batch; repeat-error rate 0; edit durability 1; lock override proposals 0, unrequested overrides 0; schema churn 0 when the corpus doubles, 0 after review. Calibration (ECE): 0.099 before any review, 0.016 after the first reviewed batch. Precision of unflagged facts 1 (n=161, Wilson lower bound 0.977); 0.972 of facts available with no human action (precision 1); 15 of those flagged for a look, 5 held for a schema violation or a conflicting value. Seed stability: class Jaccard 0.93, edge Jaccard 0.928 over the three runs; 0.922 and 0.93 as the mean over 400 pairs of resampled runs, which is the gate value (10th percentile of the edge value 0.857); 85% subsamples not run.
 
 **Error sample (end-to-end)**
 
 - missed: `Bug:BUG-338 | affects | Feature:Bulk Export` (call-004)
-- missed: `Bug:BUG-814 | affects | Integration:Pagerlink` (page-brief-02)
 - missed: `Team:Onboarding | owns | Feature:Auto Triage` (page-brief-02)
 - missed: `Team:Onboarding | owns | Integration:Pagerlink` (page-brief-02)
 - missed: `Ticket:TCK-4288 | concerns | Outage:INC-4385` (page-brief-13)
+- missed: `Ticket:TCK-7580 | openedOn | 2026-11-20` (page-brief-13)
 
 ## insurance_claims, test split, claude:anthropic:claude-haiku-5-5+claude-opus-5-5
 
-Pins: gold `synthetic-insurance_claims-seed7-v2`, pipeline `ccl-0.1.0`, embedder `hash-ngram-v1-1024`, alignment θ=0.5 α=0.5, commit threshold 0.75, seed 13, 44 train and 15 evaluation documents, runtime 1800.5 s, model spend $1.087.
+Pins: gold `synthetic-insurance_claims-seed7-v2`, pipeline `ccl-0.1.0`, embedder `hash-ngram-v1-1024`, alignment θ=0.5 α=0.5, commit threshold 0.75, seed 13, 44 train and 15 evaluation documents, runtime 1711.3 s, model spend $0.496.
 
 | Gate | Tier | Type | Value | Threshold | Result |
 | --- | --- | --- | --- | --- | --- |
@@ -341,17 +335,17 @@ Pins: gold `synthetic-insurance_claims-seed7-v2`, pipeline `ccl-0.1.0`, embedder
 | Taxonomic F1 | T1 | floor | 1 | >= 0.6 | pass |
 | Typed relation F1 | T1 | floor | 0.933 | >= 0.55 | pass |
 | Competency-question coverage | T1 | floor | 0.895 | >= 0.8 | pass |
-| Seed stability, class Jaccard | T5 | floor | 0.909 | >= 0.85 | pass |
-| Seed stability, edge Jaccard | T5 | floor | 0.653 | >= 0.85 | **FAIL** |
+| Seed stability, class Jaccard | T5 | floor | 0.95 | >= 0.85 | pass |
+| Seed stability, edge Jaccard | T5 | floor | 0.872 | >= 0.85 | pass |
 | Strict triple F1, gold-schema | T2 | floor | 1 | >= 0.65 | pass |
 | Entity linking NIL precision | T2 | floor | 1 | >= 0.9 | pass |
-| B-cubed F1, entity resolution | T2 | floor | 0.984 | >= 0.9 | pass |
+| B-cubed F1, entity resolution | T2 | floor | 1 | >= 0.9 | pass |
 | False-merge rate, high-stakes types | T2 | floor | 0 | < 0.01 | pass |
-| Calibration error vs acceptance, after review (ECE, 10 bins) | T5 | floor | 0.026 | <= 0.05 | pass |
+| Calibration error vs acceptance, after review (ECE, 10 bins) | T5 | floor | 0.034 | <= 0.05 | pass |
 | Precision of unflagged facts, Wilson 95% lower bound | T5 | floor | 0.972 | >= 0.95 | pass |
 | Facts available without waiting for review | T5 | floor | 1 | >= 0.95 | pass |
 | Precision of all available facts, before any review | T5 | floor | 1 | >= 0.9 | pass |
-| WEC@100 with review | T5 | slo | 0.35 | <= 15 | pass |
+| WEC@100 with review | T5 | slo | 0.34 | <= 15 | pass |
 | Schema churn per run | T5 | slo | 0 | <= 0.02 | pass |
 
 **T1 schema (end-to-end, discovered from the train split, applied without review)**
@@ -359,39 +353,39 @@ Pins: gold `synthetic-insurance_claims-seed7-v2`, pipeline `ccl-0.1.0`, embedder
 | Element | Strict P / R / F1 | Fuzzy P / R / F1 | Typed F1 | Predicted | Gold |
 | --- | --- | --- | --- | --- | --- |
 | class | 0.923 / 1 / 0.96 | 0.923 / 1 / 0.96 | n/a | 13 | 12 |
-| relation | 0.375 / 0.429 / 0.4 | 0.875 / 1 / 0.933 | 0.933 | 8 | 7 |
-| attribute | 0.875 / 0.875 / 0.875 | 0.875 / 0.875 / 0.875 | 0.75 | 8 | 8 |
+| relation | 0.625 / 0.714 / 0.667 | 0.875 / 1 / 0.933 | 0.933 | 8 | 7 |
+| attribute | 0.778 / 0.875 / 0.824 | 0.778 / 0.875 / 0.824 | 0.824 | 9 | 8 |
 
-Taxonomy: TF 1, TF' 1, edge F1 0.923, motif distance 0.4, depth error 0.192. Competency questions: coverage 0.895 over 19 bound questions, mean answer F1 0.991, rewritable 1. Structure: orphan rate 0, redundant pairs 0, synonym recall 0.75.
+Taxonomy: TF 1, TF' 1, edge F1 0.923, motif distance 0.4, depth error 0.192. Competency questions: coverage 0.895 over 19 bound questions, mean answer F1 0.992, rewritable 1. Structure: orphan rate 0, redundant pairs 0, synonym recall 0.75.
 
 **T2 instances**
 
 | Setting | Triple P | R | F1 (95% CI) | Macro F1 | Relation F1 | Attribute F1 | Status accuracy |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| End-to-end | 0.944 | 0.992 | 0.967 (0.948 to 0.984) | 0.967 | 1 | 0.944 | 1 |
+| End-to-end | 0.901 | 0.992 | 0.944 (0.912 to 0.97) | 0.943 | 0.943 | 0.944 | 0.986 |
 | Gold-schema | 1 | 1 | 1 (1 to 1) | 1 | 1 | 1 | 1 |
 
-By source type (end-to-end): page F1 0.973, transcript F1 0.962.
-Mentions: strict typed F1 0.779, relaxed typed 0.823. Entity resolution: B-cubed 0.984, MUC 0.987, CEAF-e 0.96, CoNLL 0.977; false merges on high-stakes types 0 over 34 entities. Linking new mentions: in-KB F1 0.99, NIL precision 1 (n=3).
+By source type (end-to-end): page F1 0.956, transcript F1 0.934.
+Mentions: strict typed F1 0.825, relaxed typed 0.837. Entity resolution: B-cubed 1, MUC 1, CEAF-e 1, CoNLL 1; false merges on high-stakes types 0 over 34 entities. Linking new mentions: in-KB F1 1, NIL precision 1 (n=3).
 
 **T3 validity**: 0 violations end-to-end, 0 in the gold-schema setting (native checks, lock replay and pySHACL).
 
-**T4 grounding**: provenance precision 1 over 147 cited spans; hallucination rate 0 over 147 facts ; 6 facts of properties with no gold counterpart are not judged here.
+**T4 grounding**: provenance precision 1 over 142 cited spans; hallucination rate 0 over 142 facts ; 12 facts of properties with no gold counterpart are not judged here.
 
-**T5 human effort (oracle reviewer simulation)**: WEC@100 0.35 with review against 10.6 with no human; schema review cost 3.64 per 10 proposed changes, 0.758 accepted unchanged; facts accepted unchanged 0.997; learning-curve slope 0.666 per batch; repeat-error rate 0; edit durability 1; lock override proposals 0, unrequested overrides 0; schema churn 0 when the corpus doubles, 0 after review. Calibration (ECE): 0.083 before any review, 0.026 after the first reviewed batch. Precision of unflagged facts 1 (n=133, Wilson lower bound 0.972); 1 of facts available with no human action (precision 1); 14 of those flagged for a look, 0 held for a schema violation or a conflicting value. Seed stability: class Jaccard 0.909, edge Jaccard 0.653; on 85% subsamples 0.952 and 0.705 (reported, not gated).
+**T5 human effort (oracle reviewer simulation)**: WEC@100 0.34 with review against 13.6 with no human; schema review cost 2.65 per 10 proposed changes, 0.824 accepted unchanged; facts accepted unchanged 0.997; learning-curve slope 0.69 per batch; repeat-error rate 0; edit durability 1; lock override proposals 0, unrequested overrides 0; schema churn 0 when the corpus doubles, 0 after review. Calibration (ECE): 0.077 before any review, 0.034 after the first reviewed batch. Precision of unflagged facts 1 (n=133, Wilson lower bound 0.972); 1 of facts available with no human action (precision 1); 9 of those flagged for a look, 0 held for a schema violation or a conflicting value. Seed stability: class Jaccard 0.952, edge Jaccard 0.872 over the three runs; 0.95 and 0.872 as the mean over 400 pairs of resampled runs, which is the gate value (10th percentile of the edge value 0.815); 85% subsamples not run.
 
 **Error sample (end-to-end)**
 
-- extra: `AutoPolicy:AP-1001 | ?policy type | auto policy` from "The Liability coverage is part of the auto policy AP-1001, if I remember correctly." (call-002)
+- extra: `HomePolicy:HP-3422 | ?excludes | Coverage:Liability` from "Right, our policy HP-3422 does not include the Liability coverage." (call-016)
 - extra: `HomePolicy:HP-3422 | ?policy type | home` from "From what I can see, the home policy HP-3422 expires on 2027-11-22." (call-016)
-- extra: `HomePolicy:HP-8949 | ?policy type | home` from "Right, the policyholder Rafael Duarte holds AP-3481. From what I can see, the Glass cover type is part of our home policy HP-8949." (call-028)
-- extra: `AutoPolicy:AP-4688 | ?policy type | auto` from "Yeah, our auto policy AP-4688 is held by Diego Mensah." (call-041)
-- extra: `AutoPolicy:AP-425 | ?policy type | auto policy` from "Yeah, the auto policy AP-425 is held by the policyholder Bruno Rahimi." (call-047)
+- extra: `AutoPolicy:AP-6377 | ?excludes | Coverage:Collision` from "Just to confirm, the auto policy AP-6377 does not include the Collision coverage." (call-020)
+- extra: `AutoPolicy:AP-6377 | ?policy type | auto` from "Just to confirm, the auto policy AP-6377 carries the Liability cover type." (call-020)
+- extra: `HomePolicy:HP-8949 | ?excludes | Coverage:Flood` from "From what I can see, HP-8949 excludes the Flood coverage." (call-028)
 - missed: `Claim:CLM-3935 | lossDate | 2026-11-25` (page-brief-03)
 
 ## insurance_claims, holdout split, claude:anthropic:claude-haiku-5-5+claude-opus-5-5
 
-Pins: gold `synthetic-insurance_claims-seed7-v2`, pipeline `ccl-0.1.0`, embedder `hash-ngram-v1-1024`, alignment θ=0.5 α=0.5, commit threshold 0.75, seed 13, 44 train and 13 evaluation documents, runtime 485.3 s, model spend $0.342.
+Pins: gold `synthetic-insurance_claims-seed7-v2`, pipeline `ccl-0.1.0`, embedder `hash-ngram-v1-1024`, alignment θ=0.5 α=0.5, commit threshold 0.75, seed 13, 44 train and 13 evaluation documents, runtime 828.8 s, model spend $0.371.
 
 | Gate | Tier | Type | Value | Threshold | Result |
 | --- | --- | --- | --- | --- | --- |
@@ -404,17 +398,17 @@ Pins: gold `synthetic-insurance_claims-seed7-v2`, pipeline `ccl-0.1.0`, embedder
 | Taxonomic F1 | T1 | floor | 1 | >= 0.6 | pass |
 | Typed relation F1 | T1 | floor | 0.933 | >= 0.55 | pass |
 | Competency-question coverage | T1 | floor | 0.905 | >= 0.8 | pass |
-| Seed stability, class Jaccard | T5 | floor | 0.909 | >= 0.85 | pass |
-| Seed stability, edge Jaccard | T5 | floor | 0.635 | >= 0.85 | **FAIL** |
+| Seed stability, class Jaccard | T5 | floor | 0.95 | >= 0.85 | pass |
+| Seed stability, edge Jaccard | T5 | floor | 0.872 | >= 0.85 | pass |
 | Strict triple F1, gold-schema | T2 | floor | 1 | >= 0.65 | pass |
 | Entity linking NIL precision | T2 | floor | 1 | >= 0.9 | pass |
-| B-cubed F1, entity resolution | T2 | floor | 0.983 | >= 0.9 | pass |
+| B-cubed F1, entity resolution | T2 | floor | 0.987 | >= 0.9 | pass |
 | False-merge rate, high-stakes types | T2 | floor | 0 | < 0.01 | pass |
-| Calibration error vs acceptance, after review (ECE, 10 bins) | T5 | floor | 0.036 | <= 0.05 | pass |
-| Precision of unflagged facts, Wilson 95% lower bound | T5 | floor | 0.964 | >= 0.95 | pass |
+| Calibration error vs acceptance, after review (ECE, 10 bins) | T5 | floor | 0.024 | <= 0.05 | pass |
+| Precision of unflagged facts, Wilson 95% lower bound | T5 | floor | 0.962 | >= 0.95 | pass |
 | Facts available without waiting for review | T5 | floor | 1 | >= 0.95 | pass |
 | Precision of all available facts, before any review | T5 | floor | 1 | >= 0.9 | pass |
-| WEC@100 with review | T5 | slo | 0 | <= 15 | pass |
+| WEC@100 with review | T5 | slo | 0.33 | <= 15 | pass |
 | Schema churn per run | T5 | slo | 0 | <= 0.02 | pass |
 
 **T1 schema (end-to-end, discovered from the train split, applied without review)**
@@ -422,34 +416,34 @@ Pins: gold `synthetic-insurance_claims-seed7-v2`, pipeline `ccl-0.1.0`, embedder
 | Element | Strict P / R / F1 | Fuzzy P / R / F1 | Typed F1 | Predicted | Gold |
 | --- | --- | --- | --- | --- | --- |
 | class | 0.923 / 1 / 0.96 | 0.923 / 1 / 0.96 | n/a | 13 | 12 |
-| relation | 0.375 / 0.429 / 0.4 | 0.875 / 1 / 0.933 | 0.933 | 8 | 7 |
-| attribute | 0.875 / 0.875 / 0.875 | 0.875 / 0.875 / 0.875 | 0.75 | 8 | 8 |
+| relation | 0.625 / 0.714 / 0.667 | 0.875 / 1 / 0.933 | 0.933 | 8 | 7 |
+| attribute | 0.778 / 0.875 / 0.824 | 0.778 / 0.875 / 0.824 | 0.824 | 9 | 8 |
 
-Taxonomy: TF 1, TF' 1, edge F1 0.923, motif distance 0.4, depth error 0.192. Competency questions: coverage 0.905 over 21 bound questions, mean answer F1 0.992, rewritable 1. Structure: orphan rate 0, redundant pairs 0, synonym recall 0.75.
+Taxonomy: TF 1, TF' 1, edge F1 0.923, motif distance 0.4, depth error 0.192. Competency questions: coverage 0.905 over 21 bound questions, mean answer F1 0.993, rewritable 1. Structure: orphan rate 0, redundant pairs 0, synonym recall 0.75.
 
 **T2 instances**
 
 | Setting | Triple P | R | F1 (95% CI) | Macro F1 | Relation F1 | Attribute F1 | Status accuracy |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| End-to-end | 0.944 | 1 | 0.971 (0.938 to 0.994) | 0.976 | 1 | 0.938 | 1 |
+| End-to-end | 0.878 | 1 | 0.935 (0.856 to 0.986) | 0.944 | 0.983 | 0.882 | 0.992 |
 | Gold-schema | 1 | 1 | 1 (1 to 1) | 1 | 1 | 1 | 1 |
 
-By source type (end-to-end): page F1 0.974, transcript F1 0.967.
-Mentions: strict typed F1 0.792, relaxed typed 0.842. Entity resolution: B-cubed 0.983, MUC 0.985, CEAF-e 0.955, CoNLL 0.975; false merges on high-stakes types 0 over 34 entities. Linking new mentions: in-KB F1 0.989, NIL precision 1 (n=1).
+By source type (end-to-end): page F1 0.905, transcript F1 0.978.
+Mentions: strict typed F1 0.838, relaxed typed 0.847. Entity resolution: B-cubed 0.987, MUC 0.989, CEAF-e 0.967, CoNLL 0.981; false merges on high-stakes types 0 over 34 entities. Linking new mentions: in-KB F1 0.992, NIL precision 1 (n=1).
 
 **T3 validity**: 0 violations end-to-end, 0 in the gold-schema setting (native checks, lock replay and pySHACL).
 
-**T4 grounding**: provenance precision 1 over 126 cited spans; hallucination rate 0 over 126 facts ; 6 facts of properties with no gold counterpart are not judged here.
+**T4 grounding**: provenance precision 1 over 124 cited spans; hallucination rate 0 over 124 facts ; 12 facts of properties with no gold counterpart are not judged here.
 
-**T5 human effort (oracle reviewer simulation)**: WEC@100 0 with review against 10.6 with no human; schema review cost 3.64 per 10 proposed changes, 0.758 accepted unchanged; facts accepted unchanged 1; learning-curve slope 0 per batch; repeat-error rate 0; edit durability 1; lock override proposals 0, unrequested overrides 0; schema churn 0 when the corpus doubles, 0 after review. Calibration (ECE): 0.123 before any review, 0.036 after the first reviewed batch. Precision of unflagged facts 1 (n=103, Wilson lower bound 0.964); 1 of facts available with no human action (precision 1); 23 of those flagged for a look, 0 held for a schema violation or a conflicting value. Seed stability: class Jaccard 0.909, edge Jaccard 0.635; on 85% subsamples 0.952 and 0.685 (reported, not gated).
+**T5 human effort (oracle reviewer simulation)**: WEC@100 0.33 with review against 12.6 with no human; schema review cost 2.65 per 10 proposed changes, 0.824 accepted unchanged; facts accepted unchanged 0.997; learning-curve slope 0.488 per batch; repeat-error rate 0; edit durability 1; lock override proposals 0, unrequested overrides 0; schema churn 0 when the corpus doubles, 0 after review. Calibration (ECE): 0.127 before any review, 0.024 after the first reviewed batch. Precision of unflagged facts 1 (n=97, Wilson lower bound 0.962); 1 of facts available with no human action (precision 1); 27 of those flagged for a look, 0 held for a schema violation or a conflicting value. Seed stability: class Jaccard 0.952, edge Jaccard 0.872 over the three runs; 0.95 and 0.872 as the mean over 400 pairs of resampled runs, which is the gate value (10th percentile of the edge value 0.815); 85% subsamples not run.
 
 **Error sample (end-to-end)**
 
-- extra: `AutoPolicy:AP-425 | ?policy type | motor` from "Our loss report CLM-2133 was not filed under the motor policy AP-425." (call-003)
-- extra: `HomePolicy:HP-9399 | ?policy type | home` from "Um, the home policy HP-9399 includes Collision." (call-003)
-- extra: `AutoPolicy:AP-9096 | ?policy type | motor` from "The motor policy AP-9096 comes with the Collision coverage, by the way." (call-006)
-- extra: `AutoPolicy:AP-450 | ?policy type | auto policy` from "The auto policy AP-450 includes the Collision cover type." (page-brief-04)
-- extra: `HomePolicy:HP-5021 | ?policy type | home` from "The home policy HP-5021 belongs to the policyholder Kofi Rahimi." (page-brief-06)
+- extra: `HomePolicy:HP-9399 | ?excludes | Coverage:Theft` from "So HP-9399 does not include the Theft cover type." (call-003)
+- extra: `AutoPolicy:AP-1972 | ?excludes | Coverage:Liability` from "Just to confirm, AP-1972 excludes the Liability coverage." (call-046)
+- extra: `Adjuster:Bruno Petrov | ?role | adjuster` from "This page lists every adjuster we track, updated on 2026-11-20." (page-tableb-2)
+- extra: `Adjuster:Dana Kowalski | ?role | adjuster` from "This page lists every adjuster we track, updated on 2026-11-20." (page-tableb-2)
+- extra: `Adjuster:Farah Jansen | ?role | adjuster` from "This page lists every adjuster we track, updated on 2026-11-20." (page-tableb-2)
 
 ## saas_support, test split, heuristic-v1
 
@@ -503,7 +497,7 @@ Mentions: strict typed F1 1, relaxed typed 1. Entity resolution: B-cubed 1, MUC 
 
 **T4 grounding**: provenance precision 1 over 229 cited spans; hallucination rate 0 over 222 facts ; 0 facts of properties with no gold counterpart are not judged here.
 
-**T5 human effort (oracle reviewer simulation)**: WEC@100 2.34 with review against 6.33 with no human; schema review cost 4.21 per 10 proposed changes, 0.842 accepted unchanged; facts accepted unchanged 1; learning-curve slope 1.711 per batch; repeat-error rate 0; edit durability 1; lock override proposals 0, unrequested overrides 0; schema churn 0 when the corpus doubles, 0 after review. Calibration (ECE): 0.078 before any review, 0.021 after the first reviewed batch. Precision of unflagged facts 1 (n=212, Wilson lower bound 0.982); 0.991 of facts available with no human action (precision 1); 8 of those flagged for a look, 2 held for a schema violation or a conflicting value. Seed stability: class Jaccard 1, edge Jaccard 1; on 85% subsamples 1 and 0.816 (reported, not gated).
+**T5 human effort (oracle reviewer simulation)**: WEC@100 2.34 with review against 6.33 with no human; schema review cost 4.21 per 10 proposed changes, 0.842 accepted unchanged; facts accepted unchanged 1; learning-curve slope 1.711 per batch; repeat-error rate 0; edit durability 1; lock override proposals 0, unrequested overrides 0; schema churn 0 when the corpus doubles, 0 after review. Calibration (ECE): 0.078 before any review, 0.021 after the first reviewed batch. Precision of unflagged facts 1 (n=212, Wilson lower bound 0.982); 0.991 of facts available with no human action (precision 1); 8 of those flagged for a look, 2 held for a schema violation or a conflicting value. Seed stability: class Jaccard 1, edge Jaccard 1 over the three runs; on 85% subsamples 1 and 0.816 (reported, not gated).
 
 **Ablations (end-to-end)**
 
@@ -574,7 +568,7 @@ Mentions: strict typed F1 0.993, relaxed typed 1. Entity resolution: B-cubed 1, 
 
 **T4 grounding**: provenance precision 1 over 188 cited spans; hallucination rate 0 over 181 facts ; 0 facts of properties with no gold counterpart are not judged here.
 
-**T5 human effort (oracle reviewer simulation)**: WEC@100 3.29 with review against 10.1 with no human; schema review cost 4.21 per 10 proposed changes, 0.842 accepted unchanged; facts accepted unchanged 1; learning-curve slope 1.649 per batch; repeat-error rate 0; edit durability 1; lock override proposals 0, unrequested overrides 0; schema churn 0 when the corpus doubles, 0 after review. Calibration (ECE): 0.077 before any review, 0.022 after the first reviewed batch. Precision of unflagged facts 1 (n=174, Wilson lower bound 0.978); 1 of facts available with no human action (precision 1); 7 of those flagged for a look, 0 held for a schema violation or a conflicting value. Seed stability: class Jaccard 1, edge Jaccard 1; on 85% subsamples 1 and 0.816 (reported, not gated).
+**T5 human effort (oracle reviewer simulation)**: WEC@100 3.29 with review against 10.1 with no human; schema review cost 4.21 per 10 proposed changes, 0.842 accepted unchanged; facts accepted unchanged 1; learning-curve slope 1.649 per batch; repeat-error rate 0; edit durability 1; lock override proposals 0, unrequested overrides 0; schema churn 0 when the corpus doubles, 0 after review. Calibration (ECE): 0.077 before any review, 0.022 after the first reviewed batch. Precision of unflagged facts 1 (n=174, Wilson lower bound 0.978); 1 of facts available with no human action (precision 1); 7 of those flagged for a look, 0 held for a schema violation or a conflicting value. Seed stability: class Jaccard 1, edge Jaccard 1 over the three runs; on 85% subsamples 1 and 0.816 (reported, not gated).
 
 **Ablations (end-to-end)**
 
@@ -648,7 +642,7 @@ Mentions: strict typed F1 0.815, relaxed typed 0.916. Entity resolution: B-cubed
 
 **T4 grounding**: provenance precision 1 over 123 cited spans; hallucination rate 0 over 123 facts ; 4 facts of properties with no gold counterpart are not judged here.
 
-**T5 human effort (oracle reviewer simulation)**: WEC@100 4.14 with review against 32.5 with no human; schema review cost 6.33 per 10 proposed changes, 0.767 accepted unchanged; facts accepted unchanged 0.99; learning-curve slope -4.068 per batch; repeat-error rate 0; edit durability 1; lock override proposals 0, unrequested overrides 0; schema churn 0 when the corpus doubles, 0 after review. Calibration (ECE): 0.074 before any review, 0.114 after the first reviewed batch. Precision of unflagged facts 1 (n=123, Wilson lower bound 0.97); 1 of facts available with no human action (precision 1); 0 of those flagged for a look, 0 held for a schema violation or a conflicting value. Seed stability: class Jaccard 1, edge Jaccard 1; on 85% subsamples 0.852 and 0.606 (reported, not gated).
+**T5 human effort (oracle reviewer simulation)**: WEC@100 4.14 with review against 32.5 with no human; schema review cost 6.33 per 10 proposed changes, 0.767 accepted unchanged; facts accepted unchanged 0.99; learning-curve slope -4.068 per batch; repeat-error rate 0; edit durability 1; lock override proposals 0, unrequested overrides 0; schema churn 0 when the corpus doubles, 0 after review. Calibration (ECE): 0.074 before any review, 0.114 after the first reviewed batch. Precision of unflagged facts 1 (n=123, Wilson lower bound 0.97); 1 of facts available with no human action (precision 1); 0 of those flagged for a look, 0 held for a schema violation or a conflicting value. Seed stability: class Jaccard 1, edge Jaccard 1 over the three runs; on 85% subsamples 0.852 and 0.606 (reported, not gated).
 
 **Ablations (end-to-end)**
 
@@ -725,7 +719,7 @@ Mentions: strict typed F1 0.976, relaxed typed 0.976. Entity resolution: B-cubed
 
 **T4 grounding**: provenance precision 1 over 105 cited spans; hallucination rate 0 over 105 facts ; 5 facts of properties with no gold counterpart are not judged here.
 
-**T5 human effort (oracle reviewer simulation)**: WEC@100 4.93 with review against 35.8 with no human; schema review cost 6.33 per 10 proposed changes, 0.767 accepted unchanged; facts accepted unchanged 0.99; learning-curve slope -3.231 per batch; repeat-error rate 0; edit durability 1; lock override proposals 0, unrequested overrides 0; schema churn 0 when the corpus doubles, 0 after review. Calibration (ECE): 0.088 before any review, 0.08 after the first reviewed batch. Precision of unflagged facts 1 (n=105, Wilson lower bound 0.965); 1 of facts available with no human action (precision 1); 0 of those flagged for a look, 0 held for a schema violation or a conflicting value. Seed stability: class Jaccard 1, edge Jaccard 1; on 85% subsamples 0.852 and 0.606 (reported, not gated).
+**T5 human effort (oracle reviewer simulation)**: WEC@100 4.93 with review against 35.8 with no human; schema review cost 6.33 per 10 proposed changes, 0.767 accepted unchanged; facts accepted unchanged 0.99; learning-curve slope -3.231 per batch; repeat-error rate 0; edit durability 1; lock override proposals 0, unrequested overrides 0; schema churn 0 when the corpus doubles, 0 after review. Calibration (ECE): 0.088 before any review, 0.08 after the first reviewed batch. Precision of unflagged facts 1 (n=105, Wilson lower bound 0.965); 1 of facts available with no human action (precision 1); 0 of those flagged for a look, 0 held for a schema violation or a conflicting value. Seed stability: class Jaccard 1, edge Jaccard 1 over the three runs; on 85% subsamples 0.852 and 0.606 (reported, not gated).
 
 **Ablations (end-to-end)**
 

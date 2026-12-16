@@ -24,11 +24,11 @@ flowchart LR
 
 Read this before trusting any number.
 
-- Everything in the list under "What is here" is implemented and covered by tests (32 pass, 1 Postgres test runs when a database URL is set).
+- Everything in the list under "What is here" is implemented and covered by tests (58 pass, 1 Postgres test runs when a database URL is set).
 - Scores exist for two backends on **synthetic gold data**, and for the Claude backend on five public benchmarks: the offline heuristic backend and the live Claude backend (Haiku 5.5, Opus 5.5, Fable 5.2 as judge). They prove the pipeline, the store, the review loop and the evaluation harness work end to end. Neither tells you how the service does on real calls; no real data is available.
-- **Claude backend, live, synthetic data (rerun 16 December 2026):** every hard gate passes on all four runs. Insurance passes 20 of 21 gates on both splits, SaaS 17 of 21. End-to-end triple F1 is 0.97 to 0.98 with no hallucinated fact, and the Fable judge accepts 97.5 to 100% of facts from their cited evidence alone (80 to 88% before evidence carried its context). Still failing: seed stability of schema edges everywhere (0.52 to 0.65 against 0.85), and on SaaS also class stability (0.83), schema churn and question coverage (0.77 against 0.80).
+- **Claude backend, live, synthetic data (rerun 16 December 2026 with consensus discovery):** every hard gate passes on all four runs. Insurance passes 21 of 21 gates on both splits, SaaS 20 of 21. Strict triple F1 against the gold schema is 0.99 to 1.00 with no hallucinated fact. Seed stability of schema edges, which failed everywhere before (0.52 to 0.65 against 0.85), is now 0.93 on SaaS and 0.87 on insurance: discovery takes three independent readings of the corpus and keeps what a majority agrees on ([docs/09-consensus-discovery.md](docs/09-consensus-discovery.md)). Still failing: question coverage on SaaS (0.77 against 0.80).
 - **Public benchmarks, live (16 December 2026), zero-shot:** DialogRE F1 0.66 with pairs given and 0.53 end to end; Re-DocRED 0.27 (best published zero-shot 0.19, supervised 0.80); Text2KGBench 0.42 (published baseline 0.30) with no hallucination; LLMs4OL taxonomy 0.59 on MatOnto and 0.95 on schema.org; Schema-Guided Dialogue slot F1 0.68 and value F1 0.81. Protocol, caveats and sources: [docs/07-public-benchmarks.md](docs/07-public-benchmarks.md).
-- All live runs together cost $69.12 of the $80 cap.
+- All live runs together cost $96.33 of the $100 cap.
 - Heuristic backend: all 21 gates on the SaaS domain and 19 of 21 on insurance. Details for both are in [docs/05-evaluation-report.md](docs/05-evaluation-report.md).
 - Not built: see the list at the end of [docs/04-implementation.md](docs/04-implementation.md).
 
