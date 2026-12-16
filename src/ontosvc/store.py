@@ -121,7 +121,10 @@ versions = _t("versions", sa.Column("vid", sa.String(40), primary_key=True), sa.
               sa.Column("data", J), sa.Column("author_kind", sa.String(10)), sa.Column("author", sa.String(200)),
               sa.Column("reason", sa.String(200)), sa.Column("prev_vid", sa.String(40)),
               sa.Index("ix_versions_kind_id", "kind", "id"))
-UNVERSIONED = {"versions", "oplog"}  # the two logs themselves
+# Large immutable text, stored once by content hash. A version names it by hash, so the words of a deleted source
+# stay readable as of the time before the deletion (until a purge removes the blob).
+blobs = _t("blobs", sa.Column("sha", sa.String(64), primary_key=True), sa.Column("text", sa.Text))
+UNVERSIONED = {"versions", "oplog", "blobs"}  # the two logs themselves, and content-addressed text
 # Columns left out of a version: large immutable text is replaced by its hash, secrets and presence pings are dropped.
 HASHED = {"documents": ("body",), "chunks": ("text",)}
 DROPPED = {"pii_map": ("original",), "team_members": ("token_hash", "last_seen", "last_route")}
@@ -246,12 +249,14 @@ class Store:
         return "id" if "id" in table.c else list(table.primary_key.columns)[0].name
 
     @staticmethod
-    def clean(table: sa.Table, row: dict[str, Any]) -> dict[str, Any]:
+    def clean(table: sa.Table, row: dict[str, Any], blobs_out: dict[str, str] | None = None) -> dict[str, Any]:
         """The state of a row as a version stores it."""
         d = {k: v for k, v in row.items() if k not in DROPPED.get(table.name, ())}
         for col in HASHED.get(table.name, ()):
             v = d.pop(col, None)
-            d[col + "_sha"] = hashlib.sha256(v.encode()).hexdigest()[:16] if isinstance(v, str) else None
+            d[col + "_sha"] = hashlib.sha256(v.encode()).hexdigest() if isinstance(v, str) else None
+            if blobs_out is not None and isinstance(v, str):
+                blobs_out[d[col + "_sha"]] = v
         return d
 
     def _valid_of(self, c: sa.Connection, table: sa.Table, row: dict[str, Any], tx: str) -> tuple[str | None, str | None]:
@@ -331,7 +336,13 @@ class Store:
     def _record(self, c: sa.Connection, table: sa.Table, after: list[dict[str, Any]], gone: Iterable[str] = (),
                 fresh: bool = False, effective: str | None = None) -> None:
         tx, key = self._tick(), self.key_of(table)
-        items = [(str(r[key]), self.clean(table, r), *self._valid_of(c, table, r, tx)) for r in after]
+        text: dict[str, str] = {}
+        items = [(str(r[key]), self.clean(table, r, text), *self._valid_of(c, table, r, tx)) for r in after]
+        if text:
+            have = {r[0] for r in c.execute(sa.select(blobs.c.sha).where(blobs.c.sha.in_(list(text))))}
+            new = [{"sha": k, "text": v} for k, v in text.items() if k not in have]
+            if new:
+                c.execute(blobs.insert(), new)
         items += [(str(g), None, None, None) for g in gone]
         self._emit(c, table.name, items, fresh=fresh, tx=tx, effective=effective)
 
@@ -348,6 +359,11 @@ class Store:
                 key = self.key_of(table)
                 for r in [dict(x._mapping) for x in c.execute(sa.select(table))]:
                     tx = r.get("created_at") or r.get("at") or r.get("started_at") or self._tick()
+                    text: dict[str, str] = {}
+                    self.clean(table, r, text)
+                    for k, v in text.items():
+                        if not c.execute(sa.select(blobs.c.sha).where(blobs.c.sha == k)).first():
+                            c.execute(blobs.insert().values(sha=k, text=v))
                     self._emit(c, table.name, [(str(r[key]), self.clean(table, r), *self._valid_of(c, table, r, tx))], fresh=True, tx=tx,
                                actor={"author_kind": r.get("origin") or "system", "author": "backfill", "reason": "backfill"})
                     n += 1
@@ -381,9 +397,10 @@ class Store:
             self._snaps.move_to_end(key)
             eng, loaded = self._snaps[key]
             for t in ([table] if table is not None else md.sorted_tables):
-                if t.name in loaded or t.name == "versions":
+                if t.name in loaded or t.name in ("versions", "blobs"):
                     continue
                 loaded.add(t.name)
+                t.create(eng, checkfirst=True)  # a table a module defined after this snapshot was opened
                 if not self.versioned(t):
                     w = [t.c.created_at <= p.tx_at] if p.tx_at else []
                     rows_ = [dict(r) for r in self.raw_rows(t, *w)]
@@ -400,10 +417,13 @@ class Store:
                     rows_ = [dict(v["data"]) for v in vs]
                     heavy = HASHED.get(t.name, ())
                     if heavy and rows_:
-                        full = {r["id"]: r for r in self.raw_rows(t)}
+                        shas = list({r.get(col + "_sha") for r in rows_ for col in heavy} - {None})
+                        text = {}
+                        for k in range(0, len(shas), 400):
+                            text.update({b["sha"]: b["text"] for b in self.raw_rows(blobs, blobs.c.sha.in_(shas[k:k + 400]))})
                         for r in rows_:
                             for col in heavy:
-                                r[col] = (full.get(r["id"]) or {}).get(col)
+                                r[col] = text.get(r.get(col + "_sha"))
                     if world and t.name == "assertions":
                         for r in rows_:  # it was the live value at that moment, whatever replaced it later
                             if r.get("status") == "superseded":

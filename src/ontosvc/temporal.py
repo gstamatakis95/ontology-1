@@ -31,20 +31,25 @@ _EXPR = re.compile(
     rf"|(?P<mdy_m>{_MON})\.? (?P<mdy>\d{{1,2}})(?:st|nd|rd|th)?(?:,? (?P<mdy_y>\d{{4}}))?(?![\d-])"
     rf"|(?P<my_m>{_MON})\.?(?: of)?,? (?P<my_y>\d{{4}})"
     rf"|q(?P<q>[1-4])(?: of)?,? (?P<q_y>\d{{4}})"
-    rf"|(?P<ago_n>{_NUM}) (?P<ago_u>{_UNIT}) ago"
+    rf"|(?P<ago_n>{_NUM})(?P<ago_h1> and a half)? (?P<ago_u>{_UNIT})(?P<ago_h2> and a half)? ago"
+    rf"|the (?P<bl_u>week|month) before last"
+    rf"|(?:the )?(?P<edge>beginning|start|end) of (?:the|this|last|next) (?P<edge_u>year|month|quarter)"
+    rf"|(?P<season>spring|summer|autumn|fall|winter)(?: of)? (?P<season_y>\d{{4}})"
+    rf"|the (?P<dom>\d{{1,2}})(?:st|nd|rd|th)(?! of)"
     rf"|in (?P<in_n>{_NUM}) (?P<in_u>{_UNIT})(?:' time)?"
     rf"|(?P<rel>last|this|next) (?P<rel_u>week|month|quarter|year)"
     rf"|(?P<word>yesterday|today|tomorrow)"
     rf"|(?:the )?(?:start|beginning|end) of (?P<of_y>\d{{4}})"
     rf"|(?P<m_only>{_MON})(?![a-z])"
     rf"|(?<![\d$€£.,])(?P<y_only>(?:19|20)\d{{2}})(?![\d%-])", re.I)
-_START = r"since|as of|as from|starting(?: from| on| in)?|effective(?: from| on)?|beginning(?: on| in)?|from"
+_START = r"since|as of|as from|starting(?: from| on| in)?|effective(?: from| on)?|beginning(?: on| in)?|from|by"
 _END = r"until|till|up to|through|thru|ending(?: on| in)?|ends(?: on| in)?|ended(?: on| in)?|expires?(?: on| in)?|expired(?: on| in)?|expiring(?: on| in)?|valid (?:to|until)|runs (?:to|until|through)"
 _AT = r"on|in|at|during|back in"
-_CUE = re.compile(rf"\b(?P<cue>{_START}|{_END}|{_AT})\s+(?:the\s+)?$", re.I)
+_CUE = re.compile(rf"\b(?P<cue>{_START}|{_END}|{_AT})\s+(?:the\s+)?(?:(?P<part>early|mid|late|(?:the\s+)?(?:beginning|start|end)\s+of)[\s-]+)?$", re.I)
+_FOR = re.compile(rf"\b(?:has|have|'s|'ve) been\b[^.;]*?\bfor (?P<n>{_NUM}) (?P<u>{_UNIT})\b", re.I)
 _BETWEEN = re.compile(r"\bbetween\s+(?:the\s+)?$", re.I)
 _ENDED = re.compile(r"\b(no longer|not any ?more|any ?more|used to|formerly|previously|stopped|ceased|discontinued|"
-                    r"was (?:on|using|with|at)|were (?:on|using|with|at)|churned|cancell?ed|moved (?:off|away from)|switched (?:off|away from))\b", re.I)
+                    r"was (?:on|using|with|at)|were (?:on|using|with|at)|churned|cancell?ed|left us|moved (?:off|away from)|switched (?:off|away from))\b", re.I)
 
 
 @dataclass
@@ -113,6 +118,29 @@ def _period(m: re.Match[str], ref: dt.date, past_only: bool) -> tuple[dt.date, d
             return d, _shift_months(d, 3)
         if g["ago_n"]:
             d = _shift(ref, -_n(g["ago_n"]), g["ago_u"])
+            if g["ago_h1"] or g["ago_h2"]:
+                half = {"year": (6, "month"), "month": (15, "day"), "week": (4, "day"), "quarter": (6, "week"), "day": (0, "day")}[g["ago_u"].lower().rstrip("s")]
+                d = _shift(d, -half[0], half[1])
+            return d, d + day
+        if g["bl_u"]:
+            if g["bl_u"].lower() == "week":
+                d = ref - dt.timedelta(days=ref.weekday()) - dt.timedelta(weeks=2)
+                return d, d + dt.timedelta(weeks=1)
+            d = _shift_months(ref.replace(day=1), -2)
+            return d, _shift_months(d, 1)
+        if g["edge"]:
+            k = {"the": 0, "this": 0, "last": -1, "next": 1}[re.search(r"of (the|this|last|next)", m.group(0), re.I).group(1).lower()]  # type: ignore[union-attr]
+            u = g["edge_u"].lower()
+            a = (dt.date(ref.year + k, 1, 1) if u == "year" else _shift_months(ref.replace(day=1), k) if u == "month"
+                 else _shift_months(dt.date(ref.year, 3 * ((ref.month - 1) // 3) + 1, 1), 3 * k))
+            b = _shift_months(a, {"year": 12, "month": 1, "quarter": 3}[u])
+            return (b - day, b) if g["edge"].lower() == "end" else (a, a + day)
+        if g["season"]:
+            d = dt.date(int(g["season_y"]), {"spring": 3, "summer": 6, "autumn": 9, "fall": 9, "winter": 12}[g["season"].lower()], 1)
+            return d, _shift_months(d, 3)
+        if g["dom"]:
+            d = ref.replace(day=min(int(g["dom"]), calendar.monthrange(ref.year, ref.month)[1]))
+            d = d if d <= ref else _shift_months(d, -1)
             return d, d + day
         if g["in_n"]:
             d = _shift(ref, _n(g["in_n"]), g["in_u"])
@@ -168,7 +196,7 @@ def resolve(text: str, ref_date: str | None, exclude: tuple[str, ...] = ()) -> H
         if any(a <= m.start() < b for a, b in spans):
             continue
         before = text[:m.start()]
-        relative = bool(m.group("ago_n") or m.group("rel") or m.group("word") or m.group("in_n"))
+        relative = bool(m.group("ago_n") or m.group("rel") or m.group("word") or m.group("in_n") or m.group("bl_u"))
         cue_m = _CUE.search(before)
         cue = cue_m.group("cue").lower() if cue_m else ""
         if m.group("in_n"):
@@ -183,6 +211,9 @@ def resolve(text: str, ref_date: str | None, exclude: tuple[str, ...] = ()) -> H
         if per is None:
             continue
         start, end = per
+        part = (cue_m.group("part") or "").lower() if cue_m else ""
+        if cue == "by" or (is_start and "end" in part):
+            start = end if (cue == "by" and "end" in part) or "end" in part else start  # "by the end of June": from 1 July
         nxt = ms[i] if i < len(ms) else None
         gap = text[m.end():nxt.start()].strip().lower() if nxt else ""
         if nxt is not None and ((cue == "from" and gap in ("to", "until", "till", "through", "-", "–")) or (btw and gap == "and")):
@@ -201,6 +232,9 @@ def resolve(text: str, ref_date: str | None, exclude: tuple[str, ...] = ()) -> H
             if hit.valid_from is None:
                 hit.valid_from = start.isoformat()
                 hit.rule, hit.phrase = ("since" if is_start else "relative" if relative else "at"), phrase
+    dur = _FOR.search(text)
+    if dur and hit.valid_from is None and hit.valid_to is None:
+        hit.valid_from, hit.rule, hit.phrase = _shift(ref, -_n(dur.group("n")), dur.group("u")).isoformat(), "since", dur.group(0)
     e = _ENDED.search(text)
     if e and not any(a <= e.start() < b for a, b in spans):
         hit.ended = True

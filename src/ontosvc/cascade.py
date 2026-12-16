@@ -66,6 +66,7 @@ def delete_document(store: S.Store, doc_id: str, author: str = "reviewer", autho
             if (it["payload"] or {}).get("doc_id") in ids and it["target_id"] not in targets:
                 store.update(S.review_items, S.review_items.c.id == it["id"], status="superseded")
         removed, timelines = [], set()
+        dates: dict[str, Any] = {}
         for aid in sorted(targets):
             a = store.get(S.assertions, aid)
             if a is None or a["status"] in ("retracted", "rejected", "merged"):
@@ -73,7 +74,17 @@ def delete_document(store: S.Store, doc_id: str, author: str = "reviewer", autho
             left = len(store.evidence_for(aid))
             ents.update(x for x in (a["subject_id"], a["object_id"]) if x)
             if left:
-                store.update(S.assertions, S.assertions.c.id == aid, features={**(a["features"] or {}), "support": left})
+                vals: dict[str, Any] = {"features": {**(a["features"] or {}), "support": left}}
+                if not a["locked"] and not (a["features"] or {}).get("temporal") and a["valid_from"]:
+                    # its start was the day of the deleted source: it now starts with the earliest source that is left
+                    days = [dates.setdefault(e["doc_id"], ((store.get(S.documents, e["doc_id"]) or {}).get("meta") or {}).get("date"))
+                            for e in store.evidence_for(aid)]
+                    if all(days) and min(days) > a["valid_from"] and (a["valid_to"] is None or min(days) < a["valid_to"]):
+                        vals["valid_from"] = min(days)
+                        p = onto.properties.get(a["property_id"])
+                        if p is not None and p.cardinality == "one" and a["assertion_status"] == "asserted":
+                            timelines.add((a["subject_id"], a["property_id"]))
+                store.update(S.assertions, S.assertions.c.id == aid, **vals)
                 out["facts_kept"] += 1
             elif a["locked"] or a["origin"] == "human":
                 store.insert(S.review_items, kind="orphaned", target_id=aid, status="open", confidence=a["confidence"], priority=0.9,
@@ -125,6 +136,8 @@ def purge_text(store: S.Store, doc_ids: list[str]) -> int:
                    for k, v in d.items()}
             if r.kind == "documents":
                 red["meta"] = {"date": (d.get("meta") or {}).get("date")}
+            for k in [x for x in d if x.endswith("_sha") and d[x]]:
+                c.execute(S.blobs.delete().where(S.blobs.c.sha == d[k]))
             c.execute(V.update().where(V.c.vid == r.vid).values(data=red))
             n += 1
     return n
