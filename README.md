@@ -25,8 +25,10 @@ flowchart LR
 Read this before trusting any number.
 
 - Everything in the list under "What is here" is implemented and covered by tests (32 pass, 1 Postgres test runs when a database URL is set).
-- Scores exist for two backends, both on **synthetic gold data**: the offline heuristic backend and the live Claude backend (Haiku 5.5, Opus 5.5, Fable 5.2 as judge). They prove the pipeline, the store, the review loop and the evaluation harness work end to end. They do not tell you how the service does on real calls.
-- **Claude backend, live:** 19 or 20 of 21 release gates on every run (two domains, test and holdout), and every hard gate passes. End-to-end triple F1 is 0.98 to 0.99 and no hallucinated fact was found on three of four runs (0.5% on the fourth). Seed stability of schema edges fails everywhere (0.53 to 0.69 against 0.85). The first live run passed only 10 and 11 of 19 gates; the report describes what changed. All live runs together cost $26.36.
+- Scores exist for two backends on **synthetic gold data**, and for the Claude backend on five public benchmarks: the offline heuristic backend and the live Claude backend (Haiku 5.5, Opus 5.5, Fable 5.2 as judge). They prove the pipeline, the store, the review loop and the evaluation harness work end to end. Neither tells you how the service does on real calls; no real data is available.
+- **Claude backend, live, synthetic data (rerun 16 December 2026):** every hard gate passes on all four runs. Insurance passes 20 of 21 gates on both splits, SaaS 17 of 21. End-to-end triple F1 is 0.97 to 0.98 with no hallucinated fact, and the Fable judge accepts 97.5 to 100% of facts from their cited evidence alone (80 to 88% before evidence carried its context). Still failing: seed stability of schema edges everywhere (0.52 to 0.65 against 0.85), and on SaaS also class stability (0.83), schema churn and question coverage (0.77 against 0.80).
+- **Public benchmarks, live (16 December 2026), zero-shot:** DialogRE F1 0.66 with pairs given and 0.53 end to end; Re-DocRED 0.27 (best published zero-shot 0.19, supervised 0.80); Text2KGBench 0.42 (published baseline 0.30) with no hallucination; LLMs4OL taxonomy 0.59 on MatOnto and 0.95 on schema.org; Schema-Guided Dialogue slot F1 0.68 and value F1 0.81. Protocol, caveats and sources: [docs/07-public-benchmarks.md](docs/07-public-benchmarks.md).
+- All live runs together cost $69.12 of the $80 cap.
 - Heuristic backend: all 21 gates on the SaaS domain and 19 of 21 on insurance. Details for both are in [docs/05-evaluation-report.md](docs/05-evaluation-report.md).
 - Not built: see the list at the end of [docs/04-implementation.md](docs/04-implementation.md).
 
@@ -80,6 +82,17 @@ ontosvc report                                           # docs/05-evaluation-re
 
 `ontosvc eval` runs all five tiers (schema, instances, validity, grounding, human edit cost with a simulated reviewer), the ablations and the 21 release gates. It exits 1 when a hard gate fails or when `--baseline` shows a regression.
 
+## Public benchmarks
+
+```bash
+ontosvc bench list                                             # the benchmarks, their settings and licences
+ontosvc bench run dialogre --split dev --setting standard      # dev for tuning; test once per frozen configuration
+ontosvc bench audit runs/bench-full/dialogre-standard-test-claude.json   # second opinion from the judge model
+ontosvc bench report                                           # docs/07-public-benchmarks.md and charts
+```
+
+Five public benchmarks run through the same pipeline as the service: DialogRE (relations in dialogue), Re-DocRED (relations in documents), Text2KGBench (ontology-driven triples), LLMs4OL 2025 Task C (taxonomy) and Schema-Guided Dialogue (inducing a schema from conversations and filling it). Data is downloaded on first use and never committed. DialogRE and the WebNLG sentences are licensed for non-commercial research only. Results against published numbers: [docs/07-public-benchmarks.md](docs/07-public-benchmarks.md).
+
 ## Running with Claude
 
 ```bash
@@ -112,10 +125,11 @@ Spend is capped. Every call is priced before it is sent at its worst case, and t
 | `src/ontosvc/mcp_server.py` | MCP tools for agents that consume the ontology |
 | `src/ontosvc/export.py`, `validate.py` | OWL, SHACL, LinkML, JSON Schema, and tier 3 checks |
 | `src/ontosvc/evals/` | Gold generator, alignment, metrics, reviewer simulation, gates, report |
+| `src/ontosvc/evals/bench/` | Public benchmark loaders, metric adapters, judge audit and report |
 
 ## Docs
 
-Start at [docs/README.md](docs/README.md). The as-built description is [docs/04-implementation.md](docs/04-implementation.md) and the scores are in [docs/05-evaluation-report.md](docs/05-evaluation-report.md).
+Start at [docs/README.md](docs/README.md). The as-built description is [docs/04-implementation.md](docs/04-implementation.md) the scores on synthetic data are in [docs/05-evaluation-report.md](docs/05-evaluation-report.md) and the public benchmark results in [docs/07-public-benchmarks.md](docs/07-public-benchmarks.md).
 
 ## License
 

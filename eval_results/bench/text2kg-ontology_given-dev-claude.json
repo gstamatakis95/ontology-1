@@ -1,0 +1,6117 @@
+{
+ "scores": {
+  "1_university": {
+   "strict": {
+    "p": 0.4667,
+    "r": 0.4667,
+    "f1": 0.4667,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "denmark",
+        "leader",
+        "larslkkerasmussen"
+       ],
+       [
+        "denmark",
+        "leadertitle",
+        "monarchyofdenmark"
+       ],
+       [
+        "schoolofbusinessandsocialsciencesattheaarhusuniversity",
+        "country",
+        "denmark"
+       ]
+      ],
+      "pred": [
+       [
+        "denmark",
+        "governmenttype",
+        "monarch"
+       ],
+       [
+        "denmark",
+        "leader",
+        "larslokkerasmussen"
+       ],
+       [
+        "schoolofbusinessandsocialsciences",
+        "affiliation",
+        "aarhus"
+       ],
+       [
+        "schoolofbusinessandsocialsciences",
+        "location",
+        "denmark"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "accademiadiarchitetturadimendrisio",
+        "academicstaffsize",
+        "100"
+       ],
+       [
+        "accademiadiarchitetturadimendrisio",
+        "country",
+        "switzerland"
+       ],
+       [
+        "accademiadiarchitetturadimendrisio",
+        "established",
+        "1996"
+       ]
+      ],
+      "pred": [
+       [
+        "accademiadiarchitetturadimendrisio",
+        "academicstaffsize",
+        "100"
+       ],
+       [
+        "accademiadiarchitetturadimendrisio",
+        "established",
+        "1996"
+       ],
+       [
+        "accademiadiarchitetturadimendrisio",
+        "location",
+        "switzerland"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "universityofburgundy",
+        "campus",
+        "dijon"
+       ],
+       [
+        "universityofburgundy",
+        "numberofdoctoralstudent",
+        "1299"
+       ],
+       [
+        "universityofburgundy",
+        "staff",
+        "2900"
+       ]
+      ],
+      "pred": [
+       [
+        "universityofburgundy",
+        "location",
+        "dijon"
+       ],
+       [
+        "universityofburgundy",
+        "numberofdoctoralstudent",
+        "1299"
+       ],
+       [
+        "universityofburgundy",
+        "staff",
+        "2900"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "1decembrie1918university",
+        "city",
+        "albaiulia"
+       ],
+       [
+        "1decembrie1918university",
+        "country",
+        "romania"
+       ],
+       [
+        "1decembrie1918university",
+        "rector",
+        "breazvalerdaniel"
+       ]
+      ],
+      "pred": [
+       [
+        "1decembrie1918",
+        "city",
+        "albaiulia"
+       ],
+       [
+        "1decembrie1918",
+        "country",
+        "romania"
+       ],
+       [
+        "1decembrie1918",
+        "location",
+        "albaiulia"
+       ],
+       [
+        "1decembrie1918",
+        "rector",
+        "breazvalerdaniel"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.4667,
+    "r": 0.4667,
+    "f1": 0.4667,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "denmark",
+        "leader",
+        "larslkkerasmussen"
+       ],
+       [
+        "denmark",
+        "leadertitle",
+        "monarchyofdenmark"
+       ],
+       [
+        "schoolofbusinessandsocialsciencesattheaarhusuniversity",
+        "country",
+        "denmark"
+       ]
+      ],
+      "pred": [
+       [
+        "denmark",
+        "governmenttype",
+        "monarch"
+       ],
+       [
+        "denmark",
+        "leader",
+        "larslokkerasmussen"
+       ],
+       [
+        "schoolofbusinessandsocialsciences",
+        "affiliation",
+        "aarhus"
+       ],
+       [
+        "schoolofbusinessandsocialsciences",
+        "location",
+        "denmark"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "accademiadiarchitetturadimendrisio",
+        "academicstaffsize",
+        "100"
+       ],
+       [
+        "accademiadiarchitetturadimendrisio",
+        "country",
+        "switzerland"
+       ],
+       [
+        "accademiadiarchitetturadimendrisio",
+        "established",
+        "1996"
+       ]
+      ],
+      "pred": [
+       [
+        "accademiadiarchitetturadimendrisio",
+        "academicstaffsize",
+        "100"
+       ],
+       [
+        "accademiadiarchitetturadimendrisio",
+        "established",
+        "1996"
+       ],
+       [
+        "accademiadiarchitetturadimendrisio",
+        "location",
+        "switzerland"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "universityofburgundy",
+        "campus",
+        "dijon"
+       ],
+       [
+        "universityofburgundy",
+        "numberofdoctoralstudent",
+        "1299"
+       ],
+       [
+        "universityofburgundy",
+        "staff",
+        "2900"
+       ]
+      ],
+      "pred": [
+       [
+        "universityofburgundy",
+        "location",
+        "dijon"
+       ],
+       [
+        "universityofburgundy",
+        "numberofdoctoralstudent",
+        "1299"
+       ],
+       [
+        "universityofburgundy",
+        "staff",
+        "2900"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "1decembrie1918university",
+        "city",
+        "albaiulia"
+       ],
+       [
+        "1decembrie1918university",
+        "country",
+        "romania"
+       ],
+       [
+        "1decembrie1918university",
+        "rector",
+        "breazvalerdaniel"
+       ]
+      ],
+      "pred": [
+       [
+        "1decembrie1918",
+        "city",
+        "albaiulia"
+       ],
+       [
+        "1decembrie1918",
+        "country",
+        "romania"
+       ],
+       [
+        "1decembrie1918",
+        "location",
+        "albaiulia"
+       ],
+       [
+        "1decembrie1918",
+        "rector",
+        "breazvalerdaniel"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "2_musicalwork": {
+   "strict": {
+    "p": 0.34,
+    "r": 0.4333,
+    "f1": 0.3714,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "expectamiracle",
+        "artist",
+        "briankellycomposerpianist"
+       ],
+       [
+        "expectamiracle",
+        "genre",
+        "easylistening"
+       ],
+       [
+        "expectamiracle",
+        "genre",
+        "instrumentalmusic"
+       ]
+      ],
+      "pred": [
+       [
+        "expectamiracle",
+        "artist",
+        "briankelly"
+       ],
+       [
+        "expectamiracle",
+        "genre",
+        "easylistening"
+       ],
+       [
+        "expectamiracle",
+        "genre",
+        "instrumentalmusic"
+       ],
+       [
+        "expectamiracle",
+        "type",
+        "album"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "takeitoff",
+        "producer",
+        "thehoneymoonkillersamericanband"
+       ]
+      ],
+      "pred": [
+       [
+        "honeymoonkillers",
+        "type",
+        "band"
+       ],
+       [
+        "takeitoff",
+        "producer",
+        "honeymoonkillers"
+       ],
+       [
+        "takeitoff",
+        "type",
+        "album"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "expectamiracle",
+        "genre",
+        "easylistening"
+       ],
+       [
+        "expectamiracle",
+        "precededby",
+        "poolsoflightbriankellyalbum"
+       ]
+      ],
+      "pred": [
+       [
+        "expectamiracle",
+        "artist",
+        "briankelly"
+       ],
+       [
+        "expectamiracle",
+        "genre",
+        "easylistening"
+       ],
+       [
+        "expectamiracle",
+        "precededby",
+        "poolsoflight"
+       ],
+       [
+        "expectamiracle",
+        "type",
+        "album"
+       ],
+       [
+        "poolsoflight",
+        "type",
+        "album"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "expectamiracle",
+        "artist",
+        "briankellycomposerpianist"
+       ],
+       [
+        "expectamiracle",
+        "precededby",
+        "poolsoflightbriankellyalbum"
+       ],
+       [
+        "expectamiracle",
+        "producer",
+        "briankellycomposerpianist"
+       ],
+       [
+        "expectamiracle",
+        "runtime",
+        "5456"
+       ]
+      ],
+      "pred": [
+       [
+        "expectamiracle",
+        "precededby",
+        "poolsoflight"
+       ],
+       [
+        "expectamiracle",
+        "producer",
+        "briankelly"
+       ],
+       [
+        "expectamiracle",
+        "runtime",
+        "5456minutes"
+       ],
+       [
+        "expectamiracle",
+        "writer",
+        "briankelly"
+       ],
+       [
+        "poolsoflight",
+        "type",
+        "album"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.34,
+    "r": 0.4333,
+    "f1": 0.3714,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "expectamiracle",
+        "artist",
+        "briankellycomposerpianist"
+       ],
+       [
+        "expectamiracle",
+        "genre",
+        "easylistening"
+       ],
+       [
+        "expectamiracle",
+        "genre",
+        "instrumentalmusic"
+       ]
+      ],
+      "pred": [
+       [
+        "expectamiracle",
+        "artist",
+        "briankelly"
+       ],
+       [
+        "expectamiracle",
+        "genre",
+        "easylistening"
+       ],
+       [
+        "expectamiracle",
+        "genre",
+        "instrumentalmusic"
+       ],
+       [
+        "expectamiracle",
+        "type",
+        "album"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "takeitoff",
+        "producer",
+        "thehoneymoonkillersamericanband"
+       ]
+      ],
+      "pred": [
+       [
+        "honeymoonkillers",
+        "type",
+        "band"
+       ],
+       [
+        "takeitoff",
+        "producer",
+        "honeymoonkillers"
+       ],
+       [
+        "takeitoff",
+        "type",
+        "album"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "expectamiracle",
+        "genre",
+        "easylistening"
+       ],
+       [
+        "expectamiracle",
+        "precededby",
+        "poolsoflightbriankellyalbum"
+       ]
+      ],
+      "pred": [
+       [
+        "expectamiracle",
+        "artist",
+        "briankelly"
+       ],
+       [
+        "expectamiracle",
+        "genre",
+        "easylistening"
+       ],
+       [
+        "expectamiracle",
+        "precededby",
+        "poolsoflight"
+       ],
+       [
+        "expectamiracle",
+        "type",
+        "album"
+       ],
+       [
+        "poolsoflight",
+        "type",
+        "album"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "expectamiracle",
+        "artist",
+        "briankellycomposerpianist"
+       ],
+       [
+        "expectamiracle",
+        "precededby",
+        "poolsoflightbriankellyalbum"
+       ],
+       [
+        "expectamiracle",
+        "producer",
+        "briankellycomposerpianist"
+       ],
+       [
+        "expectamiracle",
+        "runtime",
+        "5456"
+       ]
+      ],
+      "pred": [
+       [
+        "expectamiracle",
+        "precededby",
+        "poolsoflight"
+       ],
+       [
+        "expectamiracle",
+        "producer",
+        "briankelly"
+       ],
+       [
+        "expectamiracle",
+        "runtime",
+        "5456minutes"
+       ],
+       [
+        "expectamiracle",
+        "writer",
+        "briankelly"
+       ],
+       [
+        "poolsoflight",
+        "type",
+        "album"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "3_airport": {
+   "strict": {
+    "p": 0.6476,
+    "r": 0.5143,
+    "f1": 0.5476,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "alasadairbase",
+        "operatingorganisation",
+        "unitedstatesairforce"
+       ],
+       [
+        "unitedstatesairforce",
+        "aircraftfighter",
+        "mcdonnelldouglasf15eagle"
+       ],
+       [
+        "unitedstatesairforce",
+        "battle",
+        "koreanwar"
+       ]
+      ],
+      "pred": [
+       [
+        "alasadairbase",
+        "operatingorganisation",
+        "unitedstatesairforce"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "alasadairbase",
+        "location",
+        "iraq"
+       ],
+       [
+        "alasadairbase",
+        "operatingorganisation",
+        "unitedstatesairforce"
+       ],
+       [
+        "alasadairbase",
+        "runwaylength",
+        "39900"
+       ]
+      ],
+      "pred": [
+       [
+        "alasadairbase",
+        "location",
+        "iraq"
+       ],
+       [
+        "alasadairbase",
+        "operatingorganisation",
+        "unitedstatesairforce"
+       ],
+       [
+        "alasadairbase",
+        "runwaylength",
+        "3990"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "adolfosurezmadridbarajasairport",
+        "location",
+        "alcobendas"
+       ],
+       [
+        "adolfosurezmadridbarajasairport",
+        "operatingorganisation",
+        "enaire"
+       ],
+       [
+        "adolfosurezmadridbarajasairport",
+        "runwaylength",
+        "35000"
+       ],
+       [
+        "alcobendas",
+        "country",
+        "spain"
+       ],
+       [
+        "enaire",
+        "city",
+        "madrid"
+       ]
+      ],
+      "pred": [
+       [
+        "adolfosuarezmadridbarajas",
+        "country",
+        "spain"
+       ],
+       [
+        "adolfosuarezmadridbarajas",
+        "location",
+        "alcobendas"
+       ],
+       [
+        "adolfosuarezmadridbarajas",
+        "operatingorganisation",
+        "enaire"
+       ],
+       [
+        "adolfosuarezmadridbarajas",
+        "runwaylength",
+        "3500"
+       ],
+       [
+        "enaire",
+        "headquarter",
+        "madrid"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "bedfordaerodrome",
+        "cityserved",
+        "bedfordautodrome"
+       ],
+       [
+        "bedfordaerodrome",
+        "elevationabovethesealevel",
+        "832104"
+       ],
+       [
+        "bedfordaerodrome",
+        "icaolocationidentifier",
+        "egbf"
+       ],
+       [
+        "bedfordaerodrome",
+        "location",
+        "thurleigh"
+       ],
+       [
+        "bedfordaerodrome",
+        "operatingorganisation",
+        "motorsportvision"
+       ],
+       [
+        "bedfordaerodrome",
+        "runwaylength",
+        "10950"
+       ],
+       [
+        "bedfordaerodrome",
+        "runwaysurfacetype",
+        "concrete"
+       ]
+      ],
+      "pred": [
+       [
+        "bedfordaerodrome",
+        "elevationabovethesealevelinmetre",
+        "832"
+       ],
+       [
+        "bedfordaerodrome",
+        "icaolocationidentifier",
+        "egbf"
+       ],
+       [
+        "bedfordaerodrome",
+        "location",
+        "thurleigh"
+       ],
+       [
+        "bedfordaerodrome",
+        "operatingorganisation",
+        "motorsportvision"
+       ],
+       [
+        "bedfordaerodrome",
+        "regionserved",
+        "bedfordautodrome"
+       ],
+       [
+        "bedfordaerodrome",
+        "runwaylength",
+        "1095"
+       ],
+       [
+        "bedfordaerodrome",
+        "runwaysurfacetype",
+        "concrete"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.6476,
+    "r": 0.5143,
+    "f1": 0.5476,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "alasadairbase",
+        "operatingorganisation",
+        "unitedstatesairforce"
+       ],
+       [
+        "unitedstatesairforce",
+        "aircraftfighter",
+        "mcdonnelldouglasf15eagle"
+       ],
+       [
+        "unitedstatesairforce",
+        "battle",
+        "koreanwar"
+       ]
+      ],
+      "pred": [
+       [
+        "alasadairbase",
+        "operatingorganisation",
+        "unitedstatesairforce"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "alasadairbase",
+        "location",
+        "iraq"
+       ],
+       [
+        "alasadairbase",
+        "operatingorganisation",
+        "unitedstatesairforce"
+       ],
+       [
+        "alasadairbase",
+        "runwaylength",
+        "39900"
+       ]
+      ],
+      "pred": [
+       [
+        "alasadairbase",
+        "location",
+        "iraq"
+       ],
+       [
+        "alasadairbase",
+        "operatingorganisation",
+        "unitedstatesairforce"
+       ],
+       [
+        "alasadairbase",
+        "runwaylength",
+        "3990"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "adolfosurezmadridbarajasairport",
+        "location",
+        "alcobendas"
+       ],
+       [
+        "adolfosurezmadridbarajasairport",
+        "operatingorganisation",
+        "enaire"
+       ],
+       [
+        "adolfosurezmadridbarajasairport",
+        "runwaylength",
+        "35000"
+       ],
+       [
+        "alcobendas",
+        "country",
+        "spain"
+       ],
+       [
+        "enaire",
+        "city",
+        "madrid"
+       ]
+      ],
+      "pred": [
+       [
+        "adolfosuarezmadridbarajas",
+        "country",
+        "spain"
+       ],
+       [
+        "adolfosuarezmadridbarajas",
+        "location",
+        "alcobendas"
+       ],
+       [
+        "adolfosuarezmadridbarajas",
+        "operatingorganisation",
+        "enaire"
+       ],
+       [
+        "adolfosuarezmadridbarajas",
+        "runwaylength",
+        "3500"
+       ],
+       [
+        "enaire",
+        "headquarter",
+        "madrid"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "bedfordaerodrome",
+        "cityserved",
+        "bedfordautodrome"
+       ],
+       [
+        "bedfordaerodrome",
+        "elevationabovethesealevel",
+        "832104"
+       ],
+       [
+        "bedfordaerodrome",
+        "icaolocationidentifier",
+        "egbf"
+       ],
+       [
+        "bedfordaerodrome",
+        "location",
+        "thurleigh"
+       ],
+       [
+        "bedfordaerodrome",
+        "operatingorganisation",
+        "motorsportvision"
+       ],
+       [
+        "bedfordaerodrome",
+        "runwaylength",
+        "10950"
+       ],
+       [
+        "bedfordaerodrome",
+        "runwaysurfacetype",
+        "concrete"
+       ]
+      ],
+      "pred": [
+       [
+        "bedfordaerodrome",
+        "elevationabovethesealevelinmetre",
+        "832"
+       ],
+       [
+        "bedfordaerodrome",
+        "icaolocationidentifier",
+        "egbf"
+       ],
+       [
+        "bedfordaerodrome",
+        "location",
+        "thurleigh"
+       ],
+       [
+        "bedfordaerodrome",
+        "operatingorganisation",
+        "motorsportvision"
+       ],
+       [
+        "bedfordaerodrome",
+        "regionserved",
+        "bedfordautodrome"
+       ],
+       [
+        "bedfordaerodrome",
+        "runwaylength",
+        "1095"
+       ],
+       [
+        "bedfordaerodrome",
+        "runwaysurfacetype",
+        "concrete"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "4_building": {
+   "strict": {
+    "p": 0.3167,
+    "r": 0.3524,
+    "f1": 0.3295,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "amparahospital",
+        "bedcount",
+        "476"
+       ],
+       [
+        "amparahospital",
+        "country",
+        "srilanka"
+       ],
+       [
+        "amparahospital",
+        "state",
+        "easternprovincesrilanka"
+       ]
+      ],
+      "pred": [
+       [
+        "amparahospital",
+        "bedcount",
+        "476"
+       ],
+       [
+        "amparahospital",
+        "location",
+        "easternprovince"
+       ],
+       [
+        "amparahospital",
+        "location",
+        "srilanka"
+       ],
+       [
+        "easternprovince",
+        "ispartof",
+        "srilanka"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "alanbmillerhall",
+        "currenttenant",
+        "masonschoolofbusiness"
+       ],
+       [
+        "alanbmillerhall",
+        "location",
+        "williamsburgvirginia"
+       ]
+      ],
+      "pred": [
+       [
+        "alanbmillerhall",
+        "currenttenant",
+        "masonschoolofbusiness"
+       ],
+       [
+        "alanbmillerhall",
+        "location",
+        "williamsburg"
+       ],
+       [
+        "williamsburg",
+        "ispartof",
+        "virginia"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "alanbmillerhall",
+        "address",
+        "101ukropway"
+       ],
+       [
+        "alanbmillerhall",
+        "architect",
+        "robertamstern"
+       ],
+       [
+        "alanbmillerhall",
+        "buildingstartdate",
+        "30march2007"
+       ],
+       [
+        "alanbmillerhall",
+        "completiondate",
+        "20090601"
+       ],
+       [
+        "alanbmillerhall",
+        "currenttenant",
+        "masonschoolofbusiness"
+       ],
+       [
+        "alanbmillerhall",
+        "owner",
+        "collegeofwilliammary"
+       ]
+      ],
+      "pred": [
+       [
+        "alanbmillerhall",
+        "address",
+        "101ukropway"
+       ],
+       [
+        "alanbmillerhall",
+        "architect",
+        "robertamstern"
+       ],
+       [
+        "alanbmillerhall",
+        "buildingstartdate",
+        "30thofmarch2007"
+       ],
+       [
+        "alanbmillerhall",
+        "completiondate",
+        "1stofjune2009"
+       ],
+       [
+        "alanbmillerhall",
+        "currenttenant",
+        "masonschoolofbusiness"
+       ],
+       [
+        "alanbmillerhall",
+        "owner",
+        "collegeofwilliamandmary"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "alanbmillerhall",
+        "address",
+        "101ukropway"
+       ],
+       [
+        "alanbmillerhall",
+        "architect",
+        "robertamstern"
+       ],
+       [
+        "alanbmillerhall",
+        "buildingstartdate",
+        "30march2007"
+       ],
+       [
+        "alanbmillerhall",
+        "currenttenant",
+        "masonschoolofbusiness"
+       ],
+       [
+        "alanbmillerhall",
+        "location",
+        "virginia"
+       ],
+       [
+        "alanbmillerhall",
+        "owner",
+        "collegeofwilliammary"
+       ],
+       [
+        "masonschoolofbusiness",
+        "country",
+        "unitedstates"
+       ]
+      ],
+      "pred": [
+       [
+        "alanbmillerhall",
+        "address",
+        "101ukropwayvirginiausa"
+       ],
+       [
+        "alanbmillerhall",
+        "architect",
+        "robertamstern"
+       ],
+       [
+        "alanbmillerhall",
+        "buildingstartdate",
+        "30thofmarch2007"
+       ],
+       [
+        "alanbmillerhall",
+        "currenttenant",
+        "masonschoolofbusiness"
+       ],
+       [
+        "alanbmillerhall",
+        "location",
+        "virginia"
+       ],
+       [
+        "alanbmillerhall",
+        "owner",
+        "collegeofwilliamandmary"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.3167,
+    "r": 0.3524,
+    "f1": 0.3295,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "amparahospital",
+        "bedcount",
+        "476"
+       ],
+       [
+        "amparahospital",
+        "country",
+        "srilanka"
+       ],
+       [
+        "amparahospital",
+        "state",
+        "easternprovincesrilanka"
+       ]
+      ],
+      "pred": [
+       [
+        "amparahospital",
+        "bedcount",
+        "476"
+       ],
+       [
+        "amparahospital",
+        "location",
+        "easternprovince"
+       ],
+       [
+        "amparahospital",
+        "location",
+        "srilanka"
+       ],
+       [
+        "easternprovince",
+        "ispartof",
+        "srilanka"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "alanbmillerhall",
+        "currenttenant",
+        "masonschoolofbusiness"
+       ],
+       [
+        "alanbmillerhall",
+        "location",
+        "williamsburgvirginia"
+       ]
+      ],
+      "pred": [
+       [
+        "alanbmillerhall",
+        "currenttenant",
+        "masonschoolofbusiness"
+       ],
+       [
+        "alanbmillerhall",
+        "location",
+        "williamsburg"
+       ],
+       [
+        "williamsburg",
+        "ispartof",
+        "virginia"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "alanbmillerhall",
+        "address",
+        "101ukropway"
+       ],
+       [
+        "alanbmillerhall",
+        "architect",
+        "robertamstern"
+       ],
+       [
+        "alanbmillerhall",
+        "buildingstartdate",
+        "30march2007"
+       ],
+       [
+        "alanbmillerhall",
+        "completiondate",
+        "2009"
+       ],
+       [
+        "alanbmillerhall",
+        "currenttenant",
+        "masonschoolofbusiness"
+       ],
+       [
+        "alanbmillerhall",
+        "owner",
+        "collegeofwilliammary"
+       ]
+      ],
+      "pred": [
+       [
+        "alanbmillerhall",
+        "address",
+        "101ukropway"
+       ],
+       [
+        "alanbmillerhall",
+        "architect",
+        "robertamstern"
+       ],
+       [
+        "alanbmillerhall",
+        "buildingstartdate",
+        "30thofmarch2007"
+       ],
+       [
+        "alanbmillerhall",
+        "completiondate",
+        "1stofjune2009"
+       ],
+       [
+        "alanbmillerhall",
+        "currenttenant",
+        "masonschoolofbusiness"
+       ],
+       [
+        "alanbmillerhall",
+        "owner",
+        "collegeofwilliamandmary"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "alanbmillerhall",
+        "address",
+        "101ukropway"
+       ],
+       [
+        "alanbmillerhall",
+        "architect",
+        "robertamstern"
+       ],
+       [
+        "alanbmillerhall",
+        "buildingstartdate",
+        "30march2007"
+       ],
+       [
+        "alanbmillerhall",
+        "currenttenant",
+        "masonschoolofbusiness"
+       ],
+       [
+        "alanbmillerhall",
+        "location",
+        "virginia"
+       ],
+       [
+        "alanbmillerhall",
+        "owner",
+        "collegeofwilliammary"
+       ],
+       [
+        "masonschoolofbusiness",
+        "country",
+        "unitedstates"
+       ]
+      ],
+      "pred": [
+       [
+        "alanbmillerhall",
+        "address",
+        "101ukropwayvirginiausa"
+       ],
+       [
+        "alanbmillerhall",
+        "architect",
+        "robertamstern"
+       ],
+       [
+        "alanbmillerhall",
+        "buildingstartdate",
+        "30thofmarch2007"
+       ],
+       [
+        "alanbmillerhall",
+        "currenttenant",
+        "masonschoolofbusiness"
+       ],
+       [
+        "alanbmillerhall",
+        "location",
+        "virginia"
+       ],
+       [
+        "alanbmillerhall",
+        "owner",
+        "collegeofwilliamandmary"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "5_athlete": {
+   "strict": {
+    "p": 0.6333,
+    "r": 0.5667,
+    "f1": 0.5933,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "aaronboogaard",
+        "birthplace",
+        "canada"
+       ],
+       [
+        "canada",
+        "anthem",
+        "ocanada"
+       ],
+       [
+        "canada",
+        "language",
+        "slaveylanguage"
+       ]
+      ],
+      "pred": [
+       [
+        "aaronboogaard",
+        "birthplace",
+        "canada"
+       ],
+       [
+        "canada",
+        "anthem",
+        "ocanada"
+       ],
+       [
+        "canada",
+        "language",
+        "slavey"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "adammaher",
+        "birthplace",
+        "netherlands"
+       ],
+       [
+        "adammaher",
+        "club",
+        "azalkmaar"
+       ],
+       [
+        "adammaher",
+        "club",
+        "netherlandsnationalunder17footballteam"
+       ]
+      ],
+      "pred": [
+       [
+        "adammaher",
+        "birthplace",
+        "netherlands"
+       ],
+       [
+        "adammaher",
+        "club",
+        "azalkmaar"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "aleksandrprudnikov",
+        "club",
+        "fctomtomsk"
+       ],
+       [
+        "aleksandrprudnikov",
+        "youthclub",
+        "fcspartakmoscow"
+       ],
+       [
+        "fcspartakmoscow",
+        "ground",
+        "otkrytiyearena"
+       ]
+      ],
+      "pred": [
+       [
+        "aleksandrprudnikov",
+        "currentclub",
+        "tomtomskfc"
+       ],
+       [
+        "aleksandrprudnikov",
+        "youthclub",
+        "fcspartakmoscow"
+       ],
+       [
+        "tomtomskfc",
+        "ground",
+        "otkrytiyearena"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "akeempriestley",
+        "club",
+        "jacksonvilledolphins"
+       ],
+       [
+        "akeempriestley",
+        "club",
+        "sheikhrusselkc"
+       ],
+       [
+        "akeempriestley",
+        "youthclub",
+        "connecticuthuskies"
+       ]
+      ],
+      "pred": [
+       [
+        "akeempriestley",
+        "club",
+        "jacksonvilledolphins"
+       ],
+       [
+        "akeempriestley",
+        "currentclub",
+        "sheikhrusselkc"
+       ],
+       [
+        "akeempriestley",
+        "youthclub",
+        "connecticuthuskies"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.6333,
+    "r": 0.5667,
+    "f1": 0.5933,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "aaronboogaard",
+        "birthplace",
+        "canada"
+       ],
+       [
+        "canada",
+        "anthem",
+        "ocanada"
+       ],
+       [
+        "canada",
+        "language",
+        "slaveylanguage"
+       ]
+      ],
+      "pred": [
+       [
+        "aaronboogaard",
+        "birthplace",
+        "canada"
+       ],
+       [
+        "canada",
+        "anthem",
+        "ocanada"
+       ],
+       [
+        "canada",
+        "language",
+        "slavey"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "adammaher",
+        "birthplace",
+        "netherlands"
+       ],
+       [
+        "adammaher",
+        "club",
+        "azalkmaar"
+       ],
+       [
+        "adammaher",
+        "club",
+        "netherlandsnationalunder17footballteam"
+       ]
+      ],
+      "pred": [
+       [
+        "adammaher",
+        "birthplace",
+        "netherlands"
+       ],
+       [
+        "adammaher",
+        "club",
+        "azalkmaar"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "aleksandrprudnikov",
+        "club",
+        "fctomtomsk"
+       ],
+       [
+        "aleksandrprudnikov",
+        "youthclub",
+        "fcspartakmoscow"
+       ],
+       [
+        "fcspartakmoscow",
+        "ground",
+        "otkrytiyearena"
+       ]
+      ],
+      "pred": [
+       [
+        "aleksandrprudnikov",
+        "currentclub",
+        "tomtomskfc"
+       ],
+       [
+        "aleksandrprudnikov",
+        "youthclub",
+        "fcspartakmoscow"
+       ],
+       [
+        "tomtomskfc",
+        "ground",
+        "otkrytiyearena"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "akeempriestley",
+        "club",
+        "jacksonvilledolphins"
+       ],
+       [
+        "akeempriestley",
+        "club",
+        "sheikhrusselkc"
+       ],
+       [
+        "akeempriestley",
+        "youthclub",
+        "connecticuthuskies"
+       ]
+      ],
+      "pred": [
+       [
+        "akeempriestley",
+        "club",
+        "jacksonvilledolphins"
+       ],
+       [
+        "akeempriestley",
+        "currentclub",
+        "sheikhrusselkc"
+       ],
+       [
+        "akeempriestley",
+        "youthclub",
+        "connecticuthuskies"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "6_politician": {
+   "strict": {
+    "p": 0.25,
+    "r": 0.3333,
+    "f1": 0.2794,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "abrahamaribicoff",
+        "birthplace",
+        "connecticut"
+       ],
+       [
+        "abrahamaribicoff",
+        "office",
+        "governorofconnecticut"
+       ],
+       [
+        "abrahamaribicoff",
+        "spouse",
+        "caseyribicoff"
+       ]
+      ],
+      "pred": [
+       [
+        "abrahamaribicoff",
+        "birthplace",
+        "connecticut"
+       ],
+       [
+        "abrahamaribicoff",
+        "office",
+        "governor"
+       ],
+       [
+        "abrahamaribicoff",
+        "state",
+        "connecticut"
+       ],
+       [
+        "caseyribicoff",
+        "spouse",
+        "abrahamaribicoff"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "abdultaibmahmud",
+        "birthplace",
+        "kingdomofsarawak"
+       ],
+       [
+        "abdultaibmahmud",
+        "party",
+        "partipesakabumiputerabersatu"
+       ],
+       [
+        "abdultaibmahmud",
+        "residence",
+        "sarawak"
+       ]
+      ],
+      "pred": [
+       [
+        "abdultaibmahmud",
+        "birthplace",
+        "kingdomofsarawak"
+       ],
+       [
+        "abdultaibmahmud",
+        "party",
+        "partipesakabumiputerabersatu"
+       ],
+       [
+        "abdultaibmahmud",
+        "residence",
+        "kingdomofsarawak"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "abdultaibmahmud",
+        "birthplace",
+        "mirimalaysia"
+       ],
+       [
+        "abdultaibmahmud",
+        "party",
+        "partipesakabumiputerabersatu"
+       ],
+       [
+        "abdultaibmahmud",
+        "residence",
+        "demakjayajalanbakokuchingsarawak"
+       ]
+      ],
+      "pred": [
+       [
+        "abdultaibmahmud",
+        "birthplace",
+        "miri"
+       ],
+       [
+        "abdultaibmahmud",
+        "party",
+        "partipesakabumiputerabersatu"
+       ],
+       [
+        "abdultaibmahmud",
+        "residence",
+        "demakjayajalanbakokuchingsarawak"
+       ],
+       [
+        "abdultaibmahmud",
+        "residence",
+        "kuching"
+       ],
+       [
+        "kuching",
+        "state",
+        "sarawak"
+       ],
+       [
+        "miri",
+        "country",
+        "malaysia"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "abelcaballero",
+        "inofficewhilemonarch",
+        "juancarlosiofspain"
+       ],
+       [
+        "juancarlosiofspain",
+        "birthplace",
+        "rome"
+       ],
+       [
+        "juancarlosiofspain",
+        "predecessor",
+        "franciscofranco"
+       ]
+      ],
+      "pred": [
+       [
+        "abelcaballero",
+        "inofficewhilemonarch",
+        "juancarlosi"
+       ],
+       [
+        "juancarlosi",
+        "birthplace",
+        "rome"
+       ],
+       [
+        "juancarlosi",
+        "country",
+        "spain"
+       ],
+       [
+        "juancarlosi",
+        "predecessor",
+        "franciscofranco"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.25,
+    "r": 0.3333,
+    "f1": 0.2794,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "abrahamaribicoff",
+        "birthplace",
+        "connecticut"
+       ],
+       [
+        "abrahamaribicoff",
+        "office",
+        "governorofconnecticut"
+       ],
+       [
+        "abrahamaribicoff",
+        "spouse",
+        "caseyribicoff"
+       ]
+      ],
+      "pred": [
+       [
+        "abrahamaribicoff",
+        "birthplace",
+        "connecticut"
+       ],
+       [
+        "abrahamaribicoff",
+        "office",
+        "governor"
+       ],
+       [
+        "abrahamaribicoff",
+        "state",
+        "connecticut"
+       ],
+       [
+        "caseyribicoff",
+        "spouse",
+        "abrahamaribicoff"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "abdultaibmahmud",
+        "birthplace",
+        "kingdomofsarawak"
+       ],
+       [
+        "abdultaibmahmud",
+        "party",
+        "partipesakabumiputerabersatu"
+       ],
+       [
+        "abdultaibmahmud",
+        "residence",
+        "sarawak"
+       ]
+      ],
+      "pred": [
+       [
+        "abdultaibmahmud",
+        "birthplace",
+        "kingdomofsarawak"
+       ],
+       [
+        "abdultaibmahmud",
+        "party",
+        "partipesakabumiputerabersatu"
+       ],
+       [
+        "abdultaibmahmud",
+        "residence",
+        "kingdomofsarawak"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "abdultaibmahmud",
+        "birthplace",
+        "mirimalaysia"
+       ],
+       [
+        "abdultaibmahmud",
+        "party",
+        "partipesakabumiputerabersatu"
+       ],
+       [
+        "abdultaibmahmud",
+        "residence",
+        "demakjayajalanbakokuchingsarawak"
+       ]
+      ],
+      "pred": [
+       [
+        "abdultaibmahmud",
+        "birthplace",
+        "miri"
+       ],
+       [
+        "abdultaibmahmud",
+        "party",
+        "partipesakabumiputerabersatu"
+       ],
+       [
+        "abdultaibmahmud",
+        "residence",
+        "demakjayajalanbakokuchingsarawak"
+       ],
+       [
+        "abdultaibmahmud",
+        "residence",
+        "kuching"
+       ],
+       [
+        "kuching",
+        "state",
+        "sarawak"
+       ],
+       [
+        "miri",
+        "country",
+        "malaysia"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "abelcaballero",
+        "inofficewhilemonarch",
+        "juancarlosiofspain"
+       ],
+       [
+        "juancarlosiofspain",
+        "birthplace",
+        "rome"
+       ],
+       [
+        "juancarlosiofspain",
+        "predecessor",
+        "franciscofranco"
+       ]
+      ],
+      "pred": [
+       [
+        "abelcaballero",
+        "inofficewhilemonarch",
+        "juancarlosi"
+       ],
+       [
+        "juancarlosi",
+        "birthplace",
+        "rome"
+       ],
+       [
+        "juancarlosi",
+        "country",
+        "spain"
+       ],
+       [
+        "juancarlosi",
+        "predecessor",
+        "franciscofranco"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "7_company": {
+   "strict": {
+    "p": 0.35,
+    "r": 0.4,
+    "f1": 0.3714,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "amerigas",
+        "city",
+        "kingofprussiapennsylvania"
+       ],
+       [
+        "amerigas",
+        "operatingincome",
+        "380700000"
+       ],
+       [
+        "amerigas",
+        "regionserved",
+        "unitedstates"
+       ]
+      ],
+      "pred": [
+       [
+        "amerigas",
+        "location",
+        "kingofprussia"
+       ],
+       [
+        "amerigas",
+        "operatingincome",
+        "380700000"
+       ],
+       [
+        "amerigas",
+        "regionserved",
+        "unitedstates"
+       ],
+       [
+        "kingofprussia",
+        "ispartof",
+        "pennsylvania"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "gmanewmedia",
+        "product",
+        "onlinegame"
+       ]
+      ],
+      "pred": [
+       [
+        "gmanewmedia",
+        "product",
+        "onlinegames"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "amerigas",
+        "country",
+        "unitedstates"
+       ],
+       [
+        "amerigas",
+        "regionserved",
+        "unitedstates"
+       ],
+       [
+        "unitedstates",
+        "populationtotal",
+        "324720797"
+       ]
+      ],
+      "pred": [
+       [
+        "amerigas",
+        "regionserved",
+        "us"
+       ],
+       [
+        "us",
+        "populationtotal",
+        "32470797"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "gmanewmedia",
+        "industry",
+        "entertainment"
+       ],
+       [
+        "gmanewmedia",
+        "subsidiary",
+        "philippineentertainmentportal"
+       ],
+       [
+        "gmanewmedia",
+        "type",
+        "mediacompany"
+       ]
+      ],
+      "pred": [
+       [
+        "gmanewmedia",
+        "industry",
+        "entertainment"
+       ],
+       [
+        "gmanewmedia",
+        "product",
+        "applications"
+       ],
+       [
+        "gmanewmedia",
+        "type",
+        "media"
+       ],
+       [
+        "philippineentertainmentportalinc",
+        "parentcompany",
+        "gmanewmedia"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.35,
+    "r": 0.4,
+    "f1": 0.3714,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "amerigas",
+        "city",
+        "kingofprussiapennsylvania"
+       ],
+       [
+        "amerigas",
+        "operatingincome",
+        "380700000"
+       ],
+       [
+        "amerigas",
+        "regionserved",
+        "unitedstates"
+       ]
+      ],
+      "pred": [
+       [
+        "amerigas",
+        "location",
+        "kingofprussia"
+       ],
+       [
+        "amerigas",
+        "operatingincome",
+        "380700000"
+       ],
+       [
+        "amerigas",
+        "regionserved",
+        "unitedstates"
+       ],
+       [
+        "kingofprussia",
+        "ispartof",
+        "pennsylvania"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "gmanewmedia",
+        "product",
+        "onlinegame"
+       ]
+      ],
+      "pred": [
+       [
+        "gmanewmedia",
+        "product",
+        "onlinegames"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "amerigas",
+        "country",
+        "unitedstates"
+       ],
+       [
+        "amerigas",
+        "regionserved",
+        "unitedstates"
+       ],
+       [
+        "unitedstates",
+        "populationtotal",
+        "324720797"
+       ]
+      ],
+      "pred": [
+       [
+        "amerigas",
+        "regionserved",
+        "us"
+       ],
+       [
+        "us",
+        "populationtotal",
+        "32470797"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "gmanewmedia",
+        "industry",
+        "entertainment"
+       ],
+       [
+        "gmanewmedia",
+        "subsidiary",
+        "philippineentertainmentportal"
+       ],
+       [
+        "gmanewmedia",
+        "type",
+        "mediacompany"
+       ]
+      ],
+      "pred": [
+       [
+        "gmanewmedia",
+        "industry",
+        "entertainment"
+       ],
+       [
+        "gmanewmedia",
+        "product",
+        "applications"
+       ],
+       [
+        "gmanewmedia",
+        "type",
+        "media"
+       ],
+       [
+        "philippineentertainmentportalinc",
+        "parentcompany",
+        "gmanewmedia"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "8_celestialbody": {
+   "strict": {
+    "p": 0.55,
+    "r": 0.6,
+    "f1": 0.5714,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "1099figneria",
+        "apoapsis",
+        "6057180000kilometres"
+       ],
+       [
+        "1099figneria",
+        "epoch",
+        "20061231"
+       ],
+       [
+        "1099figneria",
+        "orbitalperiod",
+        "1799420000"
+       ]
+      ],
+      "pred": [
+       [
+        "1099figneria",
+        "apoapsis",
+        "605718000kilometres"
+       ],
+       [
+        "1099figneria",
+        "epoch",
+        "december31st2006"
+       ],
+       [
+        "1099figneria",
+        "orbitalperiod",
+        "1799420000"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "107camilla",
+        "discoverer",
+        "nrpogson"
+       ],
+       [
+        "107camilla",
+        "epoch",
+        "20061231"
+       ],
+       [
+        "nrpogson",
+        "birthplace",
+        "nottingham"
+       ]
+      ],
+      "pred": [
+       [
+        "107camilla",
+        "discoverer",
+        "nrpogson"
+       ],
+       [
+        "107camilla",
+        "epoch",
+        "20061231"
+       ],
+       [
+        "nrpogson",
+        "birthplace",
+        "nottingham"
+       ],
+       [
+        "nrpogson",
+        "discovered",
+        "107camilla"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "101helena",
+        "discoverer",
+        "jamescraigwatson"
+       ],
+       [
+        "jamescraigwatson",
+        "almamater",
+        "universityofmichigan"
+       ],
+       [
+        "jamescraigwatson",
+        "stateoforigin",
+        "canada"
+       ]
+      ],
+      "pred": [
+       [
+        "101helena",
+        "discoverer",
+        "jamescraigwatson"
+       ],
+       [
+        "jamescraigwatson",
+        "almamater",
+        "universityofmichigan"
+       ],
+       [
+        "jamescraigwatson",
+        "nationality",
+        "canadian"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "11264claudiomaccone",
+        "apoapsis",
+        "4754260000kilometres"
+       ],
+       [
+        "11264claudiomaccone",
+        "epoch",
+        "20051126"
+       ],
+       [
+        "11264claudiomaccone",
+        "periapsis",
+        "2965210000kilometres"
+       ]
+      ],
+      "pred": [
+       [
+        "11264claudiomaccone",
+        "apoapsis",
+        "475426000km"
+       ],
+       [
+        "11264claudiomaccone",
+        "epoch",
+        "26thnovember2005"
+       ],
+       [
+        "11264claudiomaccone",
+        "periapsis",
+        "2965210000km"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.55,
+    "r": 0.6,
+    "f1": 0.5714,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "1099figneria",
+        "apoapsis",
+        "6057180000kilometres"
+       ],
+       [
+        "1099figneria",
+        "epoch",
+        "2006"
+       ],
+       [
+        "1099figneria",
+        "orbitalperiod",
+        "1799420000"
+       ]
+      ],
+      "pred": [
+       [
+        "1099figneria",
+        "apoapsis",
+        "605718000kilometres"
+       ],
+       [
+        "1099figneria",
+        "epoch",
+        "december31st2006"
+       ],
+       [
+        "1099figneria",
+        "orbitalperiod",
+        "1799420000"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "107camilla",
+        "discoverer",
+        "nrpogson"
+       ],
+       [
+        "107camilla",
+        "epoch",
+        "2006"
+       ],
+       [
+        "nrpogson",
+        "birthplace",
+        "nottingham"
+       ]
+      ],
+      "pred": [
+       [
+        "107camilla",
+        "discoverer",
+        "nrpogson"
+       ],
+       [
+        "107camilla",
+        "epoch",
+        "2006"
+       ],
+       [
+        "nrpogson",
+        "birthplace",
+        "nottingham"
+       ],
+       [
+        "nrpogson",
+        "discovered",
+        "107camilla"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "101helena",
+        "discoverer",
+        "jamescraigwatson"
+       ],
+       [
+        "jamescraigwatson",
+        "almamater",
+        "universityofmichigan"
+       ],
+       [
+        "jamescraigwatson",
+        "stateoforigin",
+        "canada"
+       ]
+      ],
+      "pred": [
+       [
+        "101helena",
+        "discoverer",
+        "jamescraigwatson"
+       ],
+       [
+        "jamescraigwatson",
+        "almamater",
+        "universityofmichigan"
+       ],
+       [
+        "jamescraigwatson",
+        "nationality",
+        "canadian"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "11264claudiomaccone",
+        "apoapsis",
+        "4754260000kilometres"
+       ],
+       [
+        "11264claudiomaccone",
+        "epoch",
+        "2005"
+       ],
+       [
+        "11264claudiomaccone",
+        "periapsis",
+        "2965210000kilometres"
+       ]
+      ],
+      "pred": [
+       [
+        "11264claudiomaccone",
+        "apoapsis",
+        "475426000km"
+       ],
+       [
+        "11264claudiomaccone",
+        "epoch",
+        "26thnovember2005"
+       ],
+       [
+        "11264claudiomaccone",
+        "periapsis",
+        "2965210000km"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "9_astronaut": {
+   "strict": {
+    "p": 0.4833,
+    "r": 0.5,
+    "f1": 0.4905,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "williamanders",
+        "birthplace",
+        "britishhongkong"
+       ],
+       [
+        "williamanders",
+        "dateofretirement",
+        "19690901"
+       ],
+       [
+        "williamanders",
+        "occupation",
+        "fighterpilot"
+       ]
+      ],
+      "pred": [
+       [
+        "williamanders",
+        "birthplace",
+        "britishhongkong"
+       ],
+       [
+        "williamanders",
+        "dateofretirement",
+        "1stseptember1969"
+       ],
+       [
+        "williamanders",
+        "occupation",
+        "fighterpilot"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "niehaisheng",
+        "birthplace",
+        "zaoyang"
+       ],
+       [
+        "niehaisheng",
+        "nationality",
+        "peoplesrepublicofchina"
+       ]
+      ],
+      "pred": [
+       [
+        "niehaisheng",
+        "nationality",
+        "chinese"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "niehaisheng",
+        "birthdate",
+        "19641013"
+       ],
+       [
+        "niehaisheng",
+        "nationality",
+        "peoplesrepublicofchina"
+       ]
+      ],
+      "pred": [
+       [
+        "niehaisheng",
+        "birthdate",
+        "13thofoctober1964"
+       ],
+       [
+        "niehaisheng",
+        "nationality",
+        "peoplesrepublicofchina"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "alanbean",
+        "birthplace",
+        "wheelertexas"
+       ],
+       [
+        "alanbean",
+        "nationality",
+        "unitedstates"
+       ],
+       [
+        "alanbean",
+        "occupation",
+        "testpilot"
+       ]
+      ],
+      "pred": [
+       [
+        "alanbean",
+        "birthplace",
+        "wheeler"
+       ],
+       [
+        "alanbean",
+        "occupation",
+        "testpilot"
+       ],
+       [
+        "texas",
+        "ispartof",
+        "usa"
+       ],
+       [
+        "wheeler",
+        "ispartof",
+        "texas"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.4833,
+    "r": 0.5,
+    "f1": 0.4905,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "williamanders",
+        "birthplace",
+        "britishhongkong"
+       ],
+       [
+        "williamanders",
+        "dateofretirement",
+        "19690901"
+       ],
+       [
+        "williamanders",
+        "occupation",
+        "fighterpilot"
+       ]
+      ],
+      "pred": [
+       [
+        "williamanders",
+        "birthplace",
+        "britishhongkong"
+       ],
+       [
+        "williamanders",
+        "dateofretirement",
+        "1stseptember1969"
+       ],
+       [
+        "williamanders",
+        "occupation",
+        "fighterpilot"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "niehaisheng",
+        "birthplace",
+        "zaoyang"
+       ],
+       [
+        "niehaisheng",
+        "nationality",
+        "peoplesrepublicofchina"
+       ]
+      ],
+      "pred": [
+       [
+        "niehaisheng",
+        "nationality",
+        "chinese"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "niehaisheng",
+        "birthdate",
+        "1964"
+       ],
+       [
+        "niehaisheng",
+        "nationality",
+        "peoplesrepublicofchina"
+       ]
+      ],
+      "pred": [
+       [
+        "niehaisheng",
+        "birthdate",
+        "13thofoctober1964"
+       ],
+       [
+        "niehaisheng",
+        "nationality",
+        "peoplesrepublicofchina"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "alanbean",
+        "birthplace",
+        "wheelertexas"
+       ],
+       [
+        "alanbean",
+        "nationality",
+        "unitedstates"
+       ],
+       [
+        "alanbean",
+        "occupation",
+        "testpilot"
+       ]
+      ],
+      "pred": [
+       [
+        "alanbean",
+        "birthplace",
+        "wheeler"
+       ],
+       [
+        "alanbean",
+        "occupation",
+        "testpilot"
+       ],
+       [
+        "texas",
+        "ispartof",
+        "usa"
+       ],
+       [
+        "wheeler",
+        "ispartof",
+        "texas"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "10_comicscharacter": {
+   "strict": {
+    "p": 0.6333,
+    "r": 0.5867,
+    "f1": 0.6024,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "blockbustercomicscharacter",
+        "alternativename",
+        "markdesmond"
+       ],
+       [
+        "blockbustercomicscharacter",
+        "creator",
+        "gardnerfox"
+       ],
+       [
+        "blockbustercomicscharacter",
+        "creator",
+        "tomlyle"
+       ]
+      ],
+      "pred": [
+       [
+        "blockbuster",
+        "alternativename",
+        "markdesmond"
+       ],
+       [
+        "blockbuster",
+        "creator",
+        "gardnerfox"
+       ],
+       [
+        "blockbuster",
+        "creator",
+        "tomlyle"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "bananaman",
+        "broadcastedby",
+        "bbc"
+       ],
+       [
+        "bananaman",
+        "creator",
+        "stevebright"
+       ],
+       [
+        "bbc",
+        "city",
+        "broadcastinghouse"
+       ]
+      ],
+      "pred": [
+       [
+        "bananaman",
+        "broadcastedby",
+        "bbc"
+       ],
+       [
+        "bananaman",
+        "creator",
+        "stevebright"
+       ],
+       [
+        "bbc",
+        "city",
+        "london"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "bananaman",
+        "broadcastedby",
+        "bbc"
+       ],
+       [
+        "bananaman",
+        "creator",
+        "johngeering"
+       ],
+       [
+        "bananaman",
+        "lastaired",
+        "19860415"
+       ],
+       [
+        "bananaman",
+        "starring",
+        "billoddie"
+       ],
+       [
+        "bbc",
+        "city",
+        "broadcastinghouse"
+       ]
+      ],
+      "pred": [
+       [
+        "bananaman",
+        "broadcastedby",
+        "bbc"
+       ],
+       [
+        "bananaman",
+        "creator",
+        "johngeering"
+       ],
+       [
+        "bananaman",
+        "lastaired",
+        "april15th1986"
+       ],
+       [
+        "bananaman",
+        "starring",
+        "billoddie"
+       ],
+       [
+        "bbc",
+        "city",
+        "london"
+       ],
+       [
+        "broadcastinghouse",
+        "city",
+        "london"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "bananaman",
+        "broadcastedby",
+        "bbc"
+       ],
+       [
+        "bananaman",
+        "starring",
+        "timbrooketaylor"
+       ],
+       [
+        "bbc",
+        "city",
+        "broadcastinghouse"
+       ]
+      ],
+      "pred": [
+       [
+        "bananaman",
+        "broadcastedby",
+        "bbc"
+       ],
+       [
+        "bananaman",
+        "starring",
+        "timbrooketaylor"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.6333,
+    "r": 0.5867,
+    "f1": 0.6024,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "blockbustercomicscharacter",
+        "alternativename",
+        "markdesmond"
+       ],
+       [
+        "blockbustercomicscharacter",
+        "creator",
+        "gardnerfox"
+       ],
+       [
+        "blockbustercomicscharacter",
+        "creator",
+        "tomlyle"
+       ]
+      ],
+      "pred": [
+       [
+        "blockbuster",
+        "alternativename",
+        "markdesmond"
+       ],
+       [
+        "blockbuster",
+        "creator",
+        "gardnerfox"
+       ],
+       [
+        "blockbuster",
+        "creator",
+        "tomlyle"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "bananaman",
+        "broadcastedby",
+        "bbc"
+       ],
+       [
+        "bananaman",
+        "creator",
+        "stevebright"
+       ],
+       [
+        "bbc",
+        "city",
+        "broadcastinghouse"
+       ]
+      ],
+      "pred": [
+       [
+        "bananaman",
+        "broadcastedby",
+        "bbc"
+       ],
+       [
+        "bananaman",
+        "creator",
+        "stevebright"
+       ],
+       [
+        "bbc",
+        "city",
+        "london"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "bananaman",
+        "broadcastedby",
+        "bbc"
+       ],
+       [
+        "bananaman",
+        "creator",
+        "johngeering"
+       ],
+       [
+        "bananaman",
+        "lastaired",
+        "19860415"
+       ],
+       [
+        "bananaman",
+        "starring",
+        "billoddie"
+       ],
+       [
+        "bbc",
+        "city",
+        "broadcastinghouse"
+       ]
+      ],
+      "pred": [
+       [
+        "bananaman",
+        "broadcastedby",
+        "bbc"
+       ],
+       [
+        "bananaman",
+        "creator",
+        "johngeering"
+       ],
+       [
+        "bananaman",
+        "lastaired",
+        "april15th1986"
+       ],
+       [
+        "bananaman",
+        "starring",
+        "billoddie"
+       ],
+       [
+        "bbc",
+        "city",
+        "london"
+       ],
+       [
+        "broadcastinghouse",
+        "city",
+        "london"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "bananaman",
+        "broadcastedby",
+        "bbc"
+       ],
+       [
+        "bananaman",
+        "starring",
+        "timbrooketaylor"
+       ],
+       [
+        "bbc",
+        "city",
+        "broadcastinghouse"
+       ]
+      ],
+      "pred": [
+       [
+        "bananaman",
+        "broadcastedby",
+        "bbc"
+       ],
+       [
+        "bananaman",
+        "starring",
+        "timbrooketaylor"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "11_meanoftransportation": {
+   "strict": {
+    "p": 0.5,
+    "r": 0.4667,
+    "f1": 0.4743,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "abarth1000gtcoup",
+        "bodystyle",
+        "coup"
+       ],
+       [
+        "abarth1000gtcoup",
+        "productionstartyear",
+        "1958"
+       ],
+       [
+        "abarth1000gtcoup",
+        "wheelbase",
+        "21600millimetres"
+       ]
+      ],
+      "pred": [
+       [
+        "abarth1000gtcoup",
+        "productionstartyear",
+        "1958"
+       ],
+       [
+        "abarth1000gtcoup",
+        "wheelbase",
+        "21600millimetres"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "antaresrocket",
+        "function",
+        "mediumexpendablelaunchsystem"
+       ],
+       [
+        "antaresrocket",
+        "launchsite",
+        "midatlanticregionalspaceport"
+       ],
+       [
+        "antaresrocket",
+        "manufacturer",
+        "yuzhnoyedesignoffice"
+       ]
+      ],
+      "pred": [
+       [
+        "antares",
+        "function",
+        "mediumexpendablelaunchsystem"
+       ],
+       [
+        "antares",
+        "launchsite",
+        "midatlanticregionalspaceport"
+       ],
+       [
+        "antares",
+        "manufacturer",
+        "yuzhnoyedesignoffice"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "alcors3",
+        "builddate",
+        "may1950august1956"
+       ],
+       [
+        "alcors3",
+        "cylindercount",
+        "12"
+       ],
+       [
+        "alcors3",
+        "length",
+        "170688millimetres"
+       ]
+      ],
+      "pred": [
+       [
+        "alcors3",
+        "cylindercount",
+        "12"
+       ],
+       [
+        "alcors3",
+        "length",
+        "170688millimetres"
+       ],
+       [
+        "alcors3",
+        "productionendyear",
+        "august1956"
+       ],
+       [
+        "alcors3",
+        "productionstartyear",
+        "may1950"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "americansubmarinenr1",
+        "shipbeam",
+        "38m"
+       ],
+       [
+        "americansubmarinenr1",
+        "shiplaunch",
+        "19690125"
+       ],
+       [
+        "americansubmarinenr1",
+        "topspeed",
+        "8334"
+       ]
+      ],
+      "pred": [
+       [
+        "nr1",
+        "countryorigin",
+        "american"
+       ],
+       [
+        "nr1",
+        "shipbeam",
+        "38m"
+       ],
+       [
+        "nr1",
+        "shiplaunch",
+        "19690125"
+       ],
+       [
+        "nr1",
+        "topspeed",
+        "8334"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.5,
+    "r": 0.4667,
+    "f1": 0.4743,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "abarth1000gtcoup",
+        "bodystyle",
+        "coup"
+       ],
+       [
+        "abarth1000gtcoup",
+        "productionstartyear",
+        "1958"
+       ],
+       [
+        "abarth1000gtcoup",
+        "wheelbase",
+        "21600millimetres"
+       ]
+      ],
+      "pred": [
+       [
+        "abarth1000gtcoup",
+        "productionstartyear",
+        "1958"
+       ],
+       [
+        "abarth1000gtcoup",
+        "wheelbase",
+        "21600millimetres"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "antaresrocket",
+        "function",
+        "mediumexpendablelaunchsystem"
+       ],
+       [
+        "antaresrocket",
+        "launchsite",
+        "midatlanticregionalspaceport"
+       ],
+       [
+        "antaresrocket",
+        "manufacturer",
+        "yuzhnoyedesignoffice"
+       ]
+      ],
+      "pred": [
+       [
+        "antares",
+        "function",
+        "mediumexpendablelaunchsystem"
+       ],
+       [
+        "antares",
+        "launchsite",
+        "midatlanticregionalspaceport"
+       ],
+       [
+        "antares",
+        "manufacturer",
+        "yuzhnoyedesignoffice"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "alcors3",
+        "builddate",
+        "may1950august1956"
+       ],
+       [
+        "alcors3",
+        "cylindercount",
+        "12"
+       ],
+       [
+        "alcors3",
+        "length",
+        "170688millimetres"
+       ]
+      ],
+      "pred": [
+       [
+        "alcors3",
+        "cylindercount",
+        "12"
+       ],
+       [
+        "alcors3",
+        "length",
+        "170688millimetres"
+       ],
+       [
+        "alcors3",
+        "productionendyear",
+        "august1956"
+       ],
+       [
+        "alcors3",
+        "productionstartyear",
+        "may1950"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "americansubmarinenr1",
+        "shipbeam",
+        "38m"
+       ],
+       [
+        "americansubmarinenr1",
+        "shiplaunch",
+        "1969"
+       ],
+       [
+        "americansubmarinenr1",
+        "topspeed",
+        "8334"
+       ]
+      ],
+      "pred": [
+       [
+        "nr1",
+        "countryorigin",
+        "american"
+       ],
+       [
+        "nr1",
+        "shipbeam",
+        "38m"
+       ],
+       [
+        "nr1",
+        "shiplaunch",
+        "1969"
+       ],
+       [
+        "nr1",
+        "topspeed",
+        "8334"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "12_monument": {
+   "strict": {
+    "p": 0.0,
+    "r": 0.0,
+    "f1": 0.0,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "11thmississippiinfantrymonument",
+        "established",
+        "2000"
+       ],
+       [
+        "11thmississippiinfantrymonument",
+        "location",
+        "adamscountypennsylvania"
+       ],
+       [
+        "adamscountypennsylvania",
+        "hastoitssoutheast",
+        "carrollcountymaryland"
+       ]
+      ],
+      "pred": [
+       [
+        "11thmississippiinfantry",
+        "established",
+        "2000"
+       ],
+       [
+        "11thmississippiinfantry",
+        "location",
+        "adamscounty"
+       ],
+       [
+        "adamscounty",
+        "hastoitssoutheast",
+        "carrollcounty"
+       ],
+       [
+        "adamscounty",
+        "state",
+        "pennsylvania"
+       ],
+       [
+        "carrollcounty",
+        "state",
+        "maryland"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "11thmississippiinfantrymonument",
+        "category",
+        "contributingproperty"
+       ],
+       [
+        "11thmississippiinfantrymonument",
+        "country",
+        "unitedstates"
+       ],
+       [
+        "11thmississippiinfantrymonument",
+        "established",
+        "2000"
+       ],
+       [
+        "11thmississippiinfantrymonument",
+        "location",
+        "adamscountypennsylvania"
+       ],
+       [
+        "adamscountypennsylvania",
+        "hastoitssoutheast",
+        "carrollcountymaryland"
+       ]
+      ],
+      "pred": [
+       [
+        "11thmississippiinfantry",
+        "category",
+        "contributingproperty"
+       ],
+       [
+        "11thmississippiinfantry",
+        "established",
+        "2000"
+       ],
+       [
+        "11thmississippiinfantry",
+        "location",
+        "adamscounty"
+       ],
+       [
+        "adamscounty",
+        "hastoitssoutheast",
+        "carrollcounty"
+       ],
+       [
+        "adamscounty",
+        "state",
+        "pennsylvania"
+       ],
+       [
+        "carrollcounty",
+        "state",
+        "maryland"
+       ],
+       [
+        "pennsylvania",
+        "country",
+        "usa"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "11thmississippiinfantrymonument",
+        "location",
+        "adamscountypennsylvania"
+       ],
+       [
+        "adamscountypennsylvania",
+        "hastoitssouthwest",
+        "frederickcountymaryland"
+       ],
+       [
+        "adamscountypennsylvania",
+        "hastoitswest",
+        "franklincountypennsylvania"
+       ]
+      ],
+      "pred": [
+       [
+        "11thmississippiinfantry",
+        "location",
+        "adamscounty"
+       ],
+       [
+        "adamscounty",
+        "hastoitssouthwest",
+        "frederickcounty"
+       ],
+       [
+        "adamscounty",
+        "hastoitswest",
+        "franklincounty"
+       ],
+       [
+        "adamscounty",
+        "state",
+        "pennsylvania"
+       ],
+       [
+        "franklincounty",
+        "state",
+        "pennsylvania"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "11thmississippiinfantrymonument",
+        "location",
+        "adamscountypennsylvania"
+       ],
+       [
+        "adamscountypennsylvania",
+        "hastoitsnorth",
+        "cumberlandcountypennsylvania"
+       ],
+       [
+        "adamscountypennsylvania",
+        "hastoitssoutheast",
+        "carrollcountymaryland"
+       ]
+      ],
+      "pred": [
+       [
+        "11thmississippiinfantry",
+        "location",
+        "adamscounty"
+       ],
+       [
+        "adamscounty",
+        "hastoitsnorth",
+        "cumberlandcounty"
+       ],
+       [
+        "adamscounty",
+        "hastoitssoutheast",
+        "carrollcounty"
+       ],
+       [
+        "adamscounty",
+        "state",
+        "pennsylvania"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.0,
+    "r": 0.0,
+    "f1": 0.0,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "11thmississippiinfantrymonument",
+        "established",
+        "2000"
+       ],
+       [
+        "11thmississippiinfantrymonument",
+        "location",
+        "adamscountypennsylvania"
+       ],
+       [
+        "adamscountypennsylvania",
+        "hastoitssoutheast",
+        "carrollcountymaryland"
+       ]
+      ],
+      "pred": [
+       [
+        "11thmississippiinfantry",
+        "established",
+        "2000"
+       ],
+       [
+        "11thmississippiinfantry",
+        "location",
+        "adamscounty"
+       ],
+       [
+        "adamscounty",
+        "hastoitssoutheast",
+        "carrollcounty"
+       ],
+       [
+        "adamscounty",
+        "state",
+        "pennsylvania"
+       ],
+       [
+        "carrollcounty",
+        "state",
+        "maryland"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "11thmississippiinfantrymonument",
+        "category",
+        "contributingproperty"
+       ],
+       [
+        "11thmississippiinfantrymonument",
+        "country",
+        "unitedstates"
+       ],
+       [
+        "11thmississippiinfantrymonument",
+        "established",
+        "2000"
+       ],
+       [
+        "11thmississippiinfantrymonument",
+        "location",
+        "adamscountypennsylvania"
+       ],
+       [
+        "adamscountypennsylvania",
+        "hastoitssoutheast",
+        "carrollcountymaryland"
+       ]
+      ],
+      "pred": [
+       [
+        "11thmississippiinfantry",
+        "category",
+        "contributingproperty"
+       ],
+       [
+        "11thmississippiinfantry",
+        "established",
+        "2000"
+       ],
+       [
+        "11thmississippiinfantry",
+        "location",
+        "adamscounty"
+       ],
+       [
+        "adamscounty",
+        "hastoitssoutheast",
+        "carrollcounty"
+       ],
+       [
+        "adamscounty",
+        "state",
+        "pennsylvania"
+       ],
+       [
+        "carrollcounty",
+        "state",
+        "maryland"
+       ],
+       [
+        "pennsylvania",
+        "country",
+        "usa"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "11thmississippiinfantrymonument",
+        "location",
+        "adamscountypennsylvania"
+       ],
+       [
+        "adamscountypennsylvania",
+        "hastoitssouthwest",
+        "frederickcountymaryland"
+       ],
+       [
+        "adamscountypennsylvania",
+        "hastoitswest",
+        "franklincountypennsylvania"
+       ]
+      ],
+      "pred": [
+       [
+        "11thmississippiinfantry",
+        "location",
+        "adamscounty"
+       ],
+       [
+        "adamscounty",
+        "hastoitssouthwest",
+        "frederickcounty"
+       ],
+       [
+        "adamscounty",
+        "hastoitswest",
+        "franklincounty"
+       ],
+       [
+        "adamscounty",
+        "state",
+        "pennsylvania"
+       ],
+       [
+        "franklincounty",
+        "state",
+        "pennsylvania"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "11thmississippiinfantrymonument",
+        "location",
+        "adamscountypennsylvania"
+       ],
+       [
+        "adamscountypennsylvania",
+        "hastoitsnorth",
+        "cumberlandcountypennsylvania"
+       ],
+       [
+        "adamscountypennsylvania",
+        "hastoitssoutheast",
+        "carrollcountymaryland"
+       ]
+      ],
+      "pred": [
+       [
+        "11thmississippiinfantry",
+        "location",
+        "adamscounty"
+       ],
+       [
+        "adamscounty",
+        "hastoitsnorth",
+        "cumberlandcounty"
+       ],
+       [
+        "adamscounty",
+        "hastoitssoutheast",
+        "carrollcounty"
+       ],
+       [
+        "adamscounty",
+        "state",
+        "pennsylvania"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "13_food": {
+   "strict": {
+    "p": 0.7167,
+    "r": 0.6667,
+    "f1": 0.6838,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "bhajji",
+        "alternativename",
+        "bhajibajji"
+       ],
+       [
+        "bhajji",
+        "country",
+        "india"
+       ],
+       [
+        "bhajji",
+        "ingredient",
+        "vegetable"
+       ]
+      ],
+      "pred": [
+       [
+        "bhajji",
+        "alternativename",
+        "bajji"
+       ],
+       [
+        "bhajji",
+        "alternativename",
+        "bhaji"
+       ],
+       [
+        "bhajji",
+        "country",
+        "india"
+       ],
+       [
+        "bhajji",
+        "ingredient",
+        "vegetables"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "bakedalaska",
+        "country",
+        "france"
+       ],
+       [
+        "bakedalaska",
+        "course",
+        "dessert"
+       ],
+       [
+        "dessert",
+        "dishvariation",
+        "sandeshconfectionery"
+       ]
+      ],
+      "pred": [
+       [
+        "bakedalaska",
+        "country",
+        "france"
+       ],
+       [
+        "bakedalaska",
+        "course",
+        "dessert"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "barnycakes",
+        "country",
+        "france"
+       ],
+       [
+        "france",
+        "leader",
+        "claudebartolone"
+       ],
+       [
+        "france",
+        "leader",
+        "grardlarcher"
+       ]
+      ],
+      "pred": [
+       [
+        "barnycakes",
+        "country",
+        "france"
+       ],
+       [
+        "france",
+        "leader",
+        "claudebartolone"
+       ],
+       [
+        "france",
+        "leader",
+        "gerardlarcher"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "antioquiadepartment",
+        "country",
+        "colombia"
+       ],
+       [
+        "bandejapaisa",
+        "ingredient",
+        "chorizo"
+       ],
+       [
+        "bandejapaisa",
+        "region",
+        "antioquiadepartment"
+       ]
+      ],
+      "pred": [
+       [
+        "antioquiadepartment",
+        "ispartof",
+        "colombia"
+       ],
+       [
+        "bandejapaisa",
+        "ingredient",
+        "chorizo"
+       ],
+       [
+        "bandejapaisa",
+        "region",
+        "antioquiadepartment"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.7167,
+    "r": 0.6667,
+    "f1": 0.6838,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "bhajji",
+        "alternativename",
+        "bhajibajji"
+       ],
+       [
+        "bhajji",
+        "country",
+        "india"
+       ],
+       [
+        "bhajji",
+        "ingredient",
+        "vegetable"
+       ]
+      ],
+      "pred": [
+       [
+        "bhajji",
+        "alternativename",
+        "bajji"
+       ],
+       [
+        "bhajji",
+        "alternativename",
+        "bhaji"
+       ],
+       [
+        "bhajji",
+        "country",
+        "india"
+       ],
+       [
+        "bhajji",
+        "ingredient",
+        "vegetables"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "bakedalaska",
+        "country",
+        "france"
+       ],
+       [
+        "bakedalaska",
+        "course",
+        "dessert"
+       ],
+       [
+        "dessert",
+        "dishvariation",
+        "sandeshconfectionery"
+       ]
+      ],
+      "pred": [
+       [
+        "bakedalaska",
+        "country",
+        "france"
+       ],
+       [
+        "bakedalaska",
+        "course",
+        "dessert"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "barnycakes",
+        "country",
+        "france"
+       ],
+       [
+        "france",
+        "leader",
+        "claudebartolone"
+       ],
+       [
+        "france",
+        "leader",
+        "grardlarcher"
+       ]
+      ],
+      "pred": [
+       [
+        "barnycakes",
+        "country",
+        "france"
+       ],
+       [
+        "france",
+        "leader",
+        "claudebartolone"
+       ],
+       [
+        "france",
+        "leader",
+        "gerardlarcher"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "antioquiadepartment",
+        "country",
+        "colombia"
+       ],
+       [
+        "bandejapaisa",
+        "ingredient",
+        "chorizo"
+       ],
+       [
+        "bandejapaisa",
+        "region",
+        "antioquiadepartment"
+       ]
+      ],
+      "pred": [
+       [
+        "antioquiadepartment",
+        "ispartof",
+        "colombia"
+       ],
+       [
+        "bandejapaisa",
+        "ingredient",
+        "chorizo"
+       ],
+       [
+        "bandejapaisa",
+        "region",
+        "antioquiadepartment"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "14_writtenwork": {
+   "strict": {
+    "p": 0.65,
+    "r": 0.6667,
+    "f1": 0.6571,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "afortressofgreyice",
+        "country",
+        "unitedstates"
+       ],
+       [
+        "afortressofgreyice",
+        "language",
+        "englishlanguage"
+       ],
+       [
+        "englishlanguage",
+        "spokenin",
+        "greatbritain"
+       ]
+      ],
+      "pred": [
+       [
+        "english",
+        "spokenin",
+        "greatbritain"
+       ],
+       [
+        "fortressofgreyice",
+        "country",
+        "unitedstates"
+       ],
+       [
+        "fortressofgreyice",
+        "language",
+        "english"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "addictionjournal",
+        "issnnumber",
+        "13600443"
+       ],
+       [
+        "addictionjournal",
+        "publisher",
+        "wileyblackwell"
+       ],
+       [
+        "wileyblackwell",
+        "parentcompany",
+        "johnwileysons"
+       ]
+      ],
+      "pred": [
+       [
+        "addiction",
+        "issnnumber",
+        "13600443"
+       ],
+       [
+        "addiction",
+        "mediatype",
+        "journal"
+       ],
+       [
+        "addiction",
+        "publisher",
+        "wileyblackwell"
+       ],
+       [
+        "wileyblackwell",
+        "parentcompany",
+        "johnwileysons"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.65,
+    "r": 0.6667,
+    "f1": 0.6571,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "afortressofgreyice",
+        "country",
+        "unitedstates"
+       ],
+       [
+        "afortressofgreyice",
+        "language",
+        "englishlanguage"
+       ],
+       [
+        "englishlanguage",
+        "spokenin",
+        "greatbritain"
+       ]
+      ],
+      "pred": [
+       [
+        "english",
+        "spokenin",
+        "greatbritain"
+       ],
+       [
+        "fortressofgreyice",
+        "country",
+        "unitedstates"
+       ],
+       [
+        "fortressofgreyice",
+        "language",
+        "english"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "addictionjournal",
+        "issnnumber",
+        "13600443"
+       ],
+       [
+        "addictionjournal",
+        "publisher",
+        "wileyblackwell"
+       ],
+       [
+        "wileyblackwell",
+        "parentcompany",
+        "johnwileysons"
+       ]
+      ],
+      "pred": [
+       [
+        "addiction",
+        "issnnumber",
+        "13600443"
+       ],
+       [
+        "addiction",
+        "mediatype",
+        "journal"
+       ],
+       [
+        "addiction",
+        "publisher",
+        "wileyblackwell"
+       ],
+       [
+        "wileyblackwell",
+        "parentcompany",
+        "johnwileysons"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "15_sportsteam": {
+   "strict": {
+    "p": 0.5833,
+    "r": 0.6,
+    "f1": 0.5905,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "aedimitraefxeinoupolis",
+        "location",
+        "greece"
+       ],
+       [
+        "greece",
+        "language",
+        "greeklanguage"
+       ],
+       [
+        "greece",
+        "leader",
+        "nikosvoutsis"
+       ]
+      ],
+      "pred": [
+       [
+        "aedimitraefxeinoupolis",
+        "location",
+        "greece"
+       ],
+       [
+        "greece",
+        "language",
+        "greek"
+       ],
+       [
+        "greece",
+        "leader",
+        "nikosvoutsis"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "afcblackpool",
+        "manager",
+        "stuartparkerfootballer"
+       ],
+       [
+        "stuartparkerfootballer",
+        "club",
+        "buryfc"
+       ],
+       [
+        "stuartparkerfootballer",
+        "club",
+        "kvmechelen"
+       ]
+      ],
+      "pred": [
+       [
+        "afcblackpool",
+        "manager",
+        "stuartparker"
+       ],
+       [
+        "stuartparker",
+        "club",
+        "buryfc"
+       ],
+       [
+        "stuartparker",
+        "club",
+        "kvmechelen"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "adisidrometapn",
+        "fullname",
+        "isidrometapn"
+       ],
+       [
+        "adisidrometapn",
+        "ground",
+        "metapnelsalvador"
+       ],
+       [
+        "adisidrometapn",
+        "numberofmember",
+        "10000"
+       ]
+      ],
+      "pred": [
+       [
+        "adisidrometapn",
+        "location",
+        "elsalvador"
+       ],
+       [
+        "adisidrometapn",
+        "location",
+        "metapn"
+       ],
+       [
+        "adisidrometapn",
+        "numberofmember",
+        "10000"
+       ],
+       [
+        "metapn",
+        "ispartof",
+        "elsalvador"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.5833,
+    "r": 0.6,
+    "f1": 0.5905,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "aedimitraefxeinoupolis",
+        "location",
+        "greece"
+       ],
+       [
+        "greece",
+        "language",
+        "greeklanguage"
+       ],
+       [
+        "greece",
+        "leader",
+        "nikosvoutsis"
+       ]
+      ],
+      "pred": [
+       [
+        "aedimitraefxeinoupolis",
+        "location",
+        "greece"
+       ],
+       [
+        "greece",
+        "language",
+        "greek"
+       ],
+       [
+        "greece",
+        "leader",
+        "nikosvoutsis"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "afcblackpool",
+        "manager",
+        "stuartparkerfootballer"
+       ],
+       [
+        "stuartparkerfootballer",
+        "club",
+        "buryfc"
+       ],
+       [
+        "stuartparkerfootballer",
+        "club",
+        "kvmechelen"
+       ]
+      ],
+      "pred": [
+       [
+        "afcblackpool",
+        "manager",
+        "stuartparker"
+       ],
+       [
+        "stuartparker",
+        "club",
+        "buryfc"
+       ],
+       [
+        "stuartparker",
+        "club",
+        "kvmechelen"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "adisidrometapn",
+        "fullname",
+        "isidrometapn"
+       ],
+       [
+        "adisidrometapn",
+        "ground",
+        "metapnelsalvador"
+       ],
+       [
+        "adisidrometapn",
+        "numberofmember",
+        "10000"
+       ]
+      ],
+      "pred": [
+       [
+        "adisidrometapn",
+        "location",
+        "elsalvador"
+       ],
+       [
+        "adisidrometapn",
+        "location",
+        "metapn"
+       ],
+       [
+        "adisidrometapn",
+        "numberofmember",
+        "10000"
+       ],
+       [
+        "metapn",
+        "ispartof",
+        "elsalvador"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "16_city": {
+   "strict": {
+    "p": 0.7167,
+    "r": 0.6367,
+    "f1": 0.6714,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "ciudadayala",
+        "governmenttype",
+        "councilmanagergovernment"
+       ],
+       [
+        "ciudadayala",
+        "leader",
+        "juannolasco"
+       ],
+       [
+        "ciudadayala",
+        "populationdensity",
+        "16040"
+       ],
+       [
+        "ciudadayala",
+        "timezone",
+        "pacificdaylighttime"
+       ],
+       [
+        "ciudadayala",
+        "timezone",
+        "pacificstandardtimezone"
+       ]
+      ],
+      "pred": [
+       [
+        "ciudadayala",
+        "governmenttype",
+        "councilmanager"
+       ],
+       [
+        "ciudadayala",
+        "leader",
+        "juannolasco"
+       ],
+       [
+        "ciudadayala",
+        "populationdensity",
+        "16040"
+       ],
+       [
+        "ciudadayala",
+        "timezone",
+        "pacificstandardtimezone"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "alabama",
+        "country",
+        "unitedstates"
+       ],
+       [
+        "auburnalabama",
+        "ispartof",
+        "alabama"
+       ],
+       [
+        "unitedstates",
+        "ethnicgroup",
+        "asianamericans"
+       ]
+      ],
+      "pred": [
+       [
+        "alabama",
+        "ispartof",
+        "unitedstates"
+       ],
+       [
+        "auburn",
+        "ispartof",
+        "alabama"
+       ],
+       [
+        "unitedstates",
+        "ethnicgroup",
+        "asianamericans"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "ciudadayala",
+        "ispartof",
+        "morelos"
+       ],
+       [
+        "morelos",
+        "leader",
+        "gracoramrez"
+       ]
+      ],
+      "pred": [
+       [
+        "ciudadayala",
+        "ispartof",
+        "morelos"
+       ],
+       [
+        "ciudadayala",
+        "leader",
+        "gracoramirez"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "ciudadayala",
+        "governmenttype",
+        "councilmanagergovernment"
+       ],
+       [
+        "ciudadayala",
+        "populationdensity",
+        "16040"
+       ],
+       [
+        "ciudadayala",
+        "type",
+        "city"
+       ],
+       [
+        "ciudadayala",
+        "utcoffset",
+        "6"
+       ]
+      ],
+      "pred": [
+       [
+        "ciudadayala",
+        "governmenttype",
+        "councilmanagergovernment"
+       ],
+       [
+        "ciudadayala",
+        "populationdensity",
+        "16040"
+       ],
+       [
+        "ciudadayala",
+        "utcoffset",
+        "6"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.7167,
+    "r": 0.6367,
+    "f1": 0.6714,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "ciudadayala",
+        "governmenttype",
+        "councilmanagergovernment"
+       ],
+       [
+        "ciudadayala",
+        "leader",
+        "juannolasco"
+       ],
+       [
+        "ciudadayala",
+        "populationdensity",
+        "16040"
+       ],
+       [
+        "ciudadayala",
+        "timezone",
+        "pacificdaylighttime"
+       ],
+       [
+        "ciudadayala",
+        "timezone",
+        "pacificstandardtimezone"
+       ]
+      ],
+      "pred": [
+       [
+        "ciudadayala",
+        "governmenttype",
+        "councilmanager"
+       ],
+       [
+        "ciudadayala",
+        "leader",
+        "juannolasco"
+       ],
+       [
+        "ciudadayala",
+        "populationdensity",
+        "16040"
+       ],
+       [
+        "ciudadayala",
+        "timezone",
+        "pacificstandardtimezone"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "alabama",
+        "country",
+        "unitedstates"
+       ],
+       [
+        "auburnalabama",
+        "ispartof",
+        "alabama"
+       ],
+       [
+        "unitedstates",
+        "ethnicgroup",
+        "asianamericans"
+       ]
+      ],
+      "pred": [
+       [
+        "alabama",
+        "ispartof",
+        "unitedstates"
+       ],
+       [
+        "auburn",
+        "ispartof",
+        "alabama"
+       ],
+       [
+        "unitedstates",
+        "ethnicgroup",
+        "asianamericans"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "ciudadayala",
+        "ispartof",
+        "morelos"
+       ],
+       [
+        "morelos",
+        "leader",
+        "gracoramrez"
+       ]
+      ],
+      "pred": [
+       [
+        "ciudadayala",
+        "ispartof",
+        "morelos"
+       ],
+       [
+        "ciudadayala",
+        "leader",
+        "gracoramirez"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "ciudadayala",
+        "governmenttype",
+        "councilmanagergovernment"
+       ],
+       [
+        "ciudadayala",
+        "populationdensity",
+        "16040"
+       ],
+       [
+        "ciudadayala",
+        "type",
+        "city"
+       ],
+       [
+        "ciudadayala",
+        "utcoffset",
+        "6"
+       ]
+      ],
+      "pred": [
+       [
+        "ciudadayala",
+        "governmenttype",
+        "councilmanagergovernment"
+       ],
+       [
+        "ciudadayala",
+        "populationdensity",
+        "16040"
+       ],
+       [
+        "ciudadayala",
+        "utcoffset",
+        "6"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "17_artist": {
+   "strict": {
+    "p": 0.3733,
+    "r": 0.3167,
+    "f1": 0.3378,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "alisonodonnell",
+        "genre",
+        "jazz"
+       ],
+       [
+        "alisonodonnell",
+        "recordlabel",
+        "kissingspellrecords"
+       ],
+       [
+        "alisonodonnell",
+        "recordlabel",
+        "osmosysrecords"
+       ]
+      ],
+      "pred": [
+       [
+        "alisonodonnell",
+        "occupation",
+        "jazzperformer"
+       ],
+       [
+        "alisonodonnell",
+        "recordlabel",
+        "kissingspellrecords"
+       ],
+       [
+        "alisonodonnell",
+        "recordlabel",
+        "osmosysrecords"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "abradab",
+        "genre",
+        "hiphopmusic"
+       ],
+       [
+        "hiphopmusic",
+        "derivative",
+        "drumandbass"
+       ],
+       [
+        "hiphopmusic",
+        "stylisticorigin",
+        "disco"
+       ]
+      ],
+      "pred": [
+       [
+        "abradab",
+        "genre",
+        "hiphopmusic"
+       ],
+       [
+        "hiphopmusic",
+        "stylisticorigin",
+        "disco"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "aaronturner",
+        "associatedbandassociatedmusicalartist",
+        "twilightband"
+       ],
+       [
+        "aaronturner",
+        "genre",
+        "postmetal"
+       ],
+       [
+        "aaronturner",
+        "instrument",
+        "electricguitar"
+       ],
+       [
+        "aaronturner",
+        "origin",
+        "unitedstates"
+       ]
+      ],
+      "pred": [
+       [
+        "aaronturner",
+        "associatedbandassociatedmusicalartist",
+        "twilight"
+       ],
+       [
+        "aaronturner",
+        "birthplace",
+        "us"
+       ],
+       [
+        "aaronturner",
+        "instrument",
+        "electricguitar"
+       ],
+       [
+        "aaronturner",
+        "nationality",
+        "us"
+       ],
+       [
+        "twilight",
+        "genre",
+        "postmetal"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "aleksandrakova",
+        "associatedbandassociatedmusicalartist",
+        "k2kovasistersduo"
+       ],
+       [
+        "aleksandrakova",
+        "associatedbandassociatedmusicalartist",
+        "kornelijekova"
+       ],
+       [
+        "aleksandrakova",
+        "genre",
+        "rhythmandblues"
+       ]
+      ],
+      "pred": [
+       [
+        "aleksandrakovac",
+        "associatedbandassociatedmusicalartist",
+        "k2"
+       ],
+       [
+        "aleksandrakovac",
+        "associatedbandassociatedmusicalartist",
+        "kornelijekovac"
+       ],
+       [
+        "aleksandrakovac",
+        "genre",
+        "rhythmandblues"
+       ],
+       [
+        "aleksandrakovac",
+        "occupation",
+        "artist"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.3733,
+    "r": 0.3167,
+    "f1": 0.3378,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "alisonodonnell",
+        "genre",
+        "jazz"
+       ],
+       [
+        "alisonodonnell",
+        "recordlabel",
+        "kissingspellrecords"
+       ],
+       [
+        "alisonodonnell",
+        "recordlabel",
+        "osmosysrecords"
+       ]
+      ],
+      "pred": [
+       [
+        "alisonodonnell",
+        "occupation",
+        "jazzperformer"
+       ],
+       [
+        "alisonodonnell",
+        "recordlabel",
+        "kissingspellrecords"
+       ],
+       [
+        "alisonodonnell",
+        "recordlabel",
+        "osmosysrecords"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "abradab",
+        "genre",
+        "hiphopmusic"
+       ],
+       [
+        "hiphopmusic",
+        "derivative",
+        "drumandbass"
+       ],
+       [
+        "hiphopmusic",
+        "stylisticorigin",
+        "disco"
+       ]
+      ],
+      "pred": [
+       [
+        "abradab",
+        "genre",
+        "hiphopmusic"
+       ],
+       [
+        "hiphopmusic",
+        "stylisticorigin",
+        "disco"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "aaronturner",
+        "associatedbandassociatedmusicalartist",
+        "twilightband"
+       ],
+       [
+        "aaronturner",
+        "genre",
+        "postmetal"
+       ],
+       [
+        "aaronturner",
+        "instrument",
+        "electricguitar"
+       ],
+       [
+        "aaronturner",
+        "origin",
+        "unitedstates"
+       ]
+      ],
+      "pred": [
+       [
+        "aaronturner",
+        "associatedbandassociatedmusicalartist",
+        "twilight"
+       ],
+       [
+        "aaronturner",
+        "birthplace",
+        "us"
+       ],
+       [
+        "aaronturner",
+        "instrument",
+        "electricguitar"
+       ],
+       [
+        "aaronturner",
+        "nationality",
+        "us"
+       ],
+       [
+        "twilight",
+        "genre",
+        "postmetal"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "aleksandrakova",
+        "associatedbandassociatedmusicalartist",
+        "k2kovasistersduo"
+       ],
+       [
+        "aleksandrakova",
+        "associatedbandassociatedmusicalartist",
+        "kornelijekova"
+       ],
+       [
+        "aleksandrakova",
+        "genre",
+        "rhythmandblues"
+       ]
+      ],
+      "pred": [
+       [
+        "aleksandrakovac",
+        "associatedbandassociatedmusicalartist",
+        "k2"
+       ],
+       [
+        "aleksandrakovac",
+        "associatedbandassociatedmusicalartist",
+        "kornelijekovac"
+       ],
+       [
+        "aleksandrakovac",
+        "genre",
+        "rhythmandblues"
+       ],
+       [
+        "aleksandrakovac",
+        "occupation",
+        "artist"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "18_scientist": {
+   "strict": {
+    "p": 0.4667,
+    "r": 0.48,
+    "f1": 0.4727,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "olgabondareva",
+        "birthplace",
+        "leningradussr"
+       ],
+       [
+        "olgabondareva",
+        "deathdate",
+        "19911209"
+       ],
+       [
+        "olgabondareva",
+        "deathplace",
+        "saintpetersburg"
+       ],
+       [
+        "olgabondareva",
+        "professionalfield",
+        "economics"
+       ],
+       [
+        "olgabondareva",
+        "professionalfield",
+        "mathematics"
+       ]
+      ],
+      "pred": [
+       [
+        "olgabondareva",
+        "birthplace",
+        "leningrad"
+       ],
+       [
+        "olgabondareva",
+        "citizenship",
+        "ussr"
+       ],
+       [
+        "olgabondareva",
+        "deathdate",
+        "19911209"
+       ],
+       [
+        "olgabondareva",
+        "deathplace",
+        "saintpetersburg"
+       ],
+       [
+        "olgabondareva",
+        "professionalfield",
+        "economist"
+       ],
+       [
+        "olgabondareva",
+        "professionalfield",
+        "mathematician"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "istanbul",
+        "utcoffset",
+        "2"
+       ]
+      ],
+      "pred": [
+       [
+        "istanbul",
+        "timezone",
+        "2utc"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "olgabondareva",
+        "deathplace",
+        "saintpetersburg"
+       ],
+       [
+        "saintpetersburg",
+        "foundingdate",
+        "17030527"
+       ],
+       [
+        "saintpetersburg",
+        "leadertitle",
+        "governor"
+       ]
+      ],
+      "pred": [
+       [
+        "olgabondareva",
+        "deathplace",
+        "stpetersburg"
+       ],
+       [
+        "stpetersburg",
+        "foundingdate",
+        "my27th1703"
+       ],
+       [
+        "stpetersburg",
+        "leadertitle",
+        "governor"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.4667,
+    "r": 0.48,
+    "f1": 0.4727,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "olgabondareva",
+        "birthplace",
+        "leningradussr"
+       ],
+       [
+        "olgabondareva",
+        "deathdate",
+        "1991"
+       ],
+       [
+        "olgabondareva",
+        "deathplace",
+        "saintpetersburg"
+       ],
+       [
+        "olgabondareva",
+        "professionalfield",
+        "economics"
+       ],
+       [
+        "olgabondareva",
+        "professionalfield",
+        "mathematics"
+       ]
+      ],
+      "pred": [
+       [
+        "olgabondareva",
+        "birthplace",
+        "leningrad"
+       ],
+       [
+        "olgabondareva",
+        "citizenship",
+        "ussr"
+       ],
+       [
+        "olgabondareva",
+        "deathdate",
+        "1991"
+       ],
+       [
+        "olgabondareva",
+        "deathplace",
+        "saintpetersburg"
+       ],
+       [
+        "olgabondareva",
+        "professionalfield",
+        "economist"
+       ],
+       [
+        "olgabondareva",
+        "professionalfield",
+        "mathematician"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "istanbul",
+        "utcoffset",
+        "2"
+       ]
+      ],
+      "pred": [
+       [
+        "istanbul",
+        "timezone",
+        "2utc"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "olgabondareva",
+        "deathplace",
+        "saintpetersburg"
+       ],
+       [
+        "saintpetersburg",
+        "foundingdate",
+        "1703"
+       ],
+       [
+        "saintpetersburg",
+        "leadertitle",
+        "governor"
+       ]
+      ],
+      "pred": [
+       [
+        "olgabondareva",
+        "deathplace",
+        "stpetersburg"
+       ],
+       [
+        "stpetersburg",
+        "foundingdate",
+        "my27th1703"
+       ],
+       [
+        "stpetersburg",
+        "leadertitle",
+        "governor"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "19_film": {
+   "strict": {
+    "p": 0.5333,
+    "r": 0.6,
+    "f1": 0.56,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "mcveaghofthesouthseas",
+        "director",
+        "cyrilbruce"
+       ],
+       [
+        "mcveaghofthesouthseas",
+        "director",
+        "harrycareyactorborn1878"
+       ],
+       [
+        "mcveaghofthesouthseas",
+        "imdbid",
+        "0004319"
+       ],
+       [
+        "mcveaghofthesouthseas",
+        "writer",
+        "harrycareyactorborn1878"
+       ]
+      ],
+      "pred": [
+       [
+        "harrycarey",
+        "birthyear",
+        "1878"
+       ],
+       [
+        "mcveaghofthesouthseas",
+        "director",
+        "cyrilbruce"
+       ],
+       [
+        "mcveaghofthesouthseas",
+        "director",
+        "harrycarey"
+       ],
+       [
+        "mcveaghofthesouthseas",
+        "imdbid",
+        "0004319"
+       ],
+       [
+        "mcveaghofthesouthseas",
+        "writer",
+        "cyrilbruce"
+       ],
+       [
+        "mcveaghofthesouthseas",
+        "writer",
+        "harrycarey"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "englishwithouttears",
+        "producer",
+        "anatoledegrunwald"
+       ],
+       [
+        "englishwithouttears",
+        "runtime",
+        "890"
+       ]
+      ],
+      "pred": [
+       [
+        "englishwithouttears",
+        "producer",
+        "anatoledegrunwald"
+       ],
+       [
+        "englishwithouttears",
+        "runtime",
+        "89minutes"
+       ],
+       [
+        "englishwithouttears",
+        "type",
+        "film"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "hbo",
+        "formername",
+        "thegreenchannel"
+       ]
+      ],
+      "pred": [
+       [
+        "hbo",
+        "formername",
+        "green"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.5333,
+    "r": 0.6,
+    "f1": 0.56,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "mcveaghofthesouthseas",
+        "director",
+        "cyrilbruce"
+       ],
+       [
+        "mcveaghofthesouthseas",
+        "director",
+        "harrycareyactorborn1878"
+       ],
+       [
+        "mcveaghofthesouthseas",
+        "imdbid",
+        "0004319"
+       ],
+       [
+        "mcveaghofthesouthseas",
+        "writer",
+        "harrycareyactorborn1878"
+       ]
+      ],
+      "pred": [
+       [
+        "harrycarey",
+        "birthyear",
+        "1878"
+       ],
+       [
+        "mcveaghofthesouthseas",
+        "director",
+        "cyrilbruce"
+       ],
+       [
+        "mcveaghofthesouthseas",
+        "director",
+        "harrycarey"
+       ],
+       [
+        "mcveaghofthesouthseas",
+        "imdbid",
+        "0004319"
+       ],
+       [
+        "mcveaghofthesouthseas",
+        "writer",
+        "cyrilbruce"
+       ],
+       [
+        "mcveaghofthesouthseas",
+        "writer",
+        "harrycarey"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "englishwithouttears",
+        "producer",
+        "anatoledegrunwald"
+       ],
+       [
+        "englishwithouttears",
+        "runtime",
+        "890"
+       ]
+      ],
+      "pred": [
+       [
+        "englishwithouttears",
+        "producer",
+        "anatoledegrunwald"
+       ],
+       [
+        "englishwithouttears",
+        "runtime",
+        "89minutes"
+       ],
+       [
+        "englishwithouttears",
+        "type",
+        "film"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "hbo",
+        "formername",
+        "thegreenchannel"
+       ]
+      ],
+      "pred": [
+       [
+        "hbo",
+        "formername",
+        "green"
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "headline": {
+  "p": 0.4848,
+  "r": 0.4835,
+  "f1": 0.4774,
+  "ontology_conformance": 1.0,
+  "subject_hallucination": 0.0,
+  "object_hallucination": 0.0,
+  "f1_dates_by_year": 0.4774,
+  "sentences": 95
+ },
+ "benchmark": "text2kg",
+ "split": "dev",
+ "setting": "ontology_given",
+ "backend": "claude:anthropic:claude-haiku-5-5+claude-opus-5-5",
+ "seed": 13,
+ "code": "d2b29c78cd2f",
+ "seconds": 198.9,
+ "usage": {
+  "calls": 347,
+  "input_tokens": 732856,
+  "output_tokens": 153455,
+  "cost_usd": 0.12919,
+  "cache_hits": 647
+ },
+ "failures": [],
+ "license": "CC BY 4.0 (benchmark), WebNLG source CC BY-NC-SA 4.0",
+ "config": {
+  "models": {
+   "extract": "claude-haiku-5-5",
+   "verify": "claude-haiku-5-5",
+   "cluster": "claude-haiku-5-5",
+   "define": "claude-haiku-5-5",
+   "same_concept": "claude-opus-5-5",
+   "choose_parent": "claude-opus-5-5",
+   "curate": "claude-opus-5-5",
+   "canon_types": "claude-opus-5-5",
+   "canon_preds": "claude-opus-5-5",
+   "taxonomy": "claude-opus-5-5",
+   "judge": "claude-fable-5-2"
+  },
+  "effort": {
+   "extract": "medium",
+   "verify": "low",
+   "cluster": "low",
+   "define": "low",
+   "same_concept": "medium",
+   "choose_parent": "medium",
+   "curate": "medium",
+   "canon_types": "high",
+   "canon_preds": "high",
+   "taxonomy": "high",
+   "judge": "high"
+  },
+  "gleanings": 1
+ }
+}

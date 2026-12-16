@@ -37,6 +37,7 @@ class RawFact(BaseModel):
     speaker: str | None = None
     confidence: float = 0.8
     context: str = ""  # text just before the quote (and the table header), for resolving pronouns when verifying
+    cited_context: str = ""  # verbatim source lines stored with the evidence so that it reads on its own (see extraction.cite_context)
 
 
 class TypeHint(BaseModel):

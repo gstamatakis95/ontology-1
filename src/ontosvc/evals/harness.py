@@ -25,6 +25,8 @@ from ..review import Review
 from ..store import Store
 from ..text import HashEmbedder, cosine, norm_label
 from ..validate import validate_all
+from ..backends.heuristic import pred_key
+from ..extraction import evidence_text
 from ..values import normalize, tolerant_equal
 from . import metrics as M
 from .align import Alignment, Element, link_entities, match, strict_match
@@ -542,10 +544,10 @@ def judge_sample(store: Store, backend: Any, cfg: EvalConfig) -> dict[str, Any]:
             continue
         fact = RawFact(subject=s["name"], predicate=p.label, object=o["name"] if o else None, value=None if o else str(a["value_norm"]),
                        status=a["assertion_status"])
-        entailed, reason = backend.judge_entailment(fact, ev[0]["quote"])
+        entailed, reason = backend.judge_entailment(fact, evidence_text(ev[0]))
         ok += entailed
         rows.append({"fact": [s["name"], p.label, o["name"] if o else a["value_norm"], a["assertion_status"]],
-                     "span": ev[0]["quote"], "entailed": entailed, "reason": reason})
+                     "span": ev[0]["quote"], "context": ev[0].get("context"), "entailed": entailed, "reason": reason})
     return {"n": len(rows), "provenance_precision_judged": round(ok / len(rows), 4) if rows else None,
             "judge_model": getattr(getattr(backend, "cfg", None), "models", {}).get("judge"),
             "not_entailed": [r for r in rows if not r["entailed"]][:20]}
@@ -557,7 +559,9 @@ def _class_keys(o: Ontology) -> tuple[set, set]:
     cls = {norm_label(c.label) for c in o.active_classes()}
     lab = {c.id: norm_label(c.label) for c in o.classes.values()}
     edges = {("isa", lab[c.id], lab[c.parent]) for c in o.active_classes() if c.parent}
-    edges |= {("prop", lab[p.domain], norm_label(p.label), lab.get(p.range, p.range)) for p in o.active_properties()}
+    # a property is identified by its predicate key, as it is when a later run binds a wording to an existing
+    # property: "is evaluating" and "evaluates" are the same label for this purpose
+    edges |= {("prop", lab[p.domain], pred_key(p.label), lab.get(p.range, p.range)) for p in o.active_properties()}
     return cls, edges
 
 
@@ -629,7 +633,7 @@ def run_gold_schema(gold: Gold, backend_factory: Callable[[], StepBackend], cfg:
     return res
 
 
-def run_stability(gold: Gold, backend_factory: Callable[[], StepBackend], cfg: EvalConfig) -> dict[str, Any]:
+def run_stability(gold: Gold, backend_factory: Callable[[], StepBackend], cfg: EvalConfig, subsample: bool = True) -> dict[str, Any]:
     """Seed stability. Gate: the same train corpus in a different document order (and, for a sampling
     backend, a different seed). Also reported, not gated: discovery on 85% subsamples of the corpus."""
     train = gold.docs("train")
@@ -651,8 +655,12 @@ def run_stability(gold: Gold, backend_factory: Callable[[], StepBackend], cfg: E
         docs = list(train)
         rng.shuffle(docs)
         same.append(one(docs, f"seed{i}" if i else ""))
-        sub.append(one([d for d in docs if "glossary" in d["id"] or rng.random() < 0.85]))
+        if subsample:
+            sub.append(one([d for d in docs if "glossary" in d["id"] or rng.random() < 0.85]))
+    if not subsample:
+        sub = same
     return {"runs": cfg.stability_runs, "class_jaccard": M.jaccard_sets([c for c, _ in same]),
+            "run_sets": [{"classes": sorted(c), "edges": sorted(map(list, e))} for c, e in same],
             "edge_jaccard": M.jaccard_sets([e for _, e in same]),
             "subsample_class_jaccard": M.jaccard_sets([c for c, _ in sub]),
             "subsample_edge_jaccard": M.jaccard_sets([e for _, e in sub]),

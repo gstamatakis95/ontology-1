@@ -1,0 +1,220 @@
+{
+ "scores": {
+  "p": 0.5014,
+  "r": 0.1778,
+  "f1": 0.2626,
+  "tp": 183,
+  "n_pred": 365,
+  "n_gold": 1029,
+  "n_docs": 30,
+  "f1_ci95": [
+   0.2105,
+   0.3193
+  ],
+  "recall_per_relation": {
+   "P131": 0.081,
+   "P17": 0.053,
+   "P27": 0.077,
+   "P150": 0.207,
+   "P161": 0.654,
+   "P527": 0.208,
+   "P361": 0.208,
+   "P800": 0.0,
+   "P569": 0.762,
+   "P1001": 0.0,
+   "P127": 0.05,
+   "P1344": 0.389,
+   "P710": 0.389,
+   "P178": 0.167,
+   "P54": 0.588,
+   "P495": 0.0,
+   "P577": 0.462,
+   "P166": 0.25,
+   "P355": 0.083,
+   "P749": 0.083,
+   "P571": 0.417,
+   "P706": 0.0,
+   "P175": 0.333,
+   "P570": 0.636,
+   "P585": 0.4,
+   "P206": 0.0,
+   "P6": 0.111,
+   "P1412": 0.0,
+   "P118": 0.333,
+   "P40": 0.222
+  },
+  "errors_sample": [
+   {
+    "doc": "redocred-dev-334",
+    "kind": "fp",
+    "s": "Naomi van As",
+    "p": "P54",
+    "o": [
+     "Netherlands"
+    ],
+    "arguments_found": true
+   },
+   {
+    "doc": "redocred-dev-334",
+    "kind": "fp",
+    "s": "Women 's Hockey World Cup",
+    "p": "P585",
+    "o": [
+     "2006"
+    ],
+    "arguments_found": true
+   },
+   {
+    "doc": "redocred-dev-334",
+    "kind": "fp",
+    "s": "Champions Trophy",
+    "p": "P585",
+    "o": [
+     "2007"
+    ],
+    "arguments_found": true
+   },
+   {
+    "doc": "redocred-dev-334",
+    "kind": "fp",
+    "s": "Great Britain",
+    "p": "P1344",
+    "o": [
+     "2016 Summer Olympics"
+    ],
+    "arguments_found": true
+   },
+   {
+    "doc": "redocred-dev-334",
+    "kind": "fp",
+    "s": "Netherlands",
+    "p": "P1344",
+    "o": [
+     "Women 's Hockey World Cup"
+    ],
+    "arguments_found": true
+   },
+   {
+    "doc": "redocred-dev-334",
+    "kind": "fp",
+    "s": "Netherlands",
+    "p": "P1344",
+    "o": [
+     "2008 Summer Olympics"
+    ],
+    "arguments_found": true
+   },
+   {
+    "doc": "redocred-dev-334",
+    "kind": "fp",
+    "s": "Netherlands",
+    "p": "P1344",
+    "o": [
+     "2012 Summer Olympics"
+    ],
+    "arguments_found": true
+   },
+   {
+    "doc": "redocred-dev-334",
+    "kind": "fp",
+    "s": "Netherlands",
+    "p": "P1344",
+    "o": [
+     "2016 Summer Olympics"
+    ],
+    "arguments_found": true
+   },
+   {
+    "doc": "redocred-dev-334",
+    "kind": "fp",
+    "s": "2016 Summer Olympics",
+    "p": "P710",
+    "o": [
+     "Great Britain"
+    ],
+    "arguments_found": true
+   },
+   {
+    "doc": "redocred-dev-334",
+    "kind": "fp",
+    "s": "Women 's Hockey World Cup",
+    "p": "P710",
+    "o": [
+     "Netherlands"
+    ],
+    "arguments_found": true
+   },
+   {
+    "doc": "redocred-dev-334",
+    "kind": "fp",
+    "s": "2008 Summer Olympics",
+    "p": "P710",
+    "o": [
+     "Netherlands"
+    ],
+    "arguments_found": true
+   },
+   {
+    "doc": "redocred-dev-334",
+    "kind": "fp",
+    "s": "2012 Summer Olympics",
+    "p": "P710",
+    "o": [
+     "Netherlands"
+    ],
+    "arguments_found": true
+   }
+  ]
+ },
+ "headline": {
+  "f1": 0.2626,
+  "p": 0.5014,
+  "r": 0.1778,
+  "docs": 30
+ },
+ "benchmark": "redocred",
+ "split": "dev",
+ "setting": "entities_given",
+ "backend": "claude:anthropic:claude-haiku-5-5+claude-opus-5-5",
+ "seed": 13,
+ "code": "d2b29c78cd2f",
+ "seconds": 128.2,
+ "usage": {
+  "calls": 198,
+  "input_tokens": 368285,
+  "output_tokens": 179215,
+  "cost_usd": 0.103795,
+  "cache_hits": 536
+ },
+ "failures": [],
+ "license": "MIT",
+ "config": {
+  "models": {
+   "extract": "claude-haiku-5-5",
+   "verify": "claude-haiku-5-5",
+   "cluster": "claude-haiku-5-5",
+   "define": "claude-haiku-5-5",
+   "same_concept": "claude-opus-5-5",
+   "choose_parent": "claude-opus-5-5",
+   "curate": "claude-opus-5-5",
+   "canon_types": "claude-opus-5-5",
+   "canon_preds": "claude-opus-5-5",
+   "taxonomy": "claude-opus-5-5",
+   "judge": "claude-fable-5-2"
+  },
+  "effort": {
+   "extract": "medium",
+   "verify": "low",
+   "cluster": "low",
+   "define": "low",
+   "same_concept": "medium",
+   "choose_parent": "medium",
+   "curate": "medium",
+   "canon_types": "high",
+   "canon_preds": "high",
+   "taxonomy": "high",
+   "judge": "high"
+  },
+  "gleanings": 1
+ }
+}

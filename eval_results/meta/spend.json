@@ -1,15 +1,16 @@
 {
- "spent_usd": 26.36,
- "calls": 19954,
+ "spent_usd": 69.12,
+ "calls": 48770,
  "by_model": {
-  "claude-haiku-5-5": 5.54,
-  "claude-fable-5-2": 3.8338,
-  "claude-opus-5-5": 16.9891
+  "claude-haiku-5-5": 16.8227,
+  "claude-fable-5-2": 7.4182,
+  "claude-opus-5-5": 44.879
  },
  "ledgers": {
   ".ontosvc-h/spend.json": 2.238851,
   ".ontosvc-ins-h/spend.json": 1.282465,
   ".ontosvc-ins/spend.json": 8.738001,
-  ".ontosvc/spend.json": 14.103752
+  ".ontosvc/spend.json": 14.103752,
+  ".ontosvc-bench/spend.json": 42.756962
  }
 }

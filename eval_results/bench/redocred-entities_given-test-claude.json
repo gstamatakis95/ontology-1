@@ -1,0 +1,220 @@
+{
+ "scores": {
+  "p": 0.5045,
+  "r": 0.1811,
+  "f1": 0.2665,
+  "tp": 1969,
+  "n_pred": 3903,
+  "n_gold": 10873,
+  "n_docs": 300,
+  "f1_ci95": [
+   0.248,
+   0.2849
+  ],
+  "recall_per_relation": {
+   "P131": 0.086,
+   "P17": 0.063,
+   "P27": 0.089,
+   "P150": 0.204,
+   "P800": 0.08,
+   "P527": 0.195,
+   "P361": 0.175,
+   "P463": 0.234,
+   "P577": 0.466,
+   "P175": 0.202,
+   "P1001": 0.017,
+   "P1344": 0.289,
+   "P710": 0.289,
+   "P495": 0.084,
+   "P30": 0.0,
+   "P161": 0.602,
+   "P569": 0.853,
+   "P264": 0.21,
+   "P571": 0.432,
+   "P570": 0.699,
+   "P607": 0.037,
+   "P1441": 0.152,
+   "P40": 0.526,
+   "P3373": 0.316,
+   "P166": 0.689,
+   "P69": 0.597,
+   "P19": 0.676,
+   "P206": 0.132,
+   "P108": 0.367,
+   "P50": 0.339
+  },
+  "errors_sample": [
+   {
+    "doc": "redocred-test-366",
+    "kind": "fp",
+    "s": "George Washington",
+    "p": "P39",
+    "o": [
+     "Continental Army"
+    ],
+    "arguments_found": true
+   },
+   {
+    "doc": "redocred-test-165",
+    "kind": "fp",
+    "s": "Corps Hubertia Freiburg",
+    "p": "P276",
+    "o": [
+     "Freiburg"
+    ],
+    "arguments_found": true
+   },
+   {
+    "doc": "redocred-test-165",
+    "kind": "fp",
+    "s": "Corps Hubertia Freiburg",
+    "p": "P31",
+    "o": [
+     "German Student Corps"
+    ],
+    "arguments_found": true
+   },
+   {
+    "doc": "redocred-test-165",
+    "kind": "fp",
+    "s": "German Student Corps",
+    "p": "P276",
+    "o": [
+     "Europe"
+    ],
+    "arguments_found": true
+   },
+   {
+    "doc": "redocred-test-174",
+    "kind": "fp",
+    "s": "Michael Scanlon",
+    "p": "P108",
+    "o": [
+     "Tom DeLay"
+    ],
+    "arguments_found": true
+   },
+   {
+    "doc": "redocred-test-249",
+    "kind": "fp",
+    "s": "Anton Erhard Martinelli",
+    "p": "P172",
+    "o": [
+     "Italian"
+    ],
+    "arguments_found": true
+   },
+   {
+    "doc": "redocred-test-249",
+    "kind": "fp",
+    "s": "Karlskirche",
+    "p": "P276",
+    "o": [
+     "Vienna"
+    ],
+    "arguments_found": true
+   },
+   {
+    "doc": "redocred-test-249",
+    "kind": "fp",
+    "s": "Palais Schwarzenberg",
+    "p": "P276",
+    "o": [
+     "Vienna"
+    ],
+    "arguments_found": true
+   },
+   {
+    "doc": "redocred-test-249",
+    "kind": "fp",
+    "s": "Deutschordenskirche",
+    "p": "P276",
+    "o": [
+     "Vienna"
+    ],
+    "arguments_found": true
+   },
+   {
+    "doc": "redocred-test-249",
+    "kind": "fp",
+    "s": "Palais Thinnfeld",
+    "p": "P276",
+    "o": [
+     "Graz"
+    ],
+    "arguments_found": true
+   },
+   {
+    "doc": "redocred-test-249",
+    "kind": "fp",
+    "s": "Invalidus - palota",
+    "p": "P276",
+    "o": [
+     "Budapest"
+    ],
+    "arguments_found": true
+   },
+   {
+    "doc": "redocred-test-249",
+    "kind": "fp",
+    "s": "Holy Trinity Cathedral",
+    "p": "P276",
+    "o": [
+     "Blaj"
+    ],
+    "arguments_found": true
+   }
+  ]
+ },
+ "headline": {
+  "f1": 0.2665,
+  "p": 0.5045,
+  "r": 0.1811,
+  "docs": 300
+ },
+ "benchmark": "redocred",
+ "split": "test",
+ "setting": "entities_given",
+ "backend": "claude:anthropic:claude-haiku-5-5+claude-opus-5-5",
+ "seed": 13,
+ "code": "b833d3611a7d",
+ "seconds": 1230.4,
+ "usage": {
+  "calls": 2572,
+  "input_tokens": 3953046,
+  "output_tokens": 1825307,
+  "cost_usd": 1.081533,
+  "cache_hits": 5359
+ },
+ "failures": [],
+ "license": "MIT",
+ "config": {
+  "models": {
+   "extract": "claude-haiku-5-5",
+   "verify": "claude-haiku-5-5",
+   "cluster": "claude-haiku-5-5",
+   "define": "claude-haiku-5-5",
+   "same_concept": "claude-opus-5-5",
+   "choose_parent": "claude-opus-5-5",
+   "curate": "claude-opus-5-5",
+   "canon_types": "claude-opus-5-5",
+   "canon_preds": "claude-opus-5-5",
+   "taxonomy": "claude-opus-5-5",
+   "judge": "claude-fable-5-2"
+  },
+  "effort": {
+   "extract": "medium",
+   "verify": "low",
+   "cluster": "low",
+   "define": "low",
+   "same_concept": "medium",
+   "choose_parent": "medium",
+   "curate": "medium",
+   "canon_types": "high",
+   "canon_preds": "high",
+   "taxonomy": "high",
+   "judge": "high"
+  },
+  "gleanings": 1
+ }
+}

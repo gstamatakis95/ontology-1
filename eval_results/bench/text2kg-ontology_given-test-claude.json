@@ -1,0 +1,6690 @@
+{
+ "scores": {
+  "1_university": {
+   "strict": {
+    "p": 0.4325,
+    "r": 0.501,
+    "f1": 0.4607,
+    "n_sentences": 40,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "acharyainstituteoftechnology",
+        "affiliation",
+        "visvesvarayatechnologicaluniversity"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "campus",
+        "insoldevanahalliacharyadrsarvapalliradhakrishnanroadhessarghattamainroadbangalore560090"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "director",
+        "drgpprabhukumar"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "numberofpostgraduatestudent",
+        "700"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "wasgiventhetechnicalcampusstatusby",
+        "allindiacouncilfortechnicaleducation"
+       ],
+       [
+        "allindiacouncilfortechnicaleducation",
+        "location",
+        "mumbai"
+       ]
+      ],
+      "pred": [
+       [
+        "acharyainstituteoftechnology",
+        "affiliation",
+        "visvesvarayatechnological"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "city",
+        "bangalore"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "director",
+        "drgpprabhukumar"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "location",
+        "soldevanahalliacharyadrsarvapalliradhakrishnanroadhessarghattamainroadbangalore560090"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "numberofpostgraduatestudent",
+        "about700"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "postalcode",
+        "560090"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "wasgiventhetechnicalcampusstatusby",
+        "allindiacouncilfortechnicaleducation"
+       ],
+       [
+        "allindiacouncilfortechnicaleducation",
+        "location",
+        "mumbai"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "acharyainstituteoftechnology",
+        "affiliation",
+        "visvesvarayatechnologicaluniversity"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "numberofpostgraduatestudent",
+        "700"
+       ],
+       [
+        "visvesvarayatechnologicaluniversity",
+        "city",
+        "belgaum"
+       ]
+      ],
+      "pred": [
+       [
+        "acharyainstituteoftechnology",
+        "affiliation",
+        "visvesvarayatechnological"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "location",
+        "belgaum"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "numberofpostgraduatestudent",
+        "700"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "acharyainstituteoftechnology",
+        "affiliation",
+        "visvesvarayatechnologicaluniversity"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "campus",
+        "insoldevanahalliacharyadrsarvapalliradhakrishnanroadhessarghattamainroadbangalore560090"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "wasgiventhetechnicalcampusstatusby",
+        "allindiacouncilfortechnicaleducation"
+       ],
+       [
+        "allindiacouncilfortechnicaleducation",
+        "location",
+        "mumbai"
+       ],
+       [
+        "visvesvarayatechnologicaluniversity",
+        "city",
+        "belgaum"
+       ]
+      ],
+      "pred": [
+       [
+        "acharyainstituteoftechnology",
+        "affiliation",
+        "visvesvarayatechnological"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "location",
+        "bangalore"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "location",
+        "soldevanahalli"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "postalcode",
+        "560090"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "wasgiventhetechnicalcampusstatusby",
+        "allindiacouncilfortechnicaleducation"
+       ],
+       [
+        "allindiacouncilfortechnicaleducation",
+        "headquarter",
+        "mumbai"
+       ],
+       [
+        "visvesvarayatechnological",
+        "headquarter",
+        "belgaum"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "acharyainstituteoftechnology",
+        "campus",
+        "insoldevanahalliacharyadrsarvapalliradhakrishnanroadhessarghattamainroadbangalore560090"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "city",
+        "bangalore"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "director",
+        "drgpprabhukumar"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "state",
+        "karnataka"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "wasgiventhetechnicalcampusstatusby",
+        "allindiacouncilfortechnicaleducation"
+       ],
+       [
+        "allindiacouncilfortechnicaleducation",
+        "location",
+        "mumbai"
+       ],
+       [
+        "bangalore",
+        "founder",
+        "kempegowdai"
+       ]
+      ],
+      "pred": [
+       [
+        "acharyainstituteoftechnology",
+        "city",
+        "bangalore"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "director",
+        "drgpprabhukumar"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "location",
+        "acharyadrsarvapalliradhakrishnanroad"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "location",
+        "bangalore"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "location",
+        "hessarghattamainroad"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "location",
+        "soldevanahalli"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "postalcode",
+        "560090"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "wasgiventhetechnicalcampusstatusby",
+        "allindiatechnicalcouncilfortechnicaleducation"
+       ],
+       [
+        "allindiatechnicalcouncilfortechnicaleducation",
+        "location",
+        "mumbai"
+       ],
+       [
+        "bangalore",
+        "founder",
+        "kempegowdai"
+       ],
+       [
+        "bangalore",
+        "state",
+        "karnataka"
+       ],
+       [
+        "karnataka",
+        "country",
+        "india"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.4325,
+    "r": 0.501,
+    "f1": 0.4607,
+    "n_sentences": 40,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "acharyainstituteoftechnology",
+        "affiliation",
+        "visvesvarayatechnologicaluniversity"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "campus",
+        "insoldevanahalliacharyadrsarvapalliradhakrishnanroadhessarghattamainroadbangalore560090"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "director",
+        "drgpprabhukumar"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "numberofpostgraduatestudent",
+        "700"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "wasgiventhetechnicalcampusstatusby",
+        "allindiacouncilfortechnicaleducation"
+       ],
+       [
+        "allindiacouncilfortechnicaleducation",
+        "location",
+        "mumbai"
+       ]
+      ],
+      "pred": [
+       [
+        "acharyainstituteoftechnology",
+        "affiliation",
+        "visvesvarayatechnological"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "city",
+        "bangalore"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "director",
+        "drgpprabhukumar"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "location",
+        "soldevanahalliacharyadrsarvapalliradhakrishnanroadhessarghattamainroadbangalore560090"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "numberofpostgraduatestudent",
+        "about700"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "postalcode",
+        "560090"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "wasgiventhetechnicalcampusstatusby",
+        "allindiacouncilfortechnicaleducation"
+       ],
+       [
+        "allindiacouncilfortechnicaleducation",
+        "location",
+        "mumbai"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "acharyainstituteoftechnology",
+        "affiliation",
+        "visvesvarayatechnologicaluniversity"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "numberofpostgraduatestudent",
+        "700"
+       ],
+       [
+        "visvesvarayatechnologicaluniversity",
+        "city",
+        "belgaum"
+       ]
+      ],
+      "pred": [
+       [
+        "acharyainstituteoftechnology",
+        "affiliation",
+        "visvesvarayatechnological"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "location",
+        "belgaum"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "numberofpostgraduatestudent",
+        "700"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "acharyainstituteoftechnology",
+        "affiliation",
+        "visvesvarayatechnologicaluniversity"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "campus",
+        "insoldevanahalliacharyadrsarvapalliradhakrishnanroadhessarghattamainroadbangalore560090"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "wasgiventhetechnicalcampusstatusby",
+        "allindiacouncilfortechnicaleducation"
+       ],
+       [
+        "allindiacouncilfortechnicaleducation",
+        "location",
+        "mumbai"
+       ],
+       [
+        "visvesvarayatechnologicaluniversity",
+        "city",
+        "belgaum"
+       ]
+      ],
+      "pred": [
+       [
+        "acharyainstituteoftechnology",
+        "affiliation",
+        "visvesvarayatechnological"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "location",
+        "bangalore"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "location",
+        "soldevanahalli"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "postalcode",
+        "560090"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "wasgiventhetechnicalcampusstatusby",
+        "allindiacouncilfortechnicaleducation"
+       ],
+       [
+        "allindiacouncilfortechnicaleducation",
+        "headquarter",
+        "mumbai"
+       ],
+       [
+        "visvesvarayatechnological",
+        "headquarter",
+        "belgaum"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "acharyainstituteoftechnology",
+        "campus",
+        "insoldevanahalliacharyadrsarvapalliradhakrishnanroadhessarghattamainroadbangalore560090"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "city",
+        "bangalore"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "director",
+        "drgpprabhukumar"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "state",
+        "karnataka"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "wasgiventhetechnicalcampusstatusby",
+        "allindiacouncilfortechnicaleducation"
+       ],
+       [
+        "allindiacouncilfortechnicaleducation",
+        "location",
+        "mumbai"
+       ],
+       [
+        "bangalore",
+        "founder",
+        "kempegowdai"
+       ]
+      ],
+      "pred": [
+       [
+        "acharyainstituteoftechnology",
+        "city",
+        "bangalore"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "director",
+        "drgpprabhukumar"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "location",
+        "acharyadrsarvapalliradhakrishnanroad"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "location",
+        "bangalore"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "location",
+        "hessarghattamainroad"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "location",
+        "soldevanahalli"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "postalcode",
+        "560090"
+       ],
+       [
+        "acharyainstituteoftechnology",
+        "wasgiventhetechnicalcampusstatusby",
+        "allindiatechnicalcouncilfortechnicaleducation"
+       ],
+       [
+        "allindiatechnicalcouncilfortechnicaleducation",
+        "location",
+        "mumbai"
+       ],
+       [
+        "bangalore",
+        "founder",
+        "kempegowdai"
+       ],
+       [
+        "bangalore",
+        "state",
+        "karnataka"
+       ],
+       [
+        "karnataka",
+        "country",
+        "india"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "2_musicalwork": {
+   "strict": {
+    "p": 0.1317,
+    "r": 0.1475,
+    "f1": 0.1376,
+    "n_sentences": 40,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "bootlegseriesvolume1thequinetapes",
+        "genre",
+        "rockmusic"
+       ],
+       [
+        "bootlegseriesvolume1thequinetapes",
+        "precededby",
+        "squeezethevelvetundergroundalbum"
+       ],
+       [
+        "bootlegseriesvolume1thequinetapes",
+        "recordlabel",
+        "polydorrecords"
+       ]
+      ],
+      "pred": [
+       [
+        "bootlegseriesvolume1thequinetapes",
+        "genre",
+        "rock"
+       ],
+       [
+        "bootlegseriesvolume1thequinetapes",
+        "precededby",
+        "squeeze"
+       ],
+       [
+        "bootlegseriesvolume1thequinetapes",
+        "recordlabel",
+        "polydorrecords"
+       ],
+       [
+        "bootlegseriesvolume1thequinetapes",
+        "type",
+        "album"
+       ],
+       [
+        "squeeze",
+        "type",
+        "album"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "bootlegseriesvolume1thequinetapes",
+        "recordedin",
+        "sanfrancisco"
+       ],
+       [
+        "bootlegseriesvolume1thequinetapes",
+        "recordedin",
+        "unitedstates"
+       ],
+       [
+        "sanfrancisco",
+        "utcoffset",
+        "minus7"
+       ],
+       [
+        "unitedstates",
+        "areatotal",
+        "98335200000000"
+       ]
+      ],
+      "pred": [
+       [
+        "bootlegseriesvolumeithequinetapes",
+        "recordedin",
+        "sanfrancisco"
+       ],
+       [
+        "sanfrancisco",
+        "location",
+        "unitedstates"
+       ],
+       [
+        "sanfrancisco",
+        "utcoffset",
+        "7"
+       ],
+       [
+        "unitedstates",
+        "areatotal",
+        "around98millionsquarekilometers"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "nordyearofnolightalbum",
+        "genre",
+        "postmetal"
+       ]
+      ],
+      "pred": [
+       [
+        "nord",
+        "artist",
+        "yearofnolight"
+       ],
+       [
+        "nord",
+        "genre",
+        "postmetal"
+       ],
+       [
+        "nord",
+        "type",
+        "album"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "bootlegseriesvolume1thequinetapes",
+        "producer",
+        "thevelvetunderground"
+       ],
+       [
+        "bootlegseriesvolume1thequinetapes",
+        "runtime",
+        "23005"
+       ]
+      ],
+      "pred": [
+       [
+        "bootlegseriesvolume1thequinetapes",
+        "producer",
+        "velvetunderground"
+       ],
+       [
+        "bootlegseriesvolume1thequinetapes",
+        "runtime",
+        "23005minutes"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.1317,
+    "r": 0.1475,
+    "f1": 0.1376,
+    "n_sentences": 40,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "bootlegseriesvolume1thequinetapes",
+        "genre",
+        "rockmusic"
+       ],
+       [
+        "bootlegseriesvolume1thequinetapes",
+        "precededby",
+        "squeezethevelvetundergroundalbum"
+       ],
+       [
+        "bootlegseriesvolume1thequinetapes",
+        "recordlabel",
+        "polydorrecords"
+       ]
+      ],
+      "pred": [
+       [
+        "bootlegseriesvolume1thequinetapes",
+        "genre",
+        "rock"
+       ],
+       [
+        "bootlegseriesvolume1thequinetapes",
+        "precededby",
+        "squeeze"
+       ],
+       [
+        "bootlegseriesvolume1thequinetapes",
+        "recordlabel",
+        "polydorrecords"
+       ],
+       [
+        "bootlegseriesvolume1thequinetapes",
+        "type",
+        "album"
+       ],
+       [
+        "squeeze",
+        "type",
+        "album"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "bootlegseriesvolume1thequinetapes",
+        "recordedin",
+        "sanfrancisco"
+       ],
+       [
+        "bootlegseriesvolume1thequinetapes",
+        "recordedin",
+        "unitedstates"
+       ],
+       [
+        "sanfrancisco",
+        "utcoffset",
+        "minus7"
+       ],
+       [
+        "unitedstates",
+        "areatotal",
+        "98335200000000"
+       ]
+      ],
+      "pred": [
+       [
+        "bootlegseriesvolumeithequinetapes",
+        "recordedin",
+        "sanfrancisco"
+       ],
+       [
+        "sanfrancisco",
+        "location",
+        "unitedstates"
+       ],
+       [
+        "sanfrancisco",
+        "utcoffset",
+        "7"
+       ],
+       [
+        "unitedstates",
+        "areatotal",
+        "around98millionsquarekilometers"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "nordyearofnolightalbum",
+        "genre",
+        "postmetal"
+       ]
+      ],
+      "pred": [
+       [
+        "nord",
+        "artist",
+        "yearofnolight"
+       ],
+       [
+        "nord",
+        "genre",
+        "postmetal"
+       ],
+       [
+        "nord",
+        "type",
+        "album"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "bootlegseriesvolume1thequinetapes",
+        "producer",
+        "thevelvetunderground"
+       ],
+       [
+        "bootlegseriesvolume1thequinetapes",
+        "runtime",
+        "23005"
+       ]
+      ],
+      "pred": [
+       [
+        "bootlegseriesvolume1thequinetapes",
+        "producer",
+        "velvetunderground"
+       ],
+       [
+        "bootlegseriesvolume1thequinetapes",
+        "runtime",
+        "23005minutes"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "3_airport": {
+   "strict": {
+    "p": 0.1271,
+    "r": 0.1417,
+    "f1": 0.1333,
+    "n_sentences": 40,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "alpenacountyregionalairport",
+        "location",
+        "mapleridgetownshipalpenacountymichigan"
+       ],
+       [
+        "alpenacountyregionalairport",
+        "runwaylength",
+        "27440"
+       ],
+       [
+        "mapleridgetownshipalpenacountymichigan",
+        "country",
+        "unitedstates"
+       ]
+      ],
+      "pred": [
+       [
+        "alpena",
+        "ispartof",
+        "michigan"
+       ],
+       [
+        "alpenacountyregional",
+        "location",
+        "alpena"
+       ],
+       [
+        "alpenacountyregional",
+        "location",
+        "mapleridgetownship"
+       ],
+       [
+        "alpenacountyregional",
+        "location",
+        "michigan"
+       ],
+       [
+        "alpenacountyregional",
+        "location",
+        "unitedstates"
+       ],
+       [
+        "alpenacountyregional",
+        "runwaylength",
+        "27440"
+       ],
+       [
+        "mapleridgetownship",
+        "ispartof",
+        "alpena"
+       ],
+       [
+        "michigan",
+        "ispartof",
+        "unitedstates"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "alpenacountyregionalairport",
+        "elevationabovethesealevel",
+        "210"
+       ],
+       [
+        "alpenacountyregionalairport",
+        "location",
+        "wilsontownshipalpenacountymichigan"
+       ],
+       [
+        "wilsontownshipalpenacountymichigan",
+        "country",
+        "unitedstates"
+       ]
+      ],
+      "pred": [
+       [
+        "alpena",
+        "ispartof",
+        "michigan"
+       ],
+       [
+        "alpenacountyregional",
+        "elevationabovethesealevelinmetre",
+        "210"
+       ],
+       [
+        "alpenacountyregional",
+        "location",
+        "alpena"
+       ],
+       [
+        "alpenacountyregional",
+        "location",
+        "michigan"
+       ],
+       [
+        "alpenacountyregional",
+        "location",
+        "usa"
+       ],
+       [
+        "alpenacountyregional",
+        "location",
+        "wilsontownship"
+       ],
+       [
+        "michigan",
+        "ispartof",
+        "usa"
+       ],
+       [
+        "wilsontownship",
+        "ispartof",
+        "alpena"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "angolainternationalairport",
+        "location",
+        "coloebengo"
+       ],
+       [
+        "angolainternationalairport",
+        "runwayname",
+        "southrunway"
+       ],
+       [
+        "coloebengo",
+        "country",
+        "angola"
+       ]
+      ],
+      "pred": [
+       [
+        "angolainternational",
+        "location",
+        "angola"
+       ],
+       [
+        "angolainternational",
+        "location",
+        "coloebengo"
+       ],
+       [
+        "angolainternational",
+        "runwayname",
+        "southrunway"
+       ],
+       [
+        "coloebengo",
+        "ispartof",
+        "angola"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "agraairport",
+        "operatingorganisation",
+        "indianairforce"
+       ],
+       [
+        "indianairforce",
+        "aircrafthelicopter",
+        "hallightcombathelicopter"
+       ],
+       [
+        "indianairforce",
+        "transportaircraft",
+        "boeingc17globemasteriii"
+       ]
+      ],
+      "pred": [
+       [
+        "agra",
+        "operatingorganisation",
+        "indianairforce"
+       ],
+       [
+        "indianairforce",
+        "aircrafthelicopter",
+        "hallightcombathelicopter"
+       ],
+       [
+        "indianairforce",
+        "transportaircraft",
+        "boeingc17globemasteriii"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.1271,
+    "r": 0.1417,
+    "f1": 0.1333,
+    "n_sentences": 40,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "alpenacountyregionalairport",
+        "location",
+        "mapleridgetownshipalpenacountymichigan"
+       ],
+       [
+        "alpenacountyregionalairport",
+        "runwaylength",
+        "27440"
+       ],
+       [
+        "mapleridgetownshipalpenacountymichigan",
+        "country",
+        "unitedstates"
+       ]
+      ],
+      "pred": [
+       [
+        "alpena",
+        "ispartof",
+        "michigan"
+       ],
+       [
+        "alpenacountyregional",
+        "location",
+        "alpena"
+       ],
+       [
+        "alpenacountyregional",
+        "location",
+        "mapleridgetownship"
+       ],
+       [
+        "alpenacountyregional",
+        "location",
+        "michigan"
+       ],
+       [
+        "alpenacountyregional",
+        "location",
+        "unitedstates"
+       ],
+       [
+        "alpenacountyregional",
+        "runwaylength",
+        "27440"
+       ],
+       [
+        "mapleridgetownship",
+        "ispartof",
+        "alpena"
+       ],
+       [
+        "michigan",
+        "ispartof",
+        "unitedstates"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "alpenacountyregionalairport",
+        "elevationabovethesealevel",
+        "210"
+       ],
+       [
+        "alpenacountyregionalairport",
+        "location",
+        "wilsontownshipalpenacountymichigan"
+       ],
+       [
+        "wilsontownshipalpenacountymichigan",
+        "country",
+        "unitedstates"
+       ]
+      ],
+      "pred": [
+       [
+        "alpena",
+        "ispartof",
+        "michigan"
+       ],
+       [
+        "alpenacountyregional",
+        "elevationabovethesealevelinmetre",
+        "210"
+       ],
+       [
+        "alpenacountyregional",
+        "location",
+        "alpena"
+       ],
+       [
+        "alpenacountyregional",
+        "location",
+        "michigan"
+       ],
+       [
+        "alpenacountyregional",
+        "location",
+        "usa"
+       ],
+       [
+        "alpenacountyregional",
+        "location",
+        "wilsontownship"
+       ],
+       [
+        "michigan",
+        "ispartof",
+        "usa"
+       ],
+       [
+        "wilsontownship",
+        "ispartof",
+        "alpena"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "angolainternationalairport",
+        "location",
+        "coloebengo"
+       ],
+       [
+        "angolainternationalairport",
+        "runwayname",
+        "southrunway"
+       ],
+       [
+        "coloebengo",
+        "country",
+        "angola"
+       ]
+      ],
+      "pred": [
+       [
+        "angolainternational",
+        "location",
+        "angola"
+       ],
+       [
+        "angolainternational",
+        "location",
+        "coloebengo"
+       ],
+       [
+        "angolainternational",
+        "runwayname",
+        "southrunway"
+       ],
+       [
+        "coloebengo",
+        "ispartof",
+        "angola"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "agraairport",
+        "operatingorganisation",
+        "indianairforce"
+       ],
+       [
+        "indianairforce",
+        "aircrafthelicopter",
+        "hallightcombathelicopter"
+       ],
+       [
+        "indianairforce",
+        "transportaircraft",
+        "boeingc17globemasteriii"
+       ]
+      ],
+      "pred": [
+       [
+        "agra",
+        "operatingorganisation",
+        "indianairforce"
+       ],
+       [
+        "indianairforce",
+        "aircrafthelicopter",
+        "hallightcombathelicopter"
+       ],
+       [
+        "indianairforce",
+        "transportaircraft",
+        "boeingc17globemasteriii"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "4_building": {
+   "strict": {
+    "p": 0.4179,
+    "r": 0.4417,
+    "f1": 0.4267,
+    "n_sentences": 40,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "3arena",
+        "location",
+        "dublin"
+       ],
+       [
+        "3arena",
+        "owner",
+        "livenationentertainment"
+       ],
+       [
+        "dublin",
+        "country",
+        "republicofireland"
+       ]
+      ],
+      "pred": [
+       [
+        "3arena",
+        "owner",
+        "livenationentertainment"
+       ],
+       [
+        "dublin",
+        "country",
+        "ireland"
+       ],
+       [
+        "dublin",
+        "ispartof",
+        "ireland"
+       ],
+       [
+        "livenationentertainment",
+        "location",
+        "dublin"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "250delawareavenue",
+        "location",
+        "unitedstates"
+       ],
+       [
+        "unitedstates",
+        "language",
+        "englishlanguage"
+       ],
+       [
+        "unitedstates",
+        "leader",
+        "joebiden"
+       ]
+      ],
+      "pred": [
+       [
+        "joebiden",
+        "leader",
+        "unitedstates"
+       ],
+       [
+        "unitedstates",
+        "language",
+        "english"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "asilomarconferencegrounds",
+        "architecture",
+        "artsandcraftsmovementandamericancraftsmanbungalows"
+       ],
+       [
+        "asilomarconferencegrounds",
+        "location",
+        "pacificgrovecalifornia"
+       ],
+       [
+        "asilomarconferencegrounds",
+        "yearofconstruction",
+        "1913"
+       ]
+      ],
+      "pred": [
+       [
+        "asilomarconferencegrounds",
+        "architecturalstyle",
+        "artsandcraftsmovementandamericancraftsmanbungalows"
+       ],
+       [
+        "asilomarconferencegrounds",
+        "location",
+        "pacificgrove"
+       ],
+       [
+        "asilomarconferencegrounds",
+        "yearofconstruction",
+        "1913"
+       ],
+       [
+        "pacificgrove",
+        "ispartof",
+        "california"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "addisababacityhall",
+        "currenttenant",
+        "governmentofaddisababa"
+       ],
+       [
+        "addisababacityhall",
+        "floorarea",
+        "1400000squaremetres"
+       ],
+       [
+        "addisababacityhall",
+        "height",
+        "42m"
+       ]
+      ],
+      "pred": [
+       [
+        "addisababacityhall",
+        "currenttenant",
+        "governmentofaddisababa"
+       ],
+       [
+        "addisababacityhall",
+        "floorarea",
+        "1400000"
+       ],
+       [
+        "addisababacityhall",
+        "height",
+        "42metres"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.4179,
+    "r": 0.4417,
+    "f1": 0.4267,
+    "n_sentences": 40,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "3arena",
+        "location",
+        "dublin"
+       ],
+       [
+        "3arena",
+        "owner",
+        "livenationentertainment"
+       ],
+       [
+        "dublin",
+        "country",
+        "republicofireland"
+       ]
+      ],
+      "pred": [
+       [
+        "3arena",
+        "owner",
+        "livenationentertainment"
+       ],
+       [
+        "dublin",
+        "country",
+        "ireland"
+       ],
+       [
+        "dublin",
+        "ispartof",
+        "ireland"
+       ],
+       [
+        "livenationentertainment",
+        "location",
+        "dublin"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "250delawareavenue",
+        "location",
+        "unitedstates"
+       ],
+       [
+        "unitedstates",
+        "language",
+        "englishlanguage"
+       ],
+       [
+        "unitedstates",
+        "leader",
+        "joebiden"
+       ]
+      ],
+      "pred": [
+       [
+        "joebiden",
+        "leader",
+        "unitedstates"
+       ],
+       [
+        "unitedstates",
+        "language",
+        "english"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "asilomarconferencegrounds",
+        "architecture",
+        "artsandcraftsmovementandamericancraftsmanbungalows"
+       ],
+       [
+        "asilomarconferencegrounds",
+        "location",
+        "pacificgrovecalifornia"
+       ],
+       [
+        "asilomarconferencegrounds",
+        "yearofconstruction",
+        "1913"
+       ]
+      ],
+      "pred": [
+       [
+        "asilomarconferencegrounds",
+        "architecturalstyle",
+        "artsandcraftsmovementandamericancraftsmanbungalows"
+       ],
+       [
+        "asilomarconferencegrounds",
+        "location",
+        "pacificgrove"
+       ],
+       [
+        "asilomarconferencegrounds",
+        "yearofconstruction",
+        "1913"
+       ],
+       [
+        "pacificgrove",
+        "ispartof",
+        "california"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "addisababacityhall",
+        "currenttenant",
+        "governmentofaddisababa"
+       ],
+       [
+        "addisababacityhall",
+        "floorarea",
+        "1400000squaremetres"
+       ],
+       [
+        "addisababacityhall",
+        "height",
+        "42m"
+       ]
+      ],
+      "pred": [
+       [
+        "addisababacityhall",
+        "currenttenant",
+        "governmentofaddisababa"
+       ],
+       [
+        "addisababacityhall",
+        "floorarea",
+        "1400000"
+       ],
+       [
+        "addisababacityhall",
+        "height",
+        "42metres"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "5_athlete": {
+   "strict": {
+    "p": 0.4583,
+    "r": 0.475,
+    "f1": 0.4652,
+    "n_sentences": 40,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "alanmartinfootballer",
+        "birthdate",
+        "19890101"
+       ],
+       [
+        "alanmartinfootballer",
+        "club",
+        "accringtonstanleyfc"
+       ],
+       [
+        "alanmartinfootballer",
+        "club",
+        "ayrunitedfc"
+       ]
+      ],
+      "pred": [
+       [
+        "alanmartin",
+        "birthdate",
+        "19890101"
+       ],
+       [
+        "alanmartin",
+        "currentclub",
+        "accringtonstanleyfc"
+       ],
+       [
+        "alanmartin",
+        "currentclub",
+        "ayrunitedfc"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "gdyniapoland",
+        "areatotal",
+        "1350000000"
+       ]
+      ],
+      "pred": [
+       [
+        "gdynia",
+        "areatotal",
+        "1350squarekm"
+       ],
+       [
+        "gdynia",
+        "ispartof",
+        "poland"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "piotrhallmann",
+        "birthdate",
+        "19870825"
+       ],
+       [
+        "piotrhallmann",
+        "weight",
+        "70308"
+       ]
+      ],
+      "pred": [
+       [
+        "piotrhallmann",
+        "birthdate",
+        "19870825"
+       ],
+       [
+        "piotrhallmann",
+        "weight",
+        "70308kilograms"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "alanmartinfootballer",
+        "birthdate",
+        "19890101"
+       ],
+       [
+        "alanmartinfootballer",
+        "club",
+        "accringtonstanleyfc"
+       ],
+       [
+        "alanmartinfootballer",
+        "club",
+        "hamiltonacademicalfc"
+       ]
+      ],
+      "pred": [
+       [
+        "alanmartin",
+        "birthdate",
+        "19890101"
+       ],
+       [
+        "alanmartin",
+        "currentclub",
+        "hamiltonacademicalfc"
+       ],
+       [
+        "alanmartin",
+        "formerteam",
+        "accringtonstanleyfc"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.4583,
+    "r": 0.475,
+    "f1": 0.4652,
+    "n_sentences": 40,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "alanmartinfootballer",
+        "birthdate",
+        "1989"
+       ],
+       [
+        "alanmartinfootballer",
+        "club",
+        "accringtonstanleyfc"
+       ],
+       [
+        "alanmartinfootballer",
+        "club",
+        "ayrunitedfc"
+       ]
+      ],
+      "pred": [
+       [
+        "alanmartin",
+        "birthdate",
+        "1989"
+       ],
+       [
+        "alanmartin",
+        "currentclub",
+        "accringtonstanleyfc"
+       ],
+       [
+        "alanmartin",
+        "currentclub",
+        "ayrunitedfc"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "gdyniapoland",
+        "areatotal",
+        "1350000000"
+       ]
+      ],
+      "pred": [
+       [
+        "gdynia",
+        "areatotal",
+        "1350squarekm"
+       ],
+       [
+        "gdynia",
+        "ispartof",
+        "poland"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "piotrhallmann",
+        "birthdate",
+        "1987"
+       ],
+       [
+        "piotrhallmann",
+        "weight",
+        "70308"
+       ]
+      ],
+      "pred": [
+       [
+        "piotrhallmann",
+        "birthdate",
+        "1987"
+       ],
+       [
+        "piotrhallmann",
+        "weight",
+        "70308kilograms"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "alanmartinfootballer",
+        "birthdate",
+        "1989"
+       ],
+       [
+        "alanmartinfootballer",
+        "club",
+        "accringtonstanleyfc"
+       ],
+       [
+        "alanmartinfootballer",
+        "club",
+        "hamiltonacademicalfc"
+       ]
+      ],
+      "pred": [
+       [
+        "alanmartin",
+        "birthdate",
+        "1989"
+       ],
+       [
+        "alanmartin",
+        "currentclub",
+        "hamiltonacademicalfc"
+       ],
+       [
+        "alanmartin",
+        "formerteam",
+        "accringtonstanleyfc"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "6_politician": {
+   "strict": {
+    "p": 0.6267,
+    "r": 0.6404,
+    "f1": 0.6306,
+    "n_sentences": 40,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "adamholloway",
+        "battle",
+        "gulfwar"
+       ],
+       [
+        "adamholloway",
+        "militarybranch",
+        "grenadierguards"
+       ],
+       [
+        "gulfwar",
+        "commander",
+        "colinpowell"
+       ]
+      ],
+      "pred": [
+       [
+        "adamholloway",
+        "ispartofmilitaryconflict",
+        "gulfwar"
+       ],
+       [
+        "adamholloway",
+        "militarybranch",
+        "grenadierguards"
+       ],
+       [
+        "colinpowell",
+        "profession",
+        "commander"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "aaronsdaggett",
+        "battle",
+        "battleofcoldharbor"
+       ],
+       [
+        "americancivilwar",
+        "commander",
+        "jeffersondavis"
+       ],
+       [
+        "battleofcoldharbor",
+        "ispartofmilitaryconflict",
+        "americancivilwar"
+       ]
+      ],
+      "pred": [
+       [
+        "aaronsdaggett",
+        "battle",
+        "battleofcoldharbor"
+       ],
+       [
+        "americancivilwar",
+        "leader",
+        "jeffersondavis"
+       ],
+       [
+        "battleofcoldharbor",
+        "ispartofmilitaryconflict",
+        "americancivilwar"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "adamholloway",
+        "almamater",
+        "magdalenecollegecambridge"
+       ],
+       [
+        "adamholloway",
+        "birthplace",
+        "favershamkentengland"
+       ],
+       [
+        "adamholloway",
+        "militarybranch",
+        "grenadierguards"
+       ]
+      ],
+      "pred": [
+       [
+        "adamholloway",
+        "affiliation",
+        "grenadierguards"
+       ],
+       [
+        "adamholloway",
+        "almamater",
+        "magdalenecollegecambridge"
+       ],
+       [
+        "adamholloway",
+        "birthplace",
+        "faversham"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "adamholloway",
+        "almamater",
+        "magdalenecollegecambridge"
+       ],
+       [
+        "adamholloway",
+        "birthplace",
+        "kent"
+       ],
+       [
+        "adamholloway",
+        "party",
+        "conservativepartyuk"
+       ]
+      ],
+      "pred": [
+       [
+        "adamholloway",
+        "almamater",
+        "magdalenecollege"
+       ],
+       [
+        "adamholloway",
+        "birthplace",
+        "kent"
+       ],
+       [
+        "adamholloway",
+        "party",
+        "ukconservative"
+       ],
+       [
+        "magdalenecollege",
+        "place",
+        "cambridge"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.6267,
+    "r": 0.6404,
+    "f1": 0.6306,
+    "n_sentences": 40,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "adamholloway",
+        "battle",
+        "gulfwar"
+       ],
+       [
+        "adamholloway",
+        "militarybranch",
+        "grenadierguards"
+       ],
+       [
+        "gulfwar",
+        "commander",
+        "colinpowell"
+       ]
+      ],
+      "pred": [
+       [
+        "adamholloway",
+        "ispartofmilitaryconflict",
+        "gulfwar"
+       ],
+       [
+        "adamholloway",
+        "militarybranch",
+        "grenadierguards"
+       ],
+       [
+        "colinpowell",
+        "profession",
+        "commander"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "aaronsdaggett",
+        "battle",
+        "battleofcoldharbor"
+       ],
+       [
+        "americancivilwar",
+        "commander",
+        "jeffersondavis"
+       ],
+       [
+        "battleofcoldharbor",
+        "ispartofmilitaryconflict",
+        "americancivilwar"
+       ]
+      ],
+      "pred": [
+       [
+        "aaronsdaggett",
+        "battle",
+        "battleofcoldharbor"
+       ],
+       [
+        "americancivilwar",
+        "leader",
+        "jeffersondavis"
+       ],
+       [
+        "battleofcoldharbor",
+        "ispartofmilitaryconflict",
+        "americancivilwar"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "adamholloway",
+        "almamater",
+        "magdalenecollegecambridge"
+       ],
+       [
+        "adamholloway",
+        "birthplace",
+        "favershamkentengland"
+       ],
+       [
+        "adamholloway",
+        "militarybranch",
+        "grenadierguards"
+       ]
+      ],
+      "pred": [
+       [
+        "adamholloway",
+        "affiliation",
+        "grenadierguards"
+       ],
+       [
+        "adamholloway",
+        "almamater",
+        "magdalenecollegecambridge"
+       ],
+       [
+        "adamholloway",
+        "birthplace",
+        "faversham"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "adamholloway",
+        "almamater",
+        "magdalenecollegecambridge"
+       ],
+       [
+        "adamholloway",
+        "birthplace",
+        "kent"
+       ],
+       [
+        "adamholloway",
+        "party",
+        "conservativepartyuk"
+       ]
+      ],
+      "pred": [
+       [
+        "adamholloway",
+        "almamater",
+        "magdalenecollege"
+       ],
+       [
+        "adamholloway",
+        "birthplace",
+        "kent"
+       ],
+       [
+        "adamholloway",
+        "party",
+        "ukconservative"
+       ],
+       [
+        "magdalenecollege",
+        "place",
+        "cambridge"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "7_company": {
+   "strict": {
+    "p": 0.5659,
+    "r": 0.6208,
+    "f1": 0.5857,
+    "n_sentences": 40,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "trane",
+        "foundationplace",
+        "lacrossewisconsin"
+       ],
+       [
+        "trane",
+        "foundingdate",
+        "19130101"
+       ],
+       [
+        "trane",
+        "product",
+        "hvac"
+       ]
+      ],
+      "pred": [
+       [
+        "lacrosse",
+        "ispartof",
+        "wisconsin"
+       ],
+       [
+        "trane",
+        "foundationplace",
+        "lacrosse"
+       ],
+       [
+        "trane",
+        "foundingdate",
+        "19130101"
+       ],
+       [
+        "trane",
+        "product",
+        "hvac"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "trane",
+        "foundingdate",
+        "19130101"
+       ],
+       [
+        "trane",
+        "industry",
+        "buildingmaterials"
+       ],
+       [
+        "trane",
+        "numberofemployee",
+        "29000"
+       ],
+       [
+        "trane",
+        "product",
+        "hvac"
+       ]
+      ],
+      "pred": [
+       [
+        "trane",
+        "foundingdate",
+        "19130101"
+       ],
+       [
+        "trane",
+        "numberofemployee",
+        "29000"
+       ],
+       [
+        "trane",
+        "product",
+        "hvac"
+       ],
+       [
+        "trane",
+        "type",
+        "buildingmaterials"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "trane",
+        "foundationplace",
+        "lacrossewisconsin"
+       ],
+       [
+        "trane",
+        "netincome",
+        "556300000"
+       ],
+       [
+        "trane",
+        "operatingincome",
+        "875400000"
+       ]
+      ],
+      "pred": [
+       [
+        "lacrosse",
+        "ispartof",
+        "wisconsin"
+       ],
+       [
+        "trane",
+        "foundationplace",
+        "lacrosse"
+       ],
+       [
+        "trane",
+        "netincome",
+        "556million"
+       ],
+       [
+        "trane",
+        "operatingincome",
+        "8754million"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "trane",
+        "industry",
+        "buildingmaterials"
+       ],
+       [
+        "trane",
+        "location",
+        "ireland"
+       ],
+       [
+        "trane",
+        "location",
+        "swordsdublin"
+       ]
+      ],
+      "pred": [
+       [
+        "dublin",
+        "ispartof",
+        "ireland"
+       ],
+       [
+        "swords",
+        "ispartof",
+        "dublin"
+       ],
+       [
+        "trane",
+        "industry",
+        "buildingmaterials"
+       ],
+       [
+        "trane",
+        "location",
+        "dublin"
+       ],
+       [
+        "trane",
+        "location",
+        "ireland"
+       ],
+       [
+        "trane",
+        "location",
+        "swords"
+       ],
+       [
+        "trane",
+        "type",
+        "company"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.5659,
+    "r": 0.6208,
+    "f1": 0.5857,
+    "n_sentences": 40,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "trane",
+        "foundationplace",
+        "lacrossewisconsin"
+       ],
+       [
+        "trane",
+        "foundingdate",
+        "1913"
+       ],
+       [
+        "trane",
+        "product",
+        "hvac"
+       ]
+      ],
+      "pred": [
+       [
+        "lacrosse",
+        "ispartof",
+        "wisconsin"
+       ],
+       [
+        "trane",
+        "foundationplace",
+        "lacrosse"
+       ],
+       [
+        "trane",
+        "foundingdate",
+        "1913"
+       ],
+       [
+        "trane",
+        "product",
+        "hvac"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "trane",
+        "foundingdate",
+        "1913"
+       ],
+       [
+        "trane",
+        "industry",
+        "buildingmaterials"
+       ],
+       [
+        "trane",
+        "numberofemployee",
+        "29000"
+       ],
+       [
+        "trane",
+        "product",
+        "hvac"
+       ]
+      ],
+      "pred": [
+       [
+        "trane",
+        "foundingdate",
+        "1913"
+       ],
+       [
+        "trane",
+        "numberofemployee",
+        "29000"
+       ],
+       [
+        "trane",
+        "product",
+        "hvac"
+       ],
+       [
+        "trane",
+        "type",
+        "buildingmaterials"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "trane",
+        "foundationplace",
+        "lacrossewisconsin"
+       ],
+       [
+        "trane",
+        "netincome",
+        "556300000"
+       ],
+       [
+        "trane",
+        "operatingincome",
+        "875400000"
+       ]
+      ],
+      "pred": [
+       [
+        "lacrosse",
+        "ispartof",
+        "wisconsin"
+       ],
+       [
+        "trane",
+        "foundationplace",
+        "lacrosse"
+       ],
+       [
+        "trane",
+        "netincome",
+        "556million"
+       ],
+       [
+        "trane",
+        "operatingincome",
+        "8754million"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "trane",
+        "industry",
+        "buildingmaterials"
+       ],
+       [
+        "trane",
+        "location",
+        "ireland"
+       ],
+       [
+        "trane",
+        "location",
+        "swordsdublin"
+       ]
+      ],
+      "pred": [
+       [
+        "dublin",
+        "ispartof",
+        "ireland"
+       ],
+       [
+        "swords",
+        "ispartof",
+        "dublin"
+       ],
+       [
+        "trane",
+        "industry",
+        "buildingmaterials"
+       ],
+       [
+        "trane",
+        "location",
+        "dublin"
+       ],
+       [
+        "trane",
+        "location",
+        "ireland"
+       ],
+       [
+        "trane",
+        "location",
+        "swords"
+       ],
+       [
+        "trane",
+        "type",
+        "company"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "8_celestialbody": {
+   "strict": {
+    "p": 0.5625,
+    "r": 0.565,
+    "f1": 0.5636,
+    "n_sentences": 40,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "110lydia",
+        "epoch",
+        "20061231"
+       ],
+       [
+        "110lydia",
+        "orbitalperiod",
+        "1426030000"
+       ],
+       [
+        "110lydia",
+        "periapsis",
+        "3770160000000"
+       ]
+      ],
+      "pred": [
+       [
+        "110lydia",
+        "epoch",
+        "31stdecember2006"
+       ],
+       [
+        "110lydia",
+        "orbitalperiod",
+        "1426030000"
+       ],
+       [
+        "110lydia",
+        "periapsis",
+        "3770160000000"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "1147stavropolis",
+        "periapsis",
+        "2608550000000"
+       ]
+      ],
+      "pred": [
+       [
+        "1147stavropolis",
+        "periapsis",
+        "260855000000"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "1036ganymed",
+        "discoverer",
+        "walterbaade"
+       ],
+       [
+        "walterbaade",
+        "almamater",
+        "universityofgttingen"
+       ],
+       [
+        "walterbaade",
+        "nationality",
+        "germany"
+       ]
+      ],
+      "pred": [
+       [
+        "1036ganymed",
+        "discoverer",
+        "walterbaade"
+       ],
+       [
+        "walterbaade",
+        "almamater",
+        "universityofgottingen"
+       ],
+       [
+        "walterbaade",
+        "nationality",
+        "germannational"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "1147stavropolis",
+        "apoapsis",
+        "4184760000000"
+       ],
+       [
+        "1147stavropolis",
+        "discovered",
+        "19290611"
+       ],
+       [
+        "1147stavropolis",
+        "periapsis",
+        "2608550000000"
+       ]
+      ],
+      "pred": [
+       [
+        "1147stavropolis",
+        "apoapsis",
+        "4184760000000au"
+       ],
+       [
+        "1147stavropolis",
+        "discovered",
+        "19290611"
+       ],
+       [
+        "1147stavropolis",
+        "periapsis",
+        "2608550000000"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.5687,
+    "r": 0.5712,
+    "f1": 0.5699,
+    "n_sentences": 40,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "110lydia",
+        "epoch",
+        "2006"
+       ],
+       [
+        "110lydia",
+        "orbitalperiod",
+        "1426030000"
+       ],
+       [
+        "110lydia",
+        "periapsis",
+        "3770160000000"
+       ]
+      ],
+      "pred": [
+       [
+        "110lydia",
+        "epoch",
+        "31stdecember2006"
+       ],
+       [
+        "110lydia",
+        "orbitalperiod",
+        "1426030000"
+       ],
+       [
+        "110lydia",
+        "periapsis",
+        "3770160000000"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "1147stavropolis",
+        "periapsis",
+        "2608550000000"
+       ]
+      ],
+      "pred": [
+       [
+        "1147stavropolis",
+        "periapsis",
+        "260855000000"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "1036ganymed",
+        "discoverer",
+        "walterbaade"
+       ],
+       [
+        "walterbaade",
+        "almamater",
+        "universityofgttingen"
+       ],
+       [
+        "walterbaade",
+        "nationality",
+        "germany"
+       ]
+      ],
+      "pred": [
+       [
+        "1036ganymed",
+        "discoverer",
+        "walterbaade"
+       ],
+       [
+        "walterbaade",
+        "almamater",
+        "universityofgottingen"
+       ],
+       [
+        "walterbaade",
+        "nationality",
+        "germannational"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "1147stavropolis",
+        "apoapsis",
+        "4184760000000"
+       ],
+       [
+        "1147stavropolis",
+        "discovered",
+        "1929"
+       ],
+       [
+        "1147stavropolis",
+        "periapsis",
+        "2608550000000"
+       ]
+      ],
+      "pred": [
+       [
+        "1147stavropolis",
+        "apoapsis",
+        "4184760000000au"
+       ],
+       [
+        "1147stavropolis",
+        "discovered",
+        "1929"
+       ],
+       [
+        "1147stavropolis",
+        "periapsis",
+        "2608550000000"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "9_astronaut": {
+   "strict": {
+    "p": 0.6373,
+    "r": 0.6615,
+    "f1": 0.6455,
+    "n_sentences": 40,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "alanshepard",
+        "award",
+        "distinguishedservicemedalunitedstatesnavy"
+       ],
+       [
+        "alanshepard",
+        "birthdate",
+        "19231118"
+       ],
+       [
+        "alanshepard",
+        "birthplace",
+        "newhampshire"
+       ],
+       [
+        "alanshepard",
+        "deathplace",
+        "california"
+       ],
+       [
+        "alanshepard",
+        "nationality",
+        "unitedstates"
+       ],
+       [
+        "alanshepard",
+        "selectedbynasa",
+        "1959"
+       ]
+      ],
+      "pred": [
+       [
+        "alanshepard",
+        "award",
+        "distinguishedservicemedal"
+       ],
+       [
+        "alanshepard",
+        "birthdate",
+        "november18th1923"
+       ],
+       [
+        "alanshepard",
+        "birthplace",
+        "newhampshire"
+       ],
+       [
+        "alanshepard",
+        "deathplace",
+        "california"
+       ],
+       [
+        "alanshepard",
+        "selectedbynasa",
+        "nasa"
+       ],
+       [
+        "newhampshire",
+        "ispartof",
+        "unitedstates"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "alanshepard",
+        "almamater",
+        "nwcma1957"
+       ],
+       [
+        "alanshepard",
+        "deathdate",
+        "19980721"
+       ],
+       [
+        "alanshepard",
+        "deathplace",
+        "california"
+       ]
+      ],
+      "pred": [
+       [
+        "alanshepard",
+        "almamater",
+        "nwc"
+       ],
+       [
+        "alanshepard",
+        "deathdate",
+        "july21st1998"
+       ],
+       [
+        "alanshepard",
+        "deathplace",
+        "california"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "alanshepard",
+        "award",
+        "distinguishedservicemedalunitedstatesnavy"
+       ],
+       [
+        "alanshepard",
+        "birthdate",
+        "19231118"
+       ],
+       [
+        "alanshepard",
+        "birthplace",
+        "newhampshire"
+       ],
+       [
+        "alanshepard",
+        "deathplace",
+        "california"
+       ],
+       [
+        "alanshepard",
+        "nationality",
+        "unitedstates"
+       ],
+       [
+        "alanshepard",
+        "occupation",
+        "testpilot"
+       ],
+       [
+        "alanshepard",
+        "servedaschiefoftheastronautofficein",
+        "1963"
+       ]
+      ],
+      "pred": [
+       [
+        "alanshepard",
+        "award",
+        "distinguishedservicemedal"
+       ],
+       [
+        "alanshepard",
+        "birthdate",
+        "nov181923"
+       ],
+       [
+        "alanshepard",
+        "birthplace",
+        "newhampshire"
+       ],
+       [
+        "alanshepard",
+        "deathplace",
+        "california"
+       ],
+       [
+        "alanshepard",
+        "nationality",
+        "american"
+       ],
+       [
+        "alanshepard",
+        "occupation",
+        "testpilot"
+       ],
+       [
+        "alanshepard",
+        "servedaschiefoftheastronautofficein",
+        "1963"
+       ],
+       [
+        "alanshepard",
+        "servedaschiefoftheastronautofficein",
+        "astronautoffice"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "elliotsee",
+        "birthplace",
+        "dallas"
+       ],
+       [
+        "elliotsee",
+        "occupation",
+        "testpilot"
+       ],
+       [
+        "elliotsee",
+        "selectedbynasa",
+        "1962"
+       ]
+      ],
+      "pred": [
+       [
+        "elliotsee",
+        "birthplace",
+        "dallas"
+       ],
+       [
+        "elliotsee",
+        "occupation",
+        "testpilot"
+       ],
+       [
+        "elliotsee",
+        "selectedbynasa",
+        "1962"
+       ],
+       [
+        "elliotsee",
+        "selectedbynasa",
+        "nasa"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.5952,
+    "r": 0.6202,
+    "f1": 0.6039,
+    "n_sentences": 40,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "alanshepard",
+        "award",
+        "distinguishedservicemedalunitedstatesnavy"
+       ],
+       [
+        "alanshepard",
+        "birthdate",
+        "19231118"
+       ],
+       [
+        "alanshepard",
+        "birthplace",
+        "newhampshire"
+       ],
+       [
+        "alanshepard",
+        "deathplace",
+        "california"
+       ],
+       [
+        "alanshepard",
+        "nationality",
+        "unitedstates"
+       ],
+       [
+        "alanshepard",
+        "selectedbynasa",
+        "1959"
+       ]
+      ],
+      "pred": [
+       [
+        "alanshepard",
+        "award",
+        "distinguishedservicemedal"
+       ],
+       [
+        "alanshepard",
+        "birthdate",
+        "november18th1923"
+       ],
+       [
+        "alanshepard",
+        "birthplace",
+        "newhampshire"
+       ],
+       [
+        "alanshepard",
+        "deathplace",
+        "california"
+       ],
+       [
+        "alanshepard",
+        "selectedbynasa",
+        "nasa"
+       ],
+       [
+        "newhampshire",
+        "ispartof",
+        "unitedstates"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "alanshepard",
+        "birthdate",
+        "19231118"
+       ],
+       [
+        "alanshepard",
+        "birthplace",
+        "newhampshire"
+       ],
+       [
+        "alanshepard",
+        "deathplace",
+        "california"
+       ],
+       [
+        "alanshepard",
+        "occupation",
+        "testpilot"
+       ]
+      ],
+      "pred": [
+       [
+        "alanshepard",
+        "birthdate",
+        "1923"
+       ],
+       [
+        "alanshepard",
+        "birthplace",
+        "newhampshire"
+       ],
+       [
+        "alanshepard",
+        "deathplace",
+        "california"
+       ],
+       [
+        "alanshepard",
+        "occupation",
+        "testpilot"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "alanshepard",
+        "almamater",
+        "nwcma1957"
+       ],
+       [
+        "alanshepard",
+        "deathdate",
+        "19980721"
+       ],
+       [
+        "alanshepard",
+        "deathplace",
+        "california"
+       ]
+      ],
+      "pred": [
+       [
+        "alanshepard",
+        "almamater",
+        "nwc"
+       ],
+       [
+        "alanshepard",
+        "deathdate",
+        "july21st1998"
+       ],
+       [
+        "alanshepard",
+        "deathplace",
+        "california"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "alanshepard",
+        "award",
+        "distinguishedservicemedalunitedstatesnavy"
+       ],
+       [
+        "alanshepard",
+        "birthdate",
+        "19231118"
+       ],
+       [
+        "alanshepard",
+        "birthplace",
+        "newhampshire"
+       ],
+       [
+        "alanshepard",
+        "deathplace",
+        "california"
+       ],
+       [
+        "alanshepard",
+        "nationality",
+        "unitedstates"
+       ],
+       [
+        "alanshepard",
+        "occupation",
+        "testpilot"
+       ],
+       [
+        "alanshepard",
+        "servedaschiefoftheastronautofficein",
+        "1963"
+       ]
+      ],
+      "pred": [
+       [
+        "alanshepard",
+        "award",
+        "distinguishedservicemedal"
+       ],
+       [
+        "alanshepard",
+        "birthdate",
+        "nov181923"
+       ],
+       [
+        "alanshepard",
+        "birthplace",
+        "newhampshire"
+       ],
+       [
+        "alanshepard",
+        "deathplace",
+        "california"
+       ],
+       [
+        "alanshepard",
+        "nationality",
+        "american"
+       ],
+       [
+        "alanshepard",
+        "occupation",
+        "testpilot"
+       ],
+       [
+        "alanshepard",
+        "servedaschiefoftheastronautofficein",
+        "1963"
+       ],
+       [
+        "alanshepard",
+        "servedaschiefoftheastronautofficein",
+        "astronautoffice"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "10_comicscharacter": {
+   "strict": {
+    "p": 0.1852,
+    "r": 0.1852,
+    "f1": 0.1852,
+    "n_sentences": 36,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "baymax",
+        "series",
+        "bighero6film"
+       ],
+       [
+        "bighero6film",
+        "distributor",
+        "waltdisneystudiosmotionpictures"
+       ],
+       [
+        "bighero6film",
+        "starring",
+        "mayarudolph"
+       ]
+      ],
+      "pred": [
+       [
+        "bighero6",
+        "starring",
+        "mayarudolph"
+       ],
+       [
+        "waltdisneystudiosmotionpictures",
+        "distributor",
+        "bighero6"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "boltcomicscharacter",
+        "alternativename",
+        "larrybolatinsky"
+       ],
+       [
+        "boltcomicscharacter",
+        "creator",
+        "danmishkin"
+       ],
+       [
+        "boltcomicscharacter",
+        "creator",
+        "pariscullins"
+       ]
+      ],
+      "pred": [
+       [
+        "bolt",
+        "alternativename",
+        "larrybolatinsky"
+       ],
+       [
+        "bolt",
+        "creator",
+        "danmishkin"
+       ],
+       [
+        "bolt",
+        "creator",
+        "pariscullins"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "baymax",
+        "series",
+        "bighero6film"
+       ],
+       [
+        "bighero6film",
+        "distributor",
+        "waltdisneystudiosmotionpictures"
+       ]
+      ],
+      "pred": [
+       [
+        "bighero6",
+        "distributor",
+        "waltdisneystudiosmotionpictures"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "boltcomicscharacter",
+        "alternativename",
+        "larrybolatinsky"
+       ],
+       [
+        "boltcomicscharacter",
+        "creator",
+        "garycohncomics"
+       ],
+       [
+        "boltcomicscharacter",
+        "creator",
+        "pariscullins"
+       ]
+      ],
+      "pred": [
+       [
+        "bolt",
+        "alternativename",
+        "larrybolatinsky"
+       ],
+       [
+        "bolt",
+        "creator",
+        "garycohn"
+       ],
+       [
+        "bolt",
+        "creator",
+        "pariscullins"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.1852,
+    "r": 0.1852,
+    "f1": 0.1852,
+    "n_sentences": 36,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "baymax",
+        "series",
+        "bighero6film"
+       ],
+       [
+        "bighero6film",
+        "distributor",
+        "waltdisneystudiosmotionpictures"
+       ],
+       [
+        "bighero6film",
+        "starring",
+        "mayarudolph"
+       ]
+      ],
+      "pred": [
+       [
+        "bighero6",
+        "starring",
+        "mayarudolph"
+       ],
+       [
+        "waltdisneystudiosmotionpictures",
+        "distributor",
+        "bighero6"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "boltcomicscharacter",
+        "alternativename",
+        "larrybolatinsky"
+       ],
+       [
+        "boltcomicscharacter",
+        "creator",
+        "danmishkin"
+       ],
+       [
+        "boltcomicscharacter",
+        "creator",
+        "pariscullins"
+       ]
+      ],
+      "pred": [
+       [
+        "bolt",
+        "alternativename",
+        "larrybolatinsky"
+       ],
+       [
+        "bolt",
+        "creator",
+        "danmishkin"
+       ],
+       [
+        "bolt",
+        "creator",
+        "pariscullins"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "baymax",
+        "series",
+        "bighero6film"
+       ],
+       [
+        "bighero6film",
+        "distributor",
+        "waltdisneystudiosmotionpictures"
+       ]
+      ],
+      "pred": [
+       [
+        "bighero6",
+        "distributor",
+        "waltdisneystudiosmotionpictures"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "boltcomicscharacter",
+        "alternativename",
+        "larrybolatinsky"
+       ],
+       [
+        "boltcomicscharacter",
+        "creator",
+        "garycohncomics"
+       ],
+       [
+        "boltcomicscharacter",
+        "creator",
+        "pariscullins"
+       ]
+      ],
+      "pred": [
+       [
+        "bolt",
+        "alternativename",
+        "larrybolatinsky"
+       ],
+       [
+        "bolt",
+        "creator",
+        "garycohn"
+       ],
+       [
+        "bolt",
+        "creator",
+        "pariscullins"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "11_meanoftransportation": {
+   "strict": {
+    "p": 0.4521,
+    "r": 0.4333,
+    "f1": 0.4365,
+    "n_sentences": 40,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "aidastella",
+        "builder",
+        "meyerwerft"
+       ],
+       [
+        "aidastella",
+        "length",
+        "2532600millimetres"
+       ],
+       [
+        "aidastella",
+        "shipbeam",
+        "322"
+       ]
+      ],
+      "pred": [
+       [
+        "aidastella",
+        "builder",
+        "meyerwerft"
+       ],
+       [
+        "aidastella",
+        "length",
+        "25326m"
+       ],
+       [
+        "aidastella",
+        "shipbeam",
+        "322m"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "ariane5",
+        "finalflight",
+        "20091218"
+       ],
+       [
+        "ariane5",
+        "launchsite",
+        "guianaspacecentre"
+       ],
+       [
+        "ariane5",
+        "manufacturer",
+        "europeanspaceagency"
+       ]
+      ],
+      "pred": [
+       [
+        "ariane5",
+        "finalflight",
+        "18thdecember2009"
+       ],
+       [
+        "ariane5",
+        "launchsite",
+        "guianaspacecentre"
+       ],
+       [
+        "ariane5",
+        "manufacturer",
+        "europeanspaceagency"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "aidaluna",
+        "owner",
+        "aidacruises"
+       ],
+       [
+        "aidaluna",
+        "powertype",
+        "caterpillarinc"
+       ],
+       [
+        "caterpillarinc",
+        "location",
+        "unitedstates"
+       ]
+      ],
+      "pred": [
+       [
+        "aidaluna",
+        "engine",
+        "caterpillarinc"
+       ],
+       [
+        "aidaluna",
+        "owner",
+        "aidacruises"
+       ],
+       [
+        "caterpillarinc",
+        "location",
+        "us"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "aidaluna",
+        "powertype",
+        "caterpillarinc"
+       ],
+       [
+        "caterpillarinc",
+        "foundationplace",
+        "california"
+       ],
+       [
+        "caterpillarinc",
+        "location",
+        "peoriaillinois"
+       ]
+      ],
+      "pred": [
+       [
+        "aidaluna",
+        "engine",
+        "caterpillarinc"
+       ],
+       [
+        "caterpillarinc",
+        "foundationplace",
+        "california"
+       ],
+       [
+        "caterpillarinc",
+        "location",
+        "peoria"
+       ],
+       [
+        "peoria",
+        "ispartof",
+        "illinois"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.4521,
+    "r": 0.4333,
+    "f1": 0.4365,
+    "n_sentences": 40,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "aidastella",
+        "builder",
+        "meyerwerft"
+       ],
+       [
+        "aidastella",
+        "length",
+        "2532600millimetres"
+       ],
+       [
+        "aidastella",
+        "shipbeam",
+        "322"
+       ]
+      ],
+      "pred": [
+       [
+        "aidastella",
+        "builder",
+        "meyerwerft"
+       ],
+       [
+        "aidastella",
+        "length",
+        "25326m"
+       ],
+       [
+        "aidastella",
+        "shipbeam",
+        "322m"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "ariane5",
+        "finalflight",
+        "2009"
+       ],
+       [
+        "ariane5",
+        "launchsite",
+        "guianaspacecentre"
+       ],
+       [
+        "ariane5",
+        "manufacturer",
+        "europeanspaceagency"
+       ]
+      ],
+      "pred": [
+       [
+        "ariane5",
+        "finalflight",
+        "18thdecember2009"
+       ],
+       [
+        "ariane5",
+        "launchsite",
+        "guianaspacecentre"
+       ],
+       [
+        "ariane5",
+        "manufacturer",
+        "europeanspaceagency"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "aidaluna",
+        "owner",
+        "aidacruises"
+       ],
+       [
+        "aidaluna",
+        "powertype",
+        "caterpillarinc"
+       ],
+       [
+        "caterpillarinc",
+        "location",
+        "unitedstates"
+       ]
+      ],
+      "pred": [
+       [
+        "aidaluna",
+        "engine",
+        "caterpillarinc"
+       ],
+       [
+        "aidaluna",
+        "owner",
+        "aidacruises"
+       ],
+       [
+        "caterpillarinc",
+        "location",
+        "us"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "aidaluna",
+        "powertype",
+        "caterpillarinc"
+       ],
+       [
+        "caterpillarinc",
+        "foundationplace",
+        "california"
+       ],
+       [
+        "caterpillarinc",
+        "location",
+        "peoriaillinois"
+       ]
+      ],
+      "pred": [
+       [
+        "aidaluna",
+        "engine",
+        "caterpillarinc"
+       ],
+       [
+        "caterpillarinc",
+        "foundationplace",
+        "california"
+       ],
+       [
+        "caterpillarinc",
+        "location",
+        "peoria"
+       ],
+       [
+        "peoria",
+        "ispartof",
+        "illinois"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "12_monument": {
+   "strict": {
+    "p": 0.2342,
+    "r": 0.2807,
+    "f1": 0.2535,
+    "n_sentences": 19,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "14thnewjerseyvolunteerinfantrymonument",
+        "category",
+        "historicdistrictsintheunitedstates"
+       ],
+       [
+        "14thnewjerseyvolunteerinfantrymonument",
+        "established",
+        "19070711"
+       ],
+       [
+        "14thnewjerseyvolunteerinfantrymonument",
+        "owningorganisation",
+        "nationalparkservice"
+       ]
+      ],
+      "pred": [
+       [
+        "14thnewjerseyvolunteerinfantry",
+        "country",
+        "us"
+       ],
+       [
+        "14thnewjerseyvolunteerinfantry",
+        "established",
+        "july11th1907"
+       ],
+       [
+        "14thnewjerseyvolunteerinfantry",
+        "owningorganisation",
+        "nationalparkservice"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "bakuturkishmartyrsmemorial",
+        "location",
+        "azerbaijan"
+       ],
+       [
+        "bakuturkishmartyrsmemorial",
+        "material",
+        "redgraniteandwhitemarble"
+       ],
+       [
+        "bakuturkishmartyrsmemorial",
+        "nativename",
+        "trkehitleriant"
+       ]
+      ],
+      "pred": [
+       [
+        "bakuturkishmartyrsmemorial",
+        "location",
+        "azerbaijan"
+       ],
+       [
+        "bakuturkishmartyrsmemorial",
+        "material",
+        "redgranite"
+       ],
+       [
+        "bakuturkishmartyrsmemorial",
+        "material",
+        "whitemarble"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "14thnewjerseyvolunteerinfantrymonument",
+        "category",
+        "historicdistrictsintheunitedstates"
+       ],
+       [
+        "14thnewjerseyvolunteerinfantrymonument",
+        "district",
+        "monocacynationalbattlefield"
+       ],
+       [
+        "14thnewjerseyvolunteerinfantrymonument",
+        "established",
+        "19070711"
+       ]
+      ],
+      "pred": [
+       [
+        "14thnewjerseyvolunteerinfantry",
+        "category",
+        "historicdistrictsintheus"
+       ],
+       [
+        "14thnewjerseyvolunteerinfantry",
+        "established",
+        "11july1907"
+       ],
+       [
+        "14thnewjerseyvolunteerinfantry",
+        "location",
+        "monocacynationalbattlefield"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "14thnewjerseyvolunteerinfantrymonument",
+        "category",
+        "historicdistrictsintheunitedstates"
+       ],
+       [
+        "14thnewjerseyvolunteerinfantrymonument",
+        "district",
+        "monocacynationalbattlefield"
+       ],
+       [
+        "monocacynationalbattlefield",
+        "nearestcity",
+        "frederickmaryland"
+       ]
+      ],
+      "pred": [
+       [
+        "14thnewjerseyvolunteerinfantry",
+        "category",
+        "historicdistrict"
+       ],
+       [
+        "14thnewjerseyvolunteerinfantry",
+        "country",
+        "us"
+       ],
+       [
+        "14thnewjerseyvolunteerinfantry",
+        "location",
+        "monocacynationalbattlefield"
+       ],
+       [
+        "monocacynationalbattlefield",
+        "nearestcity",
+        "frederickmaryland"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.2342,
+    "r": 0.2807,
+    "f1": 0.2535,
+    "n_sentences": 19,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "14thnewjerseyvolunteerinfantrymonument",
+        "category",
+        "historicdistrictsintheunitedstates"
+       ],
+       [
+        "14thnewjerseyvolunteerinfantrymonument",
+        "established",
+        "19070711"
+       ],
+       [
+        "14thnewjerseyvolunteerinfantrymonument",
+        "owningorganisation",
+        "nationalparkservice"
+       ]
+      ],
+      "pred": [
+       [
+        "14thnewjerseyvolunteerinfantry",
+        "country",
+        "us"
+       ],
+       [
+        "14thnewjerseyvolunteerinfantry",
+        "established",
+        "july11th1907"
+       ],
+       [
+        "14thnewjerseyvolunteerinfantry",
+        "owningorganisation",
+        "nationalparkservice"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "bakuturkishmartyrsmemorial",
+        "location",
+        "azerbaijan"
+       ],
+       [
+        "bakuturkishmartyrsmemorial",
+        "material",
+        "redgraniteandwhitemarble"
+       ],
+       [
+        "bakuturkishmartyrsmemorial",
+        "nativename",
+        "trkehitleriant"
+       ]
+      ],
+      "pred": [
+       [
+        "bakuturkishmartyrsmemorial",
+        "location",
+        "azerbaijan"
+       ],
+       [
+        "bakuturkishmartyrsmemorial",
+        "material",
+        "redgranite"
+       ],
+       [
+        "bakuturkishmartyrsmemorial",
+        "material",
+        "whitemarble"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "14thnewjerseyvolunteerinfantrymonument",
+        "category",
+        "historicdistrictsintheunitedstates"
+       ],
+       [
+        "14thnewjerseyvolunteerinfantrymonument",
+        "district",
+        "monocacynationalbattlefield"
+       ],
+       [
+        "14thnewjerseyvolunteerinfantrymonument",
+        "established",
+        "19070711"
+       ]
+      ],
+      "pred": [
+       [
+        "14thnewjerseyvolunteerinfantry",
+        "category",
+        "historicdistrictsintheus"
+       ],
+       [
+        "14thnewjerseyvolunteerinfantry",
+        "established",
+        "1907"
+       ],
+       [
+        "14thnewjerseyvolunteerinfantry",
+        "location",
+        "monocacynationalbattlefield"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "14thnewjerseyvolunteerinfantrymonument",
+        "category",
+        "historicdistrictsintheunitedstates"
+       ],
+       [
+        "14thnewjerseyvolunteerinfantrymonument",
+        "district",
+        "monocacynationalbattlefield"
+       ],
+       [
+        "monocacynationalbattlefield",
+        "nearestcity",
+        "frederickmaryland"
+       ]
+      ],
+      "pred": [
+       [
+        "14thnewjerseyvolunteerinfantry",
+        "category",
+        "historicdistrict"
+       ],
+       [
+        "14thnewjerseyvolunteerinfantry",
+        "country",
+        "us"
+       ],
+       [
+        "14thnewjerseyvolunteerinfantry",
+        "location",
+        "monocacynationalbattlefield"
+       ],
+       [
+        "monocacynationalbattlefield",
+        "nearestcity",
+        "frederickmaryland"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "13_food": {
+   "strict": {
+    "p": 0.5861,
+    "r": 0.5594,
+    "f1": 0.559,
+    "n_sentences": 40,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "bakso",
+        "country",
+        "indonesia"
+       ],
+       [
+        "indonesia",
+        "language",
+        "indonesianlanguage"
+       ],
+       [
+        "indonesia",
+        "leader",
+        "jusufkalla"
+       ]
+      ],
+      "pred": [
+       [
+        "indonesia",
+        "language",
+        "indonesian"
+       ],
+       [
+        "indonesia",
+        "leader",
+        "jusufkalla"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "bionico",
+        "country",
+        "mexico"
+       ],
+       [
+        "bionico",
+        "course",
+        "dessert"
+       ],
+       [
+        "bionico",
+        "ingredient",
+        "granola"
+       ],
+       [
+        "mexico",
+        "currency",
+        "mexicanpeso"
+       ]
+      ],
+      "pred": [
+       [
+        "bionico",
+        "country",
+        "mexico"
+       ],
+       [
+        "bionico",
+        "course",
+        "dessert"
+       ],
+       [
+        "bionico",
+        "ingredient",
+        "granola"
+       ],
+       [
+        "mexico",
+        "currency",
+        "peso"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "aremarem",
+        "country",
+        "indonesia"
+       ],
+       [
+        "aremarem",
+        "ingredient",
+        "bananaleaf"
+       ],
+       [
+        "aremarem",
+        "region",
+        "nationwideinindonesiabutmorespecifictojava"
+       ]
+      ],
+      "pred": [
+       [
+        "aremarem",
+        "ingredient",
+        "bananaleaf"
+       ],
+       [
+        "aremarem",
+        "region",
+        "indonesia"
+       ],
+       [
+        "aremarem",
+        "region",
+        "java"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "amatricianasauce",
+        "country",
+        "italy"
+       ],
+       [
+        "amatricianasauce",
+        "ingredient",
+        "tomato"
+       ],
+       [
+        "amatricianasauce",
+        "region",
+        "lazio"
+       ]
+      ],
+      "pred": [
+       [
+        "amatricianasauce",
+        "ingredient",
+        "tomato"
+       ],
+       [
+        "amatricianasauce",
+        "region",
+        "lazio"
+       ],
+       [
+        "lazio",
+        "ispartof",
+        "italy"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.5861,
+    "r": 0.5594,
+    "f1": 0.559,
+    "n_sentences": 40,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "bakso",
+        "country",
+        "indonesia"
+       ],
+       [
+        "indonesia",
+        "language",
+        "indonesianlanguage"
+       ],
+       [
+        "indonesia",
+        "leader",
+        "jusufkalla"
+       ]
+      ],
+      "pred": [
+       [
+        "indonesia",
+        "language",
+        "indonesian"
+       ],
+       [
+        "indonesia",
+        "leader",
+        "jusufkalla"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "bionico",
+        "country",
+        "mexico"
+       ],
+       [
+        "bionico",
+        "course",
+        "dessert"
+       ],
+       [
+        "bionico",
+        "ingredient",
+        "granola"
+       ],
+       [
+        "mexico",
+        "currency",
+        "mexicanpeso"
+       ]
+      ],
+      "pred": [
+       [
+        "bionico",
+        "country",
+        "mexico"
+       ],
+       [
+        "bionico",
+        "course",
+        "dessert"
+       ],
+       [
+        "bionico",
+        "ingredient",
+        "granola"
+       ],
+       [
+        "mexico",
+        "currency",
+        "peso"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "aremarem",
+        "country",
+        "indonesia"
+       ],
+       [
+        "aremarem",
+        "ingredient",
+        "bananaleaf"
+       ],
+       [
+        "aremarem",
+        "region",
+        "nationwideinindonesiabutmorespecifictojava"
+       ]
+      ],
+      "pred": [
+       [
+        "aremarem",
+        "ingredient",
+        "bananaleaf"
+       ],
+       [
+        "aremarem",
+        "region",
+        "indonesia"
+       ],
+       [
+        "aremarem",
+        "region",
+        "java"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "amatricianasauce",
+        "country",
+        "italy"
+       ],
+       [
+        "amatricianasauce",
+        "ingredient",
+        "tomato"
+       ],
+       [
+        "amatricianasauce",
+        "region",
+        "lazio"
+       ]
+      ],
+      "pred": [
+       [
+        "amatricianasauce",
+        "ingredient",
+        "tomato"
+       ],
+       [
+        "amatricianasauce",
+        "region",
+        "lazio"
+       ],
+       [
+        "lazio",
+        "ispartof",
+        "italy"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "14_writtenwork": {
+   "strict": {
+    "p": 0.375,
+    "r": 0.3417,
+    "f1": 0.3525,
+    "n_sentences": 40,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "aidsjournal",
+        "publisher",
+        "lippincottwilliamswilkins"
+       ],
+       [
+        "lippincottwilliamswilkins",
+        "country",
+        "unitedstates"
+       ],
+       [
+        "lippincottwilliamswilkins",
+        "parentcompany",
+        "wolterskluwer"
+       ]
+      ],
+      "pred": [
+       [
+        "aids",
+        "publisher",
+        "lippincottwilliamswilkins"
+       ],
+       [
+        "lippincottwilliamswilkins",
+        "headquarter",
+        "unitedstates"
+       ],
+       [
+        "lippincottwilliamswilkins",
+        "parentcompany",
+        "wolterskluwer"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "aseveredwasp",
+        "libraryofcongressclassification",
+        "ps3523e55s41982"
+       ],
+       [
+        "aseveredwasp",
+        "mediatype",
+        "print"
+       ],
+       [
+        "aseveredwasp",
+        "oclcnumber",
+        "8805735"
+       ]
+      ],
+      "pred": []
+     },
+     {
+      "gold": [
+       [
+        "aipadvances",
+        "editor",
+        "atcharliejohnson"
+       ],
+       [
+        "atcharliejohnson",
+        "almamater",
+        "stanforduniversity"
+       ],
+       [
+        "atcharliejohnson",
+        "doctoraladvisor",
+        "michaeltinkham"
+       ]
+      ],
+      "pred": [
+       [
+        "aipadvances",
+        "editor",
+        "tcharliejohnson"
+       ],
+       [
+        "michaeltinkham",
+        "doctoraladvisor",
+        "tcharliejohnson"
+       ],
+       [
+        "tcharliejohnson",
+        "almamater",
+        "stanforduniversity"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "alcatrazversustheevillibrarians",
+        "genre",
+        "fantasyliterature"
+       ],
+       [
+        "alcatrazversustheevillibrarians",
+        "mediatype",
+        "hardcover"
+       ],
+       [
+        "alcatrazversustheevillibrarians",
+        "oclcnumber",
+        "78771100"
+       ]
+      ],
+      "pred": [
+       [
+        "alcatrazversustheevillibrarians",
+        "literarygenre",
+        "fantasyliterature"
+       ],
+       [
+        "alcatrazversustheevillibrarians",
+        "mediatype",
+        "hardcover"
+       ],
+       [
+        "alcatrazversustheevillibrarians",
+        "oclcnumber",
+        "78771100"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.375,
+    "r": 0.3417,
+    "f1": 0.3525,
+    "n_sentences": 40,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "aidsjournal",
+        "publisher",
+        "lippincottwilliamswilkins"
+       ],
+       [
+        "lippincottwilliamswilkins",
+        "country",
+        "unitedstates"
+       ],
+       [
+        "lippincottwilliamswilkins",
+        "parentcompany",
+        "wolterskluwer"
+       ]
+      ],
+      "pred": [
+       [
+        "aids",
+        "publisher",
+        "lippincottwilliamswilkins"
+       ],
+       [
+        "lippincottwilliamswilkins",
+        "headquarter",
+        "unitedstates"
+       ],
+       [
+        "lippincottwilliamswilkins",
+        "parentcompany",
+        "wolterskluwer"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "aseveredwasp",
+        "libraryofcongressclassification",
+        "ps3523e55s41982"
+       ],
+       [
+        "aseveredwasp",
+        "mediatype",
+        "print"
+       ],
+       [
+        "aseveredwasp",
+        "oclcnumber",
+        "8805735"
+       ]
+      ],
+      "pred": []
+     },
+     {
+      "gold": [
+       [
+        "aipadvances",
+        "editor",
+        "atcharliejohnson"
+       ],
+       [
+        "atcharliejohnson",
+        "almamater",
+        "stanforduniversity"
+       ],
+       [
+        "atcharliejohnson",
+        "doctoraladvisor",
+        "michaeltinkham"
+       ]
+      ],
+      "pred": [
+       [
+        "aipadvances",
+        "editor",
+        "tcharliejohnson"
+       ],
+       [
+        "michaeltinkham",
+        "doctoraladvisor",
+        "tcharliejohnson"
+       ],
+       [
+        "tcharliejohnson",
+        "almamater",
+        "stanforduniversity"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "alcatrazversustheevillibrarians",
+        "genre",
+        "fantasyliterature"
+       ],
+       [
+        "alcatrazversustheevillibrarians",
+        "mediatype",
+        "hardcover"
+       ],
+       [
+        "alcatrazversustheevillibrarians",
+        "oclcnumber",
+        "78771100"
+       ]
+      ],
+      "pred": [
+       [
+        "alcatrazversustheevillibrarians",
+        "literarygenre",
+        "fantasyliterature"
+       ],
+       [
+        "alcatrazversustheevillibrarians",
+        "mediatype",
+        "hardcover"
+       ],
+       [
+        "alcatrazversustheevillibrarians",
+        "oclcnumber",
+        "78771100"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "15_sportsteam": {
+   "strict": {
+    "p": 0.6741,
+    "r": 0.6475,
+    "f1": 0.6552,
+    "n_sentences": 40,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "agremiaosportivaarapiraquense",
+        "nickname",
+        "alvinegro"
+       ],
+       [
+        "agremiaosportivaarapiraquense",
+        "numberofmember",
+        "17000"
+       ],
+       [
+        "agremiaosportivaarapiraquense",
+        "season",
+        "2015"
+       ]
+      ],
+      "pred": [
+       [
+        "agremiacaosportivaarapiraquense",
+        "nickname",
+        "alvinegro"
+       ],
+       [
+        "agremiacaosportivaarapiraquense",
+        "numberofmember",
+        "17000"
+       ],
+       [
+        "agremiacaosportivaarapiraquense",
+        "season",
+        "2015"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "aekathensfc",
+        "ground",
+        "greece"
+       ],
+       [
+        "aekathensfc",
+        "league",
+        "superleaguegreece"
+       ],
+       [
+        "aekathensfc",
+        "numberofmember",
+        "69618"
+       ]
+      ],
+      "pred": [
+       [
+        "aekathensfc",
+        "league",
+        "superleaguegreece"
+       ],
+       [
+        "aekathensfc",
+        "numberofmember",
+        "69618"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "agremiaosportivaarapiraquense",
+        "ground",
+        "estdiomunicipalcoaracydamatafonseca"
+       ],
+       [
+        "agremiaosportivaarapiraquense",
+        "league",
+        "campeonatobrasileirosriec"
+       ],
+       [
+        "agremiaosportivaarapiraquense",
+        "season",
+        "2015"
+       ],
+       [
+        "campeonatobrasileirosriec",
+        "champion",
+        "vilanovafutebolclube"
+       ],
+       [
+        "campeonatobrasileirosriec",
+        "country",
+        "brazil"
+       ],
+       [
+        "estdiomunicipalcoaracydamatafonseca",
+        "location",
+        "arapiraca"
+       ]
+      ],
+      "pred": [
+       [
+        "agremiaosportivaarapiraquense",
+        "ground",
+        "estdiomunicipalcoaracydamatafonseca"
+       ],
+       [
+        "agremiaosportivaarapiraquense",
+        "league",
+        "campeonatobrasileirosriec"
+       ],
+       [
+        "agremiaosportivaarapiraquense",
+        "season",
+        "2015"
+       ],
+       [
+        "campeonatobrasileirosriec",
+        "location",
+        "brazil"
+       ],
+       [
+        "estdiomunicipalcoaracydamatafonseca",
+        "location",
+        "arapiraca"
+       ],
+       [
+        "vilanovafutebolclube",
+        "champion",
+        "campeonatobrasileirosriec"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "agremiaosportivaarapiraquense",
+        "ground",
+        "estdiomunicipalcoaracydamatafonseca"
+       ],
+       [
+        "agremiaosportivaarapiraquense",
+        "league",
+        "campeonatobrasileirosriec"
+       ],
+       [
+        "agremiaosportivaarapiraquense",
+        "numberofmember",
+        "17000"
+       ],
+       [
+        "campeonatobrasileirosriec",
+        "champion",
+        "vilanovafutebolclube"
+       ]
+      ],
+      "pred": [
+       [
+        "agremiaosportivaarapiraquense",
+        "ground",
+        "estadiomunicipalcoaracydamatafonseca"
+       ],
+       [
+        "agremiaosportivaarapiraquense",
+        "league",
+        "campeonatobrasileirosriec"
+       ],
+       [
+        "agremiaosportivaarapiraquense",
+        "numberofmember",
+        "17000"
+       ],
+       [
+        "campeonatobrasileirosriec",
+        "champion",
+        "vilanovafutebolclube"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.6741,
+    "r": 0.6475,
+    "f1": 0.6552,
+    "n_sentences": 40,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "agremiaosportivaarapiraquense",
+        "nickname",
+        "alvinegro"
+       ],
+       [
+        "agremiaosportivaarapiraquense",
+        "numberofmember",
+        "17000"
+       ],
+       [
+        "agremiaosportivaarapiraquense",
+        "season",
+        "2015"
+       ]
+      ],
+      "pred": [
+       [
+        "agremiacaosportivaarapiraquense",
+        "nickname",
+        "alvinegro"
+       ],
+       [
+        "agremiacaosportivaarapiraquense",
+        "numberofmember",
+        "17000"
+       ],
+       [
+        "agremiacaosportivaarapiraquense",
+        "season",
+        "2015"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "aekathensfc",
+        "ground",
+        "greece"
+       ],
+       [
+        "aekathensfc",
+        "league",
+        "superleaguegreece"
+       ],
+       [
+        "aekathensfc",
+        "numberofmember",
+        "69618"
+       ]
+      ],
+      "pred": [
+       [
+        "aekathensfc",
+        "league",
+        "superleaguegreece"
+       ],
+       [
+        "aekathensfc",
+        "numberofmember",
+        "69618"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "agremiaosportivaarapiraquense",
+        "ground",
+        "estdiomunicipalcoaracydamatafonseca"
+       ],
+       [
+        "agremiaosportivaarapiraquense",
+        "league",
+        "campeonatobrasileirosriec"
+       ],
+       [
+        "agremiaosportivaarapiraquense",
+        "season",
+        "2015"
+       ],
+       [
+        "campeonatobrasileirosriec",
+        "champion",
+        "vilanovafutebolclube"
+       ],
+       [
+        "campeonatobrasileirosriec",
+        "country",
+        "brazil"
+       ],
+       [
+        "estdiomunicipalcoaracydamatafonseca",
+        "location",
+        "arapiraca"
+       ]
+      ],
+      "pred": [
+       [
+        "agremiaosportivaarapiraquense",
+        "ground",
+        "estdiomunicipalcoaracydamatafonseca"
+       ],
+       [
+        "agremiaosportivaarapiraquense",
+        "league",
+        "campeonatobrasileirosriec"
+       ],
+       [
+        "agremiaosportivaarapiraquense",
+        "season",
+        "2015"
+       ],
+       [
+        "campeonatobrasileirosriec",
+        "location",
+        "brazil"
+       ],
+       [
+        "estdiomunicipalcoaracydamatafonseca",
+        "location",
+        "arapiraca"
+       ],
+       [
+        "vilanovafutebolclube",
+        "champion",
+        "campeonatobrasileirosriec"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "agremiaosportivaarapiraquense",
+        "ground",
+        "estdiomunicipalcoaracydamatafonseca"
+       ],
+       [
+        "agremiaosportivaarapiraquense",
+        "league",
+        "campeonatobrasileirosriec"
+       ],
+       [
+        "agremiaosportivaarapiraquense",
+        "numberofmember",
+        "17000"
+       ],
+       [
+        "campeonatobrasileirosriec",
+        "champion",
+        "vilanovafutebolclube"
+       ]
+      ],
+      "pred": [
+       [
+        "agremiaosportivaarapiraquense",
+        "ground",
+        "estadiomunicipalcoaracydamatafonseca"
+       ],
+       [
+        "agremiaosportivaarapiraquense",
+        "league",
+        "campeonatobrasileirosriec"
+       ],
+       [
+        "agremiaosportivaarapiraquense",
+        "numberofmember",
+        "17000"
+       ],
+       [
+        "campeonatobrasileirosriec",
+        "champion",
+        "vilanovafutebolclube"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "16_city": {
+   "strict": {
+    "p": 0.1217,
+    "r": 0.15,
+    "f1": 0.1332,
+    "n_sentences": 40,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "angolaindiana",
+        "country",
+        "unitedstates"
+       ],
+       [
+        "angolaindiana",
+        "ispartof",
+        "pleasanttownshipsteubencountyindiana"
+       ],
+       [
+        "unitedstates",
+        "ethnicgroup",
+        "nativeamericansintheunitedstates"
+       ]
+      ],
+      "pred": [
+       [
+        "angola",
+        "location",
+        "pleasanttownship"
+       ],
+       [
+        "indiana",
+        "location",
+        "unitedstates"
+       ],
+       [
+        "pleasanttownship",
+        "ispartof",
+        "steuben"
+       ],
+       [
+        "steuben",
+        "ispartof",
+        "indiana"
+       ],
+       [
+        "unitedstates",
+        "ethnicgroup",
+        "nativeamericans"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "anaheimcalifornia",
+        "leadertitle",
+        "unitedstateshouseofrepresentatives"
+       ],
+       [
+        "unitedstateshouseofrepresentatives",
+        "ispartof",
+        "unitedstatescongress"
+       ],
+       [
+        "unitedstateshouseofrepresentatives",
+        "location",
+        "unitedstates"
+       ]
+      ],
+      "pred": [
+       [
+        "anaheim",
+        "leader",
+        "unitedstateshouseofrepresentatives"
+       ],
+       [
+        "anaheim",
+        "state",
+        "california"
+       ],
+       [
+        "unitedstateshouseofrepresentatives",
+        "country",
+        "us"
+       ],
+       [
+        "unitedstateshouseofrepresentatives",
+        "ispartof",
+        "unitedstatescongress"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "atticaindiana",
+        "ispartof",
+        "fountaincountyindiana"
+       ],
+       [
+        "fountaincountyindiana",
+        "country",
+        "unitedstates"
+       ],
+       [
+        "unitedstates",
+        "capital",
+        "washingtondc"
+       ]
+      ],
+      "pred": [
+       [
+        "atticaindiana",
+        "country",
+        "us"
+       ],
+       [
+        "atticaindiana",
+        "ispartof",
+        "fountaincountyindiana"
+       ],
+       [
+        "fountaincountyindiana",
+        "ispartof",
+        "us"
+       ],
+       [
+        "washingtondc",
+        "capital",
+        "us"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "alexandriaindiana",
+        "ispartof",
+        "indiana"
+       ],
+       [
+        "alexandriaindiana",
+        "ispartof",
+        "monroetownshipmadisoncountyindiana"
+       ],
+       [
+        "indiana",
+        "country",
+        "unitedstates"
+       ]
+      ],
+      "pred": [
+       [
+        "alexandria",
+        "ispartof",
+        "monroetownship"
+       ],
+       [
+        "indiana",
+        "ispartof",
+        "unitedstates"
+       ],
+       [
+        "madison",
+        "ispartof",
+        "indiana"
+       ],
+       [
+        "monroetownship",
+        "ispartof",
+        "madison"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.1217,
+    "r": 0.15,
+    "f1": 0.1332,
+    "n_sentences": 40,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "angolaindiana",
+        "country",
+        "unitedstates"
+       ],
+       [
+        "angolaindiana",
+        "ispartof",
+        "pleasanttownshipsteubencountyindiana"
+       ],
+       [
+        "unitedstates",
+        "ethnicgroup",
+        "nativeamericansintheunitedstates"
+       ]
+      ],
+      "pred": [
+       [
+        "angola",
+        "location",
+        "pleasanttownship"
+       ],
+       [
+        "indiana",
+        "location",
+        "unitedstates"
+       ],
+       [
+        "pleasanttownship",
+        "ispartof",
+        "steuben"
+       ],
+       [
+        "steuben",
+        "ispartof",
+        "indiana"
+       ],
+       [
+        "unitedstates",
+        "ethnicgroup",
+        "nativeamericans"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "anaheimcalifornia",
+        "leadertitle",
+        "unitedstateshouseofrepresentatives"
+       ],
+       [
+        "unitedstateshouseofrepresentatives",
+        "ispartof",
+        "unitedstatescongress"
+       ],
+       [
+        "unitedstateshouseofrepresentatives",
+        "location",
+        "unitedstates"
+       ]
+      ],
+      "pred": [
+       [
+        "anaheim",
+        "leader",
+        "unitedstateshouseofrepresentatives"
+       ],
+       [
+        "anaheim",
+        "state",
+        "california"
+       ],
+       [
+        "unitedstateshouseofrepresentatives",
+        "country",
+        "us"
+       ],
+       [
+        "unitedstateshouseofrepresentatives",
+        "ispartof",
+        "unitedstatescongress"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "atticaindiana",
+        "ispartof",
+        "fountaincountyindiana"
+       ],
+       [
+        "fountaincountyindiana",
+        "country",
+        "unitedstates"
+       ],
+       [
+        "unitedstates",
+        "capital",
+        "washingtondc"
+       ]
+      ],
+      "pred": [
+       [
+        "atticaindiana",
+        "country",
+        "us"
+       ],
+       [
+        "atticaindiana",
+        "ispartof",
+        "fountaincountyindiana"
+       ],
+       [
+        "fountaincountyindiana",
+        "ispartof",
+        "us"
+       ],
+       [
+        "washingtondc",
+        "capital",
+        "us"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "alexandriaindiana",
+        "ispartof",
+        "indiana"
+       ],
+       [
+        "alexandriaindiana",
+        "ispartof",
+        "monroetownshipmadisoncountyindiana"
+       ],
+       [
+        "indiana",
+        "country",
+        "unitedstates"
+       ]
+      ],
+      "pred": [
+       [
+        "alexandria",
+        "ispartof",
+        "monroetownship"
+       ],
+       [
+        "indiana",
+        "ispartof",
+        "unitedstates"
+       ],
+       [
+        "madison",
+        "ispartof",
+        "indiana"
+       ],
+       [
+        "monroetownship",
+        "ispartof",
+        "madison"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "17_artist": {
+   "strict": {
+    "p": 0.3204,
+    "r": 0.3583,
+    "f1": 0.3356,
+    "n_sentences": 40,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "alandersonnrbqband",
+        "associatedbandassociatedmusicalartist",
+        "nrbq"
+       ],
+       [
+        "alandersonnrbqband",
+        "associatedbandassociatedmusicalartist",
+        "thewildweeds"
+       ],
+       [
+        "alandersonnrbqband",
+        "birthplace",
+        "unitedstates"
+       ]
+      ],
+      "pred": [
+       [
+        "alanderson",
+        "associatedbandassociatedmusicalartist",
+        "nrbq"
+       ],
+       [
+        "alanderson",
+        "associatedbandassociatedmusicalartist",
+        "wildweeds"
+       ],
+       [
+        "alanderson",
+        "origin",
+        "us"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "andrewwhitemusician",
+        "associatedbandassociatedmusicalartist",
+        "kaiserchiefs"
+       ],
+       [
+        "andrewwhitemusician",
+        "associatedbandassociatedmusicalartist",
+        "marrybanilow"
+       ],
+       [
+        "andrewwhitemusician",
+        "genre",
+        "alternativerock"
+       ]
+      ],
+      "pred": [
+       [
+        "andrewwhite",
+        "associatedbandassociatedmusicalartist",
+        "kaiserchiefs"
+       ],
+       [
+        "andrewwhite",
+        "associatedbandassociatedmusicalartist",
+        "marrybanilow"
+       ],
+       [
+        "andrewwhite",
+        "genre",
+        "alternativerock"
+       ],
+       [
+        "andrewwhite",
+        "occupation",
+        "musician"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "alandersonnrbqband",
+        "associatedbandassociatedmusicalartist",
+        "nrbq"
+       ],
+       [
+        "alandersonnrbqband",
+        "associatedbandassociatedmusicalartist",
+        "thewildweeds"
+       ],
+       [
+        "alandersonnrbqband",
+        "birthdate",
+        "19470313"
+       ]
+      ],
+      "pred": [
+       [
+        "alanderson",
+        "associatedbandassociatedmusicalartist",
+        "nrbq"
+       ],
+       [
+        "alanderson",
+        "associatedbandassociatedmusicalartist",
+        "wildweeds"
+       ],
+       [
+        "alanderson",
+        "birthdate",
+        "march13th1947"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "aarondeer",
+        "genre",
+        "indierock"
+       ],
+       [
+        "aarondeer",
+        "instrument",
+        "guitar"
+       ],
+       [
+        "indierock",
+        "stylisticorigin",
+        "newwavemusic"
+       ]
+      ],
+      "pred": [
+       [
+        "aarondeer",
+        "genre",
+        "indierock"
+       ],
+       [
+        "aarondeer",
+        "occupation",
+        "guitarist"
+       ],
+       [
+        "aarondeer",
+        "occupation",
+        "musician"
+       ],
+       [
+        "newwave",
+        "origin",
+        "indierock"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.3204,
+    "r": 0.3583,
+    "f1": 0.3356,
+    "n_sentences": 40,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "alandersonnrbqband",
+        "associatedbandassociatedmusicalartist",
+        "nrbq"
+       ],
+       [
+        "alandersonnrbqband",
+        "associatedbandassociatedmusicalartist",
+        "thewildweeds"
+       ],
+       [
+        "alandersonnrbqband",
+        "birthplace",
+        "unitedstates"
+       ]
+      ],
+      "pred": [
+       [
+        "alanderson",
+        "associatedbandassociatedmusicalartist",
+        "nrbq"
+       ],
+       [
+        "alanderson",
+        "associatedbandassociatedmusicalartist",
+        "wildweeds"
+       ],
+       [
+        "alanderson",
+        "origin",
+        "us"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "andrewwhitemusician",
+        "associatedbandassociatedmusicalartist",
+        "kaiserchiefs"
+       ],
+       [
+        "andrewwhitemusician",
+        "associatedbandassociatedmusicalartist",
+        "marrybanilow"
+       ],
+       [
+        "andrewwhitemusician",
+        "genre",
+        "alternativerock"
+       ]
+      ],
+      "pred": [
+       [
+        "andrewwhite",
+        "associatedbandassociatedmusicalartist",
+        "kaiserchiefs"
+       ],
+       [
+        "andrewwhite",
+        "associatedbandassociatedmusicalartist",
+        "marrybanilow"
+       ],
+       [
+        "andrewwhite",
+        "genre",
+        "alternativerock"
+       ],
+       [
+        "andrewwhite",
+        "occupation",
+        "musician"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "alandersonnrbqband",
+        "associatedbandassociatedmusicalartist",
+        "nrbq"
+       ],
+       [
+        "alandersonnrbqband",
+        "associatedbandassociatedmusicalartist",
+        "thewildweeds"
+       ],
+       [
+        "alandersonnrbqband",
+        "birthdate",
+        "1947"
+       ]
+      ],
+      "pred": [
+       [
+        "alanderson",
+        "associatedbandassociatedmusicalartist",
+        "nrbq"
+       ],
+       [
+        "alanderson",
+        "associatedbandassociatedmusicalartist",
+        "wildweeds"
+       ],
+       [
+        "alanderson",
+        "birthdate",
+        "march13th1947"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "aarondeer",
+        "genre",
+        "indierock"
+       ],
+       [
+        "aarondeer",
+        "instrument",
+        "guitar"
+       ],
+       [
+        "indierock",
+        "stylisticorigin",
+        "newwavemusic"
+       ]
+      ],
+      "pred": [
+       [
+        "aarondeer",
+        "genre",
+        "indierock"
+       ],
+       [
+        "aarondeer",
+        "occupation",
+        "guitarist"
+       ],
+       [
+        "aarondeer",
+        "occupation",
+        "musician"
+       ],
+       [
+        "newwave",
+        "origin",
+        "indierock"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "18_scientist": {
+   "strict": {
+    "p": 0.6803,
+    "r": 0.6849,
+    "f1": 0.68,
+    "n_sentences": 40,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "darinkadentcheva",
+        "birthdate",
+        "19580101"
+       ],
+       [
+        "darinkadentcheva",
+        "citizenship",
+        "unitedstates"
+       ]
+      ],
+      "pred": [
+       [
+        "darinkadentcheva",
+        "birthdate",
+        "january1st1958"
+       ],
+       [
+        "darinkadentcheva",
+        "citizenship",
+        "us"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "india",
+        "demonym",
+        "indian"
+       ],
+       [
+        "india",
+        "populationtotal",
+        "1293057000"
+       ],
+       [
+        "ladyannemonson",
+        "birthdate",
+        "17260101"
+       ],
+       [
+        "ladyannemonson",
+        "professionalfield",
+        "botany"
+       ],
+       [
+        "ladyannemonson",
+        "residence",
+        "india"
+       ]
+      ],
+      "pred": [
+       [
+        "india",
+        "demonym",
+        "indian"
+       ],
+       [
+        "india",
+        "populationtotal",
+        "1293057000"
+       ],
+       [
+        "ladyannemonson",
+        "birthdate",
+        "17260101"
+       ],
+       [
+        "ladyannemonson",
+        "knownfor",
+        "botany"
+       ],
+       [
+        "ladyannemonson",
+        "residence",
+        "india"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "darinkadentcheva",
+        "almamater",
+        "humboldtuniversity"
+       ]
+      ],
+      "pred": [
+       [
+        "darinkadentcheva",
+        "almamater",
+        "humboldt"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "india",
+        "foundingdate",
+        "19500126"
+       ],
+       [
+        "india",
+        "leadertitle",
+        "president"
+       ],
+       [
+        "ladyannemonson",
+        "birthplace",
+        "darlington"
+       ],
+       [
+        "ladyannemonson",
+        "residence",
+        "india"
+       ]
+      ],
+      "pred": [
+       [
+        "india",
+        "foundingdate",
+        "26thofjanuaryin1950"
+       ],
+       [
+        "india",
+        "leadertitle",
+        "president"
+       ],
+       [
+        "ladyannemonson",
+        "birthplace",
+        "darlington"
+       ],
+       [
+        "ladyannemonson",
+        "residence",
+        "india"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.6803,
+    "r": 0.6849,
+    "f1": 0.68,
+    "n_sentences": 40,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "darinkadentcheva",
+        "birthdate",
+        "1958"
+       ],
+       [
+        "darinkadentcheva",
+        "citizenship",
+        "unitedstates"
+       ]
+      ],
+      "pred": [
+       [
+        "darinkadentcheva",
+        "birthdate",
+        "january1st1958"
+       ],
+       [
+        "darinkadentcheva",
+        "citizenship",
+        "us"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "india",
+        "demonym",
+        "indian"
+       ],
+       [
+        "india",
+        "populationtotal",
+        "1293057000"
+       ],
+       [
+        "ladyannemonson",
+        "birthdate",
+        "1726"
+       ],
+       [
+        "ladyannemonson",
+        "professionalfield",
+        "botany"
+       ],
+       [
+        "ladyannemonson",
+        "residence",
+        "india"
+       ]
+      ],
+      "pred": [
+       [
+        "india",
+        "demonym",
+        "indian"
+       ],
+       [
+        "india",
+        "populationtotal",
+        "1293057000"
+       ],
+       [
+        "ladyannemonson",
+        "birthdate",
+        "1726"
+       ],
+       [
+        "ladyannemonson",
+        "knownfor",
+        "botany"
+       ],
+       [
+        "ladyannemonson",
+        "residence",
+        "india"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "darinkadentcheva",
+        "almamater",
+        "humboldtuniversity"
+       ]
+      ],
+      "pred": [
+       [
+        "darinkadentcheva",
+        "almamater",
+        "humboldt"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "india",
+        "foundingdate",
+        "1950"
+       ],
+       [
+        "india",
+        "leadertitle",
+        "president"
+       ],
+       [
+        "ladyannemonson",
+        "birthplace",
+        "darlington"
+       ],
+       [
+        "ladyannemonson",
+        "residence",
+        "india"
+       ]
+      ],
+      "pred": [
+       [
+        "india",
+        "foundingdate",
+        "26thofjanuaryin1950"
+       ],
+       [
+        "india",
+        "leadertitle",
+        "president"
+       ],
+       [
+        "ladyannemonson",
+        "birthplace",
+        "darlington"
+       ],
+       [
+        "ladyannemonson",
+        "residence",
+        "india"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "19_film": {
+   "strict": {
+    "p": 0.277,
+    "r": 0.3092,
+    "f1": 0.289,
+    "n_sentences": 40,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "itsgreattobeyoung1956film",
+        "editing",
+        "maxbenedict"
+       ],
+       [
+        "itsgreattobeyoung1956film",
+        "musiccomposer",
+        "louislevy"
+       ],
+       [
+        "itsgreattobeyoung1956film",
+        "runtime",
+        "940"
+       ],
+       [
+        "itsgreattobeyoung1956film",
+        "starring",
+        "cecilparker"
+       ]
+      ],
+      "pred": [
+       [
+        "itsgreattobeyoung",
+        "editor",
+        "maxbenedict"
+       ],
+       [
+        "itsgreattobeyoung",
+        "musiccomposer",
+        "louislevy"
+       ],
+       [
+        "itsgreattobeyoung",
+        "releasedate",
+        "1956"
+       ],
+       [
+        "itsgreattobeyoung",
+        "runtime",
+        "94minutes"
+       ],
+       [
+        "itsgreattobeyoung",
+        "starring",
+        "cecilparker"
+       ],
+       [
+        "itsgreattobeyoung",
+        "type",
+        "movie"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "itsgreattobeyoung1956film",
+        "director",
+        "cyrilfrankel"
+       ],
+       [
+        "itsgreattobeyoung1956film",
+        "musiccomposer",
+        "louislevy"
+       ],
+       [
+        "itsgreattobeyoung1956film",
+        "runtime",
+        "940"
+       ],
+       [
+        "itsgreattobeyoung1956film",
+        "writer",
+        "tedwillis"
+       ]
+      ],
+      "pred": [
+       [
+        "itsgreattobeyoung",
+        "director",
+        "cyrilfrankel"
+       ],
+       [
+        "itsgreattobeyoung",
+        "musiccomposer",
+        "louislevy"
+       ],
+       [
+        "itsgreattobeyoung",
+        "releasedate",
+        "1956"
+       ],
+       [
+        "itsgreattobeyoung",
+        "runtime",
+        "94minutes"
+       ],
+       [
+        "itsgreattobeyoung",
+        "writer",
+        "tedwillis"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "supercapers",
+        "director",
+        "raygriggsdirector"
+       ]
+      ],
+      "pred": [
+       [
+        "supercapers",
+        "director",
+        "raygriggs"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "itsgreattobeyoung1956film",
+        "editing",
+        "maxbenedict"
+       ],
+       [
+        "itsgreattobeyoung1956film",
+        "starring",
+        "cecilparker"
+       ],
+       [
+        "itsgreattobeyoung1956film",
+        "writer",
+        "tedwillis"
+       ]
+      ],
+      "pred": [
+       [
+        "itsgreattobeyoung",
+        "editor",
+        "maxbenedict"
+       ],
+       [
+        "itsgreattobeyoung",
+        "releasedate",
+        "1956"
+       ],
+       [
+        "itsgreattobeyoung",
+        "starring",
+        "cecilparker"
+       ],
+       [
+        "itsgreattobeyoung",
+        "type",
+        "movie"
+       ],
+       [
+        "itsgreattobeyoung",
+        "writer",
+        "tedwillis"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.2853,
+    "r": 0.3176,
+    "f1": 0.2974,
+    "n_sentences": 40,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "gold": [
+       [
+        "itsgreattobeyoung1956film",
+        "editing",
+        "maxbenedict"
+       ],
+       [
+        "itsgreattobeyoung1956film",
+        "musiccomposer",
+        "louislevy"
+       ],
+       [
+        "itsgreattobeyoung1956film",
+        "runtime",
+        "940"
+       ],
+       [
+        "itsgreattobeyoung1956film",
+        "starring",
+        "cecilparker"
+       ]
+      ],
+      "pred": [
+       [
+        "itsgreattobeyoung",
+        "editor",
+        "maxbenedict"
+       ],
+       [
+        "itsgreattobeyoung",
+        "musiccomposer",
+        "louislevy"
+       ],
+       [
+        "itsgreattobeyoung",
+        "releasedate",
+        "1956"
+       ],
+       [
+        "itsgreattobeyoung",
+        "runtime",
+        "94minutes"
+       ],
+       [
+        "itsgreattobeyoung",
+        "starring",
+        "cecilparker"
+       ],
+       [
+        "itsgreattobeyoung",
+        "type",
+        "movie"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "itsgreattobeyoung1956film",
+        "director",
+        "cyrilfrankel"
+       ],
+       [
+        "itsgreattobeyoung1956film",
+        "musiccomposer",
+        "louislevy"
+       ],
+       [
+        "itsgreattobeyoung1956film",
+        "runtime",
+        "940"
+       ],
+       [
+        "itsgreattobeyoung1956film",
+        "writer",
+        "tedwillis"
+       ]
+      ],
+      "pred": [
+       [
+        "itsgreattobeyoung",
+        "director",
+        "cyrilfrankel"
+       ],
+       [
+        "itsgreattobeyoung",
+        "musiccomposer",
+        "louislevy"
+       ],
+       [
+        "itsgreattobeyoung",
+        "releasedate",
+        "1956"
+       ],
+       [
+        "itsgreattobeyoung",
+        "runtime",
+        "94minutes"
+       ],
+       [
+        "itsgreattobeyoung",
+        "writer",
+        "tedwillis"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "supercapers",
+        "director",
+        "raygriggsdirector"
+       ]
+      ],
+      "pred": [
+       [
+        "supercapers",
+        "director",
+        "raygriggs"
+       ]
+      ]
+     },
+     {
+      "gold": [
+       [
+        "itsgreattobeyoung1956film",
+        "editing",
+        "maxbenedict"
+       ],
+       [
+        "itsgreattobeyoung1956film",
+        "starring",
+        "cecilparker"
+       ],
+       [
+        "itsgreattobeyoung1956film",
+        "writer",
+        "tedwillis"
+       ]
+      ],
+      "pred": [
+       [
+        "itsgreattobeyoung",
+        "editor",
+        "maxbenedict"
+       ],
+       [
+        "itsgreattobeyoung",
+        "releasedate",
+        "1956"
+       ],
+       [
+        "itsgreattobeyoung",
+        "starring",
+        "cecilparker"
+       ],
+       [
+        "itsgreattobeyoung",
+        "type",
+        "movie"
+       ],
+       [
+        "itsgreattobeyoung",
+        "writer",
+        "tedwillis"
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "headline": {
+  "p": 0.414,
+  "r": 0.4287,
+  "f1": 0.4173,
+  "ontology_conformance": 1.0,
+  "subject_hallucination": 0.0,
+  "object_hallucination": 0.0,
+  "f1_dates_by_year": 0.4159,
+  "sentences": 735
+ },
+ "benchmark": "text2kg",
+ "split": "test",
+ "setting": "ontology_given",
+ "backend": "claude:anthropic:claude-haiku-5-5+claude-opus-5-5",
+ "seed": 13,
+ "code": "b833d3611a7d",
+ "seconds": 1091.9,
+ "usage": {
+  "calls": 4078,
+  "input_tokens": 6227598,
+  "output_tokens": 1278970,
+  "cost_usd": 0.85879,
+  "cache_hits": 4074
+ },
+ "failures": [],
+ "license": "CC BY 4.0 (benchmark), WebNLG source CC BY-NC-SA 4.0",
+ "config": {
+  "models": {
+   "extract": "claude-haiku-5-5",
+   "verify": "claude-haiku-5-5",
+   "cluster": "claude-haiku-5-5",
+   "define": "claude-haiku-5-5",
+   "same_concept": "claude-opus-5-5",
+   "choose_parent": "claude-opus-5-5",
+   "curate": "claude-opus-5-5",
+   "canon_types": "claude-opus-5-5",
+   "canon_preds": "claude-opus-5-5",
+   "taxonomy": "claude-opus-5-5",
+   "judge": "claude-fable-5-2"
+  },
+  "effort": {
+   "extract": "medium",
+   "verify": "low",
+   "cluster": "low",
+   "define": "low",
+   "same_concept": "medium",
+   "choose_parent": "medium",
+   "curate": "medium",
+   "canon_types": "high",
+   "canon_preds": "high",
+   "taxonomy": "high",
+   "judge": "high"
+  },
+  "gleanings": 1
+ }
+}

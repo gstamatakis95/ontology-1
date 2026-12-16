@@ -1,0 +1,458 @@
+{
+ "scores": {
+  "p": 0.7112,
+  "r": 0.6163,
+  "f1": 0.6604,
+  "tp": 943,
+  "n_pred": 1326,
+  "n_gold": 1530,
+  "n_docs": 357,
+  "f1_ci95": [
+   0.6297,
+   0.6886
+  ],
+  "per_relation": {
+   "gpe:residents_of_place": {
+    "p": 1.0,
+    "r": 0.2609,
+    "f1": 0.4138,
+    "tp": 6,
+    "n_pred": 6,
+    "n_gold": 23
+   },
+   "gpe:visitors_of_place": {
+    "p": 0.88,
+    "r": 0.88,
+    "f1": 0.88,
+    "tp": 22,
+    "n_pred": 25,
+    "n_gold": 25
+   },
+   "org:employees_or_members": {
+    "p": 1.0,
+    "r": 0.625,
+    "f1": 0.7692,
+    "tp": 10,
+    "n_pred": 10,
+    "n_gold": 16
+   },
+   "org:students": {
+    "p": 1.0,
+    "r": 1.0,
+    "f1": 1.0,
+    "tp": 1,
+    "n_pred": 1,
+    "n_gold": 1
+   },
+   "per:acquaintance": {
+    "p": 0.4074,
+    "r": 0.6471,
+    "f1": 0.5,
+    "tp": 22,
+    "n_pred": 54,
+    "n_gold": 34
+   },
+   "per:age": {
+    "p": 1.0,
+    "r": 0.5,
+    "f1": 0.6667,
+    "tp": 5,
+    "n_pred": 5,
+    "n_gold": 10
+   },
+   "per:alternate_names": {
+    "p": 0.9623,
+    "r": 0.5025,
+    "f1": 0.6602,
+    "tp": 204,
+    "n_pred": 212,
+    "n_gold": 406
+   },
+   "per:alumni": {
+    "p": 0.9091,
+    "r": 0.2941,
+    "f1": 0.4444,
+    "tp": 10,
+    "n_pred": 11,
+    "n_gold": 34
+   },
+   "per:boss": {
+    "p": 0.8,
+    "r": 0.6667,
+    "f1": 0.7273,
+    "tp": 8,
+    "n_pred": 10,
+    "n_gold": 12
+   },
+   "per:children": {
+    "p": 0.8,
+    "r": 0.8511,
+    "f1": 0.8247,
+    "tp": 40,
+    "n_pred": 50,
+    "n_gold": 47
+   },
+   "per:client": {
+    "p": 1.0,
+    "r": 0.5,
+    "f1": 0.6667,
+    "tp": 9,
+    "n_pred": 9,
+    "n_gold": 18
+   },
+   "per:date_of_birth": {
+    "p": 1.0,
+    "r": 0.6667,
+    "f1": 0.8,
+    "tp": 2,
+    "n_pred": 2,
+    "n_gold": 3
+   },
+   "per:dates": {
+    "p": 0.3333,
+    "r": 0.6,
+    "f1": 0.4286,
+    "tp": 6,
+    "n_pred": 18,
+    "n_gold": 10
+   },
+   "per:employee_or_member_of": {
+    "p": 0.8333,
+    "r": 0.625,
+    "f1": 0.7143,
+    "tp": 10,
+    "n_pred": 12,
+    "n_gold": 16
+   },
+   "per:friends": {
+    "p": 0.6277,
+    "r": 0.7049,
+    "f1": 0.6641,
+    "tp": 86,
+    "n_pred": 137,
+    "n_gold": 122
+   },
+   "per:girl/boyfriend": {
+    "p": 0.7538,
+    "r": 0.7313,
+    "f1": 0.7424,
+    "tp": 98,
+    "n_pred": 130,
+    "n_gold": 134
+   },
+   "per:major": {
+    "p": 1.0,
+    "r": 0.6667,
+    "f1": 0.8,
+    "tp": 2,
+    "n_pred": 2,
+    "n_gold": 3
+   },
+   "per:negative_impression": {
+    "p": 0.4337,
+    "r": 0.6102,
+    "f1": 0.507,
+    "tp": 36,
+    "n_pred": 83,
+    "n_gold": 59
+   },
+   "per:neighbor": {
+    "p": 1.0,
+    "r": 0.3333,
+    "f1": 0.5,
+    "tp": 4,
+    "n_pred": 4,
+    "n_gold": 12
+   },
+   "per:origin": {
+    "p": 0.0,
+    "r": 0.0,
+    "f1": 0.0,
+    "tp": 0,
+    "n_pred": 9,
+    "n_gold": 1
+   },
+   "per:other_family": {
+    "p": 1.0,
+    "r": 0.8667,
+    "f1": 0.9286,
+    "tp": 26,
+    "n_pred": 26,
+    "n_gold": 30
+   },
+   "per:parents": {
+    "p": 0.8333,
+    "r": 0.8511,
+    "f1": 0.8421,
+    "tp": 40,
+    "n_pred": 48,
+    "n_gold": 47
+   },
+   "per:pet": {
+    "p": 1.0,
+    "r": 0.5,
+    "f1": 0.6667,
+    "tp": 4,
+    "n_pred": 4,
+    "n_gold": 8
+   },
+   "per:place_of_residence": {
+    "p": 1.0,
+    "r": 0.2609,
+    "f1": 0.4138,
+    "tp": 6,
+    "n_pred": 6,
+    "n_gold": 23
+   },
+   "per:place_of_work": {
+    "p": 0.5238,
+    "r": 0.44,
+    "f1": 0.4783,
+    "tp": 11,
+    "n_pred": 21,
+    "n_gold": 25
+   },
+   "per:positive_impression": {
+    "p": 0.6446,
+    "r": 0.5493,
+    "f1": 0.5932,
+    "tp": 78,
+    "n_pred": 121,
+    "n_gold": 142
+   },
+   "per:roommate": {
+    "p": 0.6875,
+    "r": 0.9167,
+    "f1": 0.7857,
+    "tp": 22,
+    "n_pred": 32,
+    "n_gold": 24
+   },
+   "per:schools_attended": {
+    "p": 1.0,
+    "r": 1.0,
+    "f1": 1.0,
+    "tp": 1,
+    "n_pred": 1,
+    "n_gold": 1
+   },
+   "per:siblings": {
+    "p": 0.913,
+    "r": 0.75,
+    "f1": 0.8235,
+    "tp": 42,
+    "n_pred": 46,
+    "n_gold": 56
+   },
+   "per:spouse": {
+    "p": 0.8085,
+    "r": 0.7037,
+    "f1": 0.7525,
+    "tp": 38,
+    "n_pred": 47,
+    "n_gold": 54
+   },
+   "per:subordinate": {
+    "p": 0.8,
+    "r": 0.6667,
+    "f1": 0.7273,
+    "tp": 8,
+    "n_pred": 10,
+    "n_gold": 12
+   },
+   "per:title": {
+    "p": 0.3511,
+    "r": 0.5897,
+    "f1": 0.4402,
+    "tp": 46,
+    "n_pred": 131,
+    "n_gold": 78
+   },
+   "per:visited_place": {
+    "p": 0.88,
+    "r": 0.88,
+    "f1": 0.88,
+    "tp": 22,
+    "n_pred": 25,
+    "n_gold": 25
+   },
+   "per:works": {
+    "p": 1.0,
+    "r": 0.9474,
+    "f1": 0.973,
+    "tp": 18,
+    "n_pred": 18,
+    "n_gold": 19
+   }
+  },
+  "errors_sample": [
+   {
+    "doc": "dialogre-test-341",
+    "x": "Mr. Geller",
+    "y": "dream hunk",
+    "gold": [
+     "per:alternate_names"
+    ],
+    "pred": []
+   },
+   {
+    "doc": "dialogre-test-292",
+    "x": "Speaker 1",
+    "y": "library",
+    "gold": [
+     "per:place_of_work"
+    ],
+    "pred": []
+   },
+   {
+    "doc": "dialogre-test-292",
+    "x": "Speaker 2",
+    "y": "library",
+    "gold": [
+     "per:place_of_work"
+    ],
+    "pred": [
+     "per:employee_or_member_of"
+    ]
+   },
+   {
+    "doc": "dialogre-test-292",
+    "x": "Speaker 2",
+    "y": "Barney",
+    "gold": [
+     "per:negative_impression"
+    ],
+    "pred": []
+   },
+   {
+    "doc": "dialogre-test-118",
+    "x": "Speaker 1",
+    "y": "Chandler Bing",
+    "gold": [
+     "per:alternate_names"
+    ],
+    "pred": []
+   },
+   {
+    "doc": "dialogre-test-118",
+    "x": "Speaker 1",
+    "y": "honey",
+    "gold": [
+     "per:alternate_names"
+    ],
+    "pred": []
+   },
+   {
+    "doc": "dialogre-test-118",
+    "x": "Speaker 1",
+    "y": "Speaker 2",
+    "gold": [
+     "per:subordinate"
+    ],
+    "pred": [
+     "per:friends",
+     "per:subordinate"
+    ]
+   },
+   {
+    "doc": "dialogre-test-118",
+    "x": "Speaker 2",
+    "y": "Speaker 1",
+    "gold": [
+     "per:boss"
+    ],
+    "pred": [
+     "per:boss",
+     "per:friends"
+    ]
+   },
+   {
+    "doc": "dialogre-test-118",
+    "x": "Speaker 2",
+    "y": "regional Vice President",
+    "gold": [
+     "per:title"
+    ],
+    "pred": []
+   },
+   {
+    "doc": "dialogre-test-118",
+    "x": "Speaker 2",
+    "y": "runner-up Miss Oklahoma",
+    "gold": [
+     "per:title"
+    ],
+    "pred": []
+   },
+   {
+    "doc": "dialogre-test-118",
+    "x": "Speaker 2",
+    "y": "Oklahoma",
+    "gold": [
+     "per:place_of_residence"
+    ],
+    "pred": []
+   },
+   {
+    "doc": "dialogre-test-118",
+    "x": "Speaker 3",
+    "y": "honey",
+    "gold": [
+     "per:alternate_names"
+    ],
+    "pred": []
+   }
+  ]
+ },
+ "headline": {
+  "f1": 0.6604,
+  "p": 0.7112,
+  "r": 0.6163,
+  "docs": 357
+ },
+ "benchmark": "dialogre",
+ "split": "test",
+ "setting": "standard",
+ "backend": "claude:anthropic:claude-haiku-5-5+claude-opus-5-5",
+ "seed": 13,
+ "code": "b833d3611a7d",
+ "seconds": 1036.3,
+ "usage": {
+  "calls": 2358,
+  "input_tokens": 3888513,
+  "output_tokens": 1421094,
+  "cost_usd": 0.869917,
+  "cache_hits": 2980
+ },
+ "failures": [],
+ "license": "non-commercial research only",
+ "config": {
+  "models": {
+   "extract": "claude-haiku-5-5",
+   "verify": "claude-haiku-5-5",
+   "cluster": "claude-haiku-5-5",
+   "define": "claude-haiku-5-5",
+   "same_concept": "claude-opus-5-5",
+   "choose_parent": "claude-opus-5-5",
+   "curate": "claude-opus-5-5",
+   "canon_types": "claude-opus-5-5",
+   "canon_preds": "claude-opus-5-5",
+   "taxonomy": "claude-opus-5-5",
+   "judge": "claude-fable-5-2"
+  },
+  "effort": {
+   "extract": "medium",
+   "verify": "low",
+   "cluster": "low",
+   "define": "low",
+   "same_concept": "medium",
+   "choose_parent": "medium",
+   "curate": "medium",
+   "canon_types": "high",
+   "canon_preds": "high",
+   "taxonomy": "high",
+   "judge": "high"
+  },
+  "gleanings": 1
+ }
+}

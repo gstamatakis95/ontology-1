@@ -248,4 +248,4 @@ export function Aliases({ list, onAdd, onRemove }) {
 }
 
 export const Quote = ({ ev, factId }) => html`<button class="quote" onClick=${e => { e.stopPropagation(); openSource(ev.doc_id, [ev.start, ev.end], factId); }} title="Read this in its source">
-  “${ev.quote}”<cite>${ev.speaker ? ev.speaker + ", " : ""}${ev.doc_title || "source"}</cite></button>`;
+  ${ev.context && html`<span class="faint small" style="display:block;white-space:pre-wrap;margin-bottom:3px">${ev.context}</span>`}“${ev.quote}”<cite>${ev.speaker ? ev.speaker + ", " : ""}${ev.doc_title || "source"}</cite></button>`;

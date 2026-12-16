@@ -1,6 +1,8 @@
 """Shared extraction plumbing: schema view for the extractor, grounding filter, per-document run."""
 from __future__ import annotations
 
+import re
+
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -70,6 +72,78 @@ def context_of(text: str, start: int, width: int = 300) -> str:
     return (head if head.strip() and head.strip() not in before else "") + before
 
 
+_PRONOUN = re.compile(r"\b(i|me|my|mine|you|your|yours|we|us|our|ours|he|him|his|she|her|hers|they|them|their|theirs|it|its)\b", re.I)
+_TURN = re.compile(r"^([^\n:|]{1,60}):\s")
+
+
+def _line(text: str, pos: int) -> tuple[int, int]:
+    a = text.rfind("\n", 0, pos) + 1
+    b = text.find("\n", pos)
+    return a, len(text) if b < 0 else b
+
+
+def _sentence(text: str, pos: int, end: int) -> str:
+    """The sentence around [pos, end) inside its line, prefixed with the line's speaker label when it has one."""
+    a, b = _line(text, pos)
+    line = text[a:b]
+    if line.startswith("|"):
+        return line.strip()
+    rel = pos - a
+    left = max((m.end() for m in re.finditer(r"[.!?]\s+", line[:rel])), default=0)
+    m = re.search(r"[.!?](\s|$)", line[end - a:])
+    right = (end - a) + m.end() if m else len(line)
+    sent = line[left:right].strip()
+    sp = _TURN.match(line)
+    return f"{sp.group(1)}: {sent}" if sp and left > 0 else sent
+
+
+def speaker_at(body: str, pos: int) -> str | None:
+    """Speaker of the transcript turn that contains a position, read from the turn's own line (not from the model)."""
+    a, b = _line(body, pos)
+    m = _TURN.match(body[a:b])
+    return m.group(1).strip() if m and not body[a:b].startswith("|") else None
+
+
+def cite_context(body: str, f: RawFact, transcript: bool) -> str:
+    """Source lines that make a quote readable on its own, each copied verbatim from the document:
+    the header of the table a row belongs to, the speaker of the turn, and for each argument the quote
+    does not name (a pronoun, "we", a row whose subject is implied) the nearest sentence that names it."""
+    lines: list[str] = []
+    a, b = _line(body, f.start)
+    if body[a:a + 1] == "|":
+        pos = a
+        while pos > 0:
+            prev = body.rfind("\n", 0, pos - 1) + 1
+            if body[prev:prev + 1] != "|":
+                break
+            pos = prev
+        if pos < a:
+            lines.append("table header: " + body[pos:body.find("\n", pos)].strip())
+    elif transcript:
+        sp = speaker_at(body, f.start)
+        if sp and not f.quote.startswith(sp + ":"):
+            lines.append(f"speaker: {sp}")
+    nq = norm_text(f.quote)
+    for name in (f.subject, f.object):
+        if not name or norm_text(name) in nq or len(norm_text(name)) < 2:
+            continue
+        hits = [m.start() for m in re.finditer(re.escape(name), body, re.I)]
+        if not hits:
+            continue
+        before = [h for h in hits if h < f.start]
+        h = before[-1] if before else hits[0]
+        sent = _sentence(body, h, h + len(name))
+        if sent and sent not in lines and norm_text(sent) != nq:
+            lines.append(("earlier: " if h < f.start else "later: ") + sent[:300])
+    return "\n".join(lines)
+
+
+def evidence_text(ev: dict[str, Any]) -> str:
+    """Evidence as shown to a reviewer or a judge: the cited context lines, then the quote."""
+    ctx = (ev.get("context") or "").strip()
+    return (ctx + "\nquote: " + ev["quote"]) if ctx else ev["quote"]
+
+
 def ground(chunk_text: str, ex: Extraction) -> tuple[Extraction, int]:
     """Grounding filter: a fact survives only if its quote occurs in the chunk and names its arguments.
 
@@ -77,6 +151,7 @@ def ground(chunk_text: str, ex: Extraction) -> tuple[Extraction, int]:
     most hallucinated facts at zero model cost."""
     kept, dropped = [], 0
     ntext = norm_text(chunk_text)
+    speakers = {m.group(1).strip() for m in re.finditer(r"(?m)^([^\n:|]{1,60}):\s", chunk_text)}  # participants can be addressed without being named
     for f in ex.facts:
         q = f.quote.strip()
         if not q:
@@ -95,8 +170,11 @@ def ground(chunk_text: str, ex: Extraction) -> tuple[Extraction, int]:
         nq = norm_text(f.quote)
         target = f.object if f.object is not None else (f.value or "")
         if target and norm_text(target) not in nq and name_key(target) not in nq.replace(" ", ""):
-            dropped += 1
-            continue
+            # An entity the quote refers to by a pronoun, or a participant of the conversation (who can be spoken
+            # to or about without being named: "Hi, Mom."), is still grounded when the chunk names it; the verifier then checks the reference with the surrounding text.
+            if not (f.object is not None and norm_text(target) in ntext and (_PRONOUN.search(f.quote) or target in speakers)):
+                dropped += 1
+                continue
         f.context = context_of(chunk_text, f.start)
         kept.append(f)
     ments = [m for m in ex.mentions if m.pronoun or chunk_text[m.start:m.end] == m.text
@@ -155,6 +233,9 @@ def extract_document(store: Store, backend: StepBackend, doc_id: str, schema: Sc
                 out.mentions.append(m)
         for f in ex.facts:
             f.start, f.end = f.start + ch.start, f.end + ch.start
+            if doc["source_type"] == "transcript":
+                f.speaker = speaker_at(doc["body"], f.start) or f.speaker
+            f.cited_context = cite_context(doc["body"], f, doc["source_type"] == "transcript")
             key = (f.start, name_key(f.subject), f.predicate, f.object or f.value)
             if key not in seen_f:
                 seen_f.add(key)
@@ -167,4 +248,4 @@ def extract_document(store: Store, backend: StepBackend, doc_id: str, schema: Sc
 
 def evidence_of(dx: DocExtraction, f: RawFact) -> dict[str, Any]:
     return {"doc_id": dx.doc_id, "revision": dx.revision, "start": f.start, "end": f.end, "quote": f.quote,
-            "speaker": f.speaker}
+            "speaker": f.speaker, "context": f.cited_context}

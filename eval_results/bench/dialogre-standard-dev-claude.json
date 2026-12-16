@@ -1,0 +1,428 @@
+{
+ "scores": {
+  "p": 0.7583,
+  "r": 0.6408,
+  "f1": 0.6947,
+  "tp": 182,
+  "n_pred": 240,
+  "n_gold": 284,
+  "n_docs": 60,
+  "f1_ci95": [
+   0.6245,
+   0.7636
+  ],
+  "per_relation": {
+   "gpe:residents_of_place": {
+    "p": 0.0,
+    "r": 0.0,
+    "f1": 0.0,
+    "tp": 0,
+    "n_pred": 0,
+    "n_gold": 1
+   },
+   "gpe:visitors_of_place": {
+    "p": 0.0,
+    "r": 0.0,
+    "f1": 0.0,
+    "tp": 0,
+    "n_pred": 1,
+    "n_gold": 0
+   },
+   "org:employees_or_members": {
+    "p": 1.0,
+    "r": 1.0,
+    "f1": 1.0,
+    "tp": 1,
+    "n_pred": 1,
+    "n_gold": 1
+   },
+   "per:acquaintance": {
+    "p": 0.0,
+    "r": 0.0,
+    "f1": 0.0,
+    "tp": 0,
+    "n_pred": 9,
+    "n_gold": 2
+   },
+   "per:age": {
+    "p": 1.0,
+    "r": 0.5,
+    "f1": 0.6667,
+    "tp": 2,
+    "n_pred": 2,
+    "n_gold": 4
+   },
+   "per:alternate_names": {
+    "p": 0.9268,
+    "r": 0.5672,
+    "f1": 0.7037,
+    "tp": 38,
+    "n_pred": 41,
+    "n_gold": 67
+   },
+   "per:alumni": {
+    "p": 1.0,
+    "r": 0.1429,
+    "f1": 0.25,
+    "tp": 2,
+    "n_pred": 2,
+    "n_gold": 14
+   },
+   "per:boss": {
+    "p": 1.0,
+    "r": 1.0,
+    "f1": 1.0,
+    "tp": 3,
+    "n_pred": 3,
+    "n_gold": 3
+   },
+   "per:children": {
+    "p": 0.7,
+    "r": 0.5833,
+    "f1": 0.6364,
+    "tp": 7,
+    "n_pred": 10,
+    "n_gold": 12
+   },
+   "per:client": {
+    "p": 0.6667,
+    "r": 1.0,
+    "f1": 0.8,
+    "tp": 2,
+    "n_pred": 3,
+    "n_gold": 2
+   },
+   "per:date_of_birth": {
+    "p": 1.0,
+    "r": 1.0,
+    "f1": 1.0,
+    "tp": 2,
+    "n_pred": 2,
+    "n_gold": 2
+   },
+   "per:dates": {
+    "p": 0.4,
+    "r": 0.5,
+    "f1": 0.4444,
+    "tp": 2,
+    "n_pred": 5,
+    "n_gold": 4
+   },
+   "per:employee_or_member_of": {
+    "p": 1.0,
+    "r": 1.0,
+    "f1": 1.0,
+    "tp": 1,
+    "n_pred": 1,
+    "n_gold": 1
+   },
+   "per:friends": {
+    "p": 0.8182,
+    "r": 0.5625,
+    "f1": 0.6667,
+    "tp": 18,
+    "n_pred": 22,
+    "n_gold": 32
+   },
+   "per:girl/boyfriend": {
+    "p": 0.6957,
+    "r": 0.6154,
+    "f1": 0.6531,
+    "tp": 16,
+    "n_pred": 23,
+    "n_gold": 26
+   },
+   "per:negative_impression": {
+    "p": 0.5333,
+    "r": 1.0,
+    "f1": 0.6957,
+    "tp": 8,
+    "n_pred": 15,
+    "n_gold": 8
+   },
+   "per:neighbor": {
+    "p": 0.0,
+    "r": 0.0,
+    "f1": 0.0,
+    "tp": 0,
+    "n_pred": 0,
+    "n_gold": 4
+   },
+   "per:other_family": {
+    "p": 0.9333,
+    "r": 1.0,
+    "f1": 0.9655,
+    "tp": 14,
+    "n_pred": 15,
+    "n_gold": 14
+   },
+   "per:parents": {
+    "p": 1.0,
+    "r": 0.5833,
+    "f1": 0.7368,
+    "tp": 7,
+    "n_pred": 7,
+    "n_gold": 12
+   },
+   "per:pet": {
+    "p": 1.0,
+    "r": 1.0,
+    "f1": 1.0,
+    "tp": 1,
+    "n_pred": 1,
+    "n_gold": 1
+   },
+   "per:place_of_residence": {
+    "p": 0.0,
+    "r": 0.0,
+    "f1": 0.0,
+    "tp": 0,
+    "n_pred": 0,
+    "n_gold": 1
+   },
+   "per:place_of_work": {
+    "p": 1.0,
+    "r": 1.0,
+    "f1": 1.0,
+    "tp": 3,
+    "n_pred": 3,
+    "n_gold": 3
+   },
+   "per:positive_impression": {
+    "p": 0.72,
+    "r": 0.6923,
+    "f1": 0.7059,
+    "tp": 18,
+    "n_pred": 25,
+    "n_gold": 26
+   },
+   "per:roommate": {
+    "p": 1.0,
+    "r": 1.0,
+    "f1": 1.0,
+    "tp": 6,
+    "n_pred": 6,
+    "n_gold": 6
+   },
+   "per:siblings": {
+    "p": 0.9231,
+    "r": 0.75,
+    "f1": 0.8276,
+    "tp": 12,
+    "n_pred": 13,
+    "n_gold": 16
+   },
+   "per:spouse": {
+    "p": 0.6667,
+    "r": 1.0,
+    "f1": 0.8,
+    "tp": 6,
+    "n_pred": 9,
+    "n_gold": 6
+   },
+   "per:subordinate": {
+    "p": 1.0,
+    "r": 1.0,
+    "f1": 1.0,
+    "tp": 3,
+    "n_pred": 3,
+    "n_gold": 3
+   },
+   "per:title": {
+    "p": 0.5882,
+    "r": 0.8333,
+    "f1": 0.6897,
+    "tp": 10,
+    "n_pred": 17,
+    "n_gold": 12
+   },
+   "per:visited_place": {
+    "p": 0.0,
+    "r": 0.0,
+    "f1": 0.0,
+    "tp": 0,
+    "n_pred": 1,
+    "n_gold": 0
+   },
+   "per:works": {
+    "p": 0.0,
+    "r": 0.0,
+    "f1": 0.0,
+    "tp": 0,
+    "n_pred": 0,
+    "n_gold": 1
+   }
+  },
+  "errors_sample": [
+   {
+    "doc": "dialogre-dev-180",
+    "x": "Ross",
+    "y": "Emily",
+    "gold": [
+     "per:girl/boyfriend"
+    ],
+    "pred": [
+     "per:spouse"
+    ]
+   },
+   {
+    "doc": "dialogre-dev-180",
+    "x": "Emily",
+    "y": "Ross",
+    "gold": [
+     "per:girl/boyfriend"
+    ],
+    "pred": [
+     "per:spouse"
+    ]
+   },
+   {
+    "doc": "dialogre-dev-123",
+    "x": "Speaker 4",
+    "y": "Speaker 5",
+    "gold": [
+     "per:girl/boyfriend"
+    ],
+    "pred": []
+   },
+   {
+    "doc": "dialogre-dev-123",
+    "x": "Speaker 5",
+    "y": "Speaker 4",
+    "gold": [
+     "per:girl/boyfriend"
+    ],
+    "pred": []
+   },
+   {
+    "doc": "dialogre-dev-202",
+    "x": "Speaker 1",
+    "y": "Michelle",
+    "gold": [
+     "per:children"
+    ],
+    "pred": [
+     "per:girl/boyfriend"
+    ]
+   },
+   {
+    "doc": "dialogre-dev-202",
+    "x": "Speaker 4",
+    "y": "Speaker 1",
+    "gold": [
+     "per:positive_impression"
+    ],
+    "pred": [
+     "per:acquaintance"
+    ]
+   },
+   {
+    "doc": "dialogre-dev-202",
+    "x": "Michelle",
+    "y": "Speaker 1",
+    "gold": [
+     "per:parents"
+    ],
+    "pred": [
+     "per:girl/boyfriend"
+    ]
+   },
+   {
+    "doc": "dialogre-dev-244",
+    "x": "Speaker 1",
+    "y": "Smelly Cat",
+    "gold": [
+     "per:works"
+    ],
+    "pred": []
+   },
+   {
+    "doc": "dialogre-dev-21",
+    "x": "Speaker 4",
+    "y": "Speaker 5",
+    "gold": [
+     "per:girl/boyfriend"
+    ],
+    "pred": []
+   },
+   {
+    "doc": "dialogre-dev-21",
+    "x": "Speaker 1",
+    "y": "Speaker 5",
+    "gold": [
+     "per:positive_impression"
+    ],
+    "pred": []
+   },
+   {
+    "doc": "dialogre-dev-21",
+    "x": "Speaker 5",
+    "y": "Speaker 4",
+    "gold": [
+     "per:girl/boyfriend"
+    ],
+    "pred": []
+   },
+   {
+    "doc": "dialogre-dev-118",
+    "x": "Speaker 2",
+    "y": "Ross",
+    "gold": [
+     "per:friends"
+    ],
+    "pred": []
+   }
+  ]
+ },
+ "headline": {
+  "f1": 0.6947,
+  "p": 0.7583,
+  "r": 0.6408,
+  "docs": 60
+ },
+ "benchmark": "dialogre",
+ "split": "dev",
+ "setting": "standard",
+ "backend": "claude:anthropic:claude-haiku-5-5+claude-opus-5-5",
+ "seed": 13,
+ "code": "d2b29c78cd2f",
+ "seconds": 198.1,
+ "usage": {
+  "calls": 312,
+  "input_tokens": 617167,
+  "output_tokens": 253036,
+  "cost_usd": 0.151743,
+  "cache_hits": 639
+ },
+ "failures": [],
+ "license": "non-commercial research only",
+ "config": {
+  "models": {
+   "extract": "claude-haiku-5-5",
+   "verify": "claude-haiku-5-5",
+   "cluster": "claude-haiku-5-5",
+   "define": "claude-haiku-5-5",
+   "same_concept": "claude-opus-5-5",
+   "choose_parent": "claude-opus-5-5",
+   "curate": "claude-opus-5-5",
+   "canon_types": "claude-opus-5-5",
+   "canon_preds": "claude-opus-5-5",
+   "taxonomy": "claude-opus-5-5",
+   "judge": "claude-fable-5-2"
+  },
+  "effort": {
+   "extract": "medium",
+   "verify": "low",
+   "cluster": "low",
+   "define": "low",
+   "same_concept": "medium",
+   "choose_parent": "medium",
+   "curate": "medium",
+   "canon_types": "high",
+   "canon_preds": "high",
+   "taxonomy": "high",
+   "judge": "high"
+  },
+  "gleanings": 1
+ }
+}

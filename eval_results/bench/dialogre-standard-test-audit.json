@@ -1,0 +1,657 @@
+{
+ "benchmark": "dialogre",
+ "setting": "standard",
+ "split": "test",
+ "judge_model": "claude-fable-5-2",
+ "false_positives": {
+  "population": 351,
+  "judged": 30,
+  "supported_by_source": 14,
+  "rows": [
+   {
+    "doc": "dialogre-test-111",
+    "fact": [
+     "Speaker 6",
+     "friend of",
+     "Speaker 3"
+    ],
+    "supported_by_source": true,
+    "reason": "Speaker 3 is Rachel: she is greeted as 'Rach', is the one leaving, and asks the group to visit her. Speaker 6 says of Rachel 'she's been such a big part of my life' and is sad at her departure, at an informal farewell gathering. This supports a close personal friendship, though the word 'friend' is never used, so the entailment rests on a mild inference."
+   },
+   {
+    "doc": "dialogre-test-89",
+    "fact": [
+     "Greg",
+     "girlfriend or boyfriend of",
+     "Jenny"
+    ],
+    "supported_by_source": true,
+    "reason": "Speaker 2 states outright that \"Greg and Jenny are in a relationship,\" and they are described as a couple, which supports an asserted romantic-partner relation between Greg and Jenny. The honeymoon mention suggests they are in fact married, so \"spouse\" would be more precise, but the romantic partnership itself is directly stated."
+   },
+   {
+    "doc": "dialogre-test-187",
+    "fact": [
+     "Monica",
+     "parent is",
+     "Speaker 3"
+    ],
+    "supported_by_source": false,
+    "reason": "Speaker 2 is the one who calls Speaker 3 'Mom' and is referred to as 'my daughter'; Monica is merely greeted by Speaker 3 as a separate person, so nothing indicates Speaker 3 is Monica's parent."
+   },
+   {
+    "doc": "dialogre-test-171",
+    "fact": [
+     "Speaker 1",
+     "title",
+     "young lady"
+    ],
+    "supported_by_source": true,
+    "reason": "Speaker 1 says of her father, \"He called me young lady,\" which directly states that \"young lady\" was used as a form of address for Speaker 1, supporting the title relation as asserted."
+   },
+   {
+    "doc": "dialogre-test-41",
+    "fact": [
+     "Speaker 3",
+     "title",
+     "sweetie"
+    ],
+    "supported_by_source": false,
+    "reason": "Speaker 2 does address Speaker 3 as \"sweetie\" in \"Happy birthday sweetie\", but this is a term of endearment, not a title (such as a job, role or honorific). The evidence does not support a title relation."
+   },
+   {
+    "doc": "dialogre-test-146",
+    "fact": [
+     "Speaker 1",
+     "title",
+     "dude"
+    ],
+    "supported_by_source": false,
+    "reason": "Speaker 2 addresses Speaker 1 as \"dude\" in \"Thanks dude!!!\", but this is only a casual form of address. Nothing in the dialogue establishes \"dude\" as a title (a role, occupation or honorific) held by Speaker 1."
+   },
+   {
+    "doc": "dialogre-test-95",
+    "fact": [
+     "Speaker 1",
+     "title",
+     "Dr. Drake Remoray"
+    ],
+    "supported_by_source": false,
+    "reason": "Speaker 1 says he \"was Dr. Drake Remoray on Days of Our Lives\", which describes a character he played on a show, in the past tense. The evidence does not say that \"Dr. Drake Remoray\" is a title Speaker 1 holds; it is a role name, not a title."
+   },
+   {
+    "doc": "dialogre-test-207",
+    "fact": [
+     "Speaker 2",
+     "girlfriend or boyfriend of",
+     "Speaker 1"
+    ],
+    "supported_by_source": false,
+    "reason": "The dialogue shows Speaker 1 and Speaker 2 live together and talk about what it means to be a friend, with Speaker 1 dating a third person ('her'). Nothing states that Speaker 2 and Speaker 1 are romantically involved."
+   },
+   {
+    "doc": "dialogre-test-144",
+    "fact": [
+     "Speaker 2",
+     "has positive impression of",
+     "Speaker 1"
+    ],
+    "supported_by_source": false,
+    "reason": "Speaker 2 pays Speaker 1 one narrow compliment about a physical feature (\"a very sweet little hiney\") while retracting an insult, but in the same turn says \"Oh no, I am mad at you.\" A compliment about one body part, alongside explicit anger, does not establish a general positive impression of Speaker 1."
+   },
+   {
+    "doc": "dialogre-test-167",
+    "fact": [
+     "Speaker 2",
+     "acquaintance of",
+     "Speaker 3"
+    ],
+    "supported_by_source": true,
+    "reason": "Speaker 2 describes a movie-and-dinner date with Joanna, and Speaker 3 then tells the same Speaker 1 about a date where Chandler picked her up and asks 'Did he tell you?'. The dialogue itself therefore indicates Speaker 3 is Joanna and Speaker 2 is Chandler, who went on a date together, so they know each other. The identity link is a discourse inference rather than an explicit statement, but it rests only on the text."
+   },
+   {
+    "doc": "dialogre-test-203",
+    "fact": [
+     "Speaker 4",
+     "child is",
+     "little boy"
+    ],
+    "supported_by_source": true,
+    "reason": "Speaker 4 asks \"How's my little boy?\", using a possessive that presents the boy as Speaker 4's child; this fits Speaker 1's earlier mention of Ben's \"daddy\" and Speaker 4's proud reaction to Ben speaking."
+   },
+   {
+    "doc": "dialogre-test-266",
+    "fact": [
+     "Speaker 3",
+     "has positive impression of",
+     "Speaker 1"
+    ],
+    "supported_by_source": true,
+    "reason": "Speaker 3 tells Speaker 1 (Phoebe), who has just said she is moving out, \"Ahh, Phoebe, I'm gonna miss you!\" and later reassures her with \"Phoebe, don't worry about it.\" This directly expresses affection and positive regard toward Speaker 1."
+   },
+   {
+    "doc": "dialogre-test-113",
+    "fact": [
+     "Speaker 2",
+     "child is",
+     "baby"
+    ],
+    "supported_by_source": true,
+    "reason": "The doctor tells the patient being examined (Speaker 2) 'Here is your uterus. And right here is your baby,' and Speaker 2 introduces Ross as 'the father', so the baby is asserted to be Speaker 2's child."
+   },
+   {
+    "doc": "dialogre-test-236",
+    "fact": [
+     "Speaker 3",
+     "visited",
+     "Russia"
+    ],
+    "supported_by_source": true,
+    "reason": "Speaker 1 identifies Speaker 3 as David, \"who went to Russia\", and when asked \"Aren't you supposed to be in Russia?\" Speaker 3 answers \"Yeah, I'm just in town for a conference\", confirming he went to and has been in Russia."
+   },
+   {
+    "doc": "dialogre-test-186",
+    "fact": [
+     "Speaker 3",
+     "title",
+     "pal"
+    ],
+    "supported_by_source": true,
+    "reason": "Speaker 2 says \"Happy birthday, pal!\" to the 'birthday boy' Ross, and Speaker 3 replies about his own birthday, so Speaker 3 is the one addressed as \"pal\". This holds on the reading of 'title' as a form of address; \"pal\" is not a formal title or honorific."
+   },
+   {
+    "doc": "dialogre-test-176",
+    "fact": [
+     "Speaker 3",
+     "has positive impression of",
+     "Monica"
+    ],
+    "supported_by_source": true,
+    "reason": "Speaker 3 says \"Man, I'm so lucky I have Monica,\" which directly expresses a positive regard for Monica, asserted in Speaker 3's own voice."
+   },
+   {
+    "doc": "dialogre-test-334",
+    "fact": [
+     "Speaker 1",
+     "visited",
+     "New York City"
+    ],
+    "supported_by_source": true,
+    "reason": "Speaker 1 says directly, \"I went all over New York City looking for ya!\", which is a sincere first-person assertion of having gone around New York City; nothing later in the dialogue retracts it."
+   },
+   {
+    "doc": "dialogre-test-180",
+    "fact": [
+     "Speaker 2",
+     "has negative impression of",
+     "man"
+    ],
+    "supported_by_source": false,
+    "reason": "Speaker 2 addresses Speaker 1 as 'man' while protesting being thrown out, but he calls him his 'hand twin' and expresses affinity, not dislike. The negative feeling in the dialogue runs from Speaker 1 toward Speaker 2, not the reverse."
+   },
+   {
+    "doc": "dialogre-test-225",
+    "fact": [
+     "Speaker 2",
+     "title",
+     "Dude"
+    ],
+    "supported_by_source": false,
+    "reason": "Speaker 1 does say \"Dude, chill!\" to Speaker 2, but \"Dude\" is only a casual form of address there. The evidence does not state that Speaker 2 holds any title or role called \"Dude\"."
+   },
+   {
+    "doc": "dialogre-test-322",
+    "fact": [
+     "Speaker 2",
+     "has negative impression of",
+     "Speaker 4"
+    ],
+    "supported_by_source": true,
+    "reason": "Speaker 2 insists Speaker 4 broke his nose on purpose, mocks her 'big fat grandma arm elbow', and calls the act 'spectacularly illegal' and 'savage', which expresses a negative view of her, though it is centered on her conduct in that one game."
+   },
+   {
+    "doc": "dialogre-test-332",
+    "fact": [
+     "Speaker 2",
+     "title",
+     "honey"
+    ],
+    "supported_by_source": false,
+    "reason": "Speaker 1 does address Speaker 2 as \"honey\", but only as a term of endearment. Nothing in the evidence establishes \"honey\" as a title (role, occupation or honorific) held by Speaker 2, so the title relation is not supported."
+   },
+   {
+    "doc": "dialogre-test-48",
+    "fact": [
+     "Speaker 2",
+     "friend of",
+     "Pheebs"
+    ],
+    "supported_by_source": false,
+    "reason": "The dialogue shows Speaker 2 inviting Pheebs to a movie and using a nickname, which suggests familiarity, but nothing states they are friends; they could equally be relatives or roommates, so the relation is inferred rather than asserted."
+   },
+   {
+    "doc": "dialogre-test-124",
+    "fact": [
+     "Speaker 1",
+     "has negative impression of",
+     "Speaker 2"
+    ],
+    "supported_by_source": false,
+    "reason": "Speaker 1 greets Speaker 2 warmly (\"I'm so glad you're here\") and only disagrees with her about the ring and marriage; nothing in the dialogue states that Speaker 1 has a negative impression of Speaker 2 as a person."
+   },
+   {
+    "doc": "dialogre-test-175",
+    "fact": [
+     "Speaker 4",
+     "title",
+     "Sweetheart"
+    ],
+    "supported_by_source": false,
+    "reason": "\"Sweetheart\" is a term of endearment used by Speaker 1 toward an unspecified addressee; the text does not establish that it is directed at Speaker 4, and it is not a title in any case."
+   },
+   {
+    "doc": "dialogre-test-102",
+    "fact": [
+     "Speaker 3",
+     "acquaintance of",
+     "Speaker 1"
+    ],
+    "supported_by_source": true,
+    "reason": "Speaker 3 says to Speaker 1 \"I'm pretending I don't know you\" and \"you've embarrassed me enough for one day\", and threatens to leave Speaker 1 alone for the rest of the afternoon. This shows the two know each other and are spending the day together, which supports an acquaintance relation."
+   },
+   {
+    "doc": "dialogre-test-149",
+    "fact": [
+     "Speaker 1",
+     "title",
+     "Honey"
+    ],
+    "supported_by_source": false,
+    "reason": "Speaker 2 addresses Speaker 1 as \"Honey\", but this is a term of endearment used in direct address, not a title (such as a job or honorific) held by Speaker 1. The evidence does not support a title relation."
+   },
+   {
+    "doc": "dialogre-test-260",
+    "fact": [
+     "Speaker 1",
+     "spouse of",
+     "Honey"
+    ],
+    "supported_by_source": false,
+    "reason": "\"Honey\" is only a term of endearment Speaker 1 uses for Speaker 2, not a named entity. The dialogue suggests a romantic relationship, but never states that the two are married, so a spouse relation is not entailed without outside knowledge."
+   },
+   {
+    "doc": "dialogre-test-61",
+    "fact": [
+     "Missy Goldberg",
+     "spouse of",
+     "Speaker 2"
+    ],
+    "supported_by_source": false,
+    "reason": "The evidence says Speaker 2 is married to Speaker 1's sister, not to Missy Goldberg; Missy is described as single again and someone Speaker 1 wants to ask out."
+   },
+   {
+    "doc": "dialogre-test-267",
+    "fact": [
+     "Speaker 2",
+     "title",
+     "sweetie"
+    ],
+    "supported_by_source": false,
+    "reason": "Speaker 3 addresses Speaker 2 as \"sweetie\", but this is a casual term of endearment, not a title (role, position or honorific). The evidence supports a nickname or form of address at most, not a title relation."
+   },
+   {
+    "doc": "dialogre-test-25",
+    "fact": [
+     "Speaker 3",
+     "has positive impression of",
+     "Speaker 2"
+    ],
+    "supported_by_source": true,
+    "reason": "Speaker 3 directly tells Speaker 2 \"good for you\" and \"you're tough, you lived on the streets,\" which expresses approval and a favorable assessment of Speaker 2, supporting an asserted positive impression."
+   }
+  ]
+ },
+ "evidence": {
+  "population": 1593,
+  "judged": 30,
+  "entailed_by_cited_evidence": 18,
+  "rows": [
+   {
+    "doc": "dialogre-test-186",
+    "fact": [
+     "Speaker 3",
+     "girlfriend or boyfriend of",
+     "Carol"
+    ],
+    "confidence": 0.25,
+    "entailed_by_cited_evidence": true,
+    "reason": "Speaker 3 says he and Carol 'consummated our physical relationship', which directly states a romantic/sexual relationship between them; this supports a boyfriend/girlfriend relation, though the quote does not say whether it is still current."
+   },
+   {
+    "doc": "dialogre-test-53",
+    "fact": [
+     "Speaker 2",
+     "title",
+     "actor"
+    ],
+    "confidence": 0.30000000000000004,
+    "entailed_by_cited_evidence": true,
+    "reason": "Speaker 1 is replying directly to Speaker 2's question, so 'you' in 'hey, you're an actor' refers to Speaker 2, and the statement plainly asserts that Speaker 2 is an actor."
+   },
+   {
+    "doc": "dialogre-test-328",
+    "fact": [
+     "Ross",
+     "has positive impression of",
+     "Rachel"
+    ],
+    "confidence": 0.5,
+    "entailed_by_cited_evidence": true,
+    "reason": "The quote states Ross was in love with Rachel, which directly implies Ross holds a positive impression of her; the statement is asserted, not negated or hypothetical."
+   },
+   {
+    "doc": "dialogre-test-175",
+    "fact": [
+     "Speaker 1",
+     "girlfriend or boyfriend of",
+     "Speaker 4"
+    ],
+    "confidence": 0.25,
+    "entailed_by_cited_evidence": false,
+    "reason": "Speaker 4 says she will marry \"him\", a third person who is not identified as Speaker 1; Speaker 1 is the person being addressed, so the evidence does not establish a romantic relationship between Speaker 1 and Speaker 4."
+   },
+   {
+    "doc": "dialogre-test-158",
+    "fact": [
+     "Speaker 1",
+     "has positive impression of",
+     "Speaker 2"
+    ],
+    "confidence": 0.35,
+    "entailed_by_cited_evidence": true,
+    "reason": "Speaker 1 thanks the addressee warmly and says \"You have given me so much!\", which expresses a positive view of them. The surrounding turns show Speaker 2 as the interlocutor responding, so the \"you\" reasonably refers to Speaker 2."
+   },
+   {
+    "doc": "dialogre-test-161",
+    "fact": [
+     "Speaker 3",
+     "has negative impression of",
+     "Speaker 2"
+    ],
+    "confidence": 0.19999999999999996,
+    "entailed_by_cited_evidence": false,
+    "reason": "Speaker 3's frustration is aimed at Monica and Ross, and nothing in the evidence identifies Speaker 2 as either of them. The 'Thank you!' may even be addressed to Speaker 2, so a negative impression of Speaker 2 is not supported."
+   },
+   {
+    "doc": "dialogre-test-95",
+    "fact": [
+     "Speaker 1",
+     "title",
+     "Dr. Drake Remoray"
+    ],
+    "confidence": 0.25,
+    "entailed_by_cited_evidence": false,
+    "reason": "The quote says Speaker 1 was (played) the character Dr. Drake Remoray on Days of Our Lives. That is a character name or role, not a title held by Speaker 1, so the 'title' relation is not supported by the evidence."
+   },
+   {
+    "doc": "dialogre-test-217",
+    "fact": [
+     "Speaker 2",
+     "sibling of",
+     "Speaker 1"
+    ],
+    "confidence": 0.42500000000000004,
+    "entailed_by_cited_evidence": false,
+    "reason": "Speaker 1 toasts 'my sister', but nothing in the evidence identifies Speaker 2 as that sister. Speaker 2's third-person addition ('Who is also in charge of purchasing') could come from the sister or from anyone else present, so the sibling link to Speaker 2 is not established."
+   },
+   {
+    "doc": "dialogre-test-221",
+    "fact": [
+     "Speaker 1",
+     "visited",
+     "Brooklyn"
+    ],
+    "confidence": 0.94,
+    "entailed_by_cited_evidence": true,
+    "reason": "Speaker 1 says in the first person that they rode the subway all the way to Brooklyn, which directly asserts they went to Brooklyn; the speaker line confirms the 'I' is Speaker 1."
+   },
+   {
+    "doc": "dialogre-test-11",
+    "fact": [
+     "Speaker 1",
+     "title",
+     "honey"
+    ],
+    "confidence": 0.17500000000000004,
+    "entailed_by_cited_evidence": false,
+    "reason": "Speaker 3 appears to address someone as \"honey\", but that is a term of endearment, not a title, and the evidence does not clearly establish that it is a title held by Speaker 1."
+   },
+   {
+    "doc": "dialogre-test-254",
+    "fact": [
+     "Roger",
+     "girlfriend or boyfriend of",
+     "Speaker 1"
+    ],
+    "confidence": 0.30000000000000004,
+    "entailed_by_cited_evidence": false,
+    "reason": "The quote says Speaker 1 broke up with Roger, which implies a past relationship that has ended. It does not support an asserted, current boyfriend/girlfriend relation; if anything it indicates the relation no longer holds."
+   },
+   {
+    "doc": "dialogre-test-119",
+    "fact": [
+     "Speaker 4",
+     "spouse of",
+     "Speaker 6"
+    ],
+    "confidence": 0.25,
+    "entailed_by_cited_evidence": false,
+    "reason": "The evidence only shows Speaker 4 using the endearment 'honey'; it does not establish who is being addressed, nor that Speaker 4 and Speaker 6 are spouses."
+   },
+   {
+    "doc": "dialogre-test-161",
+    "fact": [
+     "Speaker 2",
+     "has negative impression of",
+     "Speaker 1"
+    ],
+    "confidence": 0.5,
+    "entailed_by_cited_evidence": true,
+    "reason": "Speaker 2 says \"You are such a tattletale!\", a negative characterization, and the context line showing Speaker 1 calling \"Mom!\" identifies Speaker 1 as the person addressed, so the evidence supports Speaker 2 having a negative impression of Speaker 1."
+   },
+   {
+    "doc": "dialogre-test-130",
+    "fact": [
+     "Speaker 2",
+     "also called",
+     "Rachel"
+    ],
+    "confidence": 0.19999999999999996,
+    "entailed_by_cited_evidence": true,
+    "reason": "Speaker 1's whole turn is the address \"Rachel?\", and Speaker 2 answers directly with \"Mark?\", which reads as a mutual-recognition exchange in which Speaker 2 is the person called Rachel. This rests on conversational inference rather than an explicit statement, so it is a moderately confident judgement."
+   },
+   {
+    "doc": "dialogre-test-269",
+    "fact": [
+     "Speaker 2",
+     "also called",
+     "Rach"
+    ],
+    "confidence": 0.30000000000000004,
+    "entailed_by_cited_evidence": false,
+    "reason": "Speaker 1 addresses someone as 'Rach', but the evidence does not establish that the addressee is Speaker 2. Speaker 2 is only shown saying they brought something, and there may be other participants, so the link between Speaker 2 and 'Rach' is not supported."
+   },
+   {
+    "doc": "dialogre-test-300",
+    "fact": [
+     "Speaker 2",
+     "also called",
+     "Rachel"
+    ],
+    "confidence": 0.4,
+    "entailed_by_cited_evidence": true,
+    "reason": "Speaker 1 greets someone as Rachel with \"Oh, hi Rachel,\" and the very next turn is Speaker 2 replying \"Hi.\" That exchange identifies Speaker 2 as the person addressed as Rachel, so the fact is supported as asserted."
+   },
+   {
+    "doc": "dialogre-test-178",
+    "fact": [
+     "Speaker 2",
+     "also called",
+     "Julie"
+    ],
+    "confidence": 0.42500000000000004,
+    "entailed_by_cited_evidence": true,
+    "reason": "Speaker 5 addresses 'Julie' in direct reply to Speaker 2's remark that it 'could take a while', continuing the same exchange about telling her story, so the vocative identifies Speaker 2 as Julie. This rests on adjacent-turn inference rather than an explicit naming, but the conversational flow supports it."
+   },
+   {
+    "doc": "dialogre-test-237",
+    "fact": [
+     "Speaker 1",
+     "employee or member of",
+     "Kappa Deltas"
+    ],
+    "confidence": 0.35,
+    "entailed_by_cited_evidence": true,
+    "reason": "Speaker 1 points out some Kappa Kappa Deltas and then says \"I was a Kappa,\" which in context asserts their own (past) membership in that sorority; the earlier line resolves what \"Kappa\" refers to, and past membership is still an asserted membership."
+   },
+   {
+    "doc": "dialogre-test-325",
+    "fact": [
+     "Speaker 1",
+     "child is",
+     "Speaker 4"
+    ],
+    "confidence": 0.4,
+    "entailed_by_cited_evidence": true,
+    "reason": "Speaker 4 answers Speaker 1's greeting directly with \"Dad, Mom\", which indicates Speaker 1 is one of Speaker 4's parents, so Speaker 4 is Speaker 1's child. The inference rests on the turn adjacency, but it is the natural reading of the exchange."
+   },
+   {
+    "doc": "dialogre-test-337",
+    "fact": [
+     "Speaker 2",
+     "also called",
+     "Chandler"
+    ],
+    "confidence": 0.4,
+    "entailed_by_cited_evidence": true,
+    "reason": "Speaker 3 says \"Chandler, hi!\" directly after Speaker 2's turn, so the vocative most naturally addresses Speaker 2, which supports Speaker 2 being called Chandler. The mention of a phone call leaves slight ambiguity about the addressee, but the adjacent-turn reading is the natural one."
+   },
+   {
+    "doc": "dialogre-test-19",
+    "fact": [
+     "Ross",
+     "friend of",
+     "Speaker 2"
+    ],
+    "confidence": 0.25,
+    "entailed_by_cited_evidence": true,
+    "reason": "Speaker 2 refers to \"my friends\" and lists Ross among them, so the quote directly asserts that Ross is a friend of Speaker 2."
+   },
+   {
+    "doc": "dialogre-test-196",
+    "fact": [
+     "Speaker 5",
+     "girlfriend or boyfriend of",
+     "Alan"
+    ],
+    "confidence": 0.275,
+    "entailed_by_cited_evidence": false,
+    "reason": "The evidence only shows Speaker 5 wanted 'him' (presumably Alan) to meet their family; it never states Speaker 5 is dating Alan. Speaker 1's line ('fair to me... to Alan... to you') suggests Speaker 1 is the one in a relationship with Alan, so the romantic link to Speaker 5 is an unsupported inference."
+   },
+   {
+    "doc": "dialogre-test-337",
+    "fact": [
+     "Speaker 3",
+     "also called",
+     "Steve"
+    ],
+    "confidence": 0.4,
+    "entailed_by_cited_evidence": true,
+    "reason": "Speaker 2 greets someone as Steve, and Speaker 3 returns the greeting by addressing Speaker 2 as Chandler, which identifies Speaker 3 as the Steve being addressed. This rests on reading the later line as the reply to the greeting."
+   },
+   {
+    "doc": "dialogre-test-355",
+    "fact": [
+     "Speaker 5",
+     "also called",
+     "Rhonda"
+    ],
+    "confidence": 0.96,
+    "entailed_by_cited_evidence": true,
+    "reason": "The speaker line identifies the turn as Speaker 5's, and in the quote Speaker 5 says \"I'm Rhonda\", directly asserting that Speaker 5 is called Rhonda."
+   },
+   {
+    "doc": "dialogre-test-68",
+    "fact": [
+     "Pat Sajak",
+     "title",
+     "game show host"
+    ],
+    "confidence": 0.25,
+    "entailed_by_cited_evidence": true,
+    "reason": "Speaker 1 offers Pat Sajak as a candidate, and Speaker 2 answers by generalizing over every game show host, which presupposes that Pat Sajak is a game show host. This rests on the dialogue's pragmatic implication rather than an explicit statement, but it does not need outside knowledge."
+   },
+   {
+    "doc": "dialogre-test-325",
+    "fact": [
+     "Speaker 2",
+     "title",
+     "Mrs."
+    ],
+    "confidence": 0.25,
+    "entailed_by_cited_evidence": false,
+    "reason": "Speaker 5 addresses two people, 'Mr. and Mrs. Geller'. The evidence shows only that Speaker 2 said 'Hi!' beforehand; it does not establish whether Speaker 2 is Mrs. Geller, Mr. Geller, or even one of the addressees, so the title 'Mrs.' cannot be attributed to Speaker 2."
+   },
+   {
+    "doc": "dialogre-test-156",
+    "fact": [
+     "Speaker 3",
+     "also called",
+     "Chandler"
+    ],
+    "confidence": 0.19999999999999996,
+    "entailed_by_cited_evidence": false,
+    "reason": "Speaker 1 addresses both Monica and Chandler; the evidence does not establish which (if either) is Speaker 3. Speaker 3's later reply does not identify them as Chandler rather than Monica or someone else."
+   },
+   {
+    "doc": "dialogre-test-280",
+    "fact": [
+     "Speaker 2",
+     "title",
+     "personal physician"
+    ],
+    "confidence": 0.30000000000000004,
+    "entailed_by_cited_evidence": true,
+    "reason": "Speaker 2 introduces themselves with 'this is Ross Geller's personal physician, Dr. Philange', directly asserting that the speaker holds the role of personal physician; the evidence alone gives no sign the claim is negated or hypothetical."
+   },
+   {
+    "doc": "dialogre-test-58",
+    "fact": [
+     "Uncle Freddie",
+     "other family member of",
+     "Speaker 1"
+    ],
+    "confidence": 0.25,
+    "entailed_by_cited_evidence": true,
+    "reason": "Speaker 1 addresses the listener as \"Aunt Syl\" and refers to \"Uncle Freddie\" using a kinship title, which indicates that Freddie is Speaker 1's uncle, i.e. a family member other than immediate family."
+   },
+   {
+    "doc": "dialogre-test-221",
+    "fact": [
+     "Speaker 1",
+     "went on a date with",
+     "Speaker 5"
+    ],
+    "confidence": 0.375,
+    "entailed_by_cited_evidence": false,
+    "reason": "The evidence only shows Speaker 1 had a date; it does not state that the date was with Speaker 5. Speaker 5's later line does not establish they were the date partner."
+   }
+  ]
+ },
+ "usage": {
+  "calls": 60,
+  "input_tokens": 39346,
+  "output_tokens": 27738,
+  "cost_usd": 1.424288,
+  "cache_hits": 0
+ }
+}

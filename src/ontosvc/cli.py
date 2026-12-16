@@ -163,5 +163,52 @@ def report(results: Path = Path("eval_results"), out: Path = Path("docs/05-evalu
     typer.echo(str(write_report(results, out)))
 
 
+bench_app = typer.Typer(no_args_is_help=True, help="Public benchmarks (data is downloaded on first use, never committed)")
+app.add_typer(bench_app, name="bench")
+
+
+@bench_app.command("list")
+def bench_list() -> None:
+    """Benchmarks, their settings and data licences."""
+    from .evals.bench.registry import BENCHMARKS
+
+    for name, spec in BENCHMARKS.items():
+        typer.echo(f"{name}: settings {', '.join(spec['settings'])}; licence {spec['license']}")
+
+
+@bench_app.command("run")
+def bench_run(name: str, split: str = typer.Option("dev", help="dev (tuning) | test (reported; run once per frozen configuration)"),
+              setting: str = "", n: Optional[int] = typer.Option(None, help="Documents (per ontology or service where that applies); default per benchmark."),
+              backend: str = "claude", out: Path = Path("eval_results/bench"), tag: str = "", seed: int = 13) -> None:
+    """Run one public benchmark through the pipeline and write the scores."""
+    from .evals.bench.run import run
+
+    run(name, split, n, backend, setting, seed, out, lambda s: typer.echo(s, err=True), tag)
+
+
+@bench_app.command("audit")
+def bench_audit(results: Path, n: int = 25, out: Optional[Path] = None) -> None:
+    """Ask the judge model about a sample of a run's false positives and of its cited evidence (dialogre, redocred)."""
+    from .backends.claude import ClaudeBackend
+    from .evals.bench.audit import audit
+    from .evals.bench.common import dump, slim
+    from .evals.bench.run import FULL
+
+    res = audit(results, ClaudeBackend(), n)
+    path = out or Path("eval_results/bench") / (results.stem.removesuffix("-claude") + "-audit.json")
+    dump(FULL / path.name, res)  # with the cited text; runs/ is not committed
+    dump(path, slim(res, 1000))
+    typer.echo(f"false positives the source supports: {res['false_positives']['supported_by_source']}/{res['false_positives']['judged']}; "
+               f"facts entailed by their cited evidence: {res['evidence']['entailed_by_cited_evidence']}/{res['evidence']['judged']} -> {path}")
+
+
+@bench_app.command("report")
+def bench_report(results: Path = Path("eval_results/bench"), out: Path = Path("docs/07-public-benchmarks.md")) -> None:
+    """Write the public benchmark report (Markdown with charts) from the result files."""
+    from .evals.bench.report import write_report
+
+    typer.echo(str(write_report(results, out)))
+
+
 if __name__ == "__main__":
     app()
