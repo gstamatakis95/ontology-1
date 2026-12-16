@@ -23,7 +23,7 @@ from typing import Any
 
 from .base import BudgetExceeded, ConceptCard, Extraction, Mention, RawFact, SchemaView, TypeHint, Usage
 
-PROMPT_VERSION = "ccl-prompts-3"
+PROMPT_VERSION = "ccl-prompts-3"  # bump only for steps whose prompt text is not part of the cache key
 
 # USD per million tokens (input, output), first-party list prices as of 2026-11. Bedrock and Vertex set
 # their own prices: override with ONTOSVC_PRICES='{"model": [in, out]}' when running there.
@@ -33,14 +33,15 @@ PRICES: dict[str, tuple[float, float]] = {
 }
 DEFAULT_MODELS = {"extract": "claude-haiku-5-5", "verify": "claude-haiku-5-5", "cluster": "claude-haiku-5-5",
                   "define": "claude-haiku-5-5", "same_concept": "claude-opus-5-5", "choose_parent": "claude-opus-5-5",
-                  "curate": "claude-opus-5-5", "canon_types": "claude-opus-5-5", "canon_preds": "claude-opus-5-5", "judge": "claude-fable-5-2"}
-DEFAULT_EFFORT = {"extract": "low", "verify": "low", "cluster": "low", "define": "low", "same_concept": "medium",
-                  "choose_parent": "medium", "curate": "medium", "canon_types": "high", "canon_preds": "high", "judge": "high"}
+                  "curate": "claude-opus-5-5", "canon_types": "claude-opus-5-5", "canon_preds": "claude-opus-5-5", "taxonomy": "claude-opus-5-5", "judge": "claude-fable-5-2"}
+DEFAULT_EFFORT = {"extract": "medium", "verify": "low", "cluster": "low", "define": "low", "same_concept": "medium",
+                  "choose_parent": "medium", "curate": "medium", "canon_types": "high", "canon_preds": "high", "taxonomy": "high", "judge": "high"}
 # Thinking is always on for these models and its tokens count against max_tokens, so short answers still need
 # headroom: a response cut off at the limit is billed and then discarded.
 MAX_TOKENS = {"extract": 16000, "verify": 2000, "cluster": 4000, "define": 2000, "same_concept": 3000,
-              "choose_parent": 3000, "curate": 6000, "canon_types": 16000, "canon_preds": 16000, "judge": 6000}
+              "choose_parent": 3000, "curate": 6000, "canon_types": 16000, "canon_preds": 16000, "taxonomy": 16000, "judge": 6000}
 SERVER_FALLBACK_MODELS = ("claude-opus-5-5", "claude-fable-5-2")
+_SLOTS = threading.BoundedSemaphore(int(os.environ.get("ONTOSVC_LLM_MAX_CONCURRENCY", "8")))
 
 
 @dataclass
@@ -51,6 +52,8 @@ class ClaudeConfig:
     budget_usd: float = 10.0
     state_dir: str = ".ontosvc"
     cache_salt: str = ""  # a different salt forces fresh samples (used to measure seed stability honestly)
+    cache_salt_steps: tuple[str, ...] = ()  # when set, the salt applies to these steps only (variance diagnosis)
+    gleanings: int = 1  # extra extraction passes that ask only for what the previous pass missed
     workers: int = 8  # parallel requests when the pipeline prefetches a batch of extractions
     region: str | None = None
     project_id: str | None = None
@@ -61,7 +64,7 @@ class ClaudeConfig:
         c = cls(provider=os.environ.get("ONTOSVC_LLM_PROVIDER", "anthropic"),
                 budget_usd=float(os.environ.get("ONTOSVC_BUDGET_USD", "10")),
                 state_dir=os.environ.get("ONTOSVC_STATE_DIR", ".ontosvc"),
-                workers=int(os.environ.get("ONTOSVC_LLM_WORKERS", "8")),
+                workers=int(os.environ.get("ONTOSVC_LLM_WORKERS", "8")), gleanings=int(os.environ.get("ONTOSVC_GLEANINGS", "1")),
                 region=os.environ.get("ONTOSVC_LLM_REGION"), project_id=os.environ.get("ONTOSVC_GCP_PROJECT"))
         for step in DEFAULT_MODELS:  # platform model ids differ on Vertex and Bedrock: set them per step
             if v := os.environ.get(f"ONTOSVC_MODEL_{step.upper()}"):
@@ -77,7 +80,7 @@ def make_client(cfg: ClaudeConfig) -> Any:
     import anthropic
 
     if cfg.provider == "anthropic":
-        return anthropic.Anthropic()  # API key, auth token, profile or workload identity federation
+        return anthropic.Anthropic(max_retries=8)  # API key, auth token, profile or workload identity federation
     if cfg.provider == "vertex":
         kw = {k: v for k, v in (("region", cfg.region), ("project_id", cfg.project_id)) if v}
         return anthropic.AnthropicVertex(**kw)  # Application Default Credentials: a GCP service account
@@ -138,6 +141,7 @@ SCHEMAS: dict[str, dict[str, Any]] = {
         "id": {"type": "integer"}, "kind": {"type": "string", "enum": ["class", "value", "drop"]}, "canonical": _S, "parent": _S})}}),
     "canon_preds": _obj({"predicates": {"type": "array", "items": _obj({"id": {"type": "integer"}, "canonical": _S, "inverse": _B,
                                                                        "single_valued": _B})}}),
+    "taxonomy": _obj({"types": {"type": "array", "items": _obj({"id": {"type": "integer"}, "parents": {"type": "array", "items": {"type": "integer"}}})}}),
     "curate": _obj({"ops": {"type": "array", "items": _obj({
         "op": {"type": "string", "enum": ["rename", "merge", "split", "set_parent", "deprecate", "add_class", "lock",
                                           "set_definition", "add_alias"]},
@@ -154,6 +158,17 @@ Rules
 - "quote" is the exact sentence or table row from the text that states the fact, copied character for character.
   A fact without a verbatim quote is discarded downstream.
 - Resolve pronouns and "we", "they", "it" to the entity name they refer to, using the speaker labels.
+- In a transcript, a speaker label ("Speaker 2", "Agent") is that participant's name until the text gives another
+  one. "I", "me" and "my" are the speaker of the turn; "you" is the participant being addressed. A relation that a
+  turn reveals between the speaker and the person addressed ("Hi, Mom", "you're fired") is a fact about those two
+  participants. When the text shows what a participant is called (their name, a nickname), and the schema has a
+  property for other names, report it as a fact with the speaker label as subject.
+- The thing a conversation is about is often an unnamed case of the business: a booking, an order, a claim, a
+  ticket, a search for something. It is an entity too. Name it by its type and what tells it apart ("reservation
+  at Sino", "bus trip to Fresno"), type it by that word ("reservation"), and report every detail the speakers settle
+  for it as a fact about it (date, time, quantity, place, price, options chosen, outcome), with status requested or
+  hypothetical while it is only asked for and asserted once it is confirmed. What a participant asks for, prefers
+  or is offered is knowledge about that case, not small talk.
 - "status": asserted for a statement of fact (hedges like "I think" or "if I remember correctly" are still asserted);
   negated when the text says it is not so; hypothetical for plans, options and conditionals; requested when someone
   asks for it to become true. Antonym predicates count as negated facts of the positive property when the schema has
@@ -219,6 +234,15 @@ For each row (id is the number after P) give:
   several at once (a person's skills).
 Choose as canonical the most frequent natural wording of its group, and use it consistently. Answer for every id."""
 
+TAXONOMY_SYSTEM = """You are arranging the classes of an ontology into its is-a hierarchy. You get every class name
+of one ontology (id is the number after T). For each class give "parents": the ids of its direct parent classes
+among the listed ones, such that every instance of the class is an instance of the parent.
+- Direct means the most specific listed class that fits: when A is a B and B is a C, the parent of A is B, not C.
+- Most classes have exactly one parent. Give two only when the class plainly belongs under two unrelated branches.
+- Give an empty list when no listed class is a parent (a top-level class, or its parent is not in the list).
+- Part-of, made-of, used-for and related-to are not is-a.
+Answer for every id."""
+
 OPEN_MODE = """- Schema mode: OPEN. Use the classes and properties below when they fit. When nothing fits, name a new type or
   predicate in the words of the text (short, lower case, singular types, verb-phrase predicates)."""
 CLOSED_MODE = """- Schema mode: CLOSED. Use only the classes and properties below, with their exact labels. A statement that fits
@@ -257,7 +281,7 @@ class ClaudeBackend:
 
     def _call(self, step: str, system: str, user: str, sample: int = 0) -> dict[str, Any] | None:
         model, schema = self.cfg.models[step], SCHEMAS[step]
-        key = hashlib.sha256(json.dumps([PROMPT_VERSION + self.cfg.cache_salt + (f"#s{sample}" if sample else ""), step, model, self.cfg.effort[step], system, user],
+        key = hashlib.sha256(json.dumps([PROMPT_VERSION + (self.cfg.cache_salt if not self.cfg.cache_salt_steps or step in self.cfg.cache_salt_steps else "") + (f"#s{sample}" if sample else ""), step, model, self.cfg.effort[step], system, user],
                                         sort_keys=True).encode()).hexdigest()
         while True:  # one request per distinct prompt, even when threads ask for it at the same time
             with self._lock:
@@ -290,11 +314,12 @@ class ClaudeBackend:
             system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
             messages=[{"role": "user", "content": user}],
             output_config={"effort": self.cfg.effort[step], "format": {"type": "json_schema", "schema": schema}})
-        if self.cfg.provider == "anthropic" and any(m in model for m in SERVER_FALLBACK_MODELS):
-            # a safety decline is re-run on a fallback model inside the same request
-            resp = self.client.beta.messages.create(betas=["server-side-fallback-2026-07-01"], fallbacks="default", **kwargs)
-        else:
-            resp = self.client.messages.create(**kwargs)
+        with _SLOTS:  # organisations have a cap on concurrent requests; nested thread pools must not exceed it
+            if self.cfg.provider == "anthropic" and any(m in model for m in SERVER_FALLBACK_MODELS):
+                # a safety decline is re-run on a fallback model inside the same request
+                resp = self.client.beta.messages.create(betas=["server-side-fallback-2026-07-01"], fallbacks="default", **kwargs)
+            else:
+                resp = self.client.messages.create(**kwargs)
         u = resp.usage
         cost = (u.input_tokens * p_in + (getattr(u, "cache_read_input_tokens", 0) or 0) * p_in * 0.1
                 + (getattr(u, "cache_creation_input_tokens", 0) or 0) * p_in * 1.25 + u.output_tokens * p_out) / 1e6
@@ -327,7 +352,8 @@ class ClaudeBackend:
     # ---- steps ---------------------------------------------------------------------------
     def prepare(self, chunks: list[Any]) -> dict[str, Any]:
         meta = chunks[0].doc_meta if chunks else {}
-        return {"title": meta.get("title", ""), "date": meta.get("date", ""), "head": chunks[0].text[:400] if chunks else ""}
+        return {"title": meta.get("title", ""), "date": meta.get("date", ""), "head": chunks[0].text[:400] if chunks else "",
+                "focus_entities": list(meta.get("focus_entities") or []), "focus_pairs": list(meta.get("focus_pairs") or [])}
 
     @staticmethod
     def _render_schema(schema: SchemaView) -> str:
@@ -360,7 +386,37 @@ class ClaudeBackend:
         system = EXTRACT_SYSTEM.format(mode=CLOSED_MODE if schema.closed else OPEN_MODE, schema=self._render_schema(schema))
         user = (f"Document: {context.get('title', '')} ({chunk.source_type}, dated {context.get('date', '') or 'unknown'})\n"
                 f"Text:\n<<<\n{chunk.text}\n>>>")
+        if context.get("focus_pairs"):
+            # Targeted extraction over given argument pairs (the standard setting of relation extraction benchmarks).
+            user += ("\nPairs of interest (subject -> object):\n" + "\n".join(f"- {json.dumps(x, ensure_ascii=False)} -> {json.dumps(y, ensure_ascii=False)}"
+                                                                              for x, y in context["focus_pairs"]) +
+                     "\nGo through the pairs one by one. For each, decide which relations of the schema hold from the subject to "
+                     "the object according to the text, stated outright or made plain by how the participants talk to and about "
+                     "each other, and report each as a fact with the two names exactly as listed. Most pairs hold at least one "
+                     "relation, a pair can hold several, and a pair with none is skipped. For a relation that is plain from the "
+                     "whole conversation, quote the one sentence that shows it best.")
+        elif context.get("focus_entities"):
+            # Targeted extraction: the caller already knows which entities matter (known entities of the graph, or
+            # the arguments a benchmark supplies) and wants every schema relation that holds between them.
+            user += ("\nEntities of interest: " + json.dumps(context["focus_entities"], ensure_ascii=False) +
+                     "\nGo through these entities pair by pair and report every relation from the schema that the text "
+                     "states or makes plain between two of them, in both directions where both hold. Name them exactly "
+                     "as listed. A fact about an entity that is not listed is not needed.")
         data = self._call("extract", system, user)
+        for _ in range(self.cfg.gleanings if data else 0):
+            # Gleaning: show the first answer and ask only for what it missed. One long list in one pass loses recall.
+            found = "\n".join(f"- ({f.get('subject')}) -[{f.get('predicate')}]-> ({f.get('object') or f.get('value')})" for f in data.get("facts", []))
+            more = self._call("extract", system, user + "\n\nA first pass over this text already reported these facts:\n" + (found or "(none)") +
+                              "\nRead the text again and report only what is missing from that list: facts and relations the text "
+                              "states or makes plain that are not in it. Do not repeat or reword a fact from the list. Return empty "
+                              "lists when nothing is missing.")
+            key = lambda f: (str(f.get("subject")).lower(), str(f.get("predicate")).lower(), str(f.get("object") or f.get("value")).lower())  # noqa: E731
+            have = {key(f) for f in data.get("facts", [])}
+            new_facts = [f for f in (more or {}).get("facts", []) if key(f) not in have]
+            if not new_facts:
+                break
+            data = {"mentions": data.get("mentions", []) + more.get("mentions", []), "facts": data.get("facts", []) + new_facts,
+                    "hints": data.get("hints", []) + more.get("hints", [])}
         out = Extraction()
         if not data:
             return out
@@ -443,9 +499,12 @@ class ClaudeBackend:
 
     def judge_entailment(self, fact: RawFact, span_text: str) -> tuple[bool, str]:
         """Tier 4 judge on a stronger model than the extractor (used on samples by the evaluation harness)."""
-        data = self._call("judge", "You are grading a knowledge extraction system. Decide whether the span entails the fact, "
-                          "including its status (asserted, negated, hypothetical, requested). Be strict: world knowledge "
-                          "does not count, only what the span says.", f"Span: {span_text}\nFact: {self._fact(fact)}")
+        data = self._call("judge", "You are grading a knowledge extraction system. Decide whether the cited evidence entails the "
+                          "fact, including its status (asserted, negated, hypothetical, requested). The evidence is a quote "
+                          "and, when the system cited them, verbatim source lines that go with it (the header of the "
+                          "quote's table, the speaker of the turn, an earlier sentence that names who a pronoun refers "
+                          "to). Be strict: world knowledge does not count, only what the evidence says.",
+                          f"Evidence:\n{span_text}\nFact: {self._fact(fact)}")
         return (bool(data["entailed"]), data.get("reason", "")) if data else (False, "judge unavailable")
 
     def cluster_entities(self, records: list[dict[str, Any]]) -> list[list[int]]:
@@ -479,6 +538,18 @@ class ClaudeBackend:
         for q in (data or {}).get("predicates", []):
             if 0 <= int(q["id"]) < len(predicates) and (q.get("canonical") or "").strip():
                 out[predicates[int(q["id"])]["key"]] = (q["canonical"].strip().lower(), bool(q["inverse"]), bool(q.get("single_valued")))
+        return out
+
+    def propose_parents(self, types: list[str], sample: int = 0) -> dict[str, list[str]]:
+        """Taxonomy step on a bare list of type names: for each type, its direct parents among the others."""
+        listing = "\n".join(f"T{i} | {t}" for i, t in enumerate(types))
+        data = self._call("taxonomy", TAXONOMY_SYSTEM, f"Types\n{listing}", sample)
+        out: dict[str, list[str]] = {}
+        for t in (data or {}).get("types", []):
+            if 0 <= int(t["id"]) < len(types):
+                ps = [types[int(p)] for p in t.get("parents", []) if 0 <= int(p) < len(types) and int(p) != int(t["id"])]
+                if ps:
+                    out[types[int(t["id"])]] = ps
         return out
 
     def curate(self, message: str, ontology: dict[str, Any]) -> list[dict[str, Any]]:

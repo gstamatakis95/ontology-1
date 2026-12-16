@@ -1,0 +1,220 @@
+{
+ "scores": {
+  "p": 0.4275,
+  "r": 0.1446,
+  "f1": 0.2161,
+  "tp": 1572,
+  "n_pred": 3677,
+  "n_gold": 10873,
+  "n_docs": 300,
+  "f1_ci95": [
+   0.1987,
+   0.2335
+  ],
+  "recall_per_relation": {
+   "P131": 0.067,
+   "P17": 0.047,
+   "P27": 0.036,
+   "P150": 0.146,
+   "P800": 0.06,
+   "P527": 0.148,
+   "P361": 0.156,
+   "P463": 0.163,
+   "P577": 0.428,
+   "P175": 0.128,
+   "P1001": 0.006,
+   "P710": 0.189,
+   "P1344": 0.189,
+   "P495": 0.006,
+   "P30": 0.0,
+   "P161": 0.571,
+   "P569": 0.798,
+   "P264": 0.202,
+   "P571": 0.441,
+   "P570": 0.66,
+   "P607": 0.0,
+   "P1441": 0.139,
+   "P40": 0.421,
+   "P3373": 0.263,
+   "P166": 0.635,
+   "P69": 0.444,
+   "P19": 0.493,
+   "P206": 0.088,
+   "P108": 0.25,
+   "P50": 0.339
+  },
+  "errors_sample": [
+   {
+    "doc": "redocred-test-366",
+    "kind": "fp",
+    "s": "George Washington",
+    "p": "P463",
+    "o": [
+     "Continental Army"
+    ],
+    "arguments_found": true
+   },
+   {
+    "doc": "redocred-test-366",
+    "kind": "fp",
+    "s": "George Washington",
+    "p": "P39",
+    "o": [
+     "commander-in-chief"
+    ],
+    "arguments_found": false
+   },
+   {
+    "doc": "redocred-test-165",
+    "kind": "fp",
+    "s": "Corps Hubertia Freiburg",
+    "p": "P276",
+    "o": [
+     "Freiburg"
+    ],
+    "arguments_found": true
+   },
+   {
+    "doc": "redocred-test-174",
+    "kind": "fp",
+    "s": "Michael Scanlon",
+    "p": "P39",
+    "o": [
+     "communications director"
+    ],
+    "arguments_found": false
+   },
+   {
+    "doc": "redocred-test-174",
+    "kind": "fp",
+    "s": "Michael Scanlon",
+    "p": "P1344",
+    "o": [
+     "Jack Abramoff lobbying scandal"
+    ],
+    "arguments_found": false
+   },
+   {
+    "doc": "redocred-test-174",
+    "kind": "fp",
+    "s": "Jack Abramoff lobbying scandal",
+    "p": "P710",
+    "o": [
+     "Michael Scanlon"
+    ],
+    "arguments_found": false
+   },
+   {
+    "doc": "redocred-test-249",
+    "kind": "fp",
+    "s": "Anton Erhard Martinelli",
+    "p": "P27",
+    "o": [
+     "Austria"
+    ],
+    "arguments_found": false
+   },
+   {
+    "doc": "redocred-test-249",
+    "kind": "fp",
+    "s": "Anton Erhard Martinelli",
+    "p": "P800",
+    "o": [
+     "Deutschordenskirche"
+    ],
+    "arguments_found": true
+   },
+   {
+    "doc": "redocred-test-249",
+    "kind": "fp",
+    "s": "Karlskirche",
+    "p": "P276",
+    "o": [
+     "Vienna"
+    ],
+    "arguments_found": true
+   },
+   {
+    "doc": "redocred-test-249",
+    "kind": "fp",
+    "s": "Anton Erhard Martinelli",
+    "p": "P800",
+    "o": [
+     "Palais Thinnfeld"
+    ],
+    "arguments_found": true
+   },
+   {
+    "doc": "redocred-test-249",
+    "kind": "fp",
+    "s": "Anton Erhard Martinelli",
+    "p": "P800",
+    "o": [
+     "Invalidenhaus"
+    ],
+    "arguments_found": true
+   },
+   {
+    "doc": "redocred-test-249",
+    "kind": "fp",
+    "s": "Palais Thinnfeld",
+    "p": "P276",
+    "o": [
+     "Graz"
+    ],
+    "arguments_found": true
+   }
+  ]
+ },
+ "headline": {
+  "f1": 0.2161,
+  "p": 0.4275,
+  "r": 0.1446,
+  "docs": 300
+ },
+ "benchmark": "redocred",
+ "split": "test",
+ "setting": "end_to_end",
+ "backend": "claude:anthropic:claude-haiku-5-5+claude-opus-5-5",
+ "seed": 13,
+ "code": "b833d3611a7d",
+ "seconds": 1143.2,
+ "usage": {
+  "calls": 3693,
+  "input_tokens": 4328585,
+  "output_tokens": 1630257,
+  "cost_usd": 1.024447,
+  "cache_hits": 3669
+ },
+ "failures": [],
+ "license": "MIT",
+ "config": {
+  "models": {
+   "extract": "claude-haiku-5-5",
+   "verify": "claude-haiku-5-5",
+   "cluster": "claude-haiku-5-5",
+   "define": "claude-haiku-5-5",
+   "same_concept": "claude-opus-5-5",
+   "choose_parent": "claude-opus-5-5",
+   "curate": "claude-opus-5-5",
+   "canon_types": "claude-opus-5-5",
+   "canon_preds": "claude-opus-5-5",
+   "taxonomy": "claude-opus-5-5",
+   "judge": "claude-fable-5-2"
+  },
+  "effort": {
+   "extract": "medium",
+   "verify": "low",
+   "cluster": "low",
+   "define": "low",
+   "same_concept": "medium",
+   "choose_parent": "medium",
+   "curate": "medium",
+   "canon_types": "high",
+   "canon_preds": "high",
+   "taxonomy": "high",
+   "judge": "high"
+  },
+  "gleanings": 1
+ }
+}

@@ -79,10 +79,10 @@ def test_cache_and_ledger_persist_across_instances(tmp_path):
     be, client = backend(tmp_path)
     be.extract(chunk(), SchemaView(), {})
     spent = be.ledger.spent
-    assert spent == pytest.approx((1000 * 0.10 + 200 * 0.50) / 1e6)
+    assert spent == pytest.approx(2 * (1000 * 0.10 + 200 * 0.50) / 1e6)  # the first pass and one gleaning pass
     be2, client2 = backend(tmp_path)
     be2.extract(chunk(), SchemaView(), {})
-    assert client2.messages.calls == [] and be2.usage.cache_hits == 1
+    assert client2.messages.calls == [] and be2.usage.cache_hits == 2
     assert be2.ledger.spent == spent
 
 
@@ -97,3 +97,20 @@ def test_refusal_degrades_to_the_conservative_answer(tmp_path):
     be, _ = backend(tmp_path, stop="refusal")
     assert be.verify(RawFact(subject="a", predicate="p", object="b"), "text") == (False, 0.0)
     assert be.failures[0]["stop_reason"] == "refusal"
+
+
+def test_gleaning_pass_shows_the_first_answer_and_adds_only_new_facts(tmp_path):
+    be, client = backend(tmp_path)
+    ex = be.extract(chunk(), SchemaView(), {})
+    assert len(client.messages.calls) == 2 and "A first pass over this text already reported" in client.messages.calls[1]["messages"][0]["content"]
+    assert [f.object for f in ex.facts] == ["Summit"]  # the repeated fact is not added twice
+    be.cfg.gleanings = 0
+    be.cache.clear()
+    be.extract(chunk(), SchemaView(), {})
+    assert len(client.messages.calls) == 3
+
+
+def test_targeted_extraction_lists_the_pairs_of_interest(tmp_path):
+    be, client = backend(tmp_path)
+    be.extract(chunk(), SchemaView(), {"focus_pairs": [["Acme Corp", "Summit"]]})
+    assert '"Acme Corp" -> "Summit"' in client.messages.calls[0]["messages"][0]["content"]

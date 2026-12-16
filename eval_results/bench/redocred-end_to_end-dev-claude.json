@@ -1,0 +1,220 @@
+{
+ "scores": {
+  "p": 0.4722,
+  "r": 0.1487,
+  "f1": 0.2262,
+  "tp": 153,
+  "n_pred": 324,
+  "n_gold": 1029,
+  "n_docs": 30,
+  "f1_ci95": [
+   0.1714,
+   0.2889
+  ],
+  "recall_per_relation": {
+   "P131": 0.053,
+   "P17": 0.046,
+   "P27": 0.019,
+   "P150": 0.069,
+   "P161": 0.692,
+   "P361": 0.167,
+   "P527": 0.167,
+   "P800": 0.0,
+   "P569": 0.762,
+   "P1001": 0.0,
+   "P127": 0.0,
+   "P710": 0.167,
+   "P1344": 0.167,
+   "P178": 0.111,
+   "P54": 0.529,
+   "P495": 0.0,
+   "P577": 0.385,
+   "P166": 0.167,
+   "P355": 0.25,
+   "P749": 0.25,
+   "P571": 0.417,
+   "P706": 0.0,
+   "P175": 0.0,
+   "P570": 0.636,
+   "P585": 0.3,
+   "P206": 0.1,
+   "P6": 0.0,
+   "P1412": 0.0,
+   "P118": 0.333,
+   "P40": 0.222
+  },
+  "errors_sample": [
+   {
+    "doc": "redocred-dev-334",
+    "kind": "fp",
+    "s": "Naomi van As",
+    "p": "P54",
+    "o": [
+     "Netherlands national team"
+    ],
+    "arguments_found": false
+   },
+   {
+    "doc": "redocred-dev-334",
+    "kind": "fp",
+    "s": "Naomi van As",
+    "p": "P1344",
+    "o": [
+     "2006 Women's Hockey World Cup"
+    ],
+    "arguments_found": false
+   },
+   {
+    "doc": "redocred-dev-334",
+    "kind": "fp",
+    "s": "Naomi van As",
+    "p": "P166",
+    "o": [
+     "Olympic gold medal"
+    ],
+    "arguments_found": false
+   },
+   {
+    "doc": "redocred-dev-334",
+    "kind": "fp",
+    "s": "2006 Women's Hockey World Cup",
+    "p": "P710",
+    "o": [
+     "Naomi van As"
+    ],
+    "arguments_found": false
+   },
+   {
+    "doc": "redocred-dev-323",
+    "kind": "fp",
+    "s": "Newsnight",
+    "p": "P161",
+    "o": [
+     "Kirsty Wark"
+    ],
+    "arguments_found": true
+   },
+   {
+    "doc": "redocred-dev-323",
+    "kind": "fp",
+    "s": "Newsnight",
+    "p": "P400",
+    "o": [
+     "BBC iPlayer"
+    ],
+    "arguments_found": true
+   },
+   {
+    "doc": "redocred-dev-323",
+    "kind": "fp",
+    "s": "Newsnight",
+    "p": "P400",
+    "o": [
+     "BBC World News"
+    ],
+    "arguments_found": true
+   },
+   {
+    "doc": "redocred-dev-323",
+    "kind": "fp",
+    "s": "Newsnight",
+    "p": "P361",
+    "o": [
+     "BBC Television"
+    ],
+    "arguments_found": true
+   },
+   {
+    "doc": "redocred-dev-323",
+    "kind": "fp",
+    "s": "Newsnight",
+    "p": "P585",
+    "o": [
+     "7 July 2011"
+    ],
+    "arguments_found": true
+   },
+   {
+    "doc": "redocred-dev-323",
+    "kind": "fp",
+    "s": "Newsnight",
+    "p": "P582",
+    "o": [
+     "11:35 pm"
+    ],
+    "arguments_found": true
+   },
+   {
+    "doc": "redocred-dev-323",
+    "kind": "fp",
+    "s": "BBC World News",
+    "p": "P361",
+    "o": [
+     "BBC"
+    ],
+    "arguments_found": true
+   },
+   {
+    "doc": "redocred-dev-323",
+    "kind": "fp",
+    "s": "BBC Television",
+    "p": "P527",
+    "o": [
+     "Newsnight"
+    ],
+    "arguments_found": true
+   }
+  ]
+ },
+ "headline": {
+  "f1": 0.2262,
+  "p": 0.4722,
+  "r": 0.1487,
+  "docs": 30
+ },
+ "benchmark": "redocred",
+ "split": "dev",
+ "setting": "end_to_end",
+ "backend": "claude:anthropic:claude-haiku-5-5+claude-opus-5-5",
+ "seed": 13,
+ "code": "d2b29c78cd2f",
+ "seconds": 121.1,
+ "usage": {
+  "calls": 256,
+  "input_tokens": 378481,
+  "output_tokens": 160666,
+  "cost_usd": 0.098432,
+  "cache_hits": 419
+ },
+ "failures": [],
+ "license": "MIT",
+ "config": {
+  "models": {
+   "extract": "claude-haiku-5-5",
+   "verify": "claude-haiku-5-5",
+   "cluster": "claude-haiku-5-5",
+   "define": "claude-haiku-5-5",
+   "same_concept": "claude-opus-5-5",
+   "choose_parent": "claude-opus-5-5",
+   "curate": "claude-opus-5-5",
+   "canon_types": "claude-opus-5-5",
+   "canon_preds": "claude-opus-5-5",
+   "taxonomy": "claude-opus-5-5",
+   "judge": "claude-fable-5-2"
+  },
+  "effort": {
+   "extract": "medium",
+   "verify": "low",
+   "cluster": "low",
+   "define": "low",
+   "same_concept": "medium",
+   "choose_parent": "medium",
+   "curate": "medium",
+   "canon_types": "high",
+   "canon_preds": "high",
+   "taxonomy": "high",
+   "judge": "high"
+  },
+  "gleanings": 1
+ }
+}

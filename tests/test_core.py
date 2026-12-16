@@ -142,3 +142,40 @@ def test_paired_bootstrap_direction():
     assert M.paired_bootstrap(base, base, 200) == 1.0
     assert M.paired_bootstrap([(5, 10, 10)] * 30, base, 200) == 0.0
     assert M.paired_bootstrap(base, [(5, 10, 10)] * 30, 200) == 1.0
+
+
+def test_cited_context_carries_table_header_speaker_and_antecedent():
+    from ontosvc.backends.base import RawFact
+    from ontosvc.extraction import cite_context, evidence_text, speaker_at
+
+    page = "Plans\n| Account | Plan | Seats |\n| Acme Corp | Summit | 55 |\n"
+    f = RawFact(subject="Acme Corp", predicate="seat count", value="55", quote="| Acme Corp | Summit | 55 |", start=page.index("| Acme"), end=len(page) - 1)
+    assert cite_context(page, f, transcript=False) == "table header: | Account | Plan | Seats |"
+    call = "Dana: Hi, this is Dana from Juniper Logistics.\nSam: Thanks for calling.\nDana: So we pay $64,000 a year.\n"
+    q = "So we pay $64,000 a year."
+    g = RawFact(subject="Juniper Logistics", predicate="annual contract value", value="$64,000", quote=q, start=call.index(q), end=call.index(q) + len(q))
+    assert speaker_at(call, g.start) == "Dana"
+    ctx = cite_context(call, g, transcript=True)
+    assert ctx.splitlines() == ["speaker: Dana", "earlier: Dana: Hi, this is Dana from Juniper Logistics."]
+    assert evidence_text({"quote": q, "context": ctx}).endswith("quote: " + q)
+
+
+def test_canonical_wording_does_not_depend_on_which_form_was_sampled_most():
+    from collections import Counter
+
+    from ontosvc.discovery import canonical_wording
+
+    assert canonical_wording(Counter({"is evaluating": 5, "evaluating": 4})) == canonical_wording(Counter({"is evaluating": 4, "evaluating": 5})) == "evaluating"
+
+
+def test_object_referred_to_without_its_name_is_grounded_when_the_chunk_names_it():
+    from ontosvc.backends.base import Extraction, RawFact
+    from ontosvc.extraction import ground
+
+    text = "Speaker 1: Hi, Mom. This is my friend.\nSpeaker 2: Hello, dear. Ross called about it."
+    participant = RawFact(subject="Speaker 1", predicate="parent is", object="Speaker 2", quote="Hi, Mom.", start=11, end=19)
+    absent = RawFact(subject="Speaker 1", predicate="parent is", object="Speaker 9", quote="Hi, Mom.", start=11, end=19)
+    no_reference = RawFact(subject="Speaker 1", predicate="friend of", object="Ross", quote="Hi, Mom.", start=11, end=19)
+    pronoun = RawFact(subject="Speaker 1", predicate="friend of", object="Ross", quote="This is my friend.", start=20, end=38)
+    kept, dropped = ground(text, Extraction(facts=[participant, absent, no_reference, pronoun]))
+    assert [(f.object, f.quote) for f in kept.facts] == [("Speaker 2", "Hi, Mom."), ("Ross", "This is my friend.")] and dropped == 2

@@ -86,6 +86,14 @@ class Groups:
             self.root[m] = ra
 
 
+def canonical_wording(forms: Counter) -> str:
+    """The label of a predicate, chosen from its surface forms by a rule that does not depend on sampling noise:
+    among the forms used at least half as often as the most frequent one, the shortest, then the first in
+    alphabetical order ("is evaluating", "evaluating" and "evaluates" give "evaluates" every time)."""
+    top = max(forms.values())
+    return sorted((f for f, n in forms.items() if 2 * n >= top), key=lambda f: (len(f.split()), len(f), f))[0]
+
+
 def gather(store: Store, backend: StepBackend, doc_ids: list[str], onto: Ontology, params: Params) -> list[DocExtraction]:
     """Run open, schema-aware extraction. Backends that learn type words from the corpus get extra passes."""
     lexicon: list[str] = []
@@ -644,7 +652,7 @@ class Discovery:
                             sig_o[to] += 1
                 for m in ms:
                     dtypes += obs[m].dtypes
-                labels = {m: obs[m].labels.most_common(1)[0][0] for m in ms}
+                labels = {m: canonical_wording(obs[m].labels) for m in ms}
                 out.append({"kind": kind, "members": ms, "flip": {m: members[m] ^ flip0 for m in ms}, "label": labels[canon],
                             "labels": labels, "pairs": pairs, "docs": set().union(*(obs[m].docs for m in ms)),
                             "sig_s": sig_s, "sig_o": sig_o, "dtypes": dtypes, "by_sd": by_sd,

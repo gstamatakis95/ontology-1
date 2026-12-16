@@ -212,6 +212,8 @@ flowchart TB
 | MultiWOZ and Schema-Guided Dialogue | Task dialogues with a gold slot schema and turn-level values | Schema induction from conversations, attribute F1 |
 | Re-DocRED | Document-level relation extraction | T2 on Confluence-like pages |
 
+**Status, 16 December 2026.** No real data will be provided for this project, so Layer 1 carries the comparison with other systems and Layer 3 is not planned. Layer 1 is implemented for DialogRE, Re-DocRED, Text2KGBench (DBpedia-WebNLG half), LLMs4OL 2025 Task C and Schema-Guided Dialogue; the results, the protocol and the published numbers they are compared with are in [07-public-benchmarks.md](07-public-benchmarks.md). MultiWOZ, the OLLM taxonomies and the TekGen half of Text2KGBench were not run; that report says why.
+
 MultiWOZ and SGD are the closest public proxy for our setting: their domain and slot inventory is a small gold ontology and their annotations are instances, all from conversations *(this mapping is my proposal, not an established benchmark)*.
 
 **Layer 2: synthetic known-answer set (scale, regression).** Generate the source from the gold instead of the reverse:

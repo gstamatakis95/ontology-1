@@ -73,7 +73,7 @@ assertions = _t("assertions", _id(), sa.Column("subject_id", sa.String(40), inde
 evidence = _t("evidence", _id(), sa.Column("target_kind", sa.String(12)), sa.Column("target_id", sa.String(40), index=True),
               sa.Column("doc_id", sa.String(40), index=True), sa.Column("revision", sa.Integer),
               sa.Column("start", sa.Integer), sa.Column("end", sa.Integer), sa.Column("quote", sa.Text),
-              sa.Column("speaker", sa.String(200)))
+              sa.Column("speaker", sa.String(200)), sa.Column("context", sa.Text))
 review_items = _t("review_items", _id(), sa.Column("kind", sa.String(20), index=True),
                   sa.Column("target_id", sa.String(40), index=True), sa.Column("payload", J),
                   sa.Column("status", sa.String(12), index=True), sa.Column("priority", sa.Float),
@@ -111,6 +111,9 @@ class Store:
                 kw["poolclass"] = sa.pool.StaticPool
         self.engine = sa.create_engine(url, **kw)
         md.create_all(self.engine)
+        with self.engine.begin() as cx:  # databases created before evidence carried its cited context
+            if "context" not in {c["name"] for c in sa.inspect(cx).get_columns("evidence")}:
+                cx.execute(sa.text("ALTER TABLE evidence ADD COLUMN context TEXT"))
         self._lock = threading.RLock()
         self._onto_cache: tuple[int, Ontology] | None = None
 
@@ -312,7 +315,7 @@ class Store:
     def add_evidence(self, target_kind: str, target_id: str, ev: dict[str, Any]) -> None:
         self.insert(evidence, target_kind=target_kind, target_id=target_id, doc_id=ev["doc_id"],
                     revision=ev.get("revision", 1), start=ev["start"], end=ev["end"], quote=ev["quote"],
-                    speaker=ev.get("speaker"))
+                    speaker=ev.get("speaker"), context=ev.get("context") or None)
 
     def evidence_for(self, target_id: str) -> list[dict[str, Any]]:
         return self.rows(evidence, evidence.c.target_id == target_id, order=evidence.c.start)

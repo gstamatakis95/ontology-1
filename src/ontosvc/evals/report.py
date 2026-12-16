@@ -294,7 +294,9 @@ COMPARE = [("class_f1_fuzzy", "Class F1"), ("relation_f1_typed", "Typed relation
 
 CLAUDE_INTRO = """## Live Claude backend
 
-The Claude backend ran live for the first time for this report: Claude Haiku 5.5 extracts, verifies and clusters, Claude
+The numbers in this section are from the rerun of 16 December 2026, after the changes that the public benchmarks led to (extraction effort, a gleaning pass, cited evidence context; see [07-public-benchmarks.md](07-public-benchmarks.md)). The story of the first live runs follows.
+
+The Claude backend first ran live on 15 December 2026: Claude Haiku 5.5 extracts, verifies and clusters, Claude
 Opus 5.5 consolidates the vocabulary, merges concepts and picks parents, and Claude Fable 5.2 judges a sample of facts
 against their cited spans. The first live run (the *baseline* below) exposed one structural weakness and three smaller
 ones, all in discovery. The extractor itself was already strong: with the gold schema supplied, strict triple F1 was
@@ -402,22 +404,35 @@ def claude_section(results: list[dict[str, Any]], results_dir: Path, img_dir: Pa
     parts += ["\n".join(rows), "",
               "The first live run predates the non-blocking review loop, so its gate table had 19 rows, not 21; the metrics "
               "above are computed the same way in all three columns.", ""]
+    se = sorted(r["gate_inputs"]["stability_edge"] for r in claude)
+    sc = sorted(r["gate_inputs"]["stability_class"] for r in claude)
+    failing: dict[str, list[str]] = {}
+    for r in claude:
+        for g in r["gates"]:
+            if g["passed"] is False:
+                failing.setdefault(g["gate"], []).append(f"{r['domain']} {r['split']} {_fmt(g['value'])} (needs {g['op']} {_fmt(g['threshold'])})")
+    why = {
+        "Seed stability, edge Jaccard": "A fresh model sample of the open extraction picks other type words and wordings for the same "
+                                        "sentences, and consolidation then cleans up a different vocabulary. The diagnosis and what was "
+                                        "tried are in [07-public-benchmarks.md](07-public-benchmarks.md).",
+        "Seed stability, class Jaccard": "Same cause as the edge gate: classes with few instances appear in some samples and not in others.",
+        "Schema churn per run": "A discovery run over the same documents after review touched schema elements the reviewer had already "
+                                "seen. It touched none before the gleaning pass was added, which makes a rerun find more.",
+        "Competency-question coverage": "Rare relations with one or two facts in the training documents stay under the evidence "
+                                        "threshold for proposing a property.",
+        "Calibration error vs acceptance, after review (ECE, 10 bins)": "Every fact was right and the stated confidence was lower than "
+                                                                        "that: the model is under-confident, not over-confident.",
+    }
     parts += ["### What still misses, and why", "",
-              "- **Seed stability of edges** (0.53 to 0.69 against a floor of 0.85) fails on every Claude run. Classes are stable "
-              "(0.86 and 0.95), but an edge counts as the same only when the property label and both end classes are identical, "
-              "and a fresh model sample words the same relation differently (\"raised by\" in one run, \"opened by\" in the "
-              "next) or attaches it one level up the hierarchy. The majority vote did not fix this. Comparing edges after alignment "
-              "instead of by label, or pinning labels once a person has seen them, are the next things to try.",
-              "- **Question coverage on the SaaS test split** (0.77 against 0.80) misses on two rare relations that have one or two "
-              "facts in the training documents, which is under the evidence threshold for proposing a property.",
-              "- **Calibration after review on the insurance holdout** (0.067 against 0.05): every fact was right, and the stated "
-              "confidence was lower than that. The model is under-confident, not over-confident.",
-              "- **The heuristic backend is not a fair rival.** It scores higher on some rows because its patterns and the "
+              f"Edge stability across seeds is {_fmt(se[0])} to {_fmt(se[-1])} and class stability {_fmt(sc[0])} to {_fmt(sc[-1])} "
+              "(floor 0.85 for both). Gates that fail on at least one run:", ""]
+    parts += [f"- **{g}**: {'; '.join(v)}. {why.get(g, '')}" for g, v in failing.items()]
+    parts += ["- **The heuristic backend is not a fair rival.** It scores higher on some rows because its patterns and the "
               "synthetic text come from the same author. The Claude backend had no such help and is the one that should carry "
-              "over to real calls.",
+              "over to other data.",
               "- Each split was run once, without ablations. The gate rule for a sampling backend is the worst of three runs, so "
-              "these are single-run numbers. Seed stability is measured on the training documents, so it is the same number for "
-              "the test and holdout rows of a domain.", ""]
+              "these are single-run numbers, and schema metrics move by several points between runs for the reason above. Seed "
+              "stability is measured on the training documents, so it is the same number for the test and holdout rows of a domain.", ""]
     # judge
     jr = ["| Domain | Split | Facts judged | Entailed by the cited span alone | Judge |", "| --- | --- | --- | --- | --- |"]
     notes = []
@@ -431,12 +446,13 @@ def claude_section(results: list[dict[str, Any]], results_dir: Path, img_dir: Pa
         parts += ["### Judge check (Claude Fable 5.2)", "",
                   "Gold spans are the oracle for tier 4 on synthetic data. As a second, gold-free check, Fable read a random "
                   "sample of committed facts with nothing but the cited span.", "", "\n".join(jr), ""]
+        acc = sorted(r["end_to_end"]["t4_judge"]["provenance_precision_judged"] for r in claude if (r["end_to_end"].get("t4_judge") or {}).get("n"))
+        parts += [f"Fable accepts {_fmt(100 * acc[0])} to {_fmt(100 * acc[-1])} percent. Since 16 December 2026 the cited evidence is the quote "
+                  "plus its context lines (table header, resolved speaker, the sentence that names what a pronoun refers to). Before "
+                  "that change the judge read the bare quote and accepted 80 to 88 percent, rejecting correct facts whose quote was a "
+                  "table row without its header or a sentence with an unresolved pronoun.", ""]
         if notes:
-            parts += ["Fable accepts 80 to 88 percent, well under the gold-based provenance precision of 0.99 to 1.0. Against gold the "
-                      "rejected facts are correct. What Fable objects to is the evidence: the cited sentence uses a pronoun, or is a "
-                      "table row without its header, so the span alone does not carry the whole fact. That is a real gap for a "
-                      "reviewer who reads only the quote, and the fix is to store the header and the resolved speaker with the "
-                      "evidence span (the verifier already reads them).", "", "\n".join(notes[:6]), ""]
+            parts += ["Facts the judge still rejects:", "", "\n".join(notes[:6]), ""]
     # spend
     sp = results_dir / "meta" / "spend.json"
     if sp.exists():
@@ -454,7 +470,8 @@ def claude_section(results: list[dict[str, Any]], results_dir: Path, img_dir: Pa
         fig.savefig(img_dir / "eval-claude-spend.png", dpi=160)
         plt.close(fig)
         parts += ["### Spend", "",
-                  f"Every live call for this report, including the smoke test, the baseline runs, tuning and the final runs, cost "
+                  f"Every live call of the project, including the smoke test, the baseline runs, tuning, the final runs and the public "
+                  f"benchmark work of [07-public-benchmarks.md](07-public-benchmarks.md), cost "
                   f"**${d['spent_usd']:.2f}** in total ({d['calls']:,} calls; responses are cached, so re-runs of unchanged steps "
                   f"are free). The hard cap was $80.", "", "![Spend by model](img/eval-claude-spend.png)", ""]
         if d.get("notes"):

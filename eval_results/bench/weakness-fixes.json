@@ -1,0 +1,55 @@
+{
+ "stability": [
+  {
+   "label": "SaaS support",
+   "before": {
+    "edge": 0.5331,
+    "class": 0.8623
+   },
+   "after": {
+    "edge": 0.5458,
+    "class": 0.8316
+   }
+  },
+  {
+   "label": "Insurance claims",
+   "before": {
+    "edge": 0.6933,
+    "class": 0.9524
+   },
+   "after": {
+    "edge": 0.6535,
+    "class": 0.9095
+   }
+  }
+ ],
+ "stability_note": "**Not fixed.** The tense and auxiliary drift is gone, but the gate still fails on both domains and the numbers did not move beyond the noise of a three-run measurement (the same code measured twice gave 0.53 and 0.82 on SaaS). A diagnosis run on the SaaS corpus (`scripts/stability_variance.py`) resampled one stage at a time against a fixed base run: with only the consolidation steps resampled the edge overlap with the base is 0.84 (classes 0.95); with only the extraction resampled it is 0.46 (classes 0.85). The variance is therefore born in the open extraction: each fresh sample picks different type words and wordings for the same sentences (contact or person, a plan as a class or as a value, \"raised a ticket\" or \"has a ticket\"), and the consolidation then faithfully cleans up a different vocabulary. Pooling three independent extraction samples per document before consolidating was tried and did not help (edge overlap 0.43), so it was removed. What remains untried is a consensus over whole discovery runs, which multiplies the cost of discovery, or a second extraction pass against the draft schema. In production the effect is limited by two things that the gate does not measure: a rerun on the same documents replays the response cache and is identical, and once a schema exists new documents are extracted against it. The SaaS reruns (test and holdout) also show two new failures tied to the same cause: class stability 0.83 (was 0.86) and schema churn 0.065 per run against a 0.02 objective (was 0).",
+ "evidence": [
+  {
+   "label": "SaaS support, test split (synthetic)",
+   "before": 0.875,
+   "after": 0.975,
+   "n": "40 facts"
+  },
+  {
+   "label": "SaaS support, holdout split (synthetic)",
+   "before": 0.8,
+   "after": 1.0,
+   "n": "40 facts"
+  },
+  {
+   "label": "Insurance claims, test split (synthetic)",
+   "before": 0.875,
+   "after": 1.0,
+   "n": "40 facts"
+  },
+  {
+   "label": "Insurance claims, holdout split (synthetic)",
+   "before": 0.85,
+   "after": 1.0,
+   "n": "40 facts"
+  }
+ ],
+ "evidence_note": "**Fixed on the cases it was built for.** The facts the judge rejected before were table rows without their header and sentences with an unresolved \"they\" or \"it\"; with the cited context it accepts 39 or 40 of 40 on all four runs. On public data the same check gives 19 of 20 on Re-DocRED and 18 of 30 on DialogRE with pairs supplied, where the remaining rejections are about who is being addressed in a multi-party scene, which no context line settles.",
+ "spend_note": "Everything in this change, including dev tuning, the audits, the stability diagnosis and the rerun of the synthetic evaluation, cost $42.76 (limit for this work $45). All live runs of the project so far: $69.12 of the $80 cap."
+}
