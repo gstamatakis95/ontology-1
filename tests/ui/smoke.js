@@ -27,7 +27,7 @@ const check = (name, ok, detail = "") => { console.log(`${ok ? "ok  " : "FAIL"} 
 
   await page.goto(base + "/");
   await page.waitForSelector(".statement");
-  await page.fill(".rail .foot input", "george");
+  await page.selectOption(".rail .foot select", "George");   // the demo seeds a team; George is its admin
   check("overview loads", (await page.textContent(".statement")).includes("facts"));
   await snap("01-overview");
 
@@ -117,7 +117,7 @@ const check = (name, ok, detail = "") => { console.log(`${ok ? "ok  " : "FAIL"} 
   await snap("09-source");
 
   // ---- review: queue and schema changes ----
-  await open("review");
+  await open("review?tab=doubts");
   await page.waitForSelector(".panel .fact");
   const q0 = (await get("/ui/queue")).total;
   await snap("10-review-queue");
@@ -140,7 +140,7 @@ const check = (name, ok, detail = "") => { console.log(`${ok ? "ok  " : "FAIL"} 
   await snap("12-history");
   await open("history?tab=log&people=1");
   await page.waitForSelector(".log .g");
-  check("log shows people's changes", (await page.textContent(".log")).includes("george"));
+  check("log shows people's changes", (await page.textContent(".log")).includes("George"));
   await snap("13-activity-log");
   const vBefore = g.version;
   const v = (await get("/ui/versions")).find(x => x.changeset_id && x.kind === "human" && x.ops === 1 && x.version !== vBefore) || (await get("/ui/versions"))[0];

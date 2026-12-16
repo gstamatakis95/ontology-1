@@ -126,6 +126,6 @@ export function TeamView({ query }) {
     ${token && html`<${Modal} title=${`Access token for ${token.name}`} onClose=${() => setToken_(null)}>
       <p>Give this to ${token.name}. It is shown once and replaces any earlier token.</p><p><code class="token">${token.token}</code></p>
       <p class="help">It is only needed when this deployment runs with ONTOSVC_ACCESS=members, and for scripts that should act under this person's name (send it as a Bearer token).</p>
-      <div class="row"><button class="btn primary" onClick=${() => { navigator.clipboard && navigator.clipboard.writeText(token.token); setToken_(null); }}>Copy and close</button></div><//>`}
+      <div class="row"><button class="btn primary" onClick=${() => { navigator.clipboard && navigator.clipboard.writeText(token.token).catch(() => {}); setToken_(null); }}>Copy and close</button></div><//>`}
   </div>`;
 }

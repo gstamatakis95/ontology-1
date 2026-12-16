@@ -27,15 +27,16 @@ export const roleName = r => ROLE[r] || r;
 export function usePulse(route) {
   const last = useRef("");
   useEffect(() => {
-    const beat = () => api("/ui/team/pulse", { method: "POST", body: { route } }).then(p => {
+    const beat = quiet => api("/ui/team/pulse", { method: "POST", body: { route } }).then(p => {
       store.here = p.here; store.unread = p.unread; bus.emit("team");
       const typing = document.activeElement && document.activeElement.closest("input, textarea, select, .editor, .modal");
-      if (last.current && last.current !== p.stamp && !typing) bus.emit("changed");
-      if (!typing) last.current = p.stamp;
+      if (quiet !== true && last.current && last.current !== p.stamp && !typing) bus.emit("changed");
+      if (quiet === true || !typing) last.current = p.stamp;
     }, () => {});
+    const off = bus.on("changed", () => beat(true));   // after any write here, catch up without reloading twice
     beat();
     const t = setInterval(() => !document.hidden && beat(), 8000);
-    return () => clearInterval(t);
+    return () => { clearInterval(t); off(); };
   }, [route]);
 }
 

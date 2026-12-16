@@ -587,7 +587,7 @@ class Team:
         """One feed of what people did: corrections from the op log and the talk around them."""
         out = []
         if kind in ("", "edits"):
-            for g in self.ex.history(humans_only=True, limit=limit)["items"]:
+            for g in self.ex.history(humans_only=True, limit=200)["items"]:
                 first = g["entries"][0]
                 link = (f"#/entities/{first['entity']}" if first.get("entity") else f"#/history/{g['version']}" if g["layer"] == "tbox" and g["version"]
                         else "#/history?tab=log&people=1")
@@ -595,12 +595,24 @@ class Team:
                 out.append({"kind": "edit", "actor": g["author"], "text": text, "link": link, "at": g["at"]})
         if kind != "edits":
             w = [events.c.kind == kind] if kind else []
-            for e in self.st.rows(events, *w, order=events.c.created_at.desc(), limit=limit):
+            for e in self.st.rows(events, *w, order=events.c.created_at.desc(), limit=200):
                 out.append({"kind": e["kind"], "actor": e["actor"], "text": e["text"], "link": e["link"], "at": e["created_at"]})
         if who:
             out = [e for e in out if e["actor"] == who]
         out.sort(key=lambda e: e["at"], reverse=True)
-        return {"items": out[:limit], "people": sorted({e["actor"] for e in out})}
+        people = sorted({e["actor"] for e in out})
+        feed: list[dict[str, Any]] = []
+        for e in out:  # a run of corrections by one person reads as one line, so talk is not buried under a review session
+            prev = feed[-1] if feed else None
+            if prev and e["kind"] == "edit" and prev["kind"] == "edit" and prev["actor"] == e["actor"]:
+                prev["more"] = prev.get("more", 0) + 1
+            else:
+                feed.append(dict(e))
+        for e in feed:
+            if e.get("more"):
+                e["text"] += f", and {e['more']} more correction{'s' if e['more'] > 1 else ''} before that"
+                e["link"] = "#/history?tab=log&people=1"
+        return {"items": feed[:limit], "people": people}
 
     # ---- conflicts ---------------------------------------------------------------------------------
     def stale(self, targets: set[str], seen: str, actor: str) -> dict[str, Any] | None:

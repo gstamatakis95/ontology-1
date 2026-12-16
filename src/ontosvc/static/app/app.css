@@ -399,7 +399,7 @@ a.tile:hover { border-color: var(--ink-3); }
 .tile span { color: var(--ink-2); } .tile small { color: var(--ink-3); font-size: 12.5px; }
 .tile.warn b::after { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); margin-left: 8px; vertical-align: middle; }
 .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
-.bar { gap: 2px; } table.cov .bar.empty, .bar.empty { background: var(--line-2); height: 3px; } .bar i { display: block; min-width: 2px; }
+.bar { gap: 2px; } table.cov .bar.none, .bar.none { background: var(--line-2); height: 3px; } .bar i { display: block; min-width: 2px; }
 .bar i.UNREVIEWED { background: repeating-linear-gradient(135deg, var(--amber) 0 2px, transparent 2px 5px); } .bar i.ACCEPTED { background: var(--green); } .bar i.REJECTED { background: var(--rose); }
 table.cov td { vertical-align: middle; } table.cov .bar { height: 12px; }
 .bands { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 8px 12px; align-items: center; } .bands .bar { background: none; height: 14px; }

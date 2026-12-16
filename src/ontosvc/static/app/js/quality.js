@@ -11,7 +11,7 @@ function Tile({ value, label, sub, to, tone }) {
 
 function StatusBar({ counts, to }) {
   const total = STATUSES.reduce((a, s) => a + (counts[s] || 0), 0);
-  if (!total) return html`<div class="bar empty"></div>`;
+  if (!total) return html`<div class="bar none"></div>`;
   return html`<div class="bar" role="img" aria-label=${STATUSES.map(s => `${counts[s] || 0} ${STATUS_LABEL[s].toLowerCase()}`).join(", ")}>
     ${STATUSES.map(s => counts[s] ? html`<a class=${s} style="flex:${counts[s]}" href=${to ? to(s) : null} title="${counts[s]} ${STATUS_LABEL[s].toLowerCase()} (${pct(counts[s], total)}%)"></a>` : null)}</div>`;
 }
