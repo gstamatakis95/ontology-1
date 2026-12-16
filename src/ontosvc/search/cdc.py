@@ -281,6 +281,24 @@ class Syncer:
         return out
 
 
+def ensure_topic(bootstrap: str, topic: str = TOPIC, wait: float = 30.0) -> bool:
+    """Create the change topic (one partition: the order of events is the order of commits) if it is not there yet.
+    Debezium creates it only with the first change, and a consumer that subscribes before that is never assigned it."""
+    from confluent_kafka import KafkaException
+    from confluent_kafka.admin import AdminClient, NewTopic
+
+    admin = AdminClient({"bootstrap.servers": bootstrap})
+    if topic in admin.list_topics(timeout=wait).topics:
+        return False
+    try:
+        admin.create_topics([NewTopic(topic, num_partitions=1, replication_factor=int(os.environ.get("ONTOSVC_CDC_REPLICATION", "1")))])[topic].result(wait)
+    except KafkaException as e:
+        if "TOPIC_ALREADY_EXISTS" not in str(e):
+            raise
+        return False
+    return True
+
+
 def run(search: Search, bootstrap: str, topic: str = TOPIC, group: str = "onto-projector", batch: int = 500, linger: float = 0.05,
         max_batches: int | None = None, idle_exit: float | None = None, log: Any = print, stop: Any = None, start_at: str = "earliest",
         ready: Any = None) -> dict[str, int]:
@@ -288,6 +306,7 @@ def run(search: Search, bootstrap: str, topic: str = TOPIC, group: str = "onto-p
     so a crash replays the last batch, which is harmless."""
     from confluent_kafka import Consumer  # optional dependency: pip install "ontosvc[cdc]"
 
+    ensure_topic(bootstrap, topic)
     syncer = Syncer(search)
     c = Consumer({"bootstrap.servers": bootstrap, "group.id": group, "enable.auto.commit": False, "auto.offset.reset": start_at})
     c.subscribe([topic], on_assign=lambda *_: ready.set() if ready is not None else None)
