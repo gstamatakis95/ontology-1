@@ -1,0 +1,447 @@
+{
+ "scores": {
+  "schemaorg": {
+   "p": 0.8944,
+   "r": 0.9719,
+   "f1": 0.9315,
+   "tp": 381,
+   "n_pred": 426,
+   "n_gold": 392,
+   "errors_sample": {
+    "false_positive": [
+     [
+      "Action",
+      "AssessAction"
+     ],
+     [
+      "Action",
+      "InteractAction"
+     ],
+     [
+      "Article",
+      "BlogPosting"
+     ],
+     [
+      "CivicStructure",
+      "GovernmentBuilding"
+     ],
+     [
+      "CivicStructure",
+      "PlaceOfWorship"
+     ],
+     [
+      "CreativeWork",
+      "Clip"
+     ],
+     [
+      "CreativeWork",
+      "ComicStory"
+     ],
+     [
+      "CreativeWork",
+      "Comment"
+     ],
+     [
+      "CreativeWork",
+      "CreativeWorkSeason"
+     ],
+     [
+      "CreativeWork",
+      "ExercisePlan"
+     ],
+     [
+      "CreativeWork",
+      "HowToDirection"
+     ],
+     [
+      "CreativeWork",
+      "HowToTip"
+     ],
+     [
+      "CreativeWork",
+      "LearningResource"
+     ],
+     [
+      "CreativeWork",
+      "MediaObject"
+     ],
+     [
+      "CreativeWork",
+      "Review"
+     ],
+     [
+      "CreativeWork",
+      "WebPageElement"
+     ],
+     [
+      "CreativeWorkSeries",
+      "Periodical"
+     ],
+     [
+      "Enumeration",
+      "EnergyEfficiencyEnumeration"
+     ],
+     [
+      "Enumeration",
+      "QualitativeValue"
+     ],
+     [
+      "Enumeration",
+      "SizeSystemEnumeration"
+     ],
+     [
+      "Event",
+      "PublicationEvent"
+     ],
+     [
+      "FinancialProduct",
+      "PaymentService"
+     ],
+     [
+      "HealthAndBeautyBusiness",
+      "HealthClub"
+     ],
+     [
+      "Intangible",
+      "Enumeration"
+     ],
+     [
+      "Intangible",
+      "ItemList"
+     ]
+    ],
+    "missed": [
+     [
+      "Audience",
+      "MedicalAudience"
+     ],
+     [
+      "CreativeWork",
+      "AmpStory"
+     ],
+     [
+      "CreativeWork",
+      "Course"
+     ],
+     [
+      "CreativeWork",
+      "TVSeason"
+     ],
+     [
+      "CreativeWork",
+      "TVSeries"
+     ],
+     [
+      "LocalBusiness",
+      "Dentist"
+     ],
+     [
+      "MedicalProcedure",
+      "PalliativeProcedure"
+     ],
+     [
+      "PaymentMethod",
+      "PaymentService"
+     ],
+     [
+      "Product",
+      "DietarySupplement"
+     ],
+     [
+      "Product",
+      "Drug"
+     ],
+     [
+      "QuantitativeValue",
+      "Observation"
+     ]
+    ]
+   },
+   "types": 412,
+   "single_sample_pairs": [
+    428,
+    426,
+    425
+   ],
+   "agreement": 0.993
+  },
+  "matonto": {
+   "p": 0.6163,
+   "r": 0.604,
+   "f1": 0.6101,
+   "tp": 212,
+   "n_pred": 344,
+   "n_gold": 351,
+   "errors_sample": {
+    "false_positive": [
+     [
+      "MolecularQuality",
+      "chemical conformation"
+     ],
+     [
+      "MolecularQuality",
+      "molecular geometry"
+     ],
+     [
+      "acidity",
+      "pH"
+     ],
+     [
+      "acyl compound",
+      "acyl halide"
+     ],
+     [
+      "acyl group",
+      "acyl halide group"
+     ],
+     [
+      "addition reaction",
+      "free radical addition"
+     ],
+     [
+      "addition reaction",
+      "non polar addition reaction"
+     ],
+     [
+      "alkali metal",
+      "Lithium"
+     ],
+     [
+      "alkali metal",
+      "Rubidium"
+     ],
+     [
+      "allotrope",
+      "carbon allotrope"
+     ],
+     [
+      "atom property",
+      "Electronegativity"
+     ],
+     [
+      "bond",
+      "polar bond"
+     ],
+     [
+      "carbonyl compound",
+      "aldehyde"
+     ],
+     [
+      "chalcogen",
+      "Oxygen"
+     ],
+     [
+      "chemical agent",
+      "Cofactor"
+     ],
+     [
+      "chemical agent",
+      "Reagent"
+     ],
+     [
+      "chemical agent",
+      "solvent"
+     ],
+     [
+      "chemical phase",
+      "neutral phase"
+     ],
+     [
+      "chemical quality",
+      "MolecularQuality"
+     ],
+     [
+      "chemical quality",
+      "atom property"
+     ],
+     [
+      "chemical quality",
+      "partition coefficient"
+     ],
+     [
+      "chemical quality",
+      "polarity"
+     ],
+     [
+      "chemical reaction",
+      "addition reaction"
+     ],
+     [
+      "chemical reaction",
+      "decomposition reaction"
+     ],
+     [
+      "chemical reaction",
+      "displacement reaction"
+     ]
+    ],
+    "missed": [
+     [
+      "Concentration",
+      "pH"
+     ],
+     [
+      "Concentration",
+      "parts per notation"
+     ],
+     [
+      "DerivedUnit",
+      "scaled unit"
+     ],
+     [
+      "DerivedUnit",
+      "shifted unit"
+     ],
+     [
+      "Hardness Range",
+      "Hardness Range Lower Bound"
+     ],
+     [
+      "MolecularQuality",
+      "identifier"
+     ],
+     [
+      "MolecularQuality",
+      "partition coefficient"
+     ],
+     [
+      "Product",
+      "precipitate"
+     ],
+     [
+      "Reagent",
+      "Cofactor"
+     ],
+     [
+      "Reagent",
+      "Product"
+     ],
+     [
+      "Reagent",
+      "Reactant"
+     ],
+     [
+      "Solution",
+      "Alloy"
+     ],
+     [
+      "area",
+      "polar surface area"
+     ],
+     [
+      "binary compound",
+      "ionic compound"
+     ],
+     [
+      "carbon group",
+      "methyl group"
+     ],
+     [
+      "chemical conformation",
+      "Wikipedia"
+     ],
+     [
+      "chemical quality",
+      "Chemical Formula"
+     ],
+     [
+      "chemical quality",
+      "Electronegativity"
+     ],
+     [
+      "chemical quality",
+      "electric charge"
+     ],
+     [
+      "chemical quality",
+      "material quality"
+     ],
+     [
+      "chemical quality",
+      "molecular center"
+     ],
+     [
+      "chemical quality",
+      "molecular geometry"
+     ],
+     [
+      "chemical substance",
+      "Reagent"
+     ],
+     [
+      "chemical substance",
+      "compound"
+     ],
+     [
+      "chemical substance",
+      "solvent"
+     ]
+    ]
+   },
+   "types": 369,
+   "single_sample_pairs": [
+    362,
+    347,
+    354
+   ],
+   "agreement": 0.573
+  }
+ },
+ "headline": {
+  "schemaorg": {
+   "f1": 0.9315,
+   "p": 0.8944,
+   "r": 0.9719
+  },
+  "matonto": {
+   "f1": 0.6101,
+   "p": 0.6163,
+   "r": 0.604
+  }
+ },
+ "benchmark": "llms4ol",
+ "split": "dev",
+ "setting": "types_given",
+ "backend": "claude:anthropic:claude-haiku-5-5+claude-opus-5-5",
+ "seed": 13,
+ "code": "d2b29c78cd2f",
+ "seconds": 0.0,
+ "usage": {
+  "calls": 0,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "cost_usd": 0.0,
+  "cache_hits": 6
+ },
+ "failures": [],
+ "license": "MIT (challenge repository)",
+ "config": {
+  "models": {
+   "extract": "claude-haiku-5-5",
+   "verify": "claude-haiku-5-5",
+   "cluster": "claude-haiku-5-5",
+   "define": "claude-haiku-5-5",
+   "same_concept": "claude-opus-5-5",
+   "choose_parent": "claude-opus-5-5",
+   "curate": "claude-opus-5-5",
+   "canon_types": "claude-opus-5-5",
+   "canon_preds": "claude-opus-5-5",
+   "taxonomy": "claude-opus-5-5",
+   "judge": "claude-fable-5-2"
+  },
+  "effort": {
+   "extract": "medium",
+   "verify": "low",
+   "cluster": "low",
+   "define": "low",
+   "same_concept": "medium",
+   "choose_parent": "medium",
+   "curate": "medium",
+   "canon_types": "high",
+   "canon_preds": "high",
+   "taxonomy": "high",
+   "judge": "high"
+  },
+  "gleanings": 1
+ }
+}

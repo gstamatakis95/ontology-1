@@ -1,0 +1,6667 @@
+{
+ "scores": {
+  "1_university": {
+   "strict": {
+    "p": 0.4667,
+    "r": 0.4667,
+    "f1": 0.4667,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "The School of Business and Social Sciences at the Aarhus University is located in Denmark. Denmark has a monarch and Denmark's leader is called Lars Lokke Rasmussen.",
+      "gold": [
+       [
+        "denmark",
+        "leader",
+        "larslkkerasmussen"
+       ],
+       [
+        "denmark",
+        "leadertitle",
+        "monarchyofdenmark"
+       ],
+       [
+        "schoolofbusinessandsocialsciencesattheaarhusuniversity",
+        "country",
+        "denmark"
+       ]
+      ],
+      "pred": [
+       [
+        "denmark",
+        "governmenttype",
+        "monarch"
+       ],
+       [
+        "denmark",
+        "leader",
+        "larslokkerasmussen"
+       ],
+       [
+        "schoolofbusinessandsocialsciences",
+        "affiliation",
+        "aarhus"
+       ],
+       [
+        "schoolofbusinessandsocialsciences",
+        "location",
+        "denmark"
+       ]
+      ]
+     },
+     {
+      "sent": "The Accademia di Architettura di Mendrisio was established in Switzerland in 1996. It has 100 academic staff.",
+      "gold": [
+       [
+        "accademiadiarchitetturadimendrisio",
+        "academicstaffsize",
+        "100"
+       ],
+       [
+        "accademiadiarchitetturadimendrisio",
+        "country",
+        "switzerland"
+       ],
+       [
+        "accademiadiarchitetturadimendrisio",
+        "established",
+        "1996"
+       ]
+      ],
+      "pred": [
+       [
+        "accademiadiarchitetturadimendrisio",
+        "academicstaffsize",
+        "100"
+       ],
+       [
+        "accademiadiarchitetturadimendrisio",
+        "established",
+        "1996"
+       ],
+       [
+        "accademiadiarchitetturadimendrisio",
+        "location",
+        "switzerland"
+       ]
+      ]
+     },
+     {
+      "sent": "The University of Burgundy, located in Dijon, employs 2900 staff members including 1299 doctoral students.",
+      "gold": [
+       [
+        "universityofburgundy",
+        "campus",
+        "dijon"
+       ],
+       [
+        "universityofburgundy",
+        "numberofdoctoralstudent",
+        "1299"
+       ],
+       [
+        "universityofburgundy",
+        "staff",
+        "2900"
+       ]
+      ],
+      "pred": [
+       [
+        "universityofburgundy",
+        "location",
+        "dijon"
+       ],
+       [
+        "universityofburgundy",
+        "numberofdoctoralstudent",
+        "1299"
+       ],
+       [
+        "universityofburgundy",
+        "staff",
+        "2900"
+       ]
+      ]
+     },
+     {
+      "sent": "1 Decembrie 1918 University is located in Alba Iulia, Romania and its rector is Breaz Valer Daniel.",
+      "gold": [
+       [
+        "1decembrie1918university",
+        "city",
+        "albaiulia"
+       ],
+       [
+        "1decembrie1918university",
+        "country",
+        "romania"
+       ],
+       [
+        "1decembrie1918university",
+        "rector",
+        "breazvalerdaniel"
+       ]
+      ],
+      "pred": [
+       [
+        "1decembrie1918",
+        "city",
+        "albaiulia"
+       ],
+       [
+        "1decembrie1918",
+        "country",
+        "romania"
+       ],
+       [
+        "1decembrie1918",
+        "location",
+        "albaiulia"
+       ],
+       [
+        "1decembrie1918",
+        "rector",
+        "breazvalerdaniel"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.4667,
+    "r": 0.4667,
+    "f1": 0.4667,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "The School of Business and Social Sciences at the Aarhus University is located in Denmark. Denmark has a monarch and Denmark's leader is called Lars Lokke Rasmussen.",
+      "gold": [
+       [
+        "denmark",
+        "leader",
+        "larslkkerasmussen"
+       ],
+       [
+        "denmark",
+        "leadertitle",
+        "monarchyofdenmark"
+       ],
+       [
+        "schoolofbusinessandsocialsciencesattheaarhusuniversity",
+        "country",
+        "denmark"
+       ]
+      ],
+      "pred": [
+       [
+        "denmark",
+        "governmenttype",
+        "monarch"
+       ],
+       [
+        "denmark",
+        "leader",
+        "larslokkerasmussen"
+       ],
+       [
+        "schoolofbusinessandsocialsciences",
+        "affiliation",
+        "aarhus"
+       ],
+       [
+        "schoolofbusinessandsocialsciences",
+        "location",
+        "denmark"
+       ]
+      ]
+     },
+     {
+      "sent": "The Accademia di Architettura di Mendrisio was established in Switzerland in 1996. It has 100 academic staff.",
+      "gold": [
+       [
+        "accademiadiarchitetturadimendrisio",
+        "academicstaffsize",
+        "100"
+       ],
+       [
+        "accademiadiarchitetturadimendrisio",
+        "country",
+        "switzerland"
+       ],
+       [
+        "accademiadiarchitetturadimendrisio",
+        "established",
+        "1996"
+       ]
+      ],
+      "pred": [
+       [
+        "accademiadiarchitetturadimendrisio",
+        "academicstaffsize",
+        "100"
+       ],
+       [
+        "accademiadiarchitetturadimendrisio",
+        "established",
+        "1996"
+       ],
+       [
+        "accademiadiarchitetturadimendrisio",
+        "location",
+        "switzerland"
+       ]
+      ]
+     },
+     {
+      "sent": "The University of Burgundy, located in Dijon, employs 2900 staff members including 1299 doctoral students.",
+      "gold": [
+       [
+        "universityofburgundy",
+        "campus",
+        "dijon"
+       ],
+       [
+        "universityofburgundy",
+        "numberofdoctoralstudent",
+        "1299"
+       ],
+       [
+        "universityofburgundy",
+        "staff",
+        "2900"
+       ]
+      ],
+      "pred": [
+       [
+        "universityofburgundy",
+        "location",
+        "dijon"
+       ],
+       [
+        "universityofburgundy",
+        "numberofdoctoralstudent",
+        "1299"
+       ],
+       [
+        "universityofburgundy",
+        "staff",
+        "2900"
+       ]
+      ]
+     },
+     {
+      "sent": "1 Decembrie 1918 University is located in Alba Iulia, Romania and its rector is Breaz Valer Daniel.",
+      "gold": [
+       [
+        "1decembrie1918university",
+        "city",
+        "albaiulia"
+       ],
+       [
+        "1decembrie1918university",
+        "country",
+        "romania"
+       ],
+       [
+        "1decembrie1918university",
+        "rector",
+        "breazvalerdaniel"
+       ]
+      ],
+      "pred": [
+       [
+        "1decembrie1918",
+        "city",
+        "albaiulia"
+       ],
+       [
+        "1decembrie1918",
+        "country",
+        "romania"
+       ],
+       [
+        "1decembrie1918",
+        "location",
+        "albaiulia"
+       ],
+       [
+        "1decembrie1918",
+        "rector",
+        "breazvalerdaniel"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "2_musicalwork": {
+   "strict": {
+    "p": 0.34,
+    "r": 0.4333,
+    "f1": 0.3714,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "Artist Brian Kelly, who is a composer & pianist, created Expect a Miracle, which is an easy listening album in the instrumental music genre.",
+      "gold": [
+       [
+        "expectamiracle",
+        "artist",
+        "briankellycomposerpianist"
+       ],
+       [
+        "expectamiracle",
+        "genre",
+        "easylistening"
+       ],
+       [
+        "expectamiracle",
+        "genre",
+        "instrumentalmusic"
+       ]
+      ],
+      "pred": [
+       [
+        "expectamiracle",
+        "artist",
+        "briankelly"
+       ],
+       [
+        "expectamiracle",
+        "genre",
+        "easylistening"
+       ],
+       [
+        "expectamiracle",
+        "genre",
+        "instrumentalmusic"
+       ],
+       [
+        "expectamiracle",
+        "type",
+        "album"
+       ]
+      ]
+     },
+     {
+      "sent": "The album Take It Off! is produced by the American band the Honeymoon Killers.",
+      "gold": [
+       [
+        "takeitoff",
+        "producer",
+        "thehoneymoonkillersamericanband"
+       ]
+      ],
+      "pred": [
+       [
+        "honeymoonkillers",
+        "type",
+        "band"
+       ],
+       [
+        "takeitoff",
+        "producer",
+        "honeymoonkillers"
+       ],
+       [
+        "takeitoff",
+        "type",
+        "album"
+       ]
+      ]
+     },
+     {
+      "sent": "Expect a Miracle by Brian Kelly, an album of the easy listening genre, was preceded by the album Pools of Light.",
+      "gold": [
+       [
+        "expectamiracle",
+        "genre",
+        "easylistening"
+       ],
+       [
+        "expectamiracle",
+        "precededby",
+        "poolsoflightbriankellyalbum"
+       ]
+      ],
+      "pred": [
+       [
+        "expectamiracle",
+        "artist",
+        "briankelly"
+       ],
+       [
+        "expectamiracle",
+        "genre",
+        "easylistening"
+       ],
+       [
+        "expectamiracle",
+        "precededby",
+        "poolsoflight"
+       ],
+       [
+        "expectamiracle",
+        "type",
+        "album"
+       ],
+       [
+        "poolsoflight",
+        "type",
+        "album"
+       ]
+      ]
+     },
+     {
+      "sent": "Expect a Miracle created and produced by composer and pianist Brian Kelly has a run time of 54.56 minutes. It was preceded by the album Pools of Light.",
+      "gold": [
+       [
+        "expectamiracle",
+        "artist",
+        "briankellycomposerpianist"
+       ],
+       [
+        "expectamiracle",
+        "precededby",
+        "poolsoflightbriankellyalbum"
+       ],
+       [
+        "expectamiracle",
+        "producer",
+        "briankellycomposerpianist"
+       ],
+       [
+        "expectamiracle",
+        "runtime",
+        "5456"
+       ]
+      ],
+      "pred": [
+       [
+        "expectamiracle",
+        "precededby",
+        "poolsoflight"
+       ],
+       [
+        "expectamiracle",
+        "producer",
+        "briankelly"
+       ],
+       [
+        "expectamiracle",
+        "runtime",
+        "5456minutes"
+       ],
+       [
+        "expectamiracle",
+        "writer",
+        "briankelly"
+       ],
+       [
+        "poolsoflight",
+        "type",
+        "album"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.34,
+    "r": 0.4333,
+    "f1": 0.3714,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "Artist Brian Kelly, who is a composer & pianist, created Expect a Miracle, which is an easy listening album in the instrumental music genre.",
+      "gold": [
+       [
+        "expectamiracle",
+        "artist",
+        "briankellycomposerpianist"
+       ],
+       [
+        "expectamiracle",
+        "genre",
+        "easylistening"
+       ],
+       [
+        "expectamiracle",
+        "genre",
+        "instrumentalmusic"
+       ]
+      ],
+      "pred": [
+       [
+        "expectamiracle",
+        "artist",
+        "briankelly"
+       ],
+       [
+        "expectamiracle",
+        "genre",
+        "easylistening"
+       ],
+       [
+        "expectamiracle",
+        "genre",
+        "instrumentalmusic"
+       ],
+       [
+        "expectamiracle",
+        "type",
+        "album"
+       ]
+      ]
+     },
+     {
+      "sent": "The album Take It Off! is produced by the American band the Honeymoon Killers.",
+      "gold": [
+       [
+        "takeitoff",
+        "producer",
+        "thehoneymoonkillersamericanband"
+       ]
+      ],
+      "pred": [
+       [
+        "honeymoonkillers",
+        "type",
+        "band"
+       ],
+       [
+        "takeitoff",
+        "producer",
+        "honeymoonkillers"
+       ],
+       [
+        "takeitoff",
+        "type",
+        "album"
+       ]
+      ]
+     },
+     {
+      "sent": "Expect a Miracle by Brian Kelly, an album of the easy listening genre, was preceded by the album Pools of Light.",
+      "gold": [
+       [
+        "expectamiracle",
+        "genre",
+        "easylistening"
+       ],
+       [
+        "expectamiracle",
+        "precededby",
+        "poolsoflightbriankellyalbum"
+       ]
+      ],
+      "pred": [
+       [
+        "expectamiracle",
+        "artist",
+        "briankelly"
+       ],
+       [
+        "expectamiracle",
+        "genre",
+        "easylistening"
+       ],
+       [
+        "expectamiracle",
+        "precededby",
+        "poolsoflight"
+       ],
+       [
+        "expectamiracle",
+        "type",
+        "album"
+       ],
+       [
+        "poolsoflight",
+        "type",
+        "album"
+       ]
+      ]
+     },
+     {
+      "sent": "Expect a Miracle created and produced by composer and pianist Brian Kelly has a run time of 54.56 minutes. It was preceded by the album Pools of Light.",
+      "gold": [
+       [
+        "expectamiracle",
+        "artist",
+        "briankellycomposerpianist"
+       ],
+       [
+        "expectamiracle",
+        "precededby",
+        "poolsoflightbriankellyalbum"
+       ],
+       [
+        "expectamiracle",
+        "producer",
+        "briankellycomposerpianist"
+       ],
+       [
+        "expectamiracle",
+        "runtime",
+        "5456"
+       ]
+      ],
+      "pred": [
+       [
+        "expectamiracle",
+        "precededby",
+        "poolsoflight"
+       ],
+       [
+        "expectamiracle",
+        "producer",
+        "briankelly"
+       ],
+       [
+        "expectamiracle",
+        "runtime",
+        "5456minutes"
+       ],
+       [
+        "expectamiracle",
+        "writer",
+        "briankelly"
+       ],
+       [
+        "poolsoflight",
+        "type",
+        "album"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "3_airport": {
+   "strict": {
+    "p": 0.6476,
+    "r": 0.5143,
+    "f1": 0.5476,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "The Al-Asad airbase is operated by the United States Air Force who have previously fought in the Korean War. The McDonnell Douglas F-15 Eagle is a fighter aircraft.",
+      "gold": [
+       [
+        "alasadairbase",
+        "operatingorganisation",
+        "unitedstatesairforce"
+       ],
+       [
+        "unitedstatesairforce",
+        "aircraftfighter",
+        "mcdonnelldouglasf15eagle"
+       ],
+       [
+        "unitedstatesairforce",
+        "battle",
+        "koreanwar"
+       ]
+      ],
+      "pred": [
+       [
+        "alasadairbase",
+        "operatingorganisation",
+        "unitedstatesairforce"
+       ]
+      ]
+     },
+     {
+      "sent": "Al Asad Airbase in Iraq with a runway length of 3,990 is operated by the United States Air Force.",
+      "gold": [
+       [
+        "alasadairbase",
+        "location",
+        "iraq"
+       ],
+       [
+        "alasadairbase",
+        "operatingorganisation",
+        "unitedstatesairforce"
+       ],
+       [
+        "alasadairbase",
+        "runwaylength",
+        "39900"
+       ]
+      ],
+      "pred": [
+       [
+        "alasadairbase",
+        "location",
+        "iraq"
+       ],
+       [
+        "alasadairbase",
+        "operatingorganisation",
+        "unitedstatesairforce"
+       ],
+       [
+        "alasadairbase",
+        "runwaylength",
+        "3990"
+       ]
+      ]
+     },
+     {
+      "sent": "Adolfo Suarez Madrid-Barajas Airport in Alcobendas, Spain, is operated by ENAIRE which is based in Madrid. The airport's runway length is 3500.",
+      "gold": [
+       [
+        "adolfosurezmadridbarajasairport",
+        "location",
+        "alcobendas"
+       ],
+       [
+        "adolfosurezmadridbarajasairport",
+        "operatingorganisation",
+        "enaire"
+       ],
+       [
+        "adolfosurezmadridbarajasairport",
+        "runwaylength",
+        "35000"
+       ],
+       [
+        "alcobendas",
+        "country",
+        "spain"
+       ],
+       [
+        "enaire",
+        "city",
+        "madrid"
+       ]
+      ],
+      "pred": [
+       [
+        "adolfosuarezmadridbarajas",
+        "country",
+        "spain"
+       ],
+       [
+        "adolfosuarezmadridbarajas",
+        "location",
+        "alcobendas"
+       ],
+       [
+        "adolfosuarezmadridbarajas",
+        "operatingorganisation",
+        "enaire"
+       ],
+       [
+        "adolfosuarezmadridbarajas",
+        "runwaylength",
+        "3500"
+       ],
+       [
+        "enaire",
+        "headquarter",
+        "madrid"
+       ]
+      ]
+     },
+     {
+      "sent": "The Bedford Aerodrome has an operating organization that is called the MotorSport Vision. The aerodrome\u2019s runway length is 1,095, and it is made of concrete. The aerodrome is 83.2 meters above sea lev",
+      "gold": [
+       [
+        "bedfordaerodrome",
+        "cityserved",
+        "bedfordautodrome"
+       ],
+       [
+        "bedfordaerodrome",
+        "elevationabovethesealevel",
+        "832104"
+       ],
+       [
+        "bedfordaerodrome",
+        "icaolocationidentifier",
+        "egbf"
+       ],
+       [
+        "bedfordaerodrome",
+        "location",
+        "thurleigh"
+       ],
+       [
+        "bedfordaerodrome",
+        "operatingorganisation",
+        "motorsportvision"
+       ],
+       [
+        "bedfordaerodrome",
+        "runwaylength",
+        "10950"
+       ],
+       [
+        "bedfordaerodrome",
+        "runwaysurfacetype",
+        "concrete"
+       ]
+      ],
+      "pred": [
+       [
+        "bedfordaerodrome",
+        "elevationabovethesealevelinmetre",
+        "832"
+       ],
+       [
+        "bedfordaerodrome",
+        "icaolocationidentifier",
+        "egbf"
+       ],
+       [
+        "bedfordaerodrome",
+        "location",
+        "thurleigh"
+       ],
+       [
+        "bedfordaerodrome",
+        "operatingorganisation",
+        "motorsportvision"
+       ],
+       [
+        "bedfordaerodrome",
+        "regionserved",
+        "bedfordautodrome"
+       ],
+       [
+        "bedfordaerodrome",
+        "runwaylength",
+        "1095"
+       ],
+       [
+        "bedfordaerodrome",
+        "runwaysurfacetype",
+        "concrete"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.6476,
+    "r": 0.5143,
+    "f1": 0.5476,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "The Al-Asad airbase is operated by the United States Air Force who have previously fought in the Korean War. The McDonnell Douglas F-15 Eagle is a fighter aircraft.",
+      "gold": [
+       [
+        "alasadairbase",
+        "operatingorganisation",
+        "unitedstatesairforce"
+       ],
+       [
+        "unitedstatesairforce",
+        "aircraftfighter",
+        "mcdonnelldouglasf15eagle"
+       ],
+       [
+        "unitedstatesairforce",
+        "battle",
+        "koreanwar"
+       ]
+      ],
+      "pred": [
+       [
+        "alasadairbase",
+        "operatingorganisation",
+        "unitedstatesairforce"
+       ]
+      ]
+     },
+     {
+      "sent": "Al Asad Airbase in Iraq with a runway length of 3,990 is operated by the United States Air Force.",
+      "gold": [
+       [
+        "alasadairbase",
+        "location",
+        "iraq"
+       ],
+       [
+        "alasadairbase",
+        "operatingorganisation",
+        "unitedstatesairforce"
+       ],
+       [
+        "alasadairbase",
+        "runwaylength",
+        "39900"
+       ]
+      ],
+      "pred": [
+       [
+        "alasadairbase",
+        "location",
+        "iraq"
+       ],
+       [
+        "alasadairbase",
+        "operatingorganisation",
+        "unitedstatesairforce"
+       ],
+       [
+        "alasadairbase",
+        "runwaylength",
+        "3990"
+       ]
+      ]
+     },
+     {
+      "sent": "Adolfo Suarez Madrid-Barajas Airport in Alcobendas, Spain, is operated by ENAIRE which is based in Madrid. The airport's runway length is 3500.",
+      "gold": [
+       [
+        "adolfosurezmadridbarajasairport",
+        "location",
+        "alcobendas"
+       ],
+       [
+        "adolfosurezmadridbarajasairport",
+        "operatingorganisation",
+        "enaire"
+       ],
+       [
+        "adolfosurezmadridbarajasairport",
+        "runwaylength",
+        "35000"
+       ],
+       [
+        "alcobendas",
+        "country",
+        "spain"
+       ],
+       [
+        "enaire",
+        "city",
+        "madrid"
+       ]
+      ],
+      "pred": [
+       [
+        "adolfosuarezmadridbarajas",
+        "country",
+        "spain"
+       ],
+       [
+        "adolfosuarezmadridbarajas",
+        "location",
+        "alcobendas"
+       ],
+       [
+        "adolfosuarezmadridbarajas",
+        "operatingorganisation",
+        "enaire"
+       ],
+       [
+        "adolfosuarezmadridbarajas",
+        "runwaylength",
+        "3500"
+       ],
+       [
+        "enaire",
+        "headquarter",
+        "madrid"
+       ]
+      ]
+     },
+     {
+      "sent": "The Bedford Aerodrome has an operating organization that is called the MotorSport Vision. The aerodrome\u2019s runway length is 1,095, and it is made of concrete. The aerodrome is 83.2 meters above sea lev",
+      "gold": [
+       [
+        "bedfordaerodrome",
+        "cityserved",
+        "bedfordautodrome"
+       ],
+       [
+        "bedfordaerodrome",
+        "elevationabovethesealevel",
+        "832104"
+       ],
+       [
+        "bedfordaerodrome",
+        "icaolocationidentifier",
+        "egbf"
+       ],
+       [
+        "bedfordaerodrome",
+        "location",
+        "thurleigh"
+       ],
+       [
+        "bedfordaerodrome",
+        "operatingorganisation",
+        "motorsportvision"
+       ],
+       [
+        "bedfordaerodrome",
+        "runwaylength",
+        "10950"
+       ],
+       [
+        "bedfordaerodrome",
+        "runwaysurfacetype",
+        "concrete"
+       ]
+      ],
+      "pred": [
+       [
+        "bedfordaerodrome",
+        "elevationabovethesealevelinmetre",
+        "832"
+       ],
+       [
+        "bedfordaerodrome",
+        "icaolocationidentifier",
+        "egbf"
+       ],
+       [
+        "bedfordaerodrome",
+        "location",
+        "thurleigh"
+       ],
+       [
+        "bedfordaerodrome",
+        "operatingorganisation",
+        "motorsportvision"
+       ],
+       [
+        "bedfordaerodrome",
+        "regionserved",
+        "bedfordautodrome"
+       ],
+       [
+        "bedfordaerodrome",
+        "runwaylength",
+        "1095"
+       ],
+       [
+        "bedfordaerodrome",
+        "runwaysurfacetype",
+        "concrete"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "4_building": {
+   "strict": {
+    "p": 0.3167,
+    "r": 0.3524,
+    "f1": 0.3295,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "Located in the Eastern Province, Sri Lanka, Ampara Hospital has 476 beds.",
+      "gold": [
+       [
+        "amparahospital",
+        "bedcount",
+        "476"
+       ],
+       [
+        "amparahospital",
+        "country",
+        "srilanka"
+       ],
+       [
+        "amparahospital",
+        "state",
+        "easternprovincesrilanka"
+       ]
+      ],
+      "pred": [
+       [
+        "amparahospital",
+        "bedcount",
+        "476"
+       ],
+       [
+        "amparahospital",
+        "location",
+        "easternprovince"
+       ],
+       [
+        "amparahospital",
+        "location",
+        "srilanka"
+       ],
+       [
+        "easternprovince",
+        "ispartof",
+        "srilanka"
+       ]
+      ]
+     },
+     {
+      "sent": "The Mason School of Business are the current tenants of Alan B Miller Hall in Williamsburg, Virginia.",
+      "gold": [
+       [
+        "alanbmillerhall",
+        "currenttenant",
+        "masonschoolofbusiness"
+       ],
+       [
+        "alanbmillerhall",
+        "location",
+        "williamsburgvirginia"
+       ]
+      ],
+      "pred": [
+       [
+        "alanbmillerhall",
+        "currenttenant",
+        "masonschoolofbusiness"
+       ],
+       [
+        "alanbmillerhall",
+        "location",
+        "williamsburg"
+       ],
+       [
+        "williamsburg",
+        "ispartof",
+        "virginia"
+       ]
+      ]
+     },
+     {
+      "sent": "The College of William and Mary is the owner of the Alan B. Miller Hall at 101 Ukrop Way, which began construction on the 30th of March, 2007. The building was designed by Robert A M Stern and was com",
+      "gold": [
+       [
+        "alanbmillerhall",
+        "address",
+        "101ukropway"
+       ],
+       [
+        "alanbmillerhall",
+        "architect",
+        "robertamstern"
+       ],
+       [
+        "alanbmillerhall",
+        "buildingstartdate",
+        "30march2007"
+       ],
+       [
+        "alanbmillerhall",
+        "completiondate",
+        "20090601"
+       ],
+       [
+        "alanbmillerhall",
+        "currenttenant",
+        "masonschoolofbusiness"
+       ],
+       [
+        "alanbmillerhall",
+        "owner",
+        "collegeofwilliammary"
+       ]
+      ],
+      "pred": [
+       [
+        "alanbmillerhall",
+        "address",
+        "101ukropway"
+       ],
+       [
+        "alanbmillerhall",
+        "architect",
+        "robertamstern"
+       ],
+       [
+        "alanbmillerhall",
+        "buildingstartdate",
+        "30thofmarch2007"
+       ],
+       [
+        "alanbmillerhall",
+        "completiondate",
+        "1stofjune2009"
+       ],
+       [
+        "alanbmillerhall",
+        "currenttenant",
+        "masonschoolofbusiness"
+       ],
+       [
+        "alanbmillerhall",
+        "owner",
+        "collegeofwilliamandmary"
+       ]
+      ]
+     },
+     {
+      "sent": "The architect of Alan B Miller Hall, owned by The College of William and Mary, is Robert A M Stern and it is situated at 101 Ukrop Way, Virginia, USA. They started to build the Alan B Miller Hall on t",
+      "gold": [
+       [
+        "alanbmillerhall",
+        "address",
+        "101ukropway"
+       ],
+       [
+        "alanbmillerhall",
+        "architect",
+        "robertamstern"
+       ],
+       [
+        "alanbmillerhall",
+        "buildingstartdate",
+        "30march2007"
+       ],
+       [
+        "alanbmillerhall",
+        "currenttenant",
+        "masonschoolofbusiness"
+       ],
+       [
+        "alanbmillerhall",
+        "location",
+        "virginia"
+       ],
+       [
+        "alanbmillerhall",
+        "owner",
+        "collegeofwilliammary"
+       ],
+       [
+        "masonschoolofbusiness",
+        "country",
+        "unitedstates"
+       ]
+      ],
+      "pred": [
+       [
+        "alanbmillerhall",
+        "address",
+        "101ukropwayvirginiausa"
+       ],
+       [
+        "alanbmillerhall",
+        "architect",
+        "robertamstern"
+       ],
+       [
+        "alanbmillerhall",
+        "buildingstartdate",
+        "30thofmarch2007"
+       ],
+       [
+        "alanbmillerhall",
+        "currenttenant",
+        "masonschoolofbusiness"
+       ],
+       [
+        "alanbmillerhall",
+        "location",
+        "virginia"
+       ],
+       [
+        "alanbmillerhall",
+        "owner",
+        "collegeofwilliamandmary"
+       ]
+      ]
+     },
+     {
+      "sent": "AC Hotel Bella Sky Copenhagen, located in Denmark, is a tenant of Marriott International Hotel, which includes key figure Bill Marriott.",
+      "gold": [
+       [
+        "achotelbellaskycopenhagen",
+        "location",
+        "denmark"
+       ],
+       [
+        "achotelbellaskycopenhagen",
+        "tenant",
+        "marriottinternational"
+       ],
+       [
+        "marriottinternational",
+        "keyperson",
+        "billmarriott"
+       ]
+      ],
+      "pred": [
+       [
+        "achotelbellaskycopenhagen",
+        "country",
+        "denmark"
+       ],
+       [
+        "achotelbellaskycopenhagen",
+        "tenant",
+        "marriottinternationalhotel"
+       ],
+       [
+        "marriottinternationalhotel",
+        "currenttenant",
+        "achotelbellaskycopenhagen"
+       ],
+       [
+        "marriottinternationalhotel",
+        "keyperson",
+        "billmarriott"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.3167,
+    "r": 0.3524,
+    "f1": 0.3295,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "Located in the Eastern Province, Sri Lanka, Ampara Hospital has 476 beds.",
+      "gold": [
+       [
+        "amparahospital",
+        "bedcount",
+        "476"
+       ],
+       [
+        "amparahospital",
+        "country",
+        "srilanka"
+       ],
+       [
+        "amparahospital",
+        "state",
+        "easternprovincesrilanka"
+       ]
+      ],
+      "pred": [
+       [
+        "amparahospital",
+        "bedcount",
+        "476"
+       ],
+       [
+        "amparahospital",
+        "location",
+        "easternprovince"
+       ],
+       [
+        "amparahospital",
+        "location",
+        "srilanka"
+       ],
+       [
+        "easternprovince",
+        "ispartof",
+        "srilanka"
+       ]
+      ]
+     },
+     {
+      "sent": "The Mason School of Business are the current tenants of Alan B Miller Hall in Williamsburg, Virginia.",
+      "gold": [
+       [
+        "alanbmillerhall",
+        "currenttenant",
+        "masonschoolofbusiness"
+       ],
+       [
+        "alanbmillerhall",
+        "location",
+        "williamsburgvirginia"
+       ]
+      ],
+      "pred": [
+       [
+        "alanbmillerhall",
+        "currenttenant",
+        "masonschoolofbusiness"
+       ],
+       [
+        "alanbmillerhall",
+        "location",
+        "williamsburg"
+       ],
+       [
+        "williamsburg",
+        "ispartof",
+        "virginia"
+       ]
+      ]
+     },
+     {
+      "sent": "The College of William and Mary is the owner of the Alan B. Miller Hall at 101 Ukrop Way, which began construction on the 30th of March, 2007. The building was designed by Robert A M Stern and was com",
+      "gold": [
+       [
+        "alanbmillerhall",
+        "address",
+        "101ukropway"
+       ],
+       [
+        "alanbmillerhall",
+        "architect",
+        "robertamstern"
+       ],
+       [
+        "alanbmillerhall",
+        "buildingstartdate",
+        "30march2007"
+       ],
+       [
+        "alanbmillerhall",
+        "completiondate",
+        "2009"
+       ],
+       [
+        "alanbmillerhall",
+        "currenttenant",
+        "masonschoolofbusiness"
+       ],
+       [
+        "alanbmillerhall",
+        "owner",
+        "collegeofwilliammary"
+       ]
+      ],
+      "pred": [
+       [
+        "alanbmillerhall",
+        "address",
+        "101ukropway"
+       ],
+       [
+        "alanbmillerhall",
+        "architect",
+        "robertamstern"
+       ],
+       [
+        "alanbmillerhall",
+        "buildingstartdate",
+        "30thofmarch2007"
+       ],
+       [
+        "alanbmillerhall",
+        "completiondate",
+        "1stofjune2009"
+       ],
+       [
+        "alanbmillerhall",
+        "currenttenant",
+        "masonschoolofbusiness"
+       ],
+       [
+        "alanbmillerhall",
+        "owner",
+        "collegeofwilliamandmary"
+       ]
+      ]
+     },
+     {
+      "sent": "The architect of Alan B Miller Hall, owned by The College of William and Mary, is Robert A M Stern and it is situated at 101 Ukrop Way, Virginia, USA. They started to build the Alan B Miller Hall on t",
+      "gold": [
+       [
+        "alanbmillerhall",
+        "address",
+        "101ukropway"
+       ],
+       [
+        "alanbmillerhall",
+        "architect",
+        "robertamstern"
+       ],
+       [
+        "alanbmillerhall",
+        "buildingstartdate",
+        "30march2007"
+       ],
+       [
+        "alanbmillerhall",
+        "currenttenant",
+        "masonschoolofbusiness"
+       ],
+       [
+        "alanbmillerhall",
+        "location",
+        "virginia"
+       ],
+       [
+        "alanbmillerhall",
+        "owner",
+        "collegeofwilliammary"
+       ],
+       [
+        "masonschoolofbusiness",
+        "country",
+        "unitedstates"
+       ]
+      ],
+      "pred": [
+       [
+        "alanbmillerhall",
+        "address",
+        "101ukropwayvirginiausa"
+       ],
+       [
+        "alanbmillerhall",
+        "architect",
+        "robertamstern"
+       ],
+       [
+        "alanbmillerhall",
+        "buildingstartdate",
+        "30thofmarch2007"
+       ],
+       [
+        "alanbmillerhall",
+        "currenttenant",
+        "masonschoolofbusiness"
+       ],
+       [
+        "alanbmillerhall",
+        "location",
+        "virginia"
+       ],
+       [
+        "alanbmillerhall",
+        "owner",
+        "collegeofwilliamandmary"
+       ]
+      ]
+     },
+     {
+      "sent": "AC Hotel Bella Sky Copenhagen, located in Denmark, is a tenant of Marriott International Hotel, which includes key figure Bill Marriott.",
+      "gold": [
+       [
+        "achotelbellaskycopenhagen",
+        "location",
+        "denmark"
+       ],
+       [
+        "achotelbellaskycopenhagen",
+        "tenant",
+        "marriottinternational"
+       ],
+       [
+        "marriottinternational",
+        "keyperson",
+        "billmarriott"
+       ]
+      ],
+      "pred": [
+       [
+        "achotelbellaskycopenhagen",
+        "country",
+        "denmark"
+       ],
+       [
+        "achotelbellaskycopenhagen",
+        "tenant",
+        "marriottinternationalhotel"
+       ],
+       [
+        "marriottinternationalhotel",
+        "currenttenant",
+        "achotelbellaskycopenhagen"
+       ],
+       [
+        "marriottinternationalhotel",
+        "keyperson",
+        "billmarriott"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "5_athlete": {
+   "strict": {
+    "p": 0.6333,
+    "r": 0.5667,
+    "f1": 0.5933,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "Canada, where the anthem is \"O Canada\" and one of the languages is Slavey, is the birthplace of Aaron Boogaard.",
+      "gold": [
+       [
+        "aaronboogaard",
+        "birthplace",
+        "canada"
+       ],
+       [
+        "canada",
+        "anthem",
+        "ocanada"
+       ],
+       [
+        "canada",
+        "language",
+        "slaveylanguage"
+       ]
+      ],
+      "pred": [
+       [
+        "aaronboogaard",
+        "birthplace",
+        "canada"
+       ],
+       [
+        "canada",
+        "anthem",
+        "ocanada"
+       ],
+       [
+        "canada",
+        "language",
+        "slavey"
+       ]
+      ]
+     },
+     {
+      "sent": "Adam Maher, whose club is AZ Alkmaar, was born in the Netherlands and played for the country's national under 17 football team.",
+      "gold": [
+       [
+        "adammaher",
+        "birthplace",
+        "netherlands"
+       ],
+       [
+        "adammaher",
+        "club",
+        "azalkmaar"
+       ],
+       [
+        "adammaher",
+        "club",
+        "netherlandsnationalunder17footballteam"
+       ]
+      ],
+      "pred": [
+       [
+        "adammaher",
+        "birthplace",
+        "netherlands"
+       ],
+       [
+        "adammaher",
+        "club",
+        "azalkmaar"
+       ]
+      ]
+     },
+     {
+      "sent": "Aleksandr Prudnikov played for FC Spartak Moscow's youth team and now plays for the Tom Tomsk FC whose home turf is the Otkrytiye Arena.",
+      "gold": [
+       [
+        "aleksandrprudnikov",
+        "club",
+        "fctomtomsk"
+       ],
+       [
+        "aleksandrprudnikov",
+        "youthclub",
+        "fcspartakmoscow"
+       ],
+       [
+        "fcspartakmoscow",
+        "ground",
+        "otkrytiyearena"
+       ]
+      ],
+      "pred": [
+       [
+        "aleksandrprudnikov",
+        "currentclub",
+        "tomtomskfc"
+       ],
+       [
+        "aleksandrprudnikov",
+        "youthclub",
+        "fcspartakmoscow"
+       ],
+       [
+        "tomtomskfc",
+        "ground",
+        "otkrytiyearena"
+       ]
+      ]
+     },
+     {
+      "sent": "Akeem Priestley is in the Jacksonville Dolphins club and he plays for the Connecticut Huskies youth team as well as for Sheikh Russel KC.",
+      "gold": [
+       [
+        "akeempriestley",
+        "club",
+        "jacksonvilledolphins"
+       ],
+       [
+        "akeempriestley",
+        "club",
+        "sheikhrusselkc"
+       ],
+       [
+        "akeempriestley",
+        "youthclub",
+        "connecticuthuskies"
+       ]
+      ],
+      "pred": [
+       [
+        "akeempriestley",
+        "club",
+        "jacksonvilledolphins"
+       ],
+       [
+        "akeempriestley",
+        "currentclub",
+        "sheikhrusselkc"
+       ],
+       [
+        "akeempriestley",
+        "youthclub",
+        "connecticuthuskies"
+       ]
+      ]
+     },
+     {
+      "sent": "Aleksandr Prudnikov plays for FC Amkar Perm, which is managed by Gadzhi Gadzhiyev. Prudnikov also played for FC Spartak Moscow's youth team. He is 185 cm. tall.",
+      "gold": [
+       [
+        "aleksandrprudnikov",
+        "club",
+        "fcamkarperm"
+       ],
+       [
+        "aleksandrprudnikov",
+        "height",
+        "1850centimetres"
+       ],
+       [
+        "aleksandrprudnikov",
+        "youthclub",
+        "fcspartakmoscow"
+       ],
+       [
+        "fcamkarperm",
+        "manager",
+        "gadzhigadzhiyev"
+       ]
+      ],
+      "pred": [
+       [
+        "aleksandrprudnikov",
+        "currentclub",
+        "fcamkarperm"
+       ],
+       [
+        "aleksandrprudnikov",
+        "height",
+        "185cm"
+       ],
+       [
+        "aleksandrprudnikov",
+        "youthclub",
+        "fcspartakmoscow"
+       ],
+       [
+        "fcamkarperm",
+        "manager",
+        "gadzhigadzhiyev"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.6333,
+    "r": 0.5667,
+    "f1": 0.5933,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "Canada, where the anthem is \"O Canada\" and one of the languages is Slavey, is the birthplace of Aaron Boogaard.",
+      "gold": [
+       [
+        "aaronboogaard",
+        "birthplace",
+        "canada"
+       ],
+       [
+        "canada",
+        "anthem",
+        "ocanada"
+       ],
+       [
+        "canada",
+        "language",
+        "slaveylanguage"
+       ]
+      ],
+      "pred": [
+       [
+        "aaronboogaard",
+        "birthplace",
+        "canada"
+       ],
+       [
+        "canada",
+        "anthem",
+        "ocanada"
+       ],
+       [
+        "canada",
+        "language",
+        "slavey"
+       ]
+      ]
+     },
+     {
+      "sent": "Adam Maher, whose club is AZ Alkmaar, was born in the Netherlands and played for the country's national under 17 football team.",
+      "gold": [
+       [
+        "adammaher",
+        "birthplace",
+        "netherlands"
+       ],
+       [
+        "adammaher",
+        "club",
+        "azalkmaar"
+       ],
+       [
+        "adammaher",
+        "club",
+        "netherlandsnationalunder17footballteam"
+       ]
+      ],
+      "pred": [
+       [
+        "adammaher",
+        "birthplace",
+        "netherlands"
+       ],
+       [
+        "adammaher",
+        "club",
+        "azalkmaar"
+       ]
+      ]
+     },
+     {
+      "sent": "Aleksandr Prudnikov played for FC Spartak Moscow's youth team and now plays for the Tom Tomsk FC whose home turf is the Otkrytiye Arena.",
+      "gold": [
+       [
+        "aleksandrprudnikov",
+        "club",
+        "fctomtomsk"
+       ],
+       [
+        "aleksandrprudnikov",
+        "youthclub",
+        "fcspartakmoscow"
+       ],
+       [
+        "fcspartakmoscow",
+        "ground",
+        "otkrytiyearena"
+       ]
+      ],
+      "pred": [
+       [
+        "aleksandrprudnikov",
+        "currentclub",
+        "tomtomskfc"
+       ],
+       [
+        "aleksandrprudnikov",
+        "youthclub",
+        "fcspartakmoscow"
+       ],
+       [
+        "tomtomskfc",
+        "ground",
+        "otkrytiyearena"
+       ]
+      ]
+     },
+     {
+      "sent": "Akeem Priestley is in the Jacksonville Dolphins club and he plays for the Connecticut Huskies youth team as well as for Sheikh Russel KC.",
+      "gold": [
+       [
+        "akeempriestley",
+        "club",
+        "jacksonvilledolphins"
+       ],
+       [
+        "akeempriestley",
+        "club",
+        "sheikhrusselkc"
+       ],
+       [
+        "akeempriestley",
+        "youthclub",
+        "connecticuthuskies"
+       ]
+      ],
+      "pred": [
+       [
+        "akeempriestley",
+        "club",
+        "jacksonvilledolphins"
+       ],
+       [
+        "akeempriestley",
+        "currentclub",
+        "sheikhrusselkc"
+       ],
+       [
+        "akeempriestley",
+        "youthclub",
+        "connecticuthuskies"
+       ]
+      ]
+     },
+     {
+      "sent": "Aleksandr Prudnikov plays for FC Amkar Perm, which is managed by Gadzhi Gadzhiyev. Prudnikov also played for FC Spartak Moscow's youth team. He is 185 cm. tall.",
+      "gold": [
+       [
+        "aleksandrprudnikov",
+        "club",
+        "fcamkarperm"
+       ],
+       [
+        "aleksandrprudnikov",
+        "height",
+        "1850centimetres"
+       ],
+       [
+        "aleksandrprudnikov",
+        "youthclub",
+        "fcspartakmoscow"
+       ],
+       [
+        "fcamkarperm",
+        "manager",
+        "gadzhigadzhiyev"
+       ]
+      ],
+      "pred": [
+       [
+        "aleksandrprudnikov",
+        "currentclub",
+        "fcamkarperm"
+       ],
+       [
+        "aleksandrprudnikov",
+        "height",
+        "185cm"
+       ],
+       [
+        "aleksandrprudnikov",
+        "youthclub",
+        "fcspartakmoscow"
+       ],
+       [
+        "fcamkarperm",
+        "manager",
+        "gadzhigadzhiyev"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "6_politician": {
+   "strict": {
+    "p": 0.25,
+    "r": 0.3333,
+    "f1": 0.2794,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "Casey Ribicoff, is the wife of Abraham A. Ribicoff (born in Connecticut), who, was the Governor of Connecticut.",
+      "gold": [
+       [
+        "abrahamaribicoff",
+        "birthplace",
+        "connecticut"
+       ],
+       [
+        "abrahamaribicoff",
+        "office",
+        "governorofconnecticut"
+       ],
+       [
+        "abrahamaribicoff",
+        "spouse",
+        "caseyribicoff"
+       ]
+      ],
+      "pred": [
+       [
+        "abrahamaribicoff",
+        "birthplace",
+        "connecticut"
+       ],
+       [
+        "abrahamaribicoff",
+        "office",
+        "governor"
+       ],
+       [
+        "abrahamaribicoff",
+        "state",
+        "connecticut"
+       ],
+       [
+        "caseyribicoff",
+        "spouse",
+        "abrahamaribicoff"
+       ]
+      ]
+     },
+     {
+      "sent": "Abdul Taib Mahmud was born and lives in the Kingdom of Sarawak. He is a member of the Parti Pesaka Bumiputera Bersatu.",
+      "gold": [
+       [
+        "abdultaibmahmud",
+        "birthplace",
+        "kingdomofsarawak"
+       ],
+       [
+        "abdultaibmahmud",
+        "party",
+        "partipesakabumiputerabersatu"
+       ],
+       [
+        "abdultaibmahmud",
+        "residence",
+        "sarawak"
+       ]
+      ],
+      "pred": [
+       [
+        "abdultaibmahmud",
+        "birthplace",
+        "kingdomofsarawak"
+       ],
+       [
+        "abdultaibmahmud",
+        "party",
+        "partipesakabumiputerabersatu"
+       ],
+       [
+        "abdultaibmahmud",
+        "residence",
+        "kingdomofsarawak"
+       ]
+      ]
+     },
+     {
+      "sent": "Abdul Taib Mahmud, who represents the Parti Pesaka Bumiputera Bersatu party, was born in Miri, Malaysia and lives in Demak Jaya, Jalan Bako, Kuching, Sarawak.",
+      "gold": [
+       [
+        "abdultaibmahmud",
+        "birthplace",
+        "mirimalaysia"
+       ],
+       [
+        "abdultaibmahmud",
+        "party",
+        "partipesakabumiputerabersatu"
+       ],
+       [
+        "abdultaibmahmud",
+        "residence",
+        "demakjayajalanbakokuchingsarawak"
+       ]
+      ],
+      "pred": [
+       [
+        "abdultaibmahmud",
+        "birthplace",
+        "miri"
+       ],
+       [
+        "abdultaibmahmud",
+        "party",
+        "partipesakabumiputerabersatu"
+       ],
+       [
+        "abdultaibmahmud",
+        "residence",
+        "demakjayajalanbakokuchingsarawak"
+       ],
+       [
+        "abdultaibmahmud",
+        "residence",
+        "kuching"
+       ],
+       [
+        "kuching",
+        "state",
+        "sarawak"
+       ],
+       [
+        "miri",
+        "country",
+        "malaysia"
+       ]
+      ]
+     },
+     {
+      "sent": "Abel Caballero served during the reign of King Juan Carlos I of Spain who was born in Rome and succeeded Francisco Franco.",
+      "gold": [
+       [
+        "abelcaballero",
+        "inofficewhilemonarch",
+        "juancarlosiofspain"
+       ],
+       [
+        "juancarlosiofspain",
+        "birthplace",
+        "rome"
+       ],
+       [
+        "juancarlosiofspain",
+        "predecessor",
+        "franciscofranco"
+       ]
+      ],
+      "pred": [
+       [
+        "abelcaballero",
+        "inofficewhilemonarch",
+        "juancarlosi"
+       ],
+       [
+        "juancarlosi",
+        "birthplace",
+        "rome"
+       ],
+       [
+        "juancarlosi",
+        "country",
+        "spain"
+       ],
+       [
+        "juancarlosi",
+        "predecessor",
+        "franciscofranco"
+       ]
+      ]
+     },
+     {
+      "sent": "Succeeded by William M O Dawson, Albert B. White, started his career on March 4, 1901 and finished it on March 4th 1905.",
+      "gold": [
+       [
+        "albertbwhite",
+        "activeyearenddate",
+        "19050304"
+       ],
+       [
+        "albertbwhite",
+        "activeyearstartdate",
+        "19010304"
+       ],
+       [
+        "albertbwhite",
+        "successor",
+        "williammodawson"
+       ]
+      ],
+      "pred": []
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.25,
+    "r": 0.3333,
+    "f1": 0.2794,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "Casey Ribicoff, is the wife of Abraham A. Ribicoff (born in Connecticut), who, was the Governor of Connecticut.",
+      "gold": [
+       [
+        "abrahamaribicoff",
+        "birthplace",
+        "connecticut"
+       ],
+       [
+        "abrahamaribicoff",
+        "office",
+        "governorofconnecticut"
+       ],
+       [
+        "abrahamaribicoff",
+        "spouse",
+        "caseyribicoff"
+       ]
+      ],
+      "pred": [
+       [
+        "abrahamaribicoff",
+        "birthplace",
+        "connecticut"
+       ],
+       [
+        "abrahamaribicoff",
+        "office",
+        "governor"
+       ],
+       [
+        "abrahamaribicoff",
+        "state",
+        "connecticut"
+       ],
+       [
+        "caseyribicoff",
+        "spouse",
+        "abrahamaribicoff"
+       ]
+      ]
+     },
+     {
+      "sent": "Abdul Taib Mahmud was born and lives in the Kingdom of Sarawak. He is a member of the Parti Pesaka Bumiputera Bersatu.",
+      "gold": [
+       [
+        "abdultaibmahmud",
+        "birthplace",
+        "kingdomofsarawak"
+       ],
+       [
+        "abdultaibmahmud",
+        "party",
+        "partipesakabumiputerabersatu"
+       ],
+       [
+        "abdultaibmahmud",
+        "residence",
+        "sarawak"
+       ]
+      ],
+      "pred": [
+       [
+        "abdultaibmahmud",
+        "birthplace",
+        "kingdomofsarawak"
+       ],
+       [
+        "abdultaibmahmud",
+        "party",
+        "partipesakabumiputerabersatu"
+       ],
+       [
+        "abdultaibmahmud",
+        "residence",
+        "kingdomofsarawak"
+       ]
+      ]
+     },
+     {
+      "sent": "Abdul Taib Mahmud, who represents the Parti Pesaka Bumiputera Bersatu party, was born in Miri, Malaysia and lives in Demak Jaya, Jalan Bako, Kuching, Sarawak.",
+      "gold": [
+       [
+        "abdultaibmahmud",
+        "birthplace",
+        "mirimalaysia"
+       ],
+       [
+        "abdultaibmahmud",
+        "party",
+        "partipesakabumiputerabersatu"
+       ],
+       [
+        "abdultaibmahmud",
+        "residence",
+        "demakjayajalanbakokuchingsarawak"
+       ]
+      ],
+      "pred": [
+       [
+        "abdultaibmahmud",
+        "birthplace",
+        "miri"
+       ],
+       [
+        "abdultaibmahmud",
+        "party",
+        "partipesakabumiputerabersatu"
+       ],
+       [
+        "abdultaibmahmud",
+        "residence",
+        "demakjayajalanbakokuchingsarawak"
+       ],
+       [
+        "abdultaibmahmud",
+        "residence",
+        "kuching"
+       ],
+       [
+        "kuching",
+        "state",
+        "sarawak"
+       ],
+       [
+        "miri",
+        "country",
+        "malaysia"
+       ]
+      ]
+     },
+     {
+      "sent": "Abel Caballero served during the reign of King Juan Carlos I of Spain who was born in Rome and succeeded Francisco Franco.",
+      "gold": [
+       [
+        "abelcaballero",
+        "inofficewhilemonarch",
+        "juancarlosiofspain"
+       ],
+       [
+        "juancarlosiofspain",
+        "birthplace",
+        "rome"
+       ],
+       [
+        "juancarlosiofspain",
+        "predecessor",
+        "franciscofranco"
+       ]
+      ],
+      "pred": [
+       [
+        "abelcaballero",
+        "inofficewhilemonarch",
+        "juancarlosi"
+       ],
+       [
+        "juancarlosi",
+        "birthplace",
+        "rome"
+       ],
+       [
+        "juancarlosi",
+        "country",
+        "spain"
+       ],
+       [
+        "juancarlosi",
+        "predecessor",
+        "franciscofranco"
+       ]
+      ]
+     },
+     {
+      "sent": "Succeeded by William M O Dawson, Albert B. White, started his career on March 4, 1901 and finished it on March 4th 1905.",
+      "gold": [
+       [
+        "albertbwhite",
+        "activeyearenddate",
+        "1905"
+       ],
+       [
+        "albertbwhite",
+        "activeyearstartdate",
+        "1901"
+       ],
+       [
+        "albertbwhite",
+        "successor",
+        "williammodawson"
+       ]
+      ],
+      "pred": []
+     }
+    ]
+   }
+  },
+  "7_company": {
+   "strict": {
+    "p": 0.35,
+    "r": 0.4,
+    "f1": 0.3714,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "AmeriGas, located in King of Prussia, Pennsylvania, services the United States, and has an operating income of $380,700,000.",
+      "gold": [
+       [
+        "amerigas",
+        "city",
+        "kingofprussiapennsylvania"
+       ],
+       [
+        "amerigas",
+        "operatingincome",
+        "380700000"
+       ],
+       [
+        "amerigas",
+        "regionserved",
+        "unitedstates"
+       ]
+      ],
+      "pred": [
+       [
+        "amerigas",
+        "location",
+        "kingofprussia"
+       ],
+       [
+        "amerigas",
+        "operatingincome",
+        "380700000"
+       ],
+       [
+        "amerigas",
+        "regionserved",
+        "unitedstates"
+       ],
+       [
+        "kingofprussia",
+        "ispartof",
+        "pennsylvania"
+       ]
+      ]
+     },
+     {
+      "sent": "GMA New Media's main product is online games.",
+      "gold": [
+       [
+        "gmanewmedia",
+        "product",
+        "onlinegame"
+       ]
+      ],
+      "pred": [
+       [
+        "gmanewmedia",
+        "product",
+        "onlinegames"
+       ]
+      ]
+     },
+     {
+      "sent": "AmeriGas serves the population of the US, which is 324, 70, 797.",
+      "gold": [
+       [
+        "amerigas",
+        "country",
+        "unitedstates"
+       ],
+       [
+        "amerigas",
+        "regionserved",
+        "unitedstates"
+       ],
+       [
+        "unitedstates",
+        "populationtotal",
+        "324720797"
+       ]
+      ],
+      "pred": [
+       [
+        "amerigas",
+        "regionserved",
+        "us"
+       ],
+       [
+        "us",
+        "populationtotal",
+        "32470797"
+       ]
+      ]
+     },
+     {
+      "sent": "Philippine Entertainment Portal, Inc. is a subsidiary of GMA New Media, which is a media company offering applications in the entertainment industry.",
+      "gold": [
+       [
+        "gmanewmedia",
+        "industry",
+        "entertainment"
+       ],
+       [
+        "gmanewmedia",
+        "subsidiary",
+        "philippineentertainmentportal"
+       ],
+       [
+        "gmanewmedia",
+        "type",
+        "mediacompany"
+       ]
+      ],
+      "pred": [
+       [
+        "gmanewmedia",
+        "industry",
+        "entertainment"
+       ],
+       [
+        "gmanewmedia",
+        "product",
+        "applications"
+       ],
+       [
+        "gmanewmedia",
+        "type",
+        "media"
+       ],
+       [
+        "philippineentertainmentportalinc",
+        "parentcompany",
+        "gmanewmedia"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.35,
+    "r": 0.4,
+    "f1": 0.3714,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "AmeriGas, located in King of Prussia, Pennsylvania, services the United States, and has an operating income of $380,700,000.",
+      "gold": [
+       [
+        "amerigas",
+        "city",
+        "kingofprussiapennsylvania"
+       ],
+       [
+        "amerigas",
+        "operatingincome",
+        "380700000"
+       ],
+       [
+        "amerigas",
+        "regionserved",
+        "unitedstates"
+       ]
+      ],
+      "pred": [
+       [
+        "amerigas",
+        "location",
+        "kingofprussia"
+       ],
+       [
+        "amerigas",
+        "operatingincome",
+        "380700000"
+       ],
+       [
+        "amerigas",
+        "regionserved",
+        "unitedstates"
+       ],
+       [
+        "kingofprussia",
+        "ispartof",
+        "pennsylvania"
+       ]
+      ]
+     },
+     {
+      "sent": "GMA New Media's main product is online games.",
+      "gold": [
+       [
+        "gmanewmedia",
+        "product",
+        "onlinegame"
+       ]
+      ],
+      "pred": [
+       [
+        "gmanewmedia",
+        "product",
+        "onlinegames"
+       ]
+      ]
+     },
+     {
+      "sent": "AmeriGas serves the population of the US, which is 324, 70, 797.",
+      "gold": [
+       [
+        "amerigas",
+        "country",
+        "unitedstates"
+       ],
+       [
+        "amerigas",
+        "regionserved",
+        "unitedstates"
+       ],
+       [
+        "unitedstates",
+        "populationtotal",
+        "324720797"
+       ]
+      ],
+      "pred": [
+       [
+        "amerigas",
+        "regionserved",
+        "us"
+       ],
+       [
+        "us",
+        "populationtotal",
+        "32470797"
+       ]
+      ]
+     },
+     {
+      "sent": "Philippine Entertainment Portal, Inc. is a subsidiary of GMA New Media, which is a media company offering applications in the entertainment industry.",
+      "gold": [
+       [
+        "gmanewmedia",
+        "industry",
+        "entertainment"
+       ],
+       [
+        "gmanewmedia",
+        "subsidiary",
+        "philippineentertainmentportal"
+       ],
+       [
+        "gmanewmedia",
+        "type",
+        "mediacompany"
+       ]
+      ],
+      "pred": [
+       [
+        "gmanewmedia",
+        "industry",
+        "entertainment"
+       ],
+       [
+        "gmanewmedia",
+        "product",
+        "applications"
+       ],
+       [
+        "gmanewmedia",
+        "type",
+        "media"
+       ],
+       [
+        "philippineentertainmentportalinc",
+        "parentcompany",
+        "gmanewmedia"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "8_celestialbody": {
+   "strict": {
+    "p": 0.55,
+    "r": 0.6,
+    "f1": 0.5714,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "1099 Figneria has an epoch date of December 31st 2006,has an orbital period of 179942000.0,and its apoapsis is 605718000 kilometres.",
+      "gold": [
+       [
+        "1099figneria",
+        "apoapsis",
+        "6057180000kilometres"
+       ],
+       [
+        "1099figneria",
+        "epoch",
+        "20061231"
+       ],
+       [
+        "1099figneria",
+        "orbitalperiod",
+        "1799420000"
+       ]
+      ],
+      "pred": [
+       [
+        "1099figneria",
+        "apoapsis",
+        "605718000kilometres"
+       ],
+       [
+        "1099figneria",
+        "epoch",
+        "december31st2006"
+       ],
+       [
+        "1099figneria",
+        "orbitalperiod",
+        "1799420000"
+       ]
+      ]
+     },
+     {
+      "sent": "N.R Pogson was born in Nottingham and discovered the 107 Camilla which has an epoch date of 31 December 2006.",
+      "gold": [
+       [
+        "107camilla",
+        "discoverer",
+        "nrpogson"
+       ],
+       [
+        "107camilla",
+        "epoch",
+        "20061231"
+       ],
+       [
+        "nrpogson",
+        "birthplace",
+        "nottingham"
+       ]
+      ],
+      "pred": [
+       [
+        "107camilla",
+        "discoverer",
+        "nrpogson"
+       ],
+       [
+        "107camilla",
+        "epoch",
+        "20061231"
+       ],
+       [
+        "nrpogson",
+        "birthplace",
+        "nottingham"
+       ],
+       [
+        "nrpogson",
+        "discovered",
+        "107camilla"
+       ]
+      ]
+     },
+     {
+      "sent": "101 Helena was discovered by James Craig Watson, a Canadian, whose alma mater was the University of Michigan.",
+      "gold": [
+       [
+        "101helena",
+        "discoverer",
+        "jamescraigwatson"
+       ],
+       [
+        "jamescraigwatson",
+        "almamater",
+        "universityofmichigan"
+       ],
+       [
+        "jamescraigwatson",
+        "stateoforigin",
+        "canada"
+       ]
+      ],
+      "pred": [
+       [
+        "101helena",
+        "discoverer",
+        "jamescraigwatson"
+       ],
+       [
+        "jamescraigwatson",
+        "almamater",
+        "universityofmichigan"
+       ],
+       [
+        "jamescraigwatson",
+        "nationality",
+        "canadian"
+       ]
+      ]
+     },
+     {
+      "sent": "The 11264 Claudiomaccone which has a periapsis of 296521000.0 km and an apoapsis of 475426000 km has an epoch date of 26th November 2005.",
+      "gold": [
+       [
+        "11264claudiomaccone",
+        "apoapsis",
+        "4754260000kilometres"
+       ],
+       [
+        "11264claudiomaccone",
+        "epoch",
+        "20051126"
+       ],
+       [
+        "11264claudiomaccone",
+        "periapsis",
+        "2965210000kilometres"
+       ]
+      ],
+      "pred": [
+       [
+        "11264claudiomaccone",
+        "apoapsis",
+        "475426000km"
+       ],
+       [
+        "11264claudiomaccone",
+        "epoch",
+        "26thnovember2005"
+       ],
+       [
+        "11264claudiomaccone",
+        "periapsis",
+        "2965210000km"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.55,
+    "r": 0.6,
+    "f1": 0.5714,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "1099 Figneria has an epoch date of December 31st 2006,has an orbital period of 179942000.0,and its apoapsis is 605718000 kilometres.",
+      "gold": [
+       [
+        "1099figneria",
+        "apoapsis",
+        "6057180000kilometres"
+       ],
+       [
+        "1099figneria",
+        "epoch",
+        "2006"
+       ],
+       [
+        "1099figneria",
+        "orbitalperiod",
+        "1799420000"
+       ]
+      ],
+      "pred": [
+       [
+        "1099figneria",
+        "apoapsis",
+        "605718000kilometres"
+       ],
+       [
+        "1099figneria",
+        "epoch",
+        "december31st2006"
+       ],
+       [
+        "1099figneria",
+        "orbitalperiod",
+        "1799420000"
+       ]
+      ]
+     },
+     {
+      "sent": "N.R Pogson was born in Nottingham and discovered the 107 Camilla which has an epoch date of 31 December 2006.",
+      "gold": [
+       [
+        "107camilla",
+        "discoverer",
+        "nrpogson"
+       ],
+       [
+        "107camilla",
+        "epoch",
+        "2006"
+       ],
+       [
+        "nrpogson",
+        "birthplace",
+        "nottingham"
+       ]
+      ],
+      "pred": [
+       [
+        "107camilla",
+        "discoverer",
+        "nrpogson"
+       ],
+       [
+        "107camilla",
+        "epoch",
+        "2006"
+       ],
+       [
+        "nrpogson",
+        "birthplace",
+        "nottingham"
+       ],
+       [
+        "nrpogson",
+        "discovered",
+        "107camilla"
+       ]
+      ]
+     },
+     {
+      "sent": "101 Helena was discovered by James Craig Watson, a Canadian, whose alma mater was the University of Michigan.",
+      "gold": [
+       [
+        "101helena",
+        "discoverer",
+        "jamescraigwatson"
+       ],
+       [
+        "jamescraigwatson",
+        "almamater",
+        "universityofmichigan"
+       ],
+       [
+        "jamescraigwatson",
+        "stateoforigin",
+        "canada"
+       ]
+      ],
+      "pred": [
+       [
+        "101helena",
+        "discoverer",
+        "jamescraigwatson"
+       ],
+       [
+        "jamescraigwatson",
+        "almamater",
+        "universityofmichigan"
+       ],
+       [
+        "jamescraigwatson",
+        "nationality",
+        "canadian"
+       ]
+      ]
+     },
+     {
+      "sent": "The 11264 Claudiomaccone which has a periapsis of 296521000.0 km and an apoapsis of 475426000 km has an epoch date of 26th November 2005.",
+      "gold": [
+       [
+        "11264claudiomaccone",
+        "apoapsis",
+        "4754260000kilometres"
+       ],
+       [
+        "11264claudiomaccone",
+        "epoch",
+        "2005"
+       ],
+       [
+        "11264claudiomaccone",
+        "periapsis",
+        "2965210000kilometres"
+       ]
+      ],
+      "pred": [
+       [
+        "11264claudiomaccone",
+        "apoapsis",
+        "475426000km"
+       ],
+       [
+        "11264claudiomaccone",
+        "epoch",
+        "26thnovember2005"
+       ],
+       [
+        "11264claudiomaccone",
+        "periapsis",
+        "2965210000km"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "9_astronaut": {
+   "strict": {
+    "p": 0.4833,
+    "r": 0.5,
+    "f1": 0.4905,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "Fighter Pilot William Anders was born in British Hong Kong and retired on 1st September 1969.",
+      "gold": [
+       [
+        "williamanders",
+        "birthplace",
+        "britishhongkong"
+       ],
+       [
+        "williamanders",
+        "dateofretirement",
+        "19690901"
+       ],
+       [
+        "williamanders",
+        "occupation",
+        "fighterpilot"
+       ]
+      ],
+      "pred": [
+       [
+        "williamanders",
+        "birthplace",
+        "britishhongkong"
+       ],
+       [
+        "williamanders",
+        "dateofretirement",
+        "1stseptember1969"
+       ],
+       [
+        "williamanders",
+        "occupation",
+        "fighterpilot"
+       ]
+      ]
+     },
+     {
+      "sent": "Chinese national Nie Haisheng is from Zaoyang.",
+      "gold": [
+       [
+        "niehaisheng",
+        "birthplace",
+        "zaoyang"
+       ],
+       [
+        "niehaisheng",
+        "nationality",
+        "peoplesrepublicofchina"
+       ]
+      ],
+      "pred": [
+       [
+        "niehaisheng",
+        "nationality",
+        "chinese"
+       ]
+      ]
+     },
+     {
+      "sent": "Nie Haisheng was born on the 13th of October, 1964 and is from the People's Republic of China.",
+      "gold": [
+       [
+        "niehaisheng",
+        "birthdate",
+        "19641013"
+       ],
+       [
+        "niehaisheng",
+        "nationality",
+        "peoplesrepublicofchina"
+       ]
+      ],
+      "pred": [
+       [
+        "niehaisheng",
+        "birthdate",
+        "13thofoctober1964"
+       ],
+       [
+        "niehaisheng",
+        "nationality",
+        "peoplesrepublicofchina"
+       ]
+      ]
+     },
+     {
+      "sent": "Test pilot Alan Bean was born in Wheeler, Texas, USA.",
+      "gold": [
+       [
+        "alanbean",
+        "birthplace",
+        "wheelertexas"
+       ],
+       [
+        "alanbean",
+        "nationality",
+        "unitedstates"
+       ],
+       [
+        "alanbean",
+        "occupation",
+        "testpilot"
+       ]
+      ],
+      "pred": [
+       [
+        "alanbean",
+        "birthplace",
+        "wheeler"
+       ],
+       [
+        "alanbean",
+        "occupation",
+        "testpilot"
+       ],
+       [
+        "texas",
+        "ispartof",
+        "usa"
+       ],
+       [
+        "wheeler",
+        "ispartof",
+        "texas"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.4833,
+    "r": 0.5,
+    "f1": 0.4905,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "Fighter Pilot William Anders was born in British Hong Kong and retired on 1st September 1969.",
+      "gold": [
+       [
+        "williamanders",
+        "birthplace",
+        "britishhongkong"
+       ],
+       [
+        "williamanders",
+        "dateofretirement",
+        "19690901"
+       ],
+       [
+        "williamanders",
+        "occupation",
+        "fighterpilot"
+       ]
+      ],
+      "pred": [
+       [
+        "williamanders",
+        "birthplace",
+        "britishhongkong"
+       ],
+       [
+        "williamanders",
+        "dateofretirement",
+        "1stseptember1969"
+       ],
+       [
+        "williamanders",
+        "occupation",
+        "fighterpilot"
+       ]
+      ]
+     },
+     {
+      "sent": "Chinese national Nie Haisheng is from Zaoyang.",
+      "gold": [
+       [
+        "niehaisheng",
+        "birthplace",
+        "zaoyang"
+       ],
+       [
+        "niehaisheng",
+        "nationality",
+        "peoplesrepublicofchina"
+       ]
+      ],
+      "pred": [
+       [
+        "niehaisheng",
+        "nationality",
+        "chinese"
+       ]
+      ]
+     },
+     {
+      "sent": "Nie Haisheng was born on the 13th of October, 1964 and is from the People's Republic of China.",
+      "gold": [
+       [
+        "niehaisheng",
+        "birthdate",
+        "1964"
+       ],
+       [
+        "niehaisheng",
+        "nationality",
+        "peoplesrepublicofchina"
+       ]
+      ],
+      "pred": [
+       [
+        "niehaisheng",
+        "birthdate",
+        "13thofoctober1964"
+       ],
+       [
+        "niehaisheng",
+        "nationality",
+        "peoplesrepublicofchina"
+       ]
+      ]
+     },
+     {
+      "sent": "Test pilot Alan Bean was born in Wheeler, Texas, USA.",
+      "gold": [
+       [
+        "alanbean",
+        "birthplace",
+        "wheelertexas"
+       ],
+       [
+        "alanbean",
+        "nationality",
+        "unitedstates"
+       ],
+       [
+        "alanbean",
+        "occupation",
+        "testpilot"
+       ]
+      ],
+      "pred": [
+       [
+        "alanbean",
+        "birthplace",
+        "wheeler"
+       ],
+       [
+        "alanbean",
+        "occupation",
+        "testpilot"
+       ],
+       [
+        "texas",
+        "ispartof",
+        "usa"
+       ],
+       [
+        "wheeler",
+        "ispartof",
+        "texas"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "10_comicscharacter": {
+   "strict": {
+    "p": 0.6333,
+    "r": 0.5867,
+    "f1": 0.6024,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "The comic book character Blockbuster, aka Mark Desmond, was created by Gardner Fox and Tom Lyle.",
+      "gold": [
+       [
+        "blockbustercomicscharacter",
+        "alternativename",
+        "markdesmond"
+       ],
+       [
+        "blockbustercomicscharacter",
+        "creator",
+        "gardnerfox"
+       ],
+       [
+        "blockbustercomicscharacter",
+        "creator",
+        "tomlyle"
+       ]
+      ],
+      "pred": [
+       [
+        "blockbuster",
+        "alternativename",
+        "markdesmond"
+       ],
+       [
+        "blockbuster",
+        "creator",
+        "gardnerfox"
+       ],
+       [
+        "blockbuster",
+        "creator",
+        "tomlyle"
+       ]
+      ]
+     },
+     {
+      "sent": "Steve Bright created Bananaman which was broadcast by the BBC who are based at Broadcasting House London.",
+      "gold": [
+       [
+        "bananaman",
+        "broadcastedby",
+        "bbc"
+       ],
+       [
+        "bananaman",
+        "creator",
+        "stevebright"
+       ],
+       [
+        "bbc",
+        "city",
+        "broadcastinghouse"
+       ]
+      ],
+      "pred": [
+       [
+        "bananaman",
+        "broadcastedby",
+        "bbc"
+       ],
+       [
+        "bananaman",
+        "creator",
+        "stevebright"
+       ],
+       [
+        "bbc",
+        "city",
+        "london"
+       ]
+      ]
+     },
+     {
+      "sent": "Bill Oddie stars in Bananaman, which was created by John Geering and last aired on April 15th 1986. It was broadcast by the BBC, located at the Broadcasting House in London.",
+      "gold": [
+       [
+        "bananaman",
+        "broadcastedby",
+        "bbc"
+       ],
+       [
+        "bananaman",
+        "creator",
+        "johngeering"
+       ],
+       [
+        "bananaman",
+        "lastaired",
+        "19860415"
+       ],
+       [
+        "bananaman",
+        "starring",
+        "billoddie"
+       ],
+       [
+        "bbc",
+        "city",
+        "broadcastinghouse"
+       ]
+      ],
+      "pred": [
+       [
+        "bananaman",
+        "broadcastedby",
+        "bbc"
+       ],
+       [
+        "bananaman",
+        "creator",
+        "johngeering"
+       ],
+       [
+        "bananaman",
+        "lastaired",
+        "april15th1986"
+       ],
+       [
+        "bananaman",
+        "starring",
+        "billoddie"
+       ],
+       [
+        "bbc",
+        "city",
+        "london"
+       ],
+       [
+        "broadcastinghouse",
+        "city",
+        "london"
+       ]
+      ]
+     },
+     {
+      "sent": "One of the stars of Bananaman the TV series, was Tim Brooke-Taylor. Bananaman was shown on the BBC which has its headquarters at Broadcasting House.",
+      "gold": [
+       [
+        "bananaman",
+        "broadcastedby",
+        "bbc"
+       ],
+       [
+        "bananaman",
+        "starring",
+        "timbrooketaylor"
+       ],
+       [
+        "bbc",
+        "city",
+        "broadcastinghouse"
+       ]
+      ],
+      "pred": [
+       [
+        "bananaman",
+        "broadcastedby",
+        "bbc"
+       ],
+       [
+        "bananaman",
+        "starring",
+        "timbrooketaylor"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.6333,
+    "r": 0.5867,
+    "f1": 0.6024,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "The comic book character Blockbuster, aka Mark Desmond, was created by Gardner Fox and Tom Lyle.",
+      "gold": [
+       [
+        "blockbustercomicscharacter",
+        "alternativename",
+        "markdesmond"
+       ],
+       [
+        "blockbustercomicscharacter",
+        "creator",
+        "gardnerfox"
+       ],
+       [
+        "blockbustercomicscharacter",
+        "creator",
+        "tomlyle"
+       ]
+      ],
+      "pred": [
+       [
+        "blockbuster",
+        "alternativename",
+        "markdesmond"
+       ],
+       [
+        "blockbuster",
+        "creator",
+        "gardnerfox"
+       ],
+       [
+        "blockbuster",
+        "creator",
+        "tomlyle"
+       ]
+      ]
+     },
+     {
+      "sent": "Steve Bright created Bananaman which was broadcast by the BBC who are based at Broadcasting House London.",
+      "gold": [
+       [
+        "bananaman",
+        "broadcastedby",
+        "bbc"
+       ],
+       [
+        "bananaman",
+        "creator",
+        "stevebright"
+       ],
+       [
+        "bbc",
+        "city",
+        "broadcastinghouse"
+       ]
+      ],
+      "pred": [
+       [
+        "bananaman",
+        "broadcastedby",
+        "bbc"
+       ],
+       [
+        "bananaman",
+        "creator",
+        "stevebright"
+       ],
+       [
+        "bbc",
+        "city",
+        "london"
+       ]
+      ]
+     },
+     {
+      "sent": "Bill Oddie stars in Bananaman, which was created by John Geering and last aired on April 15th 1986. It was broadcast by the BBC, located at the Broadcasting House in London.",
+      "gold": [
+       [
+        "bananaman",
+        "broadcastedby",
+        "bbc"
+       ],
+       [
+        "bananaman",
+        "creator",
+        "johngeering"
+       ],
+       [
+        "bananaman",
+        "lastaired",
+        "19860415"
+       ],
+       [
+        "bananaman",
+        "starring",
+        "billoddie"
+       ],
+       [
+        "bbc",
+        "city",
+        "broadcastinghouse"
+       ]
+      ],
+      "pred": [
+       [
+        "bananaman",
+        "broadcastedby",
+        "bbc"
+       ],
+       [
+        "bananaman",
+        "creator",
+        "johngeering"
+       ],
+       [
+        "bananaman",
+        "lastaired",
+        "april15th1986"
+       ],
+       [
+        "bananaman",
+        "starring",
+        "billoddie"
+       ],
+       [
+        "bbc",
+        "city",
+        "london"
+       ],
+       [
+        "broadcastinghouse",
+        "city",
+        "london"
+       ]
+      ]
+     },
+     {
+      "sent": "One of the stars of Bananaman the TV series, was Tim Brooke-Taylor. Bananaman was shown on the BBC which has its headquarters at Broadcasting House.",
+      "gold": [
+       [
+        "bananaman",
+        "broadcastedby",
+        "bbc"
+       ],
+       [
+        "bananaman",
+        "starring",
+        "timbrooketaylor"
+       ],
+       [
+        "bbc",
+        "city",
+        "broadcastinghouse"
+       ]
+      ],
+      "pred": [
+       [
+        "bananaman",
+        "broadcastedby",
+        "bbc"
+       ],
+       [
+        "bananaman",
+        "starring",
+        "timbrooketaylor"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "11_meanoftransportation": {
+   "strict": {
+    "p": 0.5,
+    "r": 0.4667,
+    "f1": 0.4743,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "The wheelbase of the Abarth 1000 GT Coup\u00e9 is 2160.0 millimetres. Its production started in the Year 1958.",
+      "gold": [
+       [
+        "abarth1000gtcoup",
+        "bodystyle",
+        "coup"
+       ],
+       [
+        "abarth1000gtcoup",
+        "productionstartyear",
+        "1958"
+       ],
+       [
+        "abarth1000gtcoup",
+        "wheelbase",
+        "21600millimetres"
+       ]
+      ],
+      "pred": [
+       [
+        "abarth1000gtcoup",
+        "productionstartyear",
+        "1958"
+       ],
+       [
+        "abarth1000gtcoup",
+        "wheelbase",
+        "21600millimetres"
+       ]
+      ]
+     },
+     {
+      "sent": "The Antares rocket function is a medium expendable launch system and was manufactured at the Yuzhnoye Design Office before launching from the Mid-Atlantic Regional Spaceport.",
+      "gold": [
+       [
+        "antaresrocket",
+        "function",
+        "mediumexpendablelaunchsystem"
+       ],
+       [
+        "antaresrocket",
+        "launchsite",
+        "midatlanticregionalspaceport"
+       ],
+       [
+        "antaresrocket",
+        "manufacturer",
+        "yuzhnoyedesignoffice"
+       ]
+      ],
+      "pred": [
+       [
+        "antares",
+        "function",
+        "mediumexpendablelaunchsystem"
+       ],
+       [
+        "antares",
+        "launchsite",
+        "midatlanticregionalspaceport"
+       ],
+       [
+        "antares",
+        "manufacturer",
+        "yuzhnoyedesignoffice"
+       ]
+      ]
+     },
+     {
+      "sent": "The ALCO RS-3 was produced between May 1950 and August 1956 has has a cylinder count of 12 and is 17068.8 millimetres in length.",
+      "gold": [
+       [
+        "alcors3",
+        "builddate",
+        "may1950august1956"
+       ],
+       [
+        "alcors3",
+        "cylindercount",
+        "12"
+       ],
+       [
+        "alcors3",
+        "length",
+        "170688millimetres"
+       ]
+      ],
+      "pred": [
+       [
+        "alcors3",
+        "cylindercount",
+        "12"
+       ],
+       [
+        "alcors3",
+        "length",
+        "170688millimetres"
+       ],
+       [
+        "alcors3",
+        "productionendyear",
+        "august1956"
+       ],
+       [
+        "alcors3",
+        "productionstartyear",
+        "may1950"
+       ]
+      ]
+     },
+     {
+      "sent": "The American sub NR-1 was launched on January 25, 1969, has a top speed of 8.334, and a ship beam of 3.8 m.",
+      "gold": [
+       [
+        "americansubmarinenr1",
+        "shipbeam",
+        "38m"
+       ],
+       [
+        "americansubmarinenr1",
+        "shiplaunch",
+        "19690125"
+       ],
+       [
+        "americansubmarinenr1",
+        "topspeed",
+        "8334"
+       ]
+      ],
+      "pred": [
+       [
+        "nr1",
+        "countryorigin",
+        "american"
+       ],
+       [
+        "nr1",
+        "shipbeam",
+        "38m"
+       ],
+       [
+        "nr1",
+        "shiplaunch",
+        "19690125"
+       ],
+       [
+        "nr1",
+        "topspeed",
+        "8334"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.5,
+    "r": 0.4667,
+    "f1": 0.4743,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "The wheelbase of the Abarth 1000 GT Coup\u00e9 is 2160.0 millimetres. Its production started in the Year 1958.",
+      "gold": [
+       [
+        "abarth1000gtcoup",
+        "bodystyle",
+        "coup"
+       ],
+       [
+        "abarth1000gtcoup",
+        "productionstartyear",
+        "1958"
+       ],
+       [
+        "abarth1000gtcoup",
+        "wheelbase",
+        "21600millimetres"
+       ]
+      ],
+      "pred": [
+       [
+        "abarth1000gtcoup",
+        "productionstartyear",
+        "1958"
+       ],
+       [
+        "abarth1000gtcoup",
+        "wheelbase",
+        "21600millimetres"
+       ]
+      ]
+     },
+     {
+      "sent": "The Antares rocket function is a medium expendable launch system and was manufactured at the Yuzhnoye Design Office before launching from the Mid-Atlantic Regional Spaceport.",
+      "gold": [
+       [
+        "antaresrocket",
+        "function",
+        "mediumexpendablelaunchsystem"
+       ],
+       [
+        "antaresrocket",
+        "launchsite",
+        "midatlanticregionalspaceport"
+       ],
+       [
+        "antaresrocket",
+        "manufacturer",
+        "yuzhnoyedesignoffice"
+       ]
+      ],
+      "pred": [
+       [
+        "antares",
+        "function",
+        "mediumexpendablelaunchsystem"
+       ],
+       [
+        "antares",
+        "launchsite",
+        "midatlanticregionalspaceport"
+       ],
+       [
+        "antares",
+        "manufacturer",
+        "yuzhnoyedesignoffice"
+       ]
+      ]
+     },
+     {
+      "sent": "The ALCO RS-3 was produced between May 1950 and August 1956 has has a cylinder count of 12 and is 17068.8 millimetres in length.",
+      "gold": [
+       [
+        "alcors3",
+        "builddate",
+        "may1950august1956"
+       ],
+       [
+        "alcors3",
+        "cylindercount",
+        "12"
+       ],
+       [
+        "alcors3",
+        "length",
+        "170688millimetres"
+       ]
+      ],
+      "pred": [
+       [
+        "alcors3",
+        "cylindercount",
+        "12"
+       ],
+       [
+        "alcors3",
+        "length",
+        "170688millimetres"
+       ],
+       [
+        "alcors3",
+        "productionendyear",
+        "august1956"
+       ],
+       [
+        "alcors3",
+        "productionstartyear",
+        "may1950"
+       ]
+      ]
+     },
+     {
+      "sent": "The American sub NR-1 was launched on January 25, 1969, has a top speed of 8.334, and a ship beam of 3.8 m.",
+      "gold": [
+       [
+        "americansubmarinenr1",
+        "shipbeam",
+        "38m"
+       ],
+       [
+        "americansubmarinenr1",
+        "shiplaunch",
+        "1969"
+       ],
+       [
+        "americansubmarinenr1",
+        "topspeed",
+        "8334"
+       ]
+      ],
+      "pred": [
+       [
+        "nr1",
+        "countryorigin",
+        "american"
+       ],
+       [
+        "nr1",
+        "shipbeam",
+        "38m"
+       ],
+       [
+        "nr1",
+        "shiplaunch",
+        "1969"
+       ],
+       [
+        "nr1",
+        "topspeed",
+        "8334"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "12_monument": {
+   "strict": {
+    "p": 0.0,
+    "r": 0.0,
+    "f1": 0.0,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "The 11th Mississippi Infantry Monument which was completed in 2000 is located in Adams County, Pennsylvania. Adams County is to the north west of Carroll County, Maryland.",
+      "gold": [
+       [
+        "11thmississippiinfantrymonument",
+        "established",
+        "2000"
+       ],
+       [
+        "11thmississippiinfantrymonument",
+        "location",
+        "adamscountypennsylvania"
+       ],
+       [
+        "adamscountypennsylvania",
+        "hastoitssoutheast",
+        "carrollcountymaryland"
+       ]
+      ],
+      "pred": [
+       [
+        "11thmississippiinfantry",
+        "established",
+        "2000"
+       ],
+       [
+        "11thmississippiinfantry",
+        "location",
+        "adamscounty"
+       ],
+       [
+        "adamscounty",
+        "hastoitssoutheast",
+        "carrollcounty"
+       ],
+       [
+        "adamscounty",
+        "state",
+        "pennsylvania"
+       ],
+       [
+        "carrollcounty",
+        "state",
+        "maryland"
+       ]
+      ]
+     },
+     {
+      "sent": "The 11th Mississippi Infantry Monument was established in the year 2000 in Adams County, Pennsylvania, USA and falls under the category of contributing property. To the southeast of Adams County, lies",
+      "gold": [
+       [
+        "11thmississippiinfantrymonument",
+        "category",
+        "contributingproperty"
+       ],
+       [
+        "11thmississippiinfantrymonument",
+        "country",
+        "unitedstates"
+       ],
+       [
+        "11thmississippiinfantrymonument",
+        "established",
+        "2000"
+       ],
+       [
+        "11thmississippiinfantrymonument",
+        "location",
+        "adamscountypennsylvania"
+       ],
+       [
+        "adamscountypennsylvania",
+        "hastoitssoutheast",
+        "carrollcountymaryland"
+       ]
+      ],
+      "pred": [
+       [
+        "11thmississippiinfantry",
+        "category",
+        "contributingproperty"
+       ],
+       [
+        "11thmississippiinfantry",
+        "established",
+        "2000"
+       ],
+       [
+        "11thmississippiinfantry",
+        "location",
+        "adamscounty"
+       ],
+       [
+        "adamscounty",
+        "hastoitssoutheast",
+        "carrollcounty"
+       ],
+       [
+        "adamscounty",
+        "state",
+        "pennsylvania"
+       ],
+       [
+        "carrollcounty",
+        "state",
+        "maryland"
+       ],
+       [
+        "pennsylvania",
+        "country",
+        "usa"
+       ]
+      ]
+     },
+     {
+      "sent": "Adams County, Pennsylvania is the location of the 11th Mississippi Infantry monument. Franklin County Pennsylvania is to the west and Frederick County to the south west.",
+      "gold": [
+       [
+        "11thmississippiinfantrymonument",
+        "location",
+        "adamscountypennsylvania"
+       ],
+       [
+        "adamscountypennsylvania",
+        "hastoitssouthwest",
+        "frederickcountymaryland"
+       ],
+       [
+        "adamscountypennsylvania",
+        "hastoitswest",
+        "franklincountypennsylvania"
+       ]
+      ],
+      "pred": [
+       [
+        "11thmississippiinfantry",
+        "location",
+        "adamscounty"
+       ],
+       [
+        "adamscounty",
+        "hastoitssouthwest",
+        "frederickcounty"
+       ],
+       [
+        "adamscounty",
+        "hastoitswest",
+        "franklincounty"
+       ],
+       [
+        "adamscounty",
+        "state",
+        "pennsylvania"
+       ],
+       [
+        "franklincounty",
+        "state",
+        "pennsylvania"
+       ]
+      ]
+     },
+     {
+      "sent": "The 11th Mississippi Infantry Monument is located in Adams County, Pennsylvania, which has Carroll County to its southeast and Cumberland County at its north.",
+      "gold": [
+       [
+        "11thmississippiinfantrymonument",
+        "location",
+        "adamscountypennsylvania"
+       ],
+       [
+        "adamscountypennsylvania",
+        "hastoitsnorth",
+        "cumberlandcountypennsylvania"
+       ],
+       [
+        "adamscountypennsylvania",
+        "hastoitssoutheast",
+        "carrollcountymaryland"
+       ]
+      ],
+      "pred": [
+       [
+        "11thmississippiinfantry",
+        "location",
+        "adamscounty"
+       ],
+       [
+        "adamscounty",
+        "hastoitsnorth",
+        "cumberlandcounty"
+       ],
+       [
+        "adamscounty",
+        "hastoitssoutheast",
+        "carrollcounty"
+       ],
+       [
+        "adamscounty",
+        "state",
+        "pennsylvania"
+       ]
+      ]
+     },
+     {
+      "sent": "The 11th Mississippi Infantry Monument was established in the year 2000 in the municipality of Gettysburg, Adams County, Pennsylvania. To the southeast of Adams County, Pennsylvania lies Carroll Count",
+      "gold": [
+       [
+        "11thmississippiinfantrymonument",
+        "established",
+        "2000"
+       ],
+       [
+        "11thmississippiinfantrymonument",
+        "location",
+        "adamscountypennsylvania"
+       ],
+       [
+        "11thmississippiinfantrymonument",
+        "municipality",
+        "gettysburgpennsylvania"
+       ],
+       [
+        "adamscountypennsylvania",
+        "hastoitssoutheast",
+        "carrollcountymaryland"
+       ]
+      ],
+      "pred": [
+       [
+        "11thmississippiinfantry",
+        "established",
+        "2000"
+       ],
+       [
+        "11thmississippiinfantry",
+        "municipality",
+        "gettysburg"
+       ],
+       [
+        "11thmississippiinfantry",
+        "state",
+        "pennsylvania"
+       ],
+       [
+        "adamscounty",
+        "hastoitssoutheast",
+        "carrollcounty"
+       ],
+       [
+        "adamscounty",
+        "state",
+        "pennsylvania"
+       ],
+       [
+        "carrollcounty",
+        "state",
+        "maryland"
+       ],
+       [
+        "gettysburg",
+        "state",
+        "pennsylvania"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.0,
+    "r": 0.0,
+    "f1": 0.0,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "The 11th Mississippi Infantry Monument which was completed in 2000 is located in Adams County, Pennsylvania. Adams County is to the north west of Carroll County, Maryland.",
+      "gold": [
+       [
+        "11thmississippiinfantrymonument",
+        "established",
+        "2000"
+       ],
+       [
+        "11thmississippiinfantrymonument",
+        "location",
+        "adamscountypennsylvania"
+       ],
+       [
+        "adamscountypennsylvania",
+        "hastoitssoutheast",
+        "carrollcountymaryland"
+       ]
+      ],
+      "pred": [
+       [
+        "11thmississippiinfantry",
+        "established",
+        "2000"
+       ],
+       [
+        "11thmississippiinfantry",
+        "location",
+        "adamscounty"
+       ],
+       [
+        "adamscounty",
+        "hastoitssoutheast",
+        "carrollcounty"
+       ],
+       [
+        "adamscounty",
+        "state",
+        "pennsylvania"
+       ],
+       [
+        "carrollcounty",
+        "state",
+        "maryland"
+       ]
+      ]
+     },
+     {
+      "sent": "The 11th Mississippi Infantry Monument was established in the year 2000 in Adams County, Pennsylvania, USA and falls under the category of contributing property. To the southeast of Adams County, lies",
+      "gold": [
+       [
+        "11thmississippiinfantrymonument",
+        "category",
+        "contributingproperty"
+       ],
+       [
+        "11thmississippiinfantrymonument",
+        "country",
+        "unitedstates"
+       ],
+       [
+        "11thmississippiinfantrymonument",
+        "established",
+        "2000"
+       ],
+       [
+        "11thmississippiinfantrymonument",
+        "location",
+        "adamscountypennsylvania"
+       ],
+       [
+        "adamscountypennsylvania",
+        "hastoitssoutheast",
+        "carrollcountymaryland"
+       ]
+      ],
+      "pred": [
+       [
+        "11thmississippiinfantry",
+        "category",
+        "contributingproperty"
+       ],
+       [
+        "11thmississippiinfantry",
+        "established",
+        "2000"
+       ],
+       [
+        "11thmississippiinfantry",
+        "location",
+        "adamscounty"
+       ],
+       [
+        "adamscounty",
+        "hastoitssoutheast",
+        "carrollcounty"
+       ],
+       [
+        "adamscounty",
+        "state",
+        "pennsylvania"
+       ],
+       [
+        "carrollcounty",
+        "state",
+        "maryland"
+       ],
+       [
+        "pennsylvania",
+        "country",
+        "usa"
+       ]
+      ]
+     },
+     {
+      "sent": "Adams County, Pennsylvania is the location of the 11th Mississippi Infantry monument. Franklin County Pennsylvania is to the west and Frederick County to the south west.",
+      "gold": [
+       [
+        "11thmississippiinfantrymonument",
+        "location",
+        "adamscountypennsylvania"
+       ],
+       [
+        "adamscountypennsylvania",
+        "hastoitssouthwest",
+        "frederickcountymaryland"
+       ],
+       [
+        "adamscountypennsylvania",
+        "hastoitswest",
+        "franklincountypennsylvania"
+       ]
+      ],
+      "pred": [
+       [
+        "11thmississippiinfantry",
+        "location",
+        "adamscounty"
+       ],
+       [
+        "adamscounty",
+        "hastoitssouthwest",
+        "frederickcounty"
+       ],
+       [
+        "adamscounty",
+        "hastoitswest",
+        "franklincounty"
+       ],
+       [
+        "adamscounty",
+        "state",
+        "pennsylvania"
+       ],
+       [
+        "franklincounty",
+        "state",
+        "pennsylvania"
+       ]
+      ]
+     },
+     {
+      "sent": "The 11th Mississippi Infantry Monument is located in Adams County, Pennsylvania, which has Carroll County to its southeast and Cumberland County at its north.",
+      "gold": [
+       [
+        "11thmississippiinfantrymonument",
+        "location",
+        "adamscountypennsylvania"
+       ],
+       [
+        "adamscountypennsylvania",
+        "hastoitsnorth",
+        "cumberlandcountypennsylvania"
+       ],
+       [
+        "adamscountypennsylvania",
+        "hastoitssoutheast",
+        "carrollcountymaryland"
+       ]
+      ],
+      "pred": [
+       [
+        "11thmississippiinfantry",
+        "location",
+        "adamscounty"
+       ],
+       [
+        "adamscounty",
+        "hastoitsnorth",
+        "cumberlandcounty"
+       ],
+       [
+        "adamscounty",
+        "hastoitssoutheast",
+        "carrollcounty"
+       ],
+       [
+        "adamscounty",
+        "state",
+        "pennsylvania"
+       ]
+      ]
+     },
+     {
+      "sent": "The 11th Mississippi Infantry Monument was established in the year 2000 in the municipality of Gettysburg, Adams County, Pennsylvania. To the southeast of Adams County, Pennsylvania lies Carroll Count",
+      "gold": [
+       [
+        "11thmississippiinfantrymonument",
+        "established",
+        "2000"
+       ],
+       [
+        "11thmississippiinfantrymonument",
+        "location",
+        "adamscountypennsylvania"
+       ],
+       [
+        "11thmississippiinfantrymonument",
+        "municipality",
+        "gettysburgpennsylvania"
+       ],
+       [
+        "adamscountypennsylvania",
+        "hastoitssoutheast",
+        "carrollcountymaryland"
+       ]
+      ],
+      "pred": [
+       [
+        "11thmississippiinfantry",
+        "established",
+        "2000"
+       ],
+       [
+        "11thmississippiinfantry",
+        "municipality",
+        "gettysburg"
+       ],
+       [
+        "11thmississippiinfantry",
+        "state",
+        "pennsylvania"
+       ],
+       [
+        "adamscounty",
+        "hastoitssoutheast",
+        "carrollcounty"
+       ],
+       [
+        "adamscounty",
+        "state",
+        "pennsylvania"
+       ],
+       [
+        "carrollcounty",
+        "state",
+        "maryland"
+       ],
+       [
+        "gettysburg",
+        "state",
+        "pennsylvania"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "13_food": {
+   "strict": {
+    "p": 0.7167,
+    "r": 0.6667,
+    "f1": 0.6838,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "Bhajji, whose alternative names are Bhaji and Bajji, comes from the country of India. It includes vegetables.",
+      "gold": [
+       [
+        "bhajji",
+        "alternativename",
+        "bhajibajji"
+       ],
+       [
+        "bhajji",
+        "country",
+        "india"
+       ],
+       [
+        "bhajji",
+        "ingredient",
+        "vegetable"
+       ]
+      ],
+      "pred": [
+       [
+        "bhajji",
+        "alternativename",
+        "bajji"
+       ],
+       [
+        "bhajji",
+        "alternativename",
+        "bhaji"
+       ],
+       [
+        "bhajji",
+        "country",
+        "india"
+       ],
+       [
+        "bhajji",
+        "ingredient",
+        "vegetables"
+       ]
+      ]
+     },
+     {
+      "sent": "Baked Alaska, coming from France, is a dessert and can be served as an alternative to the confectionery based Sandesh.",
+      "gold": [
+       [
+        "bakedalaska",
+        "country",
+        "france"
+       ],
+       [
+        "bakedalaska",
+        "course",
+        "dessert"
+       ],
+       [
+        "dessert",
+        "dishvariation",
+        "sandeshconfectionery"
+       ]
+      ],
+      "pred": [
+       [
+        "bakedalaska",
+        "country",
+        "france"
+       ],
+       [
+        "bakedalaska",
+        "course",
+        "dessert"
+       ]
+      ]
+     },
+     {
+      "sent": "Barny Cakes come from France where Gerard Larcher and Claude Bartolone are leaders.",
+      "gold": [
+       [
+        "barnycakes",
+        "country",
+        "france"
+       ],
+       [
+        "france",
+        "leader",
+        "claudebartolone"
+       ],
+       [
+        "france",
+        "leader",
+        "grardlarcher"
+       ]
+      ],
+      "pred": [
+       [
+        "barnycakes",
+        "country",
+        "france"
+       ],
+       [
+        "france",
+        "leader",
+        "claudebartolone"
+       ],
+       [
+        "france",
+        "leader",
+        "gerardlarcher"
+       ]
+      ]
+     },
+     {
+      "sent": "Chorizo is an ingredient in Bandeja paisa, a dish from the Antioquia Department region, in Colombia.",
+      "gold": [
+       [
+        "antioquiadepartment",
+        "country",
+        "colombia"
+       ],
+       [
+        "bandejapaisa",
+        "ingredient",
+        "chorizo"
+       ],
+       [
+        "bandejapaisa",
+        "region",
+        "antioquiadepartment"
+       ]
+      ],
+      "pred": [
+       [
+        "antioquiadepartment",
+        "ispartof",
+        "colombia"
+       ],
+       [
+        "bandejapaisa",
+        "ingredient",
+        "chorizo"
+       ],
+       [
+        "bandejapaisa",
+        "region",
+        "antioquiadepartment"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.7167,
+    "r": 0.6667,
+    "f1": 0.6838,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "Bhajji, whose alternative names are Bhaji and Bajji, comes from the country of India. It includes vegetables.",
+      "gold": [
+       [
+        "bhajji",
+        "alternativename",
+        "bhajibajji"
+       ],
+       [
+        "bhajji",
+        "country",
+        "india"
+       ],
+       [
+        "bhajji",
+        "ingredient",
+        "vegetable"
+       ]
+      ],
+      "pred": [
+       [
+        "bhajji",
+        "alternativename",
+        "bajji"
+       ],
+       [
+        "bhajji",
+        "alternativename",
+        "bhaji"
+       ],
+       [
+        "bhajji",
+        "country",
+        "india"
+       ],
+       [
+        "bhajji",
+        "ingredient",
+        "vegetables"
+       ]
+      ]
+     },
+     {
+      "sent": "Baked Alaska, coming from France, is a dessert and can be served as an alternative to the confectionery based Sandesh.",
+      "gold": [
+       [
+        "bakedalaska",
+        "country",
+        "france"
+       ],
+       [
+        "bakedalaska",
+        "course",
+        "dessert"
+       ],
+       [
+        "dessert",
+        "dishvariation",
+        "sandeshconfectionery"
+       ]
+      ],
+      "pred": [
+       [
+        "bakedalaska",
+        "country",
+        "france"
+       ],
+       [
+        "bakedalaska",
+        "course",
+        "dessert"
+       ]
+      ]
+     },
+     {
+      "sent": "Barny Cakes come from France where Gerard Larcher and Claude Bartolone are leaders.",
+      "gold": [
+       [
+        "barnycakes",
+        "country",
+        "france"
+       ],
+       [
+        "france",
+        "leader",
+        "claudebartolone"
+       ],
+       [
+        "france",
+        "leader",
+        "grardlarcher"
+       ]
+      ],
+      "pred": [
+       [
+        "barnycakes",
+        "country",
+        "france"
+       ],
+       [
+        "france",
+        "leader",
+        "claudebartolone"
+       ],
+       [
+        "france",
+        "leader",
+        "gerardlarcher"
+       ]
+      ]
+     },
+     {
+      "sent": "Chorizo is an ingredient in Bandeja paisa, a dish from the Antioquia Department region, in Colombia.",
+      "gold": [
+       [
+        "antioquiadepartment",
+        "country",
+        "colombia"
+       ],
+       [
+        "bandejapaisa",
+        "ingredient",
+        "chorizo"
+       ],
+       [
+        "bandejapaisa",
+        "region",
+        "antioquiadepartment"
+       ]
+      ],
+      "pred": [
+       [
+        "antioquiadepartment",
+        "ispartof",
+        "colombia"
+       ],
+       [
+        "bandejapaisa",
+        "ingredient",
+        "chorizo"
+       ],
+       [
+        "bandejapaisa",
+        "region",
+        "antioquiadepartment"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "14_writtenwork": {
+   "strict": {
+    "p": 0.65,
+    "r": 0.6667,
+    "f1": 0.6571,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "A Fortress of Grey Ice was written in the United States in English which is spoken in Great Britain.",
+      "gold": [
+       [
+        "afortressofgreyice",
+        "country",
+        "unitedstates"
+       ],
+       [
+        "afortressofgreyice",
+        "language",
+        "englishlanguage"
+       ],
+       [
+        "englishlanguage",
+        "spokenin",
+        "greatbritain"
+       ]
+      ],
+      "pred": [
+       [
+        "english",
+        "spokenin",
+        "greatbritain"
+       ],
+       [
+        "fortressofgreyice",
+        "country",
+        "unitedstates"
+       ],
+       [
+        "fortressofgreyice",
+        "language",
+        "english"
+       ]
+      ]
+     },
+     {
+      "sent": "The Journal Addiction was published by Wiley-Blackwell (parent company John Wiley & Sons) and has the ISSN number 1360-0443.",
+      "gold": [
+       [
+        "addictionjournal",
+        "issnnumber",
+        "13600443"
+       ],
+       [
+        "addictionjournal",
+        "publisher",
+        "wileyblackwell"
+       ],
+       [
+        "wileyblackwell",
+        "parentcompany",
+        "johnwileysons"
+       ]
+      ],
+      "pred": [
+       [
+        "addiction",
+        "issnnumber",
+        "13600443"
+       ],
+       [
+        "addiction",
+        "mediatype",
+        "journal"
+       ],
+       [
+        "addiction",
+        "publisher",
+        "wileyblackwell"
+       ],
+       [
+        "wileyblackwell",
+        "parentcompany",
+        "johnwileysons"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.65,
+    "r": 0.6667,
+    "f1": 0.6571,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "A Fortress of Grey Ice was written in the United States in English which is spoken in Great Britain.",
+      "gold": [
+       [
+        "afortressofgreyice",
+        "country",
+        "unitedstates"
+       ],
+       [
+        "afortressofgreyice",
+        "language",
+        "englishlanguage"
+       ],
+       [
+        "englishlanguage",
+        "spokenin",
+        "greatbritain"
+       ]
+      ],
+      "pred": [
+       [
+        "english",
+        "spokenin",
+        "greatbritain"
+       ],
+       [
+        "fortressofgreyice",
+        "country",
+        "unitedstates"
+       ],
+       [
+        "fortressofgreyice",
+        "language",
+        "english"
+       ]
+      ]
+     },
+     {
+      "sent": "The Journal Addiction was published by Wiley-Blackwell (parent company John Wiley & Sons) and has the ISSN number 1360-0443.",
+      "gold": [
+       [
+        "addictionjournal",
+        "issnnumber",
+        "13600443"
+       ],
+       [
+        "addictionjournal",
+        "publisher",
+        "wileyblackwell"
+       ],
+       [
+        "wileyblackwell",
+        "parentcompany",
+        "johnwileysons"
+       ]
+      ],
+      "pred": [
+       [
+        "addiction",
+        "issnnumber",
+        "13600443"
+       ],
+       [
+        "addiction",
+        "mediatype",
+        "journal"
+       ],
+       [
+        "addiction",
+        "publisher",
+        "wileyblackwell"
+       ],
+       [
+        "wileyblackwell",
+        "parentcompany",
+        "johnwileysons"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "15_sportsteam": {
+   "strict": {
+    "p": 0.5833,
+    "r": 0.6,
+    "f1": 0.5905,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "The A.E Dimitra Efxeinoupolis club is located in Greece which is led by Nikos Voutsis and uses the Greek language.",
+      "gold": [
+       [
+        "aedimitraefxeinoupolis",
+        "location",
+        "greece"
+       ],
+       [
+        "greece",
+        "language",
+        "greeklanguage"
+       ],
+       [
+        "greece",
+        "leader",
+        "nikosvoutsis"
+       ]
+      ],
+      "pred": [
+       [
+        "aedimitraefxeinoupolis",
+        "location",
+        "greece"
+       ],
+       [
+        "greece",
+        "language",
+        "greek"
+       ],
+       [
+        "greece",
+        "leader",
+        "nikosvoutsis"
+       ]
+      ]
+     },
+     {
+      "sent": "The manager of A.F.C. Blackpool is Stuart Parker, who used to play for Bury FC and has represented the club KV Mechelen.",
+      "gold": [
+       [
+        "afcblackpool",
+        "manager",
+        "stuartparkerfootballer"
+       ],
+       [
+        "stuartparkerfootballer",
+        "club",
+        "buryfc"
+       ],
+       [
+        "stuartparkerfootballer",
+        "club",
+        "kvmechelen"
+       ]
+      ],
+      "pred": [
+       [
+        "afcblackpool",
+        "manager",
+        "stuartparker"
+       ],
+       [
+        "stuartparker",
+        "club",
+        "buryfc"
+       ],
+       [
+        "stuartparker",
+        "club",
+        "kvmechelen"
+       ]
+      ]
+     },
+     {
+      "sent": "A.D. Isidro Metap\u00e1n is located in Metap\u00e1n, El Salvador. It has 10000 members.",
+      "gold": [
+       [
+        "adisidrometapn",
+        "fullname",
+        "isidrometapn"
+       ],
+       [
+        "adisidrometapn",
+        "ground",
+        "metapnelsalvador"
+       ],
+       [
+        "adisidrometapn",
+        "numberofmember",
+        "10000"
+       ]
+      ],
+      "pred": [
+       [
+        "adisidrometapn",
+        "location",
+        "elsalvador"
+       ],
+       [
+        "adisidrometapn",
+        "location",
+        "metapn"
+       ],
+       [
+        "adisidrometapn",
+        "numberofmember",
+        "10000"
+       ],
+       [
+        "metapn",
+        "ispartof",
+        "elsalvador"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.5833,
+    "r": 0.6,
+    "f1": 0.5905,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "The A.E Dimitra Efxeinoupolis club is located in Greece which is led by Nikos Voutsis and uses the Greek language.",
+      "gold": [
+       [
+        "aedimitraefxeinoupolis",
+        "location",
+        "greece"
+       ],
+       [
+        "greece",
+        "language",
+        "greeklanguage"
+       ],
+       [
+        "greece",
+        "leader",
+        "nikosvoutsis"
+       ]
+      ],
+      "pred": [
+       [
+        "aedimitraefxeinoupolis",
+        "location",
+        "greece"
+       ],
+       [
+        "greece",
+        "language",
+        "greek"
+       ],
+       [
+        "greece",
+        "leader",
+        "nikosvoutsis"
+       ]
+      ]
+     },
+     {
+      "sent": "The manager of A.F.C. Blackpool is Stuart Parker, who used to play for Bury FC and has represented the club KV Mechelen.",
+      "gold": [
+       [
+        "afcblackpool",
+        "manager",
+        "stuartparkerfootballer"
+       ],
+       [
+        "stuartparkerfootballer",
+        "club",
+        "buryfc"
+       ],
+       [
+        "stuartparkerfootballer",
+        "club",
+        "kvmechelen"
+       ]
+      ],
+      "pred": [
+       [
+        "afcblackpool",
+        "manager",
+        "stuartparker"
+       ],
+       [
+        "stuartparker",
+        "club",
+        "buryfc"
+       ],
+       [
+        "stuartparker",
+        "club",
+        "kvmechelen"
+       ]
+      ]
+     },
+     {
+      "sent": "A.D. Isidro Metap\u00e1n is located in Metap\u00e1n, El Salvador. It has 10000 members.",
+      "gold": [
+       [
+        "adisidrometapn",
+        "fullname",
+        "isidrometapn"
+       ],
+       [
+        "adisidrometapn",
+        "ground",
+        "metapnelsalvador"
+       ],
+       [
+        "adisidrometapn",
+        "numberofmember",
+        "10000"
+       ]
+      ],
+      "pred": [
+       [
+        "adisidrometapn",
+        "location",
+        "elsalvador"
+       ],
+       [
+        "adisidrometapn",
+        "location",
+        "metapn"
+       ],
+       [
+        "adisidrometapn",
+        "numberofmember",
+        "10000"
+       ],
+       [
+        "metapn",
+        "ispartof",
+        "elsalvador"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "16_city": {
+   "strict": {
+    "p": 0.7167,
+    "r": 0.6367,
+    "f1": 0.6714,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "The leader of Ciudad Ayala is Juan Nolasco and it uses a council-manager type of government. The population density of Ciudad Ayala is 1604.0 and the time zone of Ciudad Ayala is the Pacific Standard ",
+      "gold": [
+       [
+        "ciudadayala",
+        "governmenttype",
+        "councilmanagergovernment"
+       ],
+       [
+        "ciudadayala",
+        "leader",
+        "juannolasco"
+       ],
+       [
+        "ciudadayala",
+        "populationdensity",
+        "16040"
+       ],
+       [
+        "ciudadayala",
+        "timezone",
+        "pacificdaylighttime"
+       ],
+       [
+        "ciudadayala",
+        "timezone",
+        "pacificstandardtimezone"
+       ]
+      ],
+      "pred": [
+       [
+        "ciudadayala",
+        "governmenttype",
+        "councilmanager"
+       ],
+       [
+        "ciudadayala",
+        "leader",
+        "juannolasco"
+       ],
+       [
+        "ciudadayala",
+        "populationdensity",
+        "16040"
+       ],
+       [
+        "ciudadayala",
+        "timezone",
+        "pacificstandardtimezone"
+       ]
+      ]
+     },
+     {
+      "sent": "Auburn is part of Alabama in the United States where Asian Americans are an ethnic group.",
+      "gold": [
+       [
+        "alabama",
+        "country",
+        "unitedstates"
+       ],
+       [
+        "auburnalabama",
+        "ispartof",
+        "alabama"
+       ],
+       [
+        "unitedstates",
+        "ethnicgroup",
+        "asianamericans"
+       ]
+      ],
+      "pred": [
+       [
+        "alabama",
+        "ispartof",
+        "unitedstates"
+       ],
+       [
+        "auburn",
+        "ispartof",
+        "alabama"
+       ],
+       [
+        "unitedstates",
+        "ethnicgroup",
+        "asianamericans"
+       ]
+      ]
+     },
+     {
+      "sent": "Graco Ramirez leads Ciudad Ayala in Morelos.",
+      "gold": [
+       [
+        "ciudadayala",
+        "ispartof",
+        "morelos"
+       ],
+       [
+        "morelos",
+        "leader",
+        "gracoramrez"
+       ]
+      ],
+      "pred": [
+       [
+        "ciudadayala",
+        "ispartof",
+        "morelos"
+       ],
+       [
+        "ciudadayala",
+        "leader",
+        "gracoramirez"
+       ]
+      ]
+     },
+     {
+      "sent": "Ciudad Ayala is a city with the population density of 1604.0. It falls into UTC offset -6 time zone and uses a type of government called council-manager government.",
+      "gold": [
+       [
+        "ciudadayala",
+        "governmenttype",
+        "councilmanagergovernment"
+       ],
+       [
+        "ciudadayala",
+        "populationdensity",
+        "16040"
+       ],
+       [
+        "ciudadayala",
+        "type",
+        "city"
+       ],
+       [
+        "ciudadayala",
+        "utcoffset",
+        "6"
+       ]
+      ],
+      "pred": [
+       [
+        "ciudadayala",
+        "governmenttype",
+        "councilmanagergovernment"
+       ],
+       [
+        "ciudadayala",
+        "populationdensity",
+        "16040"
+       ],
+       [
+        "ciudadayala",
+        "utcoffset",
+        "6"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.7167,
+    "r": 0.6367,
+    "f1": 0.6714,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "The leader of Ciudad Ayala is Juan Nolasco and it uses a council-manager type of government. The population density of Ciudad Ayala is 1604.0 and the time zone of Ciudad Ayala is the Pacific Standard ",
+      "gold": [
+       [
+        "ciudadayala",
+        "governmenttype",
+        "councilmanagergovernment"
+       ],
+       [
+        "ciudadayala",
+        "leader",
+        "juannolasco"
+       ],
+       [
+        "ciudadayala",
+        "populationdensity",
+        "16040"
+       ],
+       [
+        "ciudadayala",
+        "timezone",
+        "pacificdaylighttime"
+       ],
+       [
+        "ciudadayala",
+        "timezone",
+        "pacificstandardtimezone"
+       ]
+      ],
+      "pred": [
+       [
+        "ciudadayala",
+        "governmenttype",
+        "councilmanager"
+       ],
+       [
+        "ciudadayala",
+        "leader",
+        "juannolasco"
+       ],
+       [
+        "ciudadayala",
+        "populationdensity",
+        "16040"
+       ],
+       [
+        "ciudadayala",
+        "timezone",
+        "pacificstandardtimezone"
+       ]
+      ]
+     },
+     {
+      "sent": "Auburn is part of Alabama in the United States where Asian Americans are an ethnic group.",
+      "gold": [
+       [
+        "alabama",
+        "country",
+        "unitedstates"
+       ],
+       [
+        "auburnalabama",
+        "ispartof",
+        "alabama"
+       ],
+       [
+        "unitedstates",
+        "ethnicgroup",
+        "asianamericans"
+       ]
+      ],
+      "pred": [
+       [
+        "alabama",
+        "ispartof",
+        "unitedstates"
+       ],
+       [
+        "auburn",
+        "ispartof",
+        "alabama"
+       ],
+       [
+        "unitedstates",
+        "ethnicgroup",
+        "asianamericans"
+       ]
+      ]
+     },
+     {
+      "sent": "Graco Ramirez leads Ciudad Ayala in Morelos.",
+      "gold": [
+       [
+        "ciudadayala",
+        "ispartof",
+        "morelos"
+       ],
+       [
+        "morelos",
+        "leader",
+        "gracoramrez"
+       ]
+      ],
+      "pred": [
+       [
+        "ciudadayala",
+        "ispartof",
+        "morelos"
+       ],
+       [
+        "ciudadayala",
+        "leader",
+        "gracoramirez"
+       ]
+      ]
+     },
+     {
+      "sent": "Ciudad Ayala is a city with the population density of 1604.0. It falls into UTC offset -6 time zone and uses a type of government called council-manager government.",
+      "gold": [
+       [
+        "ciudadayala",
+        "governmenttype",
+        "councilmanagergovernment"
+       ],
+       [
+        "ciudadayala",
+        "populationdensity",
+        "16040"
+       ],
+       [
+        "ciudadayala",
+        "type",
+        "city"
+       ],
+       [
+        "ciudadayala",
+        "utcoffset",
+        "6"
+       ]
+      ],
+      "pred": [
+       [
+        "ciudadayala",
+        "governmenttype",
+        "councilmanagergovernment"
+       ],
+       [
+        "ciudadayala",
+        "populationdensity",
+        "16040"
+       ],
+       [
+        "ciudadayala",
+        "utcoffset",
+        "6"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "17_artist": {
+   "strict": {
+    "p": 0.3733,
+    "r": 0.3167,
+    "f1": 0.3378,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "Jazz performer, Alison O'Donnell, is signed to the record labels Kissing Spell Records and Osmosys Records.",
+      "gold": [
+       [
+        "alisonodonnell",
+        "genre",
+        "jazz"
+       ],
+       [
+        "alisonodonnell",
+        "recordlabel",
+        "kissingspellrecords"
+       ],
+       [
+        "alisonodonnell",
+        "recordlabel",
+        "osmosysrecords"
+       ]
+      ],
+      "pred": [
+       [
+        "alisonodonnell",
+        "occupation",
+        "jazzperformer"
+       ],
+       [
+        "alisonodonnell",
+        "recordlabel",
+        "kissingspellrecords"
+       ],
+       [
+        "alisonodonnell",
+        "recordlabel",
+        "osmosysrecords"
+       ]
+      ]
+     },
+     {
+      "sent": "Hip hop music, derived from Disco and includes Drum and Bass, is the genre of Abradab.",
+      "gold": [
+       [
+        "abradab",
+        "genre",
+        "hiphopmusic"
+       ],
+       [
+        "hiphopmusic",
+        "derivative",
+        "drumandbass"
+       ],
+       [
+        "hiphopmusic",
+        "stylisticorigin",
+        "disco"
+       ]
+      ],
+      "pred": [
+       [
+        "abradab",
+        "genre",
+        "hiphopmusic"
+       ],
+       [
+        "hiphopmusic",
+        "stylisticorigin",
+        "disco"
+       ]
+      ]
+     },
+     {
+      "sent": "US born Aaron Turner plays electric guitar for the post metal band Twilight.",
+      "gold": [
+       [
+        "aaronturner",
+        "associatedbandassociatedmusicalartist",
+        "twilightband"
+       ],
+       [
+        "aaronturner",
+        "genre",
+        "postmetal"
+       ],
+       [
+        "aaronturner",
+        "instrument",
+        "electricguitar"
+       ],
+       [
+        "aaronturner",
+        "origin",
+        "unitedstates"
+       ]
+      ],
+      "pred": [
+       [
+        "aaronturner",
+        "associatedbandassociatedmusicalartist",
+        "twilight"
+       ],
+       [
+        "aaronturner",
+        "birthplace",
+        "us"
+       ],
+       [
+        "aaronturner",
+        "instrument",
+        "electricguitar"
+       ],
+       [
+        "aaronturner",
+        "nationality",
+        "us"
+       ],
+       [
+        "twilight",
+        "genre",
+        "postmetal"
+       ]
+      ]
+     },
+     {
+      "sent": "An exponent of Rhythm and blues, Aleksandra Kovac is associated with Kornelije Kovac and is an artist for the band K2.",
+      "gold": [
+       [
+        "aleksandrakova",
+        "associatedbandassociatedmusicalartist",
+        "k2kovasistersduo"
+       ],
+       [
+        "aleksandrakova",
+        "associatedbandassociatedmusicalartist",
+        "kornelijekova"
+       ],
+       [
+        "aleksandrakova",
+        "genre",
+        "rhythmandblues"
+       ]
+      ],
+      "pred": [
+       [
+        "aleksandrakovac",
+        "associatedbandassociatedmusicalartist",
+        "k2"
+       ],
+       [
+        "aleksandrakovac",
+        "associatedbandassociatedmusicalartist",
+        "kornelijekovac"
+       ],
+       [
+        "aleksandrakovac",
+        "genre",
+        "rhythmandblues"
+       ],
+       [
+        "aleksandrakovac",
+        "occupation",
+        "artist"
+       ]
+      ]
+     },
+     {
+      "sent": "Aaron Turner, whose musical genre, played with the band Twilight. Death metal is a musical fusion of black metal.",
+      "gold": [
+       [
+        "aaronturner",
+        "associatedbandassociatedmusicalartist",
+        "twilightband"
+       ],
+       [
+        "aaronturner",
+        "genre",
+        "blackmetal"
+       ],
+       [
+        "blackmetal",
+        "musicfusiongenre",
+        "deathmetal"
+       ]
+      ],
+      "pred": [
+       [
+        "aaronturner",
+        "associatedbandassociatedmusicalartist",
+        "twilight"
+       ],
+       [
+        "deathmetal",
+        "musicfusiongenre",
+        "blackmetal"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.3733,
+    "r": 0.3167,
+    "f1": 0.3378,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "Jazz performer, Alison O'Donnell, is signed to the record labels Kissing Spell Records and Osmosys Records.",
+      "gold": [
+       [
+        "alisonodonnell",
+        "genre",
+        "jazz"
+       ],
+       [
+        "alisonodonnell",
+        "recordlabel",
+        "kissingspellrecords"
+       ],
+       [
+        "alisonodonnell",
+        "recordlabel",
+        "osmosysrecords"
+       ]
+      ],
+      "pred": [
+       [
+        "alisonodonnell",
+        "occupation",
+        "jazzperformer"
+       ],
+       [
+        "alisonodonnell",
+        "recordlabel",
+        "kissingspellrecords"
+       ],
+       [
+        "alisonodonnell",
+        "recordlabel",
+        "osmosysrecords"
+       ]
+      ]
+     },
+     {
+      "sent": "Hip hop music, derived from Disco and includes Drum and Bass, is the genre of Abradab.",
+      "gold": [
+       [
+        "abradab",
+        "genre",
+        "hiphopmusic"
+       ],
+       [
+        "hiphopmusic",
+        "derivative",
+        "drumandbass"
+       ],
+       [
+        "hiphopmusic",
+        "stylisticorigin",
+        "disco"
+       ]
+      ],
+      "pred": [
+       [
+        "abradab",
+        "genre",
+        "hiphopmusic"
+       ],
+       [
+        "hiphopmusic",
+        "stylisticorigin",
+        "disco"
+       ]
+      ]
+     },
+     {
+      "sent": "US born Aaron Turner plays electric guitar for the post metal band Twilight.",
+      "gold": [
+       [
+        "aaronturner",
+        "associatedbandassociatedmusicalartist",
+        "twilightband"
+       ],
+       [
+        "aaronturner",
+        "genre",
+        "postmetal"
+       ],
+       [
+        "aaronturner",
+        "instrument",
+        "electricguitar"
+       ],
+       [
+        "aaronturner",
+        "origin",
+        "unitedstates"
+       ]
+      ],
+      "pred": [
+       [
+        "aaronturner",
+        "associatedbandassociatedmusicalartist",
+        "twilight"
+       ],
+       [
+        "aaronturner",
+        "birthplace",
+        "us"
+       ],
+       [
+        "aaronturner",
+        "instrument",
+        "electricguitar"
+       ],
+       [
+        "aaronturner",
+        "nationality",
+        "us"
+       ],
+       [
+        "twilight",
+        "genre",
+        "postmetal"
+       ]
+      ]
+     },
+     {
+      "sent": "An exponent of Rhythm and blues, Aleksandra Kovac is associated with Kornelije Kovac and is an artist for the band K2.",
+      "gold": [
+       [
+        "aleksandrakova",
+        "associatedbandassociatedmusicalartist",
+        "k2kovasistersduo"
+       ],
+       [
+        "aleksandrakova",
+        "associatedbandassociatedmusicalartist",
+        "kornelijekova"
+       ],
+       [
+        "aleksandrakova",
+        "genre",
+        "rhythmandblues"
+       ]
+      ],
+      "pred": [
+       [
+        "aleksandrakovac",
+        "associatedbandassociatedmusicalartist",
+        "k2"
+       ],
+       [
+        "aleksandrakovac",
+        "associatedbandassociatedmusicalartist",
+        "kornelijekovac"
+       ],
+       [
+        "aleksandrakovac",
+        "genre",
+        "rhythmandblues"
+       ],
+       [
+        "aleksandrakovac",
+        "occupation",
+        "artist"
+       ]
+      ]
+     },
+     {
+      "sent": "Aaron Turner, whose musical genre, played with the band Twilight. Death metal is a musical fusion of black metal.",
+      "gold": [
+       [
+        "aaronturner",
+        "associatedbandassociatedmusicalartist",
+        "twilightband"
+       ],
+       [
+        "aaronturner",
+        "genre",
+        "blackmetal"
+       ],
+       [
+        "blackmetal",
+        "musicfusiongenre",
+        "deathmetal"
+       ]
+      ],
+      "pred": [
+       [
+        "aaronturner",
+        "associatedbandassociatedmusicalartist",
+        "twilight"
+       ],
+       [
+        "deathmetal",
+        "musicfusiongenre",
+        "blackmetal"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "18_scientist": {
+   "strict": {
+    "p": 0.4667,
+    "r": 0.48,
+    "f1": 0.4727,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "Olga Bondareva, born in Leningrad of the USSR, is an economist and mathematician who died in Saint Petersburg on December 9, 1991.",
+      "gold": [
+       [
+        "olgabondareva",
+        "birthplace",
+        "leningradussr"
+       ],
+       [
+        "olgabondareva",
+        "deathdate",
+        "19911209"
+       ],
+       [
+        "olgabondareva",
+        "deathplace",
+        "saintpetersburg"
+       ],
+       [
+        "olgabondareva",
+        "professionalfield",
+        "economics"
+       ],
+       [
+        "olgabondareva",
+        "professionalfield",
+        "mathematics"
+       ]
+      ],
+      "pred": [
+       [
+        "olgabondareva",
+        "birthplace",
+        "leningrad"
+       ],
+       [
+        "olgabondareva",
+        "citizenship",
+        "ussr"
+       ],
+       [
+        "olgabondareva",
+        "deathdate",
+        "19911209"
+       ],
+       [
+        "olgabondareva",
+        "deathplace",
+        "saintpetersburg"
+       ],
+       [
+        "olgabondareva",
+        "professionalfield",
+        "economist"
+       ],
+       [
+        "olgabondareva",
+        "professionalfield",
+        "mathematician"
+       ]
+      ]
+     },
+     {
+      "sent": "Istanbul is located in the +2 UTC timezone.",
+      "gold": [
+       [
+        "istanbul",
+        "utcoffset",
+        "2"
+       ]
+      ],
+      "pred": [
+       [
+        "istanbul",
+        "timezone",
+        "2utc"
+       ]
+      ]
+     },
+     {
+      "sent": "Founded on My 27th 1703, St Petersburg is led by a Governor. Olga Bondareva was a famous resident. Bondareva died in St Petersburg.",
+      "gold": [
+       [
+        "olgabondareva",
+        "deathplace",
+        "saintpetersburg"
+       ],
+       [
+        "saintpetersburg",
+        "foundingdate",
+        "17030527"
+       ],
+       [
+        "saintpetersburg",
+        "leadertitle",
+        "governor"
+       ]
+      ],
+      "pred": [
+       [
+        "olgabondareva",
+        "deathplace",
+        "stpetersburg"
+       ],
+       [
+        "stpetersburg",
+        "foundingdate",
+        "my27th1703"
+       ],
+       [
+        "stpetersburg",
+        "leadertitle",
+        "governor"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.4667,
+    "r": 0.48,
+    "f1": 0.4727,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "Olga Bondareva, born in Leningrad of the USSR, is an economist and mathematician who died in Saint Petersburg on December 9, 1991.",
+      "gold": [
+       [
+        "olgabondareva",
+        "birthplace",
+        "leningradussr"
+       ],
+       [
+        "olgabondareva",
+        "deathdate",
+        "1991"
+       ],
+       [
+        "olgabondareva",
+        "deathplace",
+        "saintpetersburg"
+       ],
+       [
+        "olgabondareva",
+        "professionalfield",
+        "economics"
+       ],
+       [
+        "olgabondareva",
+        "professionalfield",
+        "mathematics"
+       ]
+      ],
+      "pred": [
+       [
+        "olgabondareva",
+        "birthplace",
+        "leningrad"
+       ],
+       [
+        "olgabondareva",
+        "citizenship",
+        "ussr"
+       ],
+       [
+        "olgabondareva",
+        "deathdate",
+        "1991"
+       ],
+       [
+        "olgabondareva",
+        "deathplace",
+        "saintpetersburg"
+       ],
+       [
+        "olgabondareva",
+        "professionalfield",
+        "economist"
+       ],
+       [
+        "olgabondareva",
+        "professionalfield",
+        "mathematician"
+       ]
+      ]
+     },
+     {
+      "sent": "Istanbul is located in the +2 UTC timezone.",
+      "gold": [
+       [
+        "istanbul",
+        "utcoffset",
+        "2"
+       ]
+      ],
+      "pred": [
+       [
+        "istanbul",
+        "timezone",
+        "2utc"
+       ]
+      ]
+     },
+     {
+      "sent": "Founded on My 27th 1703, St Petersburg is led by a Governor. Olga Bondareva was a famous resident. Bondareva died in St Petersburg.",
+      "gold": [
+       [
+        "olgabondareva",
+        "deathplace",
+        "saintpetersburg"
+       ],
+       [
+        "saintpetersburg",
+        "foundingdate",
+        "1703"
+       ],
+       [
+        "saintpetersburg",
+        "leadertitle",
+        "governor"
+       ]
+      ],
+      "pred": [
+       [
+        "olgabondareva",
+        "deathplace",
+        "stpetersburg"
+       ],
+       [
+        "stpetersburg",
+        "foundingdate",
+        "my27th1703"
+       ],
+       [
+        "stpetersburg",
+        "leadertitle",
+        "governor"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "19_film": {
+   "strict": {
+    "p": 0.5333,
+    "r": 0.6,
+    "f1": 0.56,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "McVeagh of the South Seas is written and directed by Harry Carey and Cyril Bruce. Carey was in the movie and born in 1878. The film is in the IMDb under the I.D. of 0004319.",
+      "gold": [
+       [
+        "mcveaghofthesouthseas",
+        "director",
+        "cyrilbruce"
+       ],
+       [
+        "mcveaghofthesouthseas",
+        "director",
+        "harrycareyactorborn1878"
+       ],
+       [
+        "mcveaghofthesouthseas",
+        "imdbid",
+        "0004319"
+       ],
+       [
+        "mcveaghofthesouthseas",
+        "writer",
+        "harrycareyactorborn1878"
+       ]
+      ],
+      "pred": [
+       [
+        "harrycarey",
+        "birthyear",
+        "1878"
+       ],
+       [
+        "mcveaghofthesouthseas",
+        "director",
+        "cyrilbruce"
+       ],
+       [
+        "mcveaghofthesouthseas",
+        "director",
+        "harrycarey"
+       ],
+       [
+        "mcveaghofthesouthseas",
+        "imdbid",
+        "0004319"
+       ],
+       [
+        "mcveaghofthesouthseas",
+        "writer",
+        "cyrilbruce"
+       ],
+       [
+        "mcveaghofthesouthseas",
+        "writer",
+        "harrycarey"
+       ]
+      ]
+     },
+     {
+      "sent": "Anatole de Grunwald was the producer of 'English Without Tears,' a film with a running time of 89 minutes.",
+      "gold": [
+       [
+        "englishwithouttears",
+        "producer",
+        "anatoledegrunwald"
+       ],
+       [
+        "englishwithouttears",
+        "runtime",
+        "890"
+       ]
+      ],
+      "pred": [
+       [
+        "englishwithouttears",
+        "producer",
+        "anatoledegrunwald"
+       ],
+       [
+        "englishwithouttears",
+        "runtime",
+        "89minutes"
+       ],
+       [
+        "englishwithouttears",
+        "type",
+        "film"
+       ]
+      ]
+     },
+     {
+      "sent": "HBO's former name was 'The Green Channel'.",
+      "gold": [
+       [
+        "hbo",
+        "formername",
+        "thegreenchannel"
+       ]
+      ],
+      "pred": [
+       [
+        "hbo",
+        "formername",
+        "green"
+       ]
+      ]
+     }
+    ]
+   },
+   "date_by_year": {
+    "p": 0.5333,
+    "r": 0.6,
+    "f1": 0.56,
+    "n_sentences": 5,
+    "ontology_conformance": 1.0,
+    "subject_hallucination": 0.0,
+    "object_hallucination": 0.0,
+    "errors_sample": [
+     {
+      "sent": "McVeagh of the South Seas is written and directed by Harry Carey and Cyril Bruce. Carey was in the movie and born in 1878. The film is in the IMDb under the I.D. of 0004319.",
+      "gold": [
+       [
+        "mcveaghofthesouthseas",
+        "director",
+        "cyrilbruce"
+       ],
+       [
+        "mcveaghofthesouthseas",
+        "director",
+        "harrycareyactorborn1878"
+       ],
+       [
+        "mcveaghofthesouthseas",
+        "imdbid",
+        "0004319"
+       ],
+       [
+        "mcveaghofthesouthseas",
+        "writer",
+        "harrycareyactorborn1878"
+       ]
+      ],
+      "pred": [
+       [
+        "harrycarey",
+        "birthyear",
+        "1878"
+       ],
+       [
+        "mcveaghofthesouthseas",
+        "director",
+        "cyrilbruce"
+       ],
+       [
+        "mcveaghofthesouthseas",
+        "director",
+        "harrycarey"
+       ],
+       [
+        "mcveaghofthesouthseas",
+        "imdbid",
+        "0004319"
+       ],
+       [
+        "mcveaghofthesouthseas",
+        "writer",
+        "cyrilbruce"
+       ],
+       [
+        "mcveaghofthesouthseas",
+        "writer",
+        "harrycarey"
+       ]
+      ]
+     },
+     {
+      "sent": "Anatole de Grunwald was the producer of 'English Without Tears,' a film with a running time of 89 minutes.",
+      "gold": [
+       [
+        "englishwithouttears",
+        "producer",
+        "anatoledegrunwald"
+       ],
+       [
+        "englishwithouttears",
+        "runtime",
+        "890"
+       ]
+      ],
+      "pred": [
+       [
+        "englishwithouttears",
+        "producer",
+        "anatoledegrunwald"
+       ],
+       [
+        "englishwithouttears",
+        "runtime",
+        "89minutes"
+       ],
+       [
+        "englishwithouttears",
+        "type",
+        "film"
+       ]
+      ]
+     },
+     {
+      "sent": "HBO's former name was 'The Green Channel'.",
+      "gold": [
+       [
+        "hbo",
+        "formername",
+        "thegreenchannel"
+       ]
+      ],
+      "pred": [
+       [
+        "hbo",
+        "formername",
+        "green"
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "headline": {
+  "p": 0.4848,
+  "r": 0.4835,
+  "f1": 0.4774,
+  "ontology_conformance": 1.0,
+  "subject_hallucination": 0.0,
+  "object_hallucination": 0.0,
+  "f1_dates_by_year": 0.4774,
+  "sentences": 95
+ },
+ "benchmark": "text2kg",
+ "split": "dev",
+ "setting": "ontology_given",
+ "backend": "claude:anthropic:claude-haiku-5-5+claude-opus-5-5",
+ "seed": 13,
+ "code": "d2b29c78cd2f",
+ "seconds": 198.9,
+ "usage": {
+  "calls": 347,
+  "input_tokens": 732856,
+  "output_tokens": 153455,
+  "cost_usd": 0.12919,
+  "cache_hits": 647
+ },
+ "failures": [],
+ "license": "CC BY 4.0 (benchmark), WebNLG source CC BY-NC-SA 4.0",
+ "config": {
+  "models": {
+   "extract": "claude-haiku-5-5",
+   "verify": "claude-haiku-5-5",
+   "cluster": "claude-haiku-5-5",
+   "define": "claude-haiku-5-5",
+   "same_concept": "claude-opus-5-5",
+   "choose_parent": "claude-opus-5-5",
+   "curate": "claude-opus-5-5",
+   "canon_types": "claude-opus-5-5",
+   "canon_preds": "claude-opus-5-5",
+   "taxonomy": "claude-opus-5-5",
+   "judge": "claude-fable-5-2"
+  },
+  "effort": {
+   "extract": "medium",
+   "verify": "low",
+   "cluster": "low",
+   "define": "low",
+   "same_concept": "medium",
+   "choose_parent": "medium",
+   "curate": "medium",
+   "canon_types": "high",
+   "canon_preds": "high",
+   "taxonomy": "high",
+   "judge": "high"
+  },
+  "gleanings": 1
+ }
+}

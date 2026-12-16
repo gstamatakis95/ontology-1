@@ -1,0 +1,231 @@
+{
+ "scores": {
+  "Restaurants_2": {
+   "slot": {
+    "p": 0.8333,
+    "r": 0.6364,
+    "f1": 0.7217,
+    "induced": 12,
+    "correct": 10,
+    "gold": 11,
+    "gold_covered": 7
+   },
+   "value": {
+    "p": 1.0,
+    "r": 0.8873,
+    "f1": 0.9403
+   },
+   "mapping": {
+    "property: reservation / location": {
+     "gold": "location",
+     "best_candidate": "location",
+     "values": 26,
+     "matched": 26
+    },
+    "property: reservation / restaurant": {
+     "gold": "restaurant_name",
+     "best_candidate": "restaurant_name",
+     "values": 32,
+     "matched": 32
+    },
+    "property: reservation / time": {
+     "gold": "time",
+     "best_candidate": "time",
+     "values": 32,
+     "matched": 32
+    },
+    "property: reservation / party size": {
+     "gold": "number_of_seats",
+     "best_candidate": "number_of_seats",
+     "values": 27,
+     "matched": 27
+    },
+    "property: restaurant / located in": {
+     "gold": "location",
+     "best_candidate": "location",
+     "values": 23,
+     "matched": 23
+    },
+    "property: reservation / date": {
+     "gold": "date",
+     "best_candidate": "date",
+     "values": 26,
+     "matched": 26
+    },
+    "property: reservation / status": {
+     "gold": null,
+     "best_candidate": null,
+     "values": 16,
+     "matched": 0
+    },
+    "property: restaurant / phone number": {
+     "gold": "phone_number",
+     "best_candidate": "phone_number",
+     "values": 4,
+     "matched": 4
+    },
+    "property: restaurant / address": {
+     "gold": "address",
+     "best_candidate": "address",
+     "values": 4,
+     "matched": 4
+    },
+    "class: city": {
+     "gold": "location",
+     "best_candidate": "location",
+     "values": 27,
+     "matched": 27
+    },
+    "class: restaurant": {
+     "gold": "restaurant_name",
+     "best_candidate": "restaurant_name",
+     "values": 34,
+     "matched": 28
+    },
+    "class: reservation": {
+     "gold": null,
+     "best_candidate": null,
+     "values": 4,
+     "matched": 0
+    }
+   },
+   "gold_missed": [
+    "category",
+    "has_seating_outdoors",
+    "has_vegetarian_options",
+    "rating"
+   ],
+   "dialogues": 25,
+   "ontology": {
+    "classes": [
+     {
+      "label": "city",
+      "parent": "location"
+     },
+     {
+      "label": "location",
+      "parent": null
+     },
+     {
+      "label": "reservation",
+      "parent": null
+     },
+     {
+      "label": "restaurant",
+      "parent": null
+     }
+    ],
+    "properties": [
+     {
+      "label": "address",
+      "kind": "data",
+      "domain": "restaurant",
+      "range": "string"
+     },
+     {
+      "label": "date",
+      "kind": "data",
+      "domain": "reservation",
+      "range": "enum"
+     },
+     {
+      "label": "located in",
+      "kind": "object",
+      "domain": "restaurant",
+      "range": "city"
+     },
+     {
+      "label": "location",
+      "kind": "object",
+      "domain": "reservation",
+      "range": "location"
+     },
+     {
+      "label": "party size",
+      "kind": "data",
+      "domain": "reservation",
+      "range": "integer"
+     },
+     {
+      "label": "phone number",
+      "kind": "data",
+      "domain": "restaurant",
+      "range": "string"
+     },
+     {
+      "label": "restaurant",
+      "kind": "object",
+      "domain": "reservation",
+      "range": "restaurant"
+     },
+     {
+      "label": "status",
+      "kind": "data",
+      "domain": "reservation",
+      "range": "enum"
+     },
+     {
+      "label": "time",
+      "kind": "data",
+      "domain": "reservation",
+      "range": "string"
+     }
+    ]
+   }
+  }
+ },
+ "headline": {
+  "slot_f1": 0.7217,
+  "slot_p": 0.8333,
+  "slot_r": 0.6364,
+  "value_f1": 0.9403,
+  "services": [
+   "Restaurants_2"
+  ]
+ },
+ "benchmark": "sgd",
+ "split": "dev",
+ "setting": "schema_induction",
+ "backend": "claude:anthropic:claude-haiku-5-5+claude-opus-5-5",
+ "seed": 13,
+ "code": "d2b29c78cd2f",
+ "seconds": 85.8,
+ "usage": {
+  "calls": 142,
+  "input_tokens": 235484,
+  "output_tokens": 105132,
+  "cost_usd": 0.27091,
+  "cache_hits": 469
+ },
+ "failures": [],
+ "license": "CC BY-SA 4.0",
+ "config": {
+  "models": {
+   "extract": "claude-haiku-5-5",
+   "verify": "claude-haiku-5-5",
+   "cluster": "claude-haiku-5-5",
+   "define": "claude-haiku-5-5",
+   "same_concept": "claude-opus-5-5",
+   "choose_parent": "claude-opus-5-5",
+   "curate": "claude-opus-5-5",
+   "canon_types": "claude-opus-5-5",
+   "canon_preds": "claude-opus-5-5",
+   "taxonomy": "claude-opus-5-5",
+   "judge": "claude-fable-5-2"
+  },
+  "effort": {
+   "extract": "medium",
+   "verify": "low",
+   "cluster": "low",
+   "define": "low",
+   "same_concept": "medium",
+   "choose_parent": "medium",
+   "curate": "medium",
+   "canon_types": "high",
+   "canon_preds": "high",
+   "taxonomy": "high",
+   "judge": "high"
+  },
+  "gleanings": 1
+ }
+}
