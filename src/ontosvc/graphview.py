@@ -32,6 +32,8 @@ class GraphView:
 
     def graph(self, focus: str = "", depth: int = 1, class_id: str = "", property_id: str = "", review: str = "",
               min_conf: float = 0.0, flagged: bool = False, hide: str = "", limit: int = 150) -> dict[str, Any]:
+        if (v := self.ex._es()) is not None:
+            return v.graph(focus, depth, class_id, property_id, review, min_conf, flagged, hide, limit)
         st, ctx = self.st, self.ex._ctx()
         o, ents, tags = ctx["o"], ctx["ents"], ctx["tags"]
         limit = max(2, min(MAX_NODES, limit))
@@ -150,6 +152,8 @@ class GraphView:
 
     def facts(self, ids: str) -> list[dict[str, Any]]:
         want = _csv(ids)[:25]
+        if (v := self.ex._es()) is not None:
+            return v.facts_by_id(want)
         ctx = self.ex._ctx()
         ev = self.ex._evidence_index(want)
         out = []
