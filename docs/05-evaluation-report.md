@@ -69,7 +69,7 @@ flowchart LR
 
 ## Live Claude backend
 
-The numbers in this section are from the rerun of 16 December 2026, after the changes that the public benchmarks led to (extraction effort, a gleaning pass, cited evidence context; see [07-public-benchmarks.md](07-public-benchmarks.md)), and after discovery was changed to merge three independent readings of the corpus by majority vote ([08-consensus-discovery.md](08-consensus-discovery.md)). The story of the first live runs follows.
+The numbers in this section are from the rerun of 16 December 2026, after the changes that the public benchmarks led to (extraction effort, a gleaning pass, cited evidence context; see [07-public-benchmarks.md](07-public-benchmarks.md)), and after discovery was changed to merge three independent readings of the corpus by majority vote ([09-consensus-discovery.md](09-consensus-discovery.md)). The story of the first live runs follows.
 
 The Claude backend first ran live on 15 December 2026: Claude Haiku 5.5 extracts, verifies and clusters, Claude
 Opus 5.5 consolidates the vocabulary, merges concepts and picks parents, and Claude Fable 5.2 judges a sample of facts
@@ -195,7 +195,7 @@ Facts the judge still rejects:
 
 ### Spend
 
-Every live call of the project, including the smoke test, the baseline runs, tuning, the final runs and the public benchmark work of [07-public-benchmarks.md](07-public-benchmarks.md) and the stability work of [08-consensus-discovery.md](08-consensus-discovery.md), cost **$96.33** in total (66,572 calls; responses are cached, so re-runs of unchanged steps are free). The hard cap was $100.
+Every live call of the project, including the smoke test, the baseline runs, tuning, the final runs and the public benchmark work of [07-public-benchmarks.md](07-public-benchmarks.md) and the stability work of [09-consensus-discovery.md](09-consensus-discovery.md), cost **$96.33** in total (66,572 calls; responses are cached, so re-runs of unchanged steps are free). The hard cap was $100.
 
 ![Spend by model](img/eval-claude-spend.png)
 

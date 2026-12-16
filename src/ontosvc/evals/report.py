@@ -298,7 +298,7 @@ COMPARE = [("class_f1_fuzzy", "Class F1"), ("relation_f1_typed", "Typed relation
 
 CLAUDE_INTRO = """## Live Claude backend
 
-The numbers in this section are from the rerun of 16 December 2026, after the changes that the public benchmarks led to (extraction effort, a gleaning pass, cited evidence context; see [07-public-benchmarks.md](07-public-benchmarks.md)), and after discovery was changed to merge three independent readings of the corpus by majority vote ([08-consensus-discovery.md](08-consensus-discovery.md)). The story of the first live runs follows.
+The numbers in this section are from the rerun of 16 December 2026, after the changes that the public benchmarks led to (extraction effort, a gleaning pass, cited evidence context; see [07-public-benchmarks.md](07-public-benchmarks.md)), and after discovery was changed to merge three independent readings of the corpus by majority vote ([09-consensus-discovery.md](09-consensus-discovery.md)). The story of the first live runs follows.
 
 The Claude backend first ran live on 15 December 2026: Claude Haiku 5.5 extracts, verifies and clusters, Claude
 Opus 5.5 consolidates the vocabulary, merges concepts and picks parents, and Claude Fable 5.2 judges a sample of facts
@@ -418,7 +418,7 @@ def claude_section(results: list[dict[str, Any]], results_dir: Path, img_dir: Pa
     why = {
         "Seed stability, edge Jaccard": "A fresh model sample of the open extraction picks other type words and wordings for the same "
                                         "sentences, and consolidation then cleans up a different vocabulary. Discovery now votes over "
-                                        "three readings, which is what [08-consensus-discovery.md](08-consensus-discovery.md) describes; "
+                                        "three readings, which is what [09-consensus-discovery.md](09-consensus-discovery.md) describes; "
                                         "a row that still fails here was produced by the previous code.",
         "Seed stability, class Jaccard": "Same cause as the edge gate: classes with few instances appear in some samples and not in others.",
         "Schema churn per run": "A discovery run over the same documents after review touched schema elements the reviewer had already "
@@ -484,7 +484,7 @@ def claude_section(results: list[dict[str, Any]], results_dir: Path, img_dir: Pa
         parts += ["### Spend", "",
                   f"Every live call of the project, including the smoke test, the baseline runs, tuning, the final runs and the public "
                   f"benchmark work of [07-public-benchmarks.md](07-public-benchmarks.md) and the stability work of "
-                  f"[08-consensus-discovery.md](08-consensus-discovery.md), cost "
+                  f"[09-consensus-discovery.md](09-consensus-discovery.md), cost "
                   f"**${d['spent_usd']:.2f}** in total ({d['calls']:,} calls; responses are cached, so re-runs of unchanged steps "
                   f"are free). The hard cap was ${d.get('cap_usd', 80):g}.", "", "![Spend by model](img/eval-claude-spend.png)", ""]
         if d.get("notes"):

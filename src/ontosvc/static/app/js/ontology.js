@@ -2,6 +2,7 @@
 // and an inspector where a class or property is read and edited in place.
 import { html, useState, useEffect, useRef, useMemo, api, act, reviewer, useData, Loading, StatusPicker, Status, Glyph, Lock, Conf, Quote, Menu,
   ClassSelect, Modal, Editable, Aliases, href, go, plural, when, toast, af } from "./ui.js";
+import { Marks, OwnerControl, Discussion } from "./team.js";
 import { Triple } from "./facts.js";
 
 const DATATYPES = ["string", "number", "integer", "date", "money", "enum", "boolean"];
@@ -189,6 +190,7 @@ function Inspector({ g, id, readonly }) {
       <div class="row" style="margin-top:6px"><${StatusPicker} kind=${kind} id=${id} status=${el.review}/>
         ${d.element.proposal && el.origin === "agent" && html`<${Conf} value=${d.element.proposal.confidence}/>`}
         <span class="faint small">${el.origin === "agent" ? "Proposed by the agents" : "Added by a person"}</span></div>
+      ${!retired && html`<section style="margin-top:12px"><dl class="kv"><dt>Owner</dt><dd><${OwnerControl} id=${id}/></dd></dl></section>`}
       ${retired && html`<p class="help" style="margin-top:8px">Retired${el.merged_into ? html`, merged into <a class="link" href=${href("ontology", el.merged_into)}>${(([...g.classes, ...g.properties].find(x => x.id === el.merged_into)) || {}).label}</a>` : ""}. It is kept for the record and will not be proposed again.</p>`}
       <section><h3>Meaning</h3><div class="def">${retired ? el.definition : html`<${Editable} value=${el.definition} multiline placeholder="Say what this means in one sentence" onSave=${v => ops([{ op: "set_definition", target: id, definition: v }], "Saved the definition")}/>`}</div></section>
       ${!retired && html`<section><h3>Also called</h3><${Aliases} list=${el.aliases} onAdd=${a => ops([{ op: "add_alias", target: id, alias: a }], `Added “${a}”`)} onRemove=${a => ops([{ op: "remove_alias", target: id, alias: a }], `Removed “${a}”`)}/></section>`}
@@ -217,7 +219,9 @@ function Inspector({ g, id, readonly }) {
         <button class="btn sm" onClick=${() => setDialog("merge")}>Merge into another</button>
         ${el.locked ? html`<button class="btn sm" onClick=${() => ops([{ op: "unlock", target: id }], "Unlocked. Agents may change it again.")}>Unlock</button>`
           : html`<button class="btn sm" onClick=${() => ops([{ op: "lock", target: id }], "Locked against agent changes")}>Lock</button>`}
+        <a class="btn sm" href=${href("proposals", "new", { target: id })}>Propose a change</a>
         <button class="btn sm danger" onClick=${() => confirm(`Retire “${el.label}”? It stays in the history and the agents will not propose it again.`) && ops([{ op: "deprecate", target: id }], `Retired “${el.label}”`)}>Retire</button></section>`}
+      <section><h3>Discussion</h3><${Discussion} kind=${kind} id=${id} key=${id}/></section>
       <section><h3>History</h3><div class="feed">${d.history.map(h => html`<div><time>${when(h.at)}</time><span><span class=${h.author_kind === "human" ? "human-dot" : "agent-dot"}></span>${h.text} <span class="faint">by ${h.author}, v${h.version}</span></span></div>`)}</div></section>
       ${dialog === "prop" && html`<${AddProperty} g=${g} domain=${id} onClose=${() => setDialog(null)}/>`}
       ${dialog === "sub" && html`<${AddClass} g=${g} parent=${id} onClose=${() => setDialog(null)}/>`}

@@ -2,6 +2,8 @@
 import { html, useState, useEffect, useRef, api, act, reviewer, useData, Loading, Pager, StatusFilter, StatusPicker, Status, Lock, Conf, Quote,
   EntityPicker, ClassSelect, Modal, href, go, plural, toast, factValue, STATUS_LABEL, af, openSource } from "./ui.js";
 
+import { Marks, AssignMenu, SavedViews, ExportMenu } from "./team.js";
+
 const STANCE = { asserted: "Stated as true", negated: "Stated as not true", hypothetical: "Being considered", requested: "Asked for" };
 const REASONS = { wrong_value: "The value is wrong", wrong_entity: "It is about a different thing", not_stated: "The source does not say this", outdated: "No longer true", other: "Another reason" };
 
@@ -66,6 +68,7 @@ export function FactBody({ f, properties, quotes = 2, showTriple = true, editing
       ${f.state === "pending" && html`<span class="tag flag">held back</span>`}
       ${f.valid_from && !gone && html`<span class="faint small">since ${f.valid_from}</span>`}
       ${!gone && !isEditing && html`<button class="btn sm quiet" onClick=${e => { e.stopPropagation(); setEd(true); }}>Edit</button>`}
+      <${Marks} kind="fact" id=${f.id} label=${`${f.subject ? f.subject.name : "?"}, ${f.property.label}, ${factValue(f)}`}/>
     </div>
     ${(f.evidence || []).slice(0, quotes).map(ev => html`<${Quote} ev=${ev} factId=${f.id}/>`)}
     ${f.evidence_count > quotes && html`<div class="faint small" style="margin-top:3px">and ${plural(f.evidence_count - quotes, "more source")} saying the same</div>`}
@@ -89,6 +92,7 @@ export function BulkBar({ kind, ids, clear, children }) {
     <button class="btn" onClick=${() => tag("REVIEWED")}>Mark reviewed</button>
     <button class="btn" onClick=${() => tag("REJECTED")}>Reject</button>
     <button class="btn" onClick=${() => tag("UNREVIEWED")}>Mark unreviewed</button>
+    <${AssignMenu} kind=${kind} ids=${ids} onDone=${clear}/>
     ${children}
     <button class="btn quiet" style="color:inherit" onClick=${clear}>Clear</button>
   </div>`;
@@ -151,7 +155,8 @@ export function FactsView({ query, graph }) {
   }, [rows, cur]);
   const props = graph.properties;
   return html`<div>
-    <div class="page-head"><div><h1>Facts</h1><p class="lede">Every statement the agents extracted, with the words it came from. All of it is usable now; correct what is wrong when you see it.</p></div></div>
+    <div class="page-head"><div><h1>Facts</h1><p class="lede">Every statement the agents extracted, with the words it came from. All of it is usable now; correct what is wrong when you see it.</p></div>
+      <span class="grow"></span><${SavedViews} view="facts" query=${q}/><${ExportMenu} what="facts" params=${{ ...q, conf: null, offset: null, min_conf: lo, max_conf: hi }}/></div>
     <div class="toolbar">
       <form onSubmit=${e => { e.preventDefault(); set({ q: text }); }}><input class="field" style="width:230px" placeholder="Filter by name or value" value=${text} onInput=${e => setText(e.target.value)} onBlur=${() => text !== q.q && set({ q: text })}/></form>
       <select class="field" value=${q.property_id} onChange=${e => set({ property_id: e.target.value })} aria-label="Property"><option value="">Any property</option>
@@ -182,6 +187,7 @@ export function FactsView({ query, graph }) {
             ${f.flagged && !gone && f.review === "UNREVIEWED" && html`<span class="tag flag">needs a look</span>`}
             ${f.state === "superseded" && html`<span class="tag">replaced</span>`}
             <${Lock} on=${f.locked}/>
+            <${Marks} kind="fact" id=${f.id} label=${`${f.subject ? f.subject.name : "?"}, ${f.property.label}, ${factValue(f)}`}/>
             ${!gone && editing !== f.id && html`<button class="btn sm quiet" onClick=${() => setEditing(f.id)}>Edit</button>`}
           </div>
           ${editing === f.id && html`<${FactEditor} f=${f} properties=${props} onDone=${() => setEditing(null)}/>`}</td>

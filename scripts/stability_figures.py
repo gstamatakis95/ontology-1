@@ -1,4 +1,4 @@
-"""Figures of docs/08-consensus-discovery.md, drawn from the files in eval_results/.
+"""Figures of docs/09-consensus-discovery.md, drawn from the files in eval_results/.
 
 Usage: python scripts/stability_figures.py [before_dir]    (before_dir: results of the previous code, default eval_results/stability/before)
 """

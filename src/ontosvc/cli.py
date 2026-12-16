@@ -54,6 +54,9 @@ def demo(db: str = typer.Option("sqlite:///demo.db", help="Database to fill. Use
             typer.echo(f"{kind}: {run['status']} {run['error'] or ''}")
         m = svc.metrics()["counts"]
         typer.echo(f"{m['documents']} sources, {m['entities']} entities, {sum(m['assertions'].values())} facts")
+        from .team import seed_demo
+
+        seed_demo(svc)  # five people with work in flight, so the team screens have something in them
     if serve_after:
         import uvicorn
 
