@@ -312,6 +312,48 @@ Examples from Re-DocRED that the gold does not contain and the judge found suppo
 - Académie royale de musique / location / Paris: The source says the work was first performed at 'the Académie royale de musique, Paris', where the appositive place name states that the Académie is located in Paris.
 - Granskär / location / Kvarken: The evidence states that Granskär is an island in the Kvarken, directly asserting that Granskär is located in Kvarken.
 
+## The two known weaknesses
+
+Both were open from the previous live evaluation. Evidence that stands on its own is fixed; edge stability is not.
+
+### Edge stability across seeds
+
+Discovery is run several times on the same corpus with different sampling seeds; the gate asks that the sets of classes and of edges (property with domain and range, and is-a) overlap by at least 0.85 (Jaccard). Before, relation labels drifted between runs ("evaluating" against "is evaluating", "work at" against "work for"). Two changes: the label of a consolidated property is now chosen by a rule that does not depend on sampling order (among the wordings used at least half as often as the most frequent one: fewest words, then shortest, then alphabetical), and edges are compared on the normalised predicate key that the rest of the system already uses to decide that two labels are the same property.
+
+![Stability before and after](img/bench-stability-fix.png)
+
+| Corpus | Edge before | Edge after | Class before | Class after | Gate |
+| --- | --- | --- | --- | --- | --- |
+| SaaS support | 0.533 | 0.546 | 0.862 | 0.832 | **FAIL** |
+| Insurance claims | 0.693 | 0.653 | 0.952 | 0.909 | **FAIL** |
+
+**Not fixed.** The tense and auxiliary drift is gone, but the gate still fails on both domains and the numbers did not move beyond the noise of a three-run measurement (the same code measured twice gave 0.53 and 0.82 on SaaS). A diagnosis run on the SaaS corpus (`scripts/stability_variance.py`) resampled one stage at a time against a fixed base run: with only the consolidation steps resampled the edge overlap with the base is 0.84 (classes 0.95); with only the extraction resampled it is 0.46 (classes 0.85). The variance is therefore born in the open extraction: each fresh sample picks different type words and wordings for the same sentences (contact or person, a plan as a class or as a value, "raised a ticket" or "has a ticket"), and the consolidation then faithfully cleans up a different vocabulary. Pooling three independent extraction samples per document before consolidating was tried and did not help (edge overlap 0.43), so it was removed. What remains untried is a consensus over whole discovery runs, which multiplies the cost of discovery, or a second extraction pass against the draft schema. In production the effect is limited by two things that the gate does not measure: a rerun on the same documents replays the response cache and is identical, and once a schema exists new documents are extracted against it. The SaaS reruns (test and holdout) also show two new failures tied to the same cause: class stability 0.83 (was 0.86) and schema churn 0.065 per run against a 0.02 objective (was 0).
+
+### Evidence that stands on its own
+
+The judge reads only what a fact cites. A quote such as "It was approved on Monday" does not say who or what, and a table cell does not carry its column header, so correct facts were being marked as not entailed. Each evidence record now stores context lines next to the quote: the table header for table rows, the resolved speaker for transcript turns, and the nearest sentence that names an argument the quote only refers to by pronoun. The workbench shows the context above the quote.
+
+```mermaid
+flowchart LR
+  Q["quote: 'It was approved on Monday.'"] --> J1{Judge, quote only}
+  J1 -- "who? what?" --> X[not entailed]
+  C1["speaker: Agent (Dana Lee)"] --> E2
+  C2["earlier: 'Your claim CL-204 for the roof...'"] --> E2
+  C3["table header: Claim | Status | Date"] --> E2
+  Q --> E2[cited evidence = context lines + quote]
+  E2 --> J2{Judge, cited evidence}
+  J2 --> OK[entailed]
+```
+
+| Corpus | Judge acceptance before | After | Sample |
+| --- | --- | --- | --- |
+| SaaS support, test split (synthetic) | 0.875 | 0.975 | 40 facts |
+| SaaS support, holdout split (synthetic) | 0.800 | 1.000 | 40 facts |
+| Insurance claims, test split (synthetic) | 0.875 | 1.000 | 40 facts |
+| Insurance claims, holdout split (synthetic) | 0.850 | 1.000 | 40 facts |
+
+**Fixed on the cases it was built for.** The facts the judge rejected before were table rows without their header and sentences with an unresolved "they" or "it"; with the cited context it accepts 39 or 40 of 40 on all four runs. On public data the same check gives 19 of 20 on Re-DocRED and 18 of 30 on DialogRE with pairs supplied, where the remaining rejections are about who is being addressed in a multi-party scene, which no context line settles.
+
 ## What changed in the algorithm because of the benchmarks
 
 | Change | Found on | Effect on dev |
@@ -341,7 +383,7 @@ No benchmark data is stored in the repository. Result files contain scores and s
 
 ![Cost per test run](img/bench-cost.png)
 
-The test runs cost $7.95 in new model calls.
+The test runs cost $7.95 in new model calls. Everything in this change, including dev tuning, the audits, the stability diagnosis and the rerun of the synthetic evaluation, cost $42.76 (limit for this work $45). All live runs of the project so far: $69.12 of the $80 cap.
 
 ## Limits
 

@@ -536,7 +536,7 @@ def write_report(results: Path, out: Path) -> Path:
 
     fx = data["fixes"]
     if fx:
-        L += ["## The two known weaknesses", "", "Both were open from the previous live evaluation and were fixed in this change.", ""]
+        L += ["## The two known weaknesses", "", "Both were open from the previous live evaluation. Evidence that stands on its own is fixed; edge stability is not.", ""]
         if fx.get("stability"):
             L += ["### Edge stability across seeds", "",
                   "Discovery is run several times on the same corpus with different sampling seeds; the gate asks that the sets of classes and of "
