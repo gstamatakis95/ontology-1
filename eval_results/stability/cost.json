@@ -1,0 +1,5 @@
+{
+ "note": "Spend of one discovery over the 45 SaaS train documents with nothing cached, by pipeline step (USD). 'single' is one extraction sample with three consolidation samples (the previous default); 'consensus' is three readings with one consolidation sample each.",
+ "single": {"extract": 0.122845, "canon_types": 0.190754, "canon_preds": 0.694081, "same_concept": 0.084452, "choose_parent": 0.015744, "define": 0.001184},
+ "consensus": {"extract": 0.367074, "canon_types": 0.18274, "canon_preds": 0.643376, "same_concept": 0.174988, "choose_parent": 0.044832, "define": 0.002405}
+}

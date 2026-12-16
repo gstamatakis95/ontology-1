@@ -12,7 +12,9 @@
   "commit_threshold": 0.75,
   "seed": 13,
   "use_rules": true,
-  "judge_n": 40
+  "judge_n": 40,
+  "subsample": false,
+  "stability_resamples": 400
  },
  "domain": "saas_support",
  "split": "test",
@@ -20,26 +22,26 @@
   "t1_schema": {
    "class": {
     "strict": {
-     "p": 0.8333,
-     "r": 0.9375,
-     "f1": 0.8824,
-     "tp": 15,
+     "p": 0.8889,
+     "r": 1.0,
+     "f1": 0.9412,
+     "tp": 16,
      "n_pred": 18,
      "n_gold": 16
     },
     "fuzzy": {
-     "p": 0.8333,
-     "r": 0.9375,
-     "f1": 0.8824,
-     "tp": 15,
+     "p": 0.8889,
+     "r": 1.0,
+     "f1": 0.9412,
+     "tp": 16,
      "n_pred": 18,
      "n_gold": 16
     },
     "continuous": {
-     "p": 0.8191,
-     "r": 0.9215,
-     "f1": 0.8673,
-     "tp": 14.7434,
+     "p": 0.8735,
+     "r": 0.9827,
+     "f1": 0.9249,
+     "tp": 15.7237,
      "n_pred": 18,
      "n_gold": 16
     },
@@ -47,106 +49,106 @@
    },
    "relation": {
     "strict": {
-     "p": 0.2,
+     "p": 0.2222,
      "r": 0.1818,
-     "f1": 0.1905,
+     "f1": 0.2,
      "tp": 2,
-     "n_pred": 10,
+     "n_pred": 9,
      "n_gold": 11
     },
     "fuzzy": {
-     "p": 0.9,
+     "p": 1.0,
      "r": 0.8182,
-     "f1": 0.8571,
+     "f1": 0.9,
      "tp": 9,
-     "n_pred": 10,
+     "n_pred": 9,
      "n_gold": 11
     },
     "continuous": {
-     "p": 0.8875,
-     "r": 0.8068,
-     "f1": 0.8452,
-     "tp": 8.875,
-     "n_pred": 10,
+     "p": 0.9918,
+     "r": 0.8115,
+     "f1": 0.8926,
+     "tp": 8.926,
+     "n_pred": 9,
      "n_gold": 11
     },
     "typed": {
-     "p": 0.9,
-     "r": 0.8182,
-     "f1": 0.8571,
-     "tp": 9,
-     "n_pred": 10,
+     "p": 0.8889,
+     "r": 0.7273,
+     "f1": 0.8,
+     "tp": 8,
+     "n_pred": 9,
      "n_gold": 11
     },
-    "inverse_matched": 3,
+    "inverse_matched": 0,
     "label_exact_on_matched": 0.2222
    },
    "attribute": {
     "strict": {
-     "p": 0.9,
-     "r": 0.9,
-     "f1": 0.9,
-     "tp": 9,
-     "n_pred": 10,
+     "p": 0.8889,
+     "r": 0.8,
+     "f1": 0.8421,
+     "tp": 8,
+     "n_pred": 9,
      "n_gold": 10
     },
     "fuzzy": {
-     "p": 0.9,
+     "p": 1.0,
      "r": 0.9,
-     "f1": 0.9,
+     "f1": 0.9474,
      "tp": 9,
-     "n_pred": 10,
+     "n_pred": 9,
      "n_gold": 10
     },
     "continuous": {
-     "p": 0.8929,
-     "r": 0.8929,
-     "f1": 0.8929,
-     "tp": 8.9286,
-     "n_pred": 10,
+     "p": 1.0,
+     "r": 0.9,
+     "f1": 0.9474,
+     "tp": 9.0,
+     "n_pred": 9,
      "n_gold": 10
     },
     "typed": {
-     "p": 0.9,
+     "p": 1.0,
      "r": 0.9,
-     "f1": 0.9,
+     "f1": 0.9474,
      "tp": 9,
-     "n_pred": 10,
+     "n_pred": 9,
      "n_gold": 10
     },
     "inverse_matched": 0,
-    "label_exact_on_matched": 1.0
+    "label_exact_on_matched": 0.8889
    },
    "taxonomy": {
     "tp": 1.0,
-    "tr": 0.8,
-    "tf": 0.8889,
-    "tf_prime": 0.9126,
+    "tr": 1.0,
+    "tf": 1.0,
+    "tf_prime": 1.0,
     "edge": {
-     "p": 0.5714,
-     "r": 0.5,
-     "f1": 0.5333,
-     "tp": 4,
-     "n_pred": 7,
+     "p": 0.8889,
+     "r": 1.0,
+     "f1": 0.9412,
+     "tp": 8,
+     "n_pred": 9,
      "n_gold": 8
     },
-    "motif_distance": 0.3333,
+    "motif_distance": 0.0,
     "pred_shape": {
-     "mean_depth": 0.444,
-     "mean_branching": 1.4
+     "mean_depth": 0.5,
+     "mean_branching": 2.25
     },
     "gold_shape": {
      "mean_depth": 0.5,
      "mean_branching": 2.0
     },
-    "depth_error": 0.056,
-    "branching_error": 0.6
+    "depth_error": 0.0,
+    "branching_error": 0.25
    },
    "structure": {
     "orphan_rate": 0.0556,
     "redundant_pairs": 0,
     "multi_parent_rate": 0.0,
-    "synonym_recall": 0.9333,
+    "synonym_recall": 1.0,
     "properties_without_definition": 0
    },
    "competency_coverage": 0.7727
@@ -154,16 +156,16 @@
   "t2_instances": {
    "triples": {
     "all": {
-     "p": 0.9892,
-     "r": 0.9786,
-     "f1": 0.9839,
-     "tp": 183,
+     "p": 1.0,
+     "r": 0.9893,
+     "f1": 0.9946,
+     "tp": 185,
      "n_pred": 185,
      "n_gold": 187,
-     "macro_f1": 0.9844,
+     "macro_f1": 0.9943,
      "ci95": [
-      0.972,
-      0.9949
+      0.9858,
+      1.0
      ]
     },
     "rel": {
@@ -180,15 +182,15 @@
      ]
     },
     "attr": {
-     "p": 0.9701,
-     "r": 0.9701,
-     "f1": 0.9701,
-     "tp": 65,
+     "p": 1.0,
+     "r": 1.0,
+     "f1": 1.0,
+     "tp": 67,
      "n_pred": 67,
      "n_gold": 67,
-     "macro_f1": 0.9638,
+     "macro_f1": 1.0,
      "ci95": [
-      0.9385,
+      1.0,
       1.0
      ]
     }
@@ -196,97 +198,97 @@
    "slices": {
     "page": {
      "all": {
-      "p": 0.988,
-      "r": 0.9762,
-      "f1": 0.982,
-      "tp": 82,
-      "n_pred": 83,
+      "p": 1.0,
+      "r": 1.0,
+      "f1": 1.0,
+      "tp": 84,
+      "n_pred": 84,
       "n_gold": 84,
-      "macro_f1": 0.9816,
+      "macro_f1": 1.0,
       "ci95": [
-       0.9587,
+       1.0,
        1.0
       ]
      }
     },
     "transcript": {
      "all": {
-      "p": 0.9902,
+      "p": 1.0,
       "r": 0.9806,
-      "f1": 0.9854,
+      "f1": 0.9902,
       "tp": 101,
-      "n_pred": 102,
+      "n_pred": 101,
       "n_gold": 103,
-      "macro_f1": 0.9861,
+      "macro_f1": 0.9909,
       "ci95": [
-       0.9712,
+       0.9772,
        1.0
       ]
      }
     }
    },
    "attributes": {
-    "exact_recall": 0.9701,
-    "tolerant_recall": 0.9701
+    "exact_recall": 1.0,
+    "tolerant_recall": 1.0
    },
    "assertion_status": {
     "accuracy": 1.0,
-    "n": 227,
+    "n": 229,
     "false_assert_rate": 0.0
    },
    "mentions": {
     "strict_typed": {
-     "p": 0.76,
-     "r": 0.9848,
-     "f1": 0.8579,
-     "tp": 323,
-     "n_pred": 425,
+     "p": 0.7237,
+     "r": 0.9421,
+     "f1": 0.8185,
+     "tp": 309,
+     "n_pred": 427,
      "n_gold": 328
     },
     "relaxed_typed": {
-     "p": 0.7624,
-     "r": 0.9878,
-     "f1": 0.8606,
-     "tp": 324,
-     "n_pred": 425,
+     "p": 0.726,
+     "r": 0.9451,
+     "f1": 0.8212,
+     "tp": 310,
+     "n_pred": 427,
      "n_gold": 328
     },
     "relaxed_untyped": {
-     "p": 0.7624,
-     "r": 0.9878,
-     "f1": 0.8606,
-     "tp": 324,
-     "n_pred": 425,
+     "p": 0.7635,
+     "r": 0.9939,
+     "f1": 0.8636,
+     "tp": 326,
+     "n_pred": 427,
      "n_gold": 328
     }
    },
    "entity_resolution": {
     "b_cubed": {
      "p": 1.0,
-     "r": 0.9845,
-     "f1": 0.9922
+     "r": 0.9905,
+     "f1": 0.9953
     },
     "muc": {
      "p": 1.0,
-     "r": 0.9843,
-     "f1": 0.9921
+     "r": 0.9922,
+     "f1": 0.9961
     },
     "ceaf_e": {
-     "p": 0.9406,
-     "r": 0.9922,
-     "f1": 0.9657
+     "p": 0.9699,
+     "r": 0.9965,
+     "f1": 0.9831
     },
-    "conll_f1": 0.9833,
+    "conll_f1": 0.9915,
     "false_merge_rate_high_stakes": 0.0,
     "high_stakes_entities": 14
    },
    "entity_linking": {
     "inkb": {
      "p": 1.0,
-     "r": 0.9878,
-     "f1": 0.9938,
-     "tp": 323,
-     "n_pred": 323,
+     "r": 0.9939,
+     "f1": 0.9969,
+     "tp": 325,
+     "n_pred": 325,
      "n_gold": 327
     },
     "nil": {
@@ -300,20 +302,20 @@
    },
    "conformance": {
     "relation_level": 1.0,
-    "typed": 1.0
+    "typed": 0.9895
    },
    "grounding": {
     "provenance_precision": 1.0,
-    "n_cited_spans": 221,
+    "n_cited_spans": 223,
     "hallucination_rate": 0.0,
-    "n_facts": 220,
+    "n_facts": 222,
     "hallucination_split": {},
-    "unjudged_facts_unaligned_property": 2,
+    "unjudged_facts_unaligned_property": 0,
     "note": "exact on synthetic gold (span entailment is known) for facts whose property aligns to gold; facts of unaligned properties are counted in T1 and T2 precision, not here; production uses an NLI or LLM judge"
    },
    "confidence": {
     "calibration": {
-     "ece": 0.0954,
+     "ece": 0.1006,
      "bins": [
       {
        "lo": 0.3,
@@ -325,54 +327,54 @@
       {
        "lo": 0.4,
        "hi": 0.5,
-       "n": 7,
-       "confidence": 0.425,
+       "n": 8,
+       "confidence": 0.4281,
        "accuracy": 1.0
       },
       {
        "lo": 0.6,
        "hi": 0.7,
-       "n": 5,
-       "confidence": 0.647,
+       "n": 3,
+       "confidence": 0.66,
        "accuracy": 1.0
       },
       {
        "lo": 0.7,
        "hi": 0.8,
-       "n": 12,
-       "confidence": 0.7737,
+       "n": 22,
+       "confidence": 0.7625,
        "accuracy": 1.0
       },
       {
        "lo": 0.8,
        "hi": 0.9,
-       "n": 48,
-       "confidence": 0.8601,
+       "n": 45,
+       "confidence": 0.8597,
        "accuracy": 1.0
       },
       {
        "lo": 0.9,
        "hi": 1.0,
-       "n": 147,
-       "confidence": 0.9653,
+       "n": 143,
+       "confidence": 0.9682,
        "accuracy": 1.0
       }
      ]
     },
     "auto_commit": {
-     "n": 205,
+     "n": 203,
      "precision": 1.0,
-     "wilson_lower_95": 0.9816
+     "wilson_lower_95": 0.9814
     },
     "available": {
      "n": 220,
-     "share_of_all_facts": 1.0,
+     "share_of_all_facts": 0.991,
      "precision": 1.0
     },
     "review_queue": {
-     "n": 15,
-     "flagged_but_available": 15,
-     "held": 0,
+     "n": 19,
+     "flagged_but_available": 17,
+     "held": 2,
      "share_needing_change": 0.0
     }
    },
@@ -501,12 +503,12 @@
      ],
      "attr": [
       3,
-      4,
+      3,
       3
      ],
      "all": [
       10,
-      11,
+      10,
       10
      ]
     },
@@ -595,13 +597,13 @@
       8
      ],
      "attr": [
-      14,
-      14,
+      16,
+      16,
       16
      ],
      "all": [
-      22,
-      22,
+      24,
+      24,
       24
      ]
     },
@@ -672,37 +674,18 @@
      ],
      "attr": [
       1,
-      2,
+      1,
       1
      ],
      "all": [
       7,
-      8,
+      7,
       7
      ]
     }
    ],
    "errors": {
-    "false_positive": [
-     {
-      "doc": "call-029",
-      "triple": [
-       "Account:Juniper Labs",
-       "?role",
-       "client"
-      ],
-      "quote": "Luca Karimi from the client Juniper Labs joined the call."
-     },
-     {
-      "doc": "page-brief-12",
-      "triple": [
-       "Account:Meridian Health",
-       "?role",
-       "account"
-      ],
-      "quote": "The renewal date for the account Meridian Health is 22 August 2027."
-     }
-    ],
+    "false_positive": [],
     "false_negative": [
      {
       "doc": "call-024",
@@ -719,22 +702,6 @@
        "owns",
        "Feature:Auto Triage"
       ]
-     },
-     {
-      "doc": "page-tableb-2",
-      "triple": [
-       "Contact:Elena Petrov",
-       "jobTitle",
-       "head of support"
-      ]
-     },
-     {
-      "doc": "page-tableb-2",
-      "triple": [
-       "Contact:Rafael Ishikawa",
-       "jobTitle",
-       "head of support"
-      ]
      }
     ]
    }
@@ -747,8 +714,8 @@
   "competency": {
    "coverage": 0.7727,
    "n_questions": 22,
-   "rewritable": 0.8182,
-   "mean_answer_f1": 0.8081,
+   "rewritable": 0.8636,
+   "mean_answer_f1": 0.8479,
    "questions": [
     {
      "question": "Which accounts are on a given plan?",
@@ -935,52 +902,528 @@
      "bound": null,
      "rewritable": true,
      "correct": false,
-     "answer_f1": 0.7778,
+     "answer_f1": 0.9048,
      "n_expected": 19,
-     "n_returned": 17
+     "n_returned": 23
     },
     {
      "question": "Which issues are outages?",
      "bound": null,
-     "rewritable": false,
+     "rewritable": true,
      "correct": false,
-     "answer_f1": 0.0,
+     "answer_f1": 0.75,
      "n_expected": 3,
-     "n_returned": 0
+     "n_returned": 5
     }
    ]
   },
   "runs": {
    "discovery": {
-    "changeset_id": "cha_8159a2b404fe438b",
+    "changeset_id": "cha_0d3c51bcdb8d4718",
     "documents": 45,
-    "ops": 39,
+    "ops": 41,
     "lock_conflicts": 0,
     "invalid": 0,
-    "dropped_ungrounded": 4,
-    "facts_seen": 600,
+    "dropped_ungrounded": 3,
+    "facts_seen": 606,
     "backend": "claude:anthropic:claude-haiku-5-5+claude-opus-5-5",
-    "applied": 39,
+    "consensus": {
+     "views": 3,
+     "need": 2,
+     "classes_dropped": [],
+     "properties_dropped": [
+      {
+       "labels": [
+        "role"
+       ],
+       "readings": 1,
+       "domain": [
+        "person"
+       ]
+      },
+      {
+       "labels": [
+        "plan"
+       ],
+       "readings": 1,
+       "domain": [
+        "account"
+       ]
+      },
+      {
+       "labels": [
+        "has type"
+       ],
+       "readings": 1,
+       "domain": [
+        "account"
+       ]
+      },
+      {
+       "labels": [
+        "located in"
+       ],
+       "readings": 2,
+       "why": "same pairs as relation 'based in'"
+      }
+     ],
+     "label_votes": [
+      {
+       "kind": "property",
+       "chosen": "based in",
+       "domain_chosen": "account",
+       "range_chosen": "region",
+       "labels": {
+        "operat out of": 1,
+        "locat in": 1,
+        "bas in": 1
+       },
+       "pooled": {
+        "bas in": 27,
+        "operat out of": 26,
+        "locat in": 17,
+        "region": 16,
+        "locat in region": 5,
+        "operat in region": 4
+       },
+       "types": [
+        {
+         "account": 69
+        },
+        {
+         "region": 69
+        }
+       ],
+       "domain": {
+        "account": 3
+       },
+       "range": {
+        "region": 3
+       }
+      },
+      {
+       "kind": "property",
+       "chosen": "opened by",
+       "domain_chosen": "ticket",
+       "range_chosen": "account",
+       "labels": {
+        "open": 2,
+        "~open by": 1
+       },
+       "pooled": {
+        "~rais by": 29,
+        "~open by": 26,
+        "~account": 24,
+        "open": 23,
+        "~cam in from": 21,
+        "rais": 20
+       },
+       "types": [
+        {
+         "ticket": 58
+        },
+        {
+         "account": 58
+        }
+       ],
+       "domain": {
+        "ticket": 3
+       },
+       "range": {
+        "account": 3
+       }
+      },
+      {
+       "kind": "property",
+       "chosen": "works at",
+       "domain_chosen": "contact",
+       "range_chosen": "account",
+       "labels": {
+        "work for": 1,
+        "work at": 2
+       },
+       "pooled": {
+        "work at": 61,
+        "work for": 58,
+        "account": 17,
+        "employ by": 16,
+        "contact of": 2,
+        "stakeholder of": 2
+       },
+       "types": [
+        {
+         "contact": 73,
+         "person": 9,
+         "account": 2,
+         "support agent": 1
+        },
+        {
+         "account": 87
+        }
+       ],
+       "domain": {
+        "contact": 2,
+        "person": 1
+       },
+       "range": {
+        "account": 3
+       }
+      },
+      {
+       "kind": "property",
+       "chosen": "owned by",
+       "domain_chosen": "ticket",
+       "range_chosen": "support agent",
+       "labels": {
+        "assign to": 1,
+        "~handl": 2
+       },
+       "pooled": {
+        "owner": 24,
+        "~handl": 8,
+        "assign to": 5,
+        "own by": 3,
+        "sit with": 1
+       },
+       "types": [
+        {
+         "ticket": 44
+        },
+        {
+         "support agent": 41,
+         "contact": 1
+        }
+       ],
+       "domain": {
+        "ticket": 3
+       },
+       "range": {
+        "support agent": 3
+       }
+      },
+      {
+       "kind": "property",
+       "chosen": "job title",
+       "domain_chosen": "contact",
+       "range_chosen": null,
+       "labels": {
+        "job titl": 3
+       },
+       "pooled": {
+        "job titl": 30,
+        "rol": 6
+       },
+       "types": [
+        {
+         "contact": 29,
+         "support agent": 3,
+         "account": 1
+        },
+        {}
+       ],
+       "domain": {
+        "contact": 2,
+        "person": 1
+       },
+       "range": {
+        "None": 3
+       }
+      },
+      {
+       "kind": "property",
+       "chosen": "evaluating",
+       "domain_chosen": "account",
+       "range_chosen": "competitor",
+       "labels": {
+        "evaluat": 2,
+        "compar us with": 1
+       },
+       "pooled": {
+        "evaluat": 28,
+        "compar us with": 7,
+        "compar with": 5,
+        "compar": 3,
+        "compar with vendor": 2,
+        "evaluat competitor": 2
+       },
+       "types": [
+        {
+         "account": 39
+        },
+        {
+         "competitor": 31,
+         "organization": 8
+        }
+       ],
+       "domain": {
+        "account": 3
+       },
+       "range": {
+        "competitor": 3
+       }
+      },
+      {
+       "kind": "property",
+       "chosen": "impacts",
+       "domain_chosen": "issue",
+       "range_chosen": "integration",
+       "labels": {
+        "affect by": 3
+       },
+       "pooled": {
+        "~impact": 12,
+        "affect by": 6,
+        "~affect": 3,
+        "~break": 2,
+        "~someth wrong or miss in": 1
+       },
+       "types": [
+        {
+         "bug": 5,
+         "outage": 8,
+         "issue": 6,
+         "feature request": 5
+        },
+        {
+         "integration": 17,
+         "feature": 6,
+         "organization": 1
+        }
+       ],
+       "domain": {
+        "issue": 3
+       },
+       "range": {
+        "feature": 2,
+        "integration": 1
+       }
+      },
+      {
+       "kind": "property",
+       "chosen": "belongs to",
+       "domain_chosen": "support agent",
+       "range_chosen": "team",
+       "labels": {
+        "team": 3
+       },
+       "pooled": {
+        "team": 18,
+        "belong to": 3
+       },
+       "types": [
+        {
+         "support agent": 19,
+         "contact": 1
+        },
+        {
+         "team": 20
+        }
+       ],
+       "domain": {
+        "support agent": 2,
+        "person": 1
+       },
+       "range": {
+        "team": 3
+       }
+      },
+      {
+       "kind": "property",
+       "chosen": "located in",
+       "domain_chosen": "account",
+       "range_chosen": null,
+       "labels": {
+        "bas in region": 1,
+        "region": 1
+       },
+       "pooled": {
+        "region": 9,
+        "bas in region": 1,
+        "locat in": 1,
+        "locat in region": 1,
+        "location": 1
+       },
+       "types": [
+        {
+         "account": 13
+        },
+        {}
+       ],
+       "domain": {
+        "account": 2
+       },
+       "range": {
+        "None": 2
+       }
+      }
+     ],
+     "classes_folded": [
+      {
+       "label": "product",
+       "into": "organization",
+       "covered_by": [
+        "competitor",
+        "vendor"
+       ]
+      }
+     ],
+     "classes": {
+      "account": 3,
+      "bug": 3,
+      "competitor": 3,
+      "contact": 3,
+      "document": 2,
+      "feature": 3,
+      "feature request": 3,
+      "integration": 3,
+      "issue": 3,
+      "organization": 3,
+      "outage": 2,
+      "person": 3,
+      "plan": 3,
+      "region": 3,
+      "support agent": 3,
+      "team": 3,
+      "ticket": 3,
+      "vendor": 2
+     },
+     "properties": [
+      {
+       "label": "uses",
+       "domain": "account",
+       "range": "feature",
+       "readings": 3
+      },
+      {
+       "label": "subscribes to",
+       "domain": "account",
+       "range": "plan",
+       "readings": 3
+      },
+      {
+       "label": "based in",
+       "domain": "account",
+       "range": "region",
+       "readings": 3
+      },
+      {
+       "label": "opened by",
+       "domain": "ticket",
+       "range": "account",
+       "readings": 3
+      },
+      {
+       "label": "works at",
+       "domain": "contact",
+       "range": "account",
+       "readings": 3
+      },
+      {
+       "label": "annual contract value",
+       "domain": "account",
+       "range": "money",
+       "readings": 3
+      },
+      {
+       "label": "seats",
+       "domain": "account",
+       "range": "integer",
+       "readings": 3
+      },
+      {
+       "label": "renewal date",
+       "domain": "account",
+       "range": "date",
+       "readings": 3
+      },
+      {
+       "label": "owned by",
+       "domain": "ticket",
+       "range": "support agent",
+       "readings": 3
+      },
+      {
+       "label": "job title",
+       "domain": "contact",
+       "range": "string",
+       "readings": 3
+      },
+      {
+       "label": "priority",
+       "domain": "ticket",
+       "range": "enum",
+       "readings": 3
+      },
+      {
+       "label": "status",
+       "domain": "ticket",
+       "range": "enum",
+       "readings": 3
+      },
+      {
+       "label": "evaluating",
+       "domain": "account",
+       "range": "competitor",
+       "readings": 3
+      },
+      {
+       "label": "email",
+       "domain": "contact",
+       "range": "string",
+       "readings": 3
+      },
+      {
+       "label": "impacts",
+       "domain": "issue",
+       "range": "integration",
+       "readings": 3
+      },
+      {
+       "label": "belongs to",
+       "domain": "support agent",
+       "range": "team",
+       "readings": 3
+      },
+      {
+       "label": "monthly price",
+       "domain": "plan",
+       "range": "money",
+       "readings": 3
+      },
+      {
+       "label": "severity",
+       "domain": "issue",
+       "range": "string",
+       "readings": 3
+      }
+     ]
+    },
+    "applied": 41,
     "version": "0.1.0"
    },
    "population_train": {
     "dropped_ungrounded": 0,
-    "entities_created": 108,
-    "committed": 323,
-    "flagged": 67,
+    "entities_created": 119,
+    "committed": 317,
+    "flagged": 78,
     "support_added": 239,
     "retyped": 4,
     "superseded": 3,
+    "type_conflicts": 4,
+    "queued": 4,
+    "violations_queued": 4,
     "unmapped_facts": 2,
     "ontology_version": "0.1.0",
     "backend": "claude:anthropic:claude-haiku-5-5+claude-opus-5-5"
    },
    "population_eval": {
     "dropped_ungrounded": 0,
-    "flagged": -12,
-    "support_added": 162,
+    "flagged": -17,
+    "support_added": 163,
     "committed": 59,
-    "entities_created": 1,
+    "entities_created": 3,
+    "type_conflicts": 3,
+    "retyped": 1,
     "ontology_version": "0.1.0",
     "backend": "claude:anthropic:claude-haiku-5-5+claude-opus-5-5"
    }
@@ -991,171 +1434,176 @@
    "embedder": "hash-ngram-v1-1024",
    "pairs": {
     "class": {
-     "cls_f760139340f04a67": {
+     "cls_dfb9b8bb64f246de": {
       "gold": "Account",
       "sim": 1.0,
       "inverse": false
      },
-     "cls_187511159d5745df": {
+     "cls_76c2e85de4914ca8": {
       "gold": "Bug",
       "sim": 1.0,
       "inverse": false
      },
-     "cls_3c587898e1124390": {
+     "cls_39af111f45c94b9f": {
       "gold": "Competitor",
       "sim": 1.0,
       "inverse": false
      },
-     "cls_912e16f1fb674473": {
+     "cls_bd3b076ce23d44ed": {
       "gold": "Contact",
-      "sim": 1.0,
+      "sim": 0.9737,
       "inverse": false
      },
-     "cls_08ecb3d9d89b47d9": {
+     "cls_9e4ececfe003469b": {
       "gold": "Feature",
       "sim": 1.0,
       "inverse": false
      },
-     "cls_3735cf16d9e344b5": {
+     "cls_5e4fac7a70ed4b8f": {
       "gold": "FeatureRequest",
       "sim": 1.0,
       "inverse": false
      },
-     "cls_4a4cca1e4bd143f4": {
+     "cls_159290f047294913": {
       "gold": "Integration",
+      "sim": 0.8333,
+      "inverse": false
+     },
+     "cls_4f57bb0166cc4387": {
+      "gold": "Issue",
       "sim": 1.0,
       "inverse": false
      },
-     "cls_aaaf72f10e2a4b16": {
-      "gold": "Issue",
-      "sim": 0.875,
-      "inverse": false
-     },
-     "cls_7a16a802c0344767": {
+     "cls_4a900f3521854ced": {
       "gold": "Organization",
-      "sim": 0.8684,
+      "sim": 1.0,
       "inverse": false
      },
-     "cls_b776c3018e8a4cd0": {
+     "cls_0f5f326bfb734eeb": {
+      "gold": "Outage",
+      "sim": 1.0,
+      "inverse": false
+     },
+     "cls_18b9543950a24294": {
       "gold": "Person",
       "sim": 1.0,
       "inverse": false
      },
-     "cls_0bbb00a2469c4cf7": {
+     "cls_d47efeab3af14f64": {
       "gold": "Plan",
       "sim": 1.0,
       "inverse": false
      },
-     "cls_8654c5ec071e4cf9": {
+     "cls_4d8cbb8a65774db7": {
       "gold": "Region",
       "sim": 1.0,
       "inverse": false
      },
-     "cls_c69c8d57225849e7": {
+     "cls_22083925e066499e": {
       "gold": "SupportAgent",
-      "sim": 1.0,
+      "sim": 0.9167,
       "inverse": false
      },
-     "cls_c3ae4b2db1f34081": {
+     "cls_e47f174cbe8a4cb4": {
       "gold": "Team",
       "sim": 1.0,
       "inverse": false
      },
-     "cls_746710d39d3d4065": {
+     "cls_1ae9c013dfd44269": {
       "gold": "Ticket",
       "sim": 1.0,
       "inverse": false
      }
     },
     "relation": {
-     "prp_7a94e419874e4677": {
+     "prp_a21861132ef14433": {
       "gold": "locatedIn",
       "sim": 1.0,
       "inverse": false
      },
-     "prp_3d37fddae8a941ba": {
-      "gold": "evaluates",
-      "sim": 1.0,
-      "inverse": false
-     },
-     "prp_16638264fd944419": {
-      "gold": "assignedTo",
-      "sim": 1.0,
-      "inverse": true
-     },
-     "prp_f20cb08c9984416e": {
-      "gold": "affects",
-      "sim": 0.875,
-      "inverse": true
-     },
-     "prp_caa74da860f1446f": {
-      "gold": "raisedBy",
-      "sim": 1.0,
-      "inverse": true
-     },
-     "prp_6f5d5450a0694204": {
-      "gold": "subscribesTo",
-      "sim": 1.0,
-      "inverse": false
-     },
-     "prp_a871fd28118a4818": {
+     "prp_5c45d5e1821a4f0f": {
       "gold": "memberOf",
       "sim": 1.0,
       "inverse": false
      },
-     "prp_96287af7472f4cff": {
+     "prp_8cdf8009a2394732": {
+      "gold": "evaluates",
+      "sim": 0.9523,
+      "inverse": false
+     },
+     "prp_31f0fb0f7cf048f1": {
+      "gold": "affects",
+      "sim": 1.0,
+      "inverse": false
+     },
+     "prp_8b55a034500846c9": {
+      "gold": "raisedBy",
+      "sim": 1.0,
+      "inverse": false
+     },
+     "prp_c1051fc7d5e448ab": {
+      "gold": "assignedTo",
+      "sim": 1.0,
+      "inverse": false
+     },
+     "prp_46d8d1175011411f": {
+      "gold": "subscribesTo",
+      "sim": 1.0,
+      "inverse": false
+     },
+     "prp_38b69ec28ac1440b": {
       "gold": "uses",
       "sim": 1.0,
       "inverse": false
      },
-     "prp_d3222c43dec84f67": {
+     "prp_6fb36ca7991d4d88": {
       "gold": "worksFor",
-      "sim": 1.0,
+      "sim": 0.9737,
       "inverse": false
      }
     },
     "attribute": {
-     "prp_e47238c2a9824cc3": {
+     "prp_1881d817cdc84552": {
       "gold": "contractValue",
       "sim": 1.0,
       "inverse": false
      },
-     "prp_a3632c63de574d10": {
+     "prp_9b62c8ca9eae470f": {
       "gold": "email",
       "sim": 1.0,
       "inverse": false
      },
-     "prp_6e8dc927ba444b21": {
+     "prp_4871b0821c6a4de2": {
       "gold": "jobTitle",
-      "sim": 0.9286,
+      "sim": 1.0,
       "inverse": false
      },
-     "prp_5e7104ae9c614520": {
+     "prp_77d700c38e734b32": {
       "gold": "monthlyPrice",
       "sim": 1.0,
       "inverse": false
      },
-     "prp_5f403928e99640a0": {
+     "prp_963410f663104d24": {
       "gold": "priority",
       "sim": 1.0,
       "inverse": false
      },
-     "prp_ff0176e282a3408d": {
+     "prp_8cd3d42b654e4fa8": {
       "gold": "renewalDate",
       "sim": 1.0,
       "inverse": false
      },
-     "prp_66798e89ca634f21": {
+     "prp_b01d2248c65c4791": {
       "gold": "seatCount",
       "sim": 1.0,
       "inverse": false
      },
-     "prp_e1e3d0760d3d4a33": {
+     "prp_ea43e010c1124dc6": {
       "gold": "severity",
       "sim": 1.0,
       "inverse": false
      },
-     "prp_188c761880104a6a": {
+     "prp_88f06be0b47147b6": {
       "gold": "status",
       "sim": 1.0,
       "inverse": false
@@ -1164,25 +1612,37 @@
    }
   },
   "usage": {
-   "calls": 1048,
-   "input_tokens": 1485134,
-   "output_tokens": 349023,
-   "cost_usd": 1.379471,
-   "cache_hits": 927
+   "calls": 242,
+   "input_tokens": 1064861,
+   "output_tokens": 298811,
+   "cost_usd": 0.519563,
+   "cache_hits": 2450
   },
   "counts": {
    "train_docs": 45,
    "eval_docs": 16,
    "classes": 18,
-   "properties": 20,
-   "entities": 109,
-   "assertions": 384
+   "properties": 18,
+   "entities": 122,
+   "assertions": 382
   },
   "t4_judge": {
    "n": 40,
-   "provenance_precision_judged": 0.975,
+   "provenance_precision_judged": 0.95,
    "judge_model": "claude-fable-5-2",
    "not_entailed": [
+    {
+     "fact": [
+      "Ironclad Freight",
+      "uses",
+      "Custom Roles",
+      "negated"
+     ],
+     "span": "Um, we have not enabled Custom Roles.",
+     "context": "speaker: Farah Rahimi\nearlier: Farah Rahimi: Um, Ironclad Freight is located in the Nordics territory, by the way.",
+     "entailed": false,
+     "reason": "The quote says \"we\" have not enabled Custom Roles, but the evidence does not establish that \"we\" is Ironclad Freight. The earlier sentence refers to Ironclad Freight in the third person and does not state the speaker's affiliation, so the subject of the negated fact is not supported."
+    },
     {
      "fact": [
       "Juniper Labs",
@@ -1193,7 +1653,7 @@
      "span": "We have not enabled the capability Auto Triage.",
      "context": "speaker: Luca Karimi\nearlier: Luca Karimi: From what I can see, Juniper Labs relies on the feature Bulk Export.",
      "entailed": false,
-     "reason": "The quote says \"We\" have not enabled Auto Triage, but the speaker, Luca Karimi, refers to Juniper Labs in the third person (\"From what I can see, Juniper Labs relies on...\"), which suggests Luca is not speaking as Juniper Labs. The evidence does not establish that \"We\" means Juniper Labs, so the negated use is not clearly attributed to that subject."
+     "reason": "The quote says \"We\" have not enabled Auto Triage, but \"We\" refers to the speaker Luca Karimi's group. Luca refers to Juniper Labs in the third person (\"From what I can see, Juniper Labs relies on...\"), so the evidence does not establish that \"We\" is Juniper Labs. The negated use of Auto Triage cannot be attributed to Juniper Labs."
     }
    ]
   }
@@ -1292,18 +1752,18 @@
      "n_gold": 328
     },
     "relaxed_typed": {
-     "p": 0.7618,
-     "r": 0.9848,
-     "f1": 0.859,
-     "tp": 323,
+     "p": 0.7665,
+     "r": 0.9909,
+     "f1": 0.8644,
+     "tp": 325,
      "n_pred": 424,
      "n_gold": 328
     },
     "relaxed_untyped": {
-     "p": 0.7618,
-     "r": 0.9848,
-     "f1": 0.859,
-     "tp": 323,
+     "p": 0.7665,
+     "r": 0.9909,
+     "f1": 0.8644,
+     "tp": 325,
      "n_pred": 424,
      "n_gold": 328
     }
@@ -1311,30 +1771,30 @@
    "entity_resolution": {
     "b_cubed": {
      "p": 1.0,
-     "r": 0.9832,
-     "f1": 0.9915
+     "r": 0.989,
+     "f1": 0.9945
     },
     "muc": {
      "p": 1.0,
-     "r": 0.9804,
-     "f1": 0.9901
+     "r": 0.9882,
+     "f1": 0.9941
     },
     "ceaf_e": {
-     "p": 0.9255,
-     "r": 0.9889,
-     "f1": 0.9562
+     "p": 0.9549,
+     "r": 0.9941,
+     "f1": 0.9741
     },
-    "conll_f1": 0.9793,
+    "conll_f1": 0.9876,
     "false_merge_rate_high_stakes": 0.0,
     "high_stakes_entities": 14
    },
    "entity_linking": {
     "inkb": {
      "p": 1.0,
-     "r": 0.9847,
-     "f1": 0.9923,
-     "tp": 322,
-     "n_pred": 322,
+     "r": 0.9908,
+     "f1": 0.9954,
+     "tp": 324,
+     "n_pred": 324,
      "n_gold": 327
     },
     "nil": {
@@ -1361,63 +1821,56 @@
    },
    "confidence": {
     "calibration": {
-     "ece": 0.0954,
+     "ece": 0.1026,
      "bins": [
-      {
-       "lo": 0.2,
-       "hi": 0.3,
-       "n": 1,
-       "confidence": 0.25,
-       "accuracy": 1.0
-      },
       {
        "lo": 0.3,
        "hi": 0.4,
-       "n": 1,
-       "confidence": 0.35,
+       "n": 2,
+       "confidence": 0.3375,
        "accuracy": 1.0
       },
       {
        "lo": 0.4,
        "hi": 0.5,
-       "n": 6,
-       "confidence": 0.4292,
+       "n": 8,
+       "confidence": 0.4219,
        "accuracy": 1.0
       },
       {
        "lo": 0.6,
        "hi": 0.7,
-       "n": 7,
-       "confidence": 0.6393,
+       "n": 6,
+       "confidence": 0.6458,
        "accuracy": 1.0
       },
       {
        "lo": 0.7,
        "hi": 0.8,
-       "n": 16,
-       "confidence": 0.7748,
+       "n": 20,
+       "confidence": 0.763,
        "accuracy": 1.0
       },
       {
        "lo": 0.8,
        "hi": 0.9,
-       "n": 43,
-       "confidence": 0.8629,
+       "n": 40,
+       "confidence": 0.8634,
        "accuracy": 1.0
       },
       {
        "lo": 0.9,
        "hi": 1.0,
-       "n": 149,
-       "confidence": 0.9703,
+       "n": 147,
+       "confidence": 0.9687,
        "accuracy": 1.0
       }
      ]
     },
     "auto_commit": {
-     "n": 207,
+     "n": 201,
      "precision": 1.0,
-     "wilson_lower_95": 0.9818
+     "wilson_lower_95": 0.9812
     },
     "available": {
      "n": 223,
@@ -1425,8 +1878,8 @@
      "precision": 1.0
     },
     "review_queue": {
-     "n": 16,
-     "flagged_but_available": 16,
+     "n": 22,
+     "flagged_but_available": 22,
      "held": 0,
      "share_needing_change": 0.0
     }
@@ -1963,16 +2416,16 @@
    ]
   },
   "usage": {
-   "calls": 545,
-   "input_tokens": 912770,
-   "output_tokens": 298990,
-   "cost_usd": 0.183747,
-   "cache_hits": 1036
+   "calls": 0,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "cost_usd": 0.0,
+   "cache_hits": 1582
   }
  },
  "stability": {
   "runs": 3,
-  "class_jaccard": 0.8316,
+  "class_jaccard": 0.9298,
   "run_sets": [
    {
     "classes": [
@@ -1980,15 +2433,15 @@
      "bug",
      "competitor",
      "contact",
-     "employee",
+     "document",
      "feature",
      "feature request",
      "integration",
      "issue",
      "organization",
+     "outage",
      "person",
      "plan",
-     "product",
      "region",
      "support agent",
      "team",
@@ -2003,197 +2456,17 @@
      ],
      [
       "isa",
-      "contact",
-      "person"
-     ],
-     [
-      "isa",
-      "employee",
-      "person"
-     ],
-     [
-      "isa",
-      "feature request",
-      "issue"
-     ],
-     [
-      "isa",
-      "integration",
-      "feature"
-     ],
-     [
-      "isa",
-      "support agent",
-      "employee"
-     ],
-     [
-      "isa",
-      "vendor",
-      "organization"
-     ],
-     [
-      "prop",
-      "account",
-      "a",
-      "string"
-     ],
-     [
-      "prop",
-      "account",
-      "annual contract valu",
-      "money"
-     ],
-     [
-      "prop",
-      "account",
-      "bas in",
-      "region"
-     ],
-     [
-      "prop",
-      "account",
-      "evaluat",
-      "competitor"
-     ],
-     [
-      "prop",
-      "account",
-      "rais",
-      "ticket"
-     ],
-     [
-      "prop",
-      "account",
-      "renewal dat",
-      "date"
-     ],
-     [
-      "prop",
-      "account",
-      "seat count",
-      "integer"
-     ],
-     [
-      "prop",
-      "account",
-      "subscrib to",
-      "plan"
-     ],
-     [
-      "prop",
-      "account",
-      "use",
-      "feature"
-     ],
-     [
-      "prop",
-      "contact",
-      "email",
-      "string"
-     ],
-     [
-      "prop",
-      "contact",
-      "job titl",
-      "enum"
-     ],
-     [
-      "prop",
-      "contact",
-      "work at",
-      "account"
-     ],
-     [
-      "prop",
-      "feature",
-      "a",
-      "plan"
-     ],
-     [
-      "prop",
-      "feature",
-      "affect by",
-      "issue"
-     ],
-     [
-      "prop",
-      "issue",
-      "severity",
-      "string"
-     ],
-     [
-      "prop",
-      "person",
-      "rol",
-      "string"
-     ],
-     [
-      "prop",
-      "plan",
-      "monthly pric",
-      "money"
-     ],
-     [
-      "prop",
-      "support agent",
-      "handl",
-      "ticket"
-     ],
-     [
-      "prop",
-      "support agent",
-      "team",
-      "team"
-     ],
-     [
-      "prop",
-      "ticket",
-      "priority",
-      "enum"
-     ],
-     [
-      "prop",
-      "ticket",
-      "statu",
-      "enum"
-     ]
-    ]
-   },
-   {
-    "classes": [
-     "account",
-     "bug",
-     "competitor",
-     "contact",
-     "document",
-     "employee",
-     "feature",
-     "feature request",
-     "integration",
-     "issue",
-     "outage",
-     "person",
-     "plan",
-     "product",
-     "region",
-     "support agent",
-     "team",
-     "ticket"
-    ],
-    "edges": [
-     [
-      "isa",
       "bug",
       "issue"
      ],
      [
       "isa",
-      "contact",
-      "person"
+      "competitor",
+      "organization"
      ],
      [
       "isa",
-      "employee",
+      "contact",
       "person"
      ],
      [
@@ -2214,13 +2487,12 @@
      [
       "isa",
       "support agent",
-      "employee"
+      "person"
      ],
      [
-      "prop",
-      "account",
-      "a",
-      "feature"
+      "isa",
+      "vendor",
+      "organization"
      ],
      [
       "prop",
@@ -2243,25 +2515,13 @@
      [
       "prop",
       "account",
-      "plan",
-      "enum"
-     ],
-     [
-      "prop",
-      "account",
-      "region",
-      "enum"
-     ],
-     [
-      "prop",
-      "account",
       "renewal dat",
       "date"
      ],
      [
       "prop",
       "account",
-      "seat count",
+      "seat",
       "integer"
      ],
      [
@@ -2284,33 +2544,27 @@
      ],
      [
       "prop",
-      "employee",
-      "team",
-      "team"
+      "contact",
+      "job titl",
+      "string"
      ],
      [
       "prop",
-      "feature",
-      "affect by",
-      "issue"
+      "contact",
+      "work at",
+      "account"
+     ],
+     [
+      "prop",
+      "issue",
+      "impact",
+      "integration"
      ],
      [
       "prop",
       "issue",
       "severity",
       "string"
-     ],
-     [
-      "prop",
-      "person",
-      "job titl",
-      "enum"
-     ],
-     [
-      "prop",
-      "person",
-      "work for",
-      "account"
      ],
      [
       "prop",
@@ -2321,14 +2575,20 @@
      [
       "prop",
       "support agent",
-      "handl",
-      "ticket"
+      "belong to",
+      "team"
      ],
      [
       "prop",
       "ticket",
       "open by",
       "account"
+     ],
+     [
+      "prop",
+      "ticket",
+      "own by",
+      "support agent"
      ],
      [
       "prop",
@@ -2356,14 +2616,14 @@
      "integration",
      "issue",
      "organization",
+     "outage",
      "person",
      "plan",
      "product",
      "region",
      "support agent",
      "team",
-     "ticket",
-     "vendor"
+     "ticket"
     ],
     "edges": [
      [
@@ -2375,6 +2635,11 @@
       "isa",
       "bug",
       "issue"
+     ],
+     [
+      "isa",
+      "competitor",
+      "organization"
      ],
      [
       "isa",
@@ -2393,19 +2658,13 @@
      ],
      [
       "isa",
-      "support agent",
-      "person"
+      "outage",
+      "issue"
      ],
      [
       "isa",
-      "vendor",
-      "organization"
-     ],
-     [
-      "prop",
-      "account",
-      "a",
-      "ticket"
+      "support agent",
+      "person"
      ],
      [
       "prop",
@@ -2428,31 +2687,13 @@
      [
       "prop",
       "account",
-      "open",
-      "ticket"
-     ],
-     [
-      "prop",
-      "account",
-      "plan",
-      "enum"
-     ],
-     [
-      "prop",
-      "account",
-      "region",
-      "enum"
-     ],
-     [
-      "prop",
-      "account",
       "renewal dat",
       "date"
      ],
      [
       "prop",
       "account",
-      "seat count",
+      "seat",
       "integer"
      ],
      [
@@ -2460,12 +2701,6 @@
       "account",
       "subscrib to",
       "plan"
-     ],
-     [
-      "prop",
-      "account",
-      "typ",
-      "string"
      ],
      [
       "prop",
@@ -2483,19 +2718,19 @@
       "prop",
       "contact",
       "job titl",
-      "enum"
+      "string"
      ],
      [
       "prop",
       "contact",
-      "work for",
+      "work at",
       "account"
      ],
      [
       "prop",
-      "feature",
-      "affect by",
-      "issue"
+      "issue",
+      "impact",
+      "integration"
      ],
      [
       "prop",
@@ -2512,14 +2747,198 @@
      [
       "prop",
       "support agent",
-      "handl",
-      "ticket"
+      "belong to",
+      "team"
+     ],
+     [
+      "prop",
+      "ticket",
+      "open by",
+      "account"
+     ],
+     [
+      "prop",
+      "ticket",
+      "own by",
+      "support agent"
+     ],
+     [
+      "prop",
+      "ticket",
+      "priority",
+      "enum"
+     ],
+     [
+      "prop",
+      "ticket",
+      "statu",
+      "enum"
+     ]
+    ]
+   },
+   {
+    "classes": [
+     "account",
+     "bug",
+     "competitor",
+     "contact",
+     "document",
+     "feature",
+     "feature request",
+     "integration",
+     "issue",
+     "organization",
+     "outage",
+     "person",
+     "plan",
+     "product",
+     "region",
+     "support agent",
+     "team",
+     "ticket",
+     "vendor"
+    ],
+    "edges": [
+     [
+      "isa",
+      "account",
+      "organization"
+     ],
+     [
+      "isa",
+      "bug",
+      "issue"
+     ],
+     [
+      "isa",
+      "competitor",
+      "organization"
+     ],
+     [
+      "isa",
+      "contact",
+      "person"
+     ],
+     [
+      "isa",
+      "feature request",
+      "issue"
+     ],
+     [
+      "isa",
+      "integration",
+      "feature"
+     ],
+     [
+      "isa",
+      "outage",
+      "issue"
+     ],
+     [
+      "isa",
+      "support agent",
+      "person"
+     ],
+     [
+      "isa",
+      "vendor",
+      "organization"
+     ],
+     [
+      "prop",
+      "account",
+      "annual contract valu",
+      "money"
+     ],
+     [
+      "prop",
+      "account",
+      "bas in",
+      "region"
+     ],
+     [
+      "prop",
+      "account",
+      "evaluat",
+      "competitor"
+     ],
+     [
+      "prop",
+      "account",
+      "renewal dat",
+      "date"
+     ],
+     [
+      "prop",
+      "account",
+      "seat",
+      "integer"
+     ],
+     [
+      "prop",
+      "account",
+      "subscrib to",
+      "plan"
+     ],
+     [
+      "prop",
+      "account",
+      "use",
+      "feature"
+     ],
+     [
+      "prop",
+      "contact",
+      "email",
+      "string"
+     ],
+     [
+      "prop",
+      "contact",
+      "rol",
+      "enum"
+     ],
+     [
+      "prop",
+      "contact",
+      "work at",
+      "account"
+     ],
+     [
+      "prop",
+      "issue",
+      "impact",
+      "integration"
+     ],
+     [
+      "prop",
+      "issue",
+      "severity",
+      "string"
+     ],
+     [
+      "prop",
+      "plan",
+      "monthly pric",
+      "money"
      ],
      [
       "prop",
       "support agent",
-      "team",
+      "belong to",
       "team"
+     ],
+     [
+      "prop",
+      "ticket",
+      "open by",
+      "account"
+     ],
+     [
+      "prop",
+      "ticket",
+      "own by",
+      "support agent"
      ],
      [
       "prop",
@@ -2536,10 +2955,38 @@
     ]
    }
   ],
-  "edge_jaccard": 0.5458,
-  "subsample_class_jaccard": 0.9,
-  "subsample_edge_jaccard": 0.4738,
-  "method": "gate: same train corpus, shuffled order, fresh model samples for runs after the first, label-level class and edge sets; subsample: 85% samples"
+  "edge_jaccard": 0.9281,
+  "subsample_class_jaccard": null,
+  "subsample_edge_jaccard": null,
+  "method": "gate: same train corpus, shuffled order, fresh model samples for runs after the first, label-level class and edge sets; subsample: 85% samples; resampled: mean over pairs of disjoint 3-subsets of the 9 readings (the gate value)",
+  "resampled": {
+   "readings": 9,
+   "k": 3,
+   "pairs": 400,
+   "class_jaccard": 0.9216,
+   "edge_jaccard": 0.9297,
+   "edge_p10": 0.8571,
+   "edge_p90": 1.0,
+   "edge_min": 0.7667,
+   "by_k": {
+    "2": {
+     "pairs": 378,
+     "class_jaccard": 0.8826,
+     "edge_jaccard": 0.8613,
+     "edge_p10": 0.7931,
+     "edge_p90": 0.9286,
+     "edge_min": 0.7333
+    },
+    "4": {
+     "pairs": 315,
+     "class_jaccard": 0.8946,
+     "edge_jaccard": 0.9291,
+     "edge_p10": 0.8929,
+     "edge_p90": 1.0,
+     "edge_min": 0.7931
+    }
+   }
+  }
  },
  "review_sim": {
   "weights": {
@@ -2558,21 +3005,20 @@
   "arms": {
    "control": {
     "schema_review": {
-     "proposed_ops": 39,
-     "facts_available_before_any_review": 117
+     "proposed_ops": 41,
+     "facts_available_before_any_review": 115
     },
     "curve": [
      {
       "batch": 1,
       "documents": 13,
-      "proposed": 117,
-      "cost": 8,
-      "wec_at_100": 6.84,
-      "wrong": 2,
+      "proposed": 115,
+      "cost": 6,
+      "wec_at_100": 5.22,
+      "wrong": 0,
       "missing": 2,
-      "acceptance_rate": 0.9829,
+      "acceptance_rate": 1.0,
       "edits_by_type": {
-       "delete": 2,
        "add": 2
       },
       "rule_blocked": 0
@@ -2580,9 +3026,24 @@
      {
       "batch": 2,
       "documents": 13,
-      "proposed": 88,
+      "proposed": 89,
+      "cost": 4,
+      "wec_at_100": 4.49,
+      "wrong": 1,
+      "missing": 1,
+      "acceptance_rate": 0.9888,
+      "edits_by_type": {
+       "delete": 1,
+       "add": 1
+      },
+      "rule_blocked": 0
+     },
+     {
+      "batch": 3,
+      "documents": 13,
+      "proposed": 62,
       "cost": 3,
-      "wec_at_100": 3.41,
+      "wec_at_100": 4.84,
       "wrong": 0,
       "missing": 1,
       "acceptance_rate": 1.0,
@@ -2592,31 +3053,15 @@
       "rule_blocked": 0
      },
      {
-      "batch": 3,
-      "documents": 13,
-      "proposed": 64,
-      "cost": 5,
-      "wec_at_100": 7.81,
-      "wrong": 2,
-      "missing": 1,
-      "acceptance_rate": 0.9688,
-      "edits_by_type": {
-       "delete": 2,
-       "add": 1
-      },
-      "rule_blocked": 0
-     },
-     {
       "batch": 4,
       "documents": 13,
-      "proposed": 73,
-      "cost": 1,
-      "wec_at_100": 1.37,
-      "wrong": 1,
+      "proposed": 72,
+      "cost": 0,
+      "wec_at_100": 0.0,
+      "wrong": 0,
       "missing": 0,
-      "acceptance_rate": 0.9863,
+      "acceptance_rate": 1.0,
       "edits_by_type": {
-       "delete": 1,
        "add": 0
       },
       "rule_blocked": 0
@@ -2624,100 +3069,99 @@
      {
       "batch": 5,
       "documents": 9,
-      "proposed": 42,
-      "cost": 23,
-      "wec_at_100": 54.76,
-      "wrong": 2,
-      "missing": 7,
-      "acceptance_rate": 0.9524,
+      "proposed": 44,
+      "cost": 9,
+      "wec_at_100": 20.45,
+      "wrong": 0,
+      "missing": 3,
+      "acceptance_rate": 1.0,
       "edits_by_type": {
-       "delete": 2,
-       "add": 7
+       "add": 3
       },
       "rule_blocked": 0
      }
     ],
-    "wec_at_100": 10.42,
-    "instance_acceptance_rate": 0.9818,
+    "wec_at_100": 5.76,
+    "instance_acceptance_rate": 0.9974,
     "acceptance_by_confidence": {
      "0.5-0.75": {
-      "n": 27,
+      "n": 33,
       "accepted": 1.0
      },
      "0.75-0.9": {
-      "n": 56,
-      "accepted": 0.9286
+      "n": 30,
+      "accepted": 1.0
      },
      "<0.5": {
-      "n": 79,
-      "accepted": 0.962
+      "n": 83,
+      "accepted": 0.988
      },
      ">=0.9": {
-      "n": 222,
+      "n": 236,
       "accepted": 1.0
      }
     },
     "repeat_errors_blocked_by_rules": 0,
     "calibration_after_first_batch": {
-     "ece": 0.1757,
+     "ece": 0.1838,
      "bins": [
       {
        "lo": 0.2,
        "hi": 0.3,
-       "n": 2,
-       "confidence": 0.25,
-       "accuracy": 0.5
+       "n": 1,
+       "confidence": 0.225,
+       "accuracy": 0.0
       },
       {
        "lo": 0.3,
        "hi": 0.4,
-       "n": 13,
-       "confidence": 0.3481,
-       "accuracy": 0.9231
+       "n": 10,
+       "confidence": 0.345,
+       "accuracy": 1.0
       },
       {
        "lo": 0.4,
        "hi": 0.5,
-       "n": 33,
-       "confidence": 0.4235,
+       "n": 36,
+       "confidence": 0.4236,
        "accuracy": 1.0
       },
       {
        "lo": 0.6,
        "hi": 0.7,
        "n": 17,
-       "confidence": 0.6491,
+       "confidence": 0.6412,
        "accuracy": 1.0
       },
       {
        "lo": 0.7,
        "hi": 0.8,
-       "n": 10,
-       "confidence": 0.725,
+       "n": 15,
+       "confidence": 0.7147,
        "accuracy": 1.0
       },
       {
        "lo": 0.8,
        "hi": 0.9,
-       "n": 40,
-       "confidence": 0.8425,
-       "accuracy": 0.925
+       "n": 18,
+       "confidence": 0.8402,
+       "accuracy": 1.0
       },
       {
        "lo": 0.9,
        "hi": 1.0,
-       "n": 152,
-       "confidence": 0.9481,
+       "n": 170,
+       "confidence": 0.9512,
        "accuracy": 1.0
       }
      ]
     },
     "stability": {
      "schema_churn": {
-      "elements_before": 38,
-      "changed": 2,
-      "added": 0,
-      "churn": 0.0526
+      "elements_before": 36,
+      "changed": 0,
+      "added": 1,
+      "churn": 0.0
      },
      "rediscovery_ops": 6,
      "lock_override_proposals": 0,
@@ -2732,47 +3176,47 @@
    },
    "treated": {
     "schema_review": {
-     "proposed_ops": 39,
-     "facts_available_before_any_review": 117,
-     "cost": 25,
-     "wec_per_10_schema_ops": 6.41,
-     "acceptance_rate": 0.7949,
+     "proposed_ops": 41,
+     "facts_available_before_any_review": 114,
+     "cost": 21,
+     "wec_per_10_schema_ops": 5.12,
+     "acceptance_rate": 0.7805,
      "edits_by_type": {
-      "delete": 5,
-      "move": 3,
-      "rename": 2,
-      "add": 4
+      "delete": 4,
+      "rename": 4,
+      "redomain": 1,
+      "edit_definition": 2,
+      "add": 3
      },
      "acceptance_by_confidence": {
       "0.5-0.75": {
-       "n": 4,
-       "accepted": 0.75
+       "n": 7,
+       "accepted": 0.7143
       },
       "0.75-0.9": {
-       "n": 19,
-       "accepted": 0.7895
+       "n": 14,
+       "accepted": 0.6429
       },
       ">=0.9": {
-       "n": 16,
-       "accepted": 0.8125
+       "n": 20,
+       "accepted": 0.9
       }
      },
      "failed_ops": 0,
      "version": "1.1.0",
-     "facts_added_by_reextraction": 4
+     "facts_added_by_reextraction": 3
     },
     "curve": [
      {
       "batch": 1,
       "documents": 13,
-      "proposed": 119,
-      "cost": 2,
-      "wec_at_100": 1.68,
-      "wrong": 2,
+      "proposed": 117,
+      "cost": 0,
+      "wec_at_100": 0.0,
+      "wrong": 0,
       "missing": 0,
-      "acceptance_rate": 0.9832,
+      "acceptance_rate": 1.0,
       "edits_by_type": {
-       "delete": 2,
        "add": 0
       },
       "rule_blocked": 0
@@ -2822,61 +3266,47 @@
      {
       "batch": 5,
       "documents": 9,
-      "proposed": 45,
-      "cost": 6,
-      "wec_at_100": 13.33,
+      "proposed": 47,
+      "cost": 0,
+      "wec_at_100": 0.0,
       "wrong": 0,
-      "missing": 2,
+      "missing": 0,
       "acceptance_rate": 1.0,
       "edits_by_type": {
-       "add": 2
+       "add": 0
       },
       "rule_blocked": 0
      }
     ],
-    "wec_at_100": 2.06,
-    "instance_acceptance_rate": 0.9949,
+    "wec_at_100": 0.0,
+    "instance_acceptance_rate": 1.0,
     "acceptance_by_confidence": {
      "0.5-0.75": {
-      "n": 10,
-      "accepted": 0.9
+      "n": 8,
+      "accepted": 1.0
      },
      "0.75-0.9": {
-      "n": 31,
+      "n": 9,
       "accepted": 1.0
      },
      "<0.5": {
-      "n": 28,
-      "accepted": 0.9643
+      "n": 32,
+      "accepted": 1.0
      },
      ">=0.9": {
-      "n": 320,
+      "n": 340,
       "accepted": 1.0
      }
     },
     "repeat_errors_blocked_by_rules": 0,
     "calibration_after_first_batch": {
-     "ece": 0.0403,
+     "ece": 0.0174,
      "bins": [
-      {
-       "lo": 0.7,
-       "hi": 0.8,
-       "n": 2,
-       "confidence": 0.7418,
-       "accuracy": 1.0
-      },
-      {
-       "lo": 0.8,
-       "hi": 0.9,
-       "n": 20,
-       "confidence": 0.8617,
-       "accuracy": 1.0
-      },
       {
        "lo": 0.9,
        "hi": 1.0,
-       "n": 248,
-       "confidence": 0.9694,
+       "n": 272,
+       "confidence": 0.9826,
        "accuracy": 1.0
       }
      ]
@@ -2888,12 +3318,12 @@
       "added": 0,
       "churn": 0.0
      },
-     "rediscovery_ops": 2,
+     "rediscovery_ops": 3,
      "lock_override_proposals": 0,
      "unrequested_lock_overrides": 0,
      "edit_durability": 1.0,
-     "human_touched_elements": 9,
-     "rejected_facts": 2,
+     "human_touched_elements": 8,
+     "rejected_facts": 0,
      "rejected_facts_reasserted": 0,
      "instance_retyping_rate": 0.0,
      "backward_compatible_ids": 1.0
@@ -2901,17 +3331,17 @@
    }
   },
   "headline": {
-   "wec_at_100_no_human": 10.42,
-   "wec_at_100_with_review": 2.06,
-   "wec_per_10_schema_ops": 6.41,
-   "schema_acceptance_rate": 0.7949,
-   "instance_acceptance_rate": 0.9949,
-   "learning_curve_slope": 2.33,
-   "ece_no_human": 0.1757,
-   "ece_with_review": 0.0403,
+   "wec_at_100_no_human": 5.76,
+   "wec_at_100_with_review": 0.0,
+   "wec_per_10_schema_ops": 5.12,
+   "schema_acceptance_rate": 0.7805,
+   "instance_acceptance_rate": 1.0,
+   "learning_curve_slope": 0.0,
+   "ece_no_human": 0.1838,
+   "ece_with_review": 0.0174,
    "repeat_error_rate": 0.0,
-   "schema_churn_unreviewed": 0.0526,
-   "schema_churn_half_to_full_corpus": 0.0645,
+   "schema_churn_unreviewed": 0.0,
+   "schema_churn_half_to_full_corpus": 0.0,
    "schema_churn_after_review": 0.0,
    "edit_durability": 1.0,
    "unrequested_lock_overrides": 0,
@@ -2926,23 +3356,25 @@
    "provenance_precision": 1.0,
    "hallucination_rate": 0.0,
    "lock_overrides": 0,
-   "class_f1_fuzzy": 0.8824,
-   "taxonomic_f1": 0.8889,
-   "relation_f1_typed": 0.8571,
+   "class_f1_fuzzy": 0.9412,
+   "taxonomic_f1": 1.0,
+   "relation_f1_typed": 0.8,
    "cq_coverage": 0.7727,
-   "stability_class": 0.8316,
-   "stability_edge": 0.5458,
+   "stability_class": 0.9216,
+   "stability_edge": 0.9297,
+   "stability_class_3_runs": 0.9298,
+   "stability_edge_3_runs": 0.9281,
    "triple_f1_gold_schema": 0.9973,
    "nil_precision": 1.0,
-   "b_cubed_f1": 0.9922,
+   "b_cubed_f1": 0.9953,
    "false_merge_rate": 0.0,
-   "ece": 0.0403,
-   "ece_prior_no_review": 0.0954,
-   "auto_commit_wilson": 0.9816,
-   "available_share": 1.0,
+   "ece": 0.0174,
+   "ece_prior_no_review": 0.1006,
+   "auto_commit_wilson": 0.9814,
+   "available_share": 0.991,
    "available_precision": 1.0,
-   "wec_at_100": 2.06,
-   "schema_churn": 0.0645
+   "wec_at_100": 0.0,
+   "schema_churn": 0.0
   }
  ],
  "gate_inputs": {
@@ -2951,23 +3383,25 @@
   "provenance_precision": 1.0,
   "hallucination_rate": 0.0,
   "lock_overrides": 0,
-  "class_f1_fuzzy": 0.8824,
-  "taxonomic_f1": 0.8889,
-  "relation_f1_typed": 0.8571,
+  "class_f1_fuzzy": 0.9412,
+  "taxonomic_f1": 1.0,
+  "relation_f1_typed": 0.8,
   "cq_coverage": 0.7727,
-  "stability_class": 0.8316,
-  "stability_edge": 0.5458,
+  "stability_class": 0.9216,
+  "stability_edge": 0.9297,
+  "stability_class_3_runs": 0.9298,
+  "stability_edge_3_runs": 0.9281,
   "triple_f1_gold_schema": 0.9973,
   "nil_precision": 1.0,
-  "b_cubed_f1": 0.9922,
+  "b_cubed_f1": 0.9953,
   "false_merge_rate": 0.0,
-  "ece": 0.0403,
-  "ece_prior_no_review": 0.0954,
-  "auto_commit_wilson": 0.9816,
-  "available_share": 1.0,
+  "ece": 0.0174,
+  "ece_prior_no_review": 0.1006,
+  "auto_commit_wilson": 0.9814,
+  "available_share": 0.991,
   "available_precision": 1.0,
-  "wec_at_100": 2.06,
-  "schema_churn": 0.0645
+  "wec_at_100": 0.0,
+  "schema_churn": 0.0
  },
  "gates": [
   {
@@ -3025,7 +3459,7 @@
    "tier": "T1",
    "kind": "floor",
    "metric": "class_f1_fuzzy",
-   "value": 0.8824,
+   "value": 0.9412,
    "op": ">=",
    "threshold": 0.7,
    "passed": true
@@ -3035,7 +3469,7 @@
    "tier": "T1",
    "kind": "floor",
    "metric": "taxonomic_f1",
-   "value": 0.8889,
+   "value": 1.0,
    "op": ">=",
    "threshold": 0.6,
    "passed": true
@@ -3045,7 +3479,7 @@
    "tier": "T1",
    "kind": "floor",
    "metric": "relation_f1_typed",
-   "value": 0.8571,
+   "value": 0.8,
    "op": ">=",
    "threshold": 0.55,
    "passed": true
@@ -3065,20 +3499,20 @@
    "tier": "T5",
    "kind": "floor",
    "metric": "stability_class",
-   "value": 0.8316,
+   "value": 0.9216,
    "op": ">=",
    "threshold": 0.85,
-   "passed": false
+   "passed": true
   },
   {
    "gate": "Seed stability, edge Jaccard",
    "tier": "T5",
    "kind": "floor",
    "metric": "stability_edge",
-   "value": 0.5458,
+   "value": 0.9297,
    "op": ">=",
    "threshold": 0.85,
-   "passed": false
+   "passed": true
   },
   {
    "gate": "Strict triple F1, gold-schema",
@@ -3105,7 +3539,7 @@
    "tier": "T2",
    "kind": "floor",
    "metric": "b_cubed_f1",
-   "value": 0.9922,
+   "value": 0.9953,
    "op": ">=",
    "threshold": 0.9,
    "passed": true
@@ -3125,7 +3559,7 @@
    "tier": "T5",
    "kind": "floor",
    "metric": "ece",
-   "value": 0.0403,
+   "value": 0.0174,
    "op": "<=",
    "threshold": 0.05,
    "passed": true
@@ -3135,7 +3569,7 @@
    "tier": "T5",
    "kind": "floor",
    "metric": "auto_commit_wilson",
-   "value": 0.9816,
+   "value": 0.9814,
    "op": ">=",
    "threshold": 0.95,
    "passed": true
@@ -3145,7 +3579,7 @@
    "tier": "T5",
    "kind": "floor",
    "metric": "available_share",
-   "value": 1.0,
+   "value": 0.991,
    "op": ">=",
    "threshold": 0.95,
    "passed": true
@@ -3165,7 +3599,7 @@
    "tier": "T5",
    "kind": "slo",
    "metric": "wec_at_100",
-   "value": 2.06,
+   "value": 0.0,
    "op": "<=",
    "threshold": 15,
    "passed": true
@@ -3175,29 +3609,26 @@
    "tier": "T5",
    "kind": "slo",
    "metric": "schema_churn",
-   "value": 0.0645,
+   "value": 0.0,
    "op": "<=",
    "threshold": 0.02,
-   "passed": false
+   "passed": true
   }
  ],
  "summary": {
   "hard_gates_passed": true,
-  "gates_passed": 17,
+  "gates_passed": 20,
   "gates_total": 21,
   "failed": [
-   "Competency-question coverage",
-   "Seed stability, class Jaccard",
-   "Seed stability, edge Jaccard",
-   "Schema churn per run"
+   "Competency-question coverage"
   ],
-  "seconds": 2253.3,
+  "seconds": 1600.0,
   "usage": {
-   "calls": 1048,
-   "input_tokens": 1485134,
-   "output_tokens": 349023,
-   "cost_usd": 1.379471,
-   "cache_hits": 927
+   "calls": 242,
+   "input_tokens": 1064861,
+   "output_tokens": 298811,
+   "cost_usd": 0.519563,
+   "cache_hits": 2450
   }
  }
 }

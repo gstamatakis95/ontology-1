@@ -1,0 +1,737 @@
+{
+ "domain": "saas_support",
+ "readings": 9,
+ "by_k": {
+  "1": {
+   "pairs": 36,
+   "class_jaccard": 0.8669,
+   "edge_jaccard": 0.7467,
+   "edge_p10": 0.6364,
+   "edge_p90": 0.8621,
+   "edge_min": 0.625
+  },
+  "2": {
+   "pairs": 378,
+   "class_jaccard": 0.8826,
+   "edge_jaccard": 0.8613,
+   "edge_p10": 0.7931,
+   "edge_p90": 0.9286,
+   "edge_min": 0.7333
+  },
+  "3": {
+   "pairs": 400,
+   "class_jaccard": 0.9216,
+   "edge_jaccard": 0.9297,
+   "edge_p10": 0.8571,
+   "edge_p90": 1.0,
+   "edge_min": 0.7667
+  },
+  "4": {
+   "pairs": 315,
+   "class_jaccard": 0.8946,
+   "edge_jaccard": 0.9291,
+   "edge_p10": 0.8929,
+   "edge_p90": 1.0,
+   "edge_min": 0.7931
+  }
+ },
+ "presence": {
+  "1": {
+   "classes": {
+    "account": 1.0,
+    "bug": 1.0,
+    "competitor": 1.0,
+    "contact": 1.0,
+    "document": 0.778,
+    "employee": 0.111,
+    "feature": 1.0,
+    "feature request": 1.0,
+    "glossary term": 0.111,
+    "integration": 1.0,
+    "issue": 1.0,
+    "location": 0.222,
+    "organization": 1.0,
+    "outage": 0.556,
+    "person": 1.0,
+    "plan": 1.0,
+    "product": 0.778,
+    "region": 1.0,
+    "support agent": 1.0,
+    "team": 1.0,
+    "ticket": 1.0,
+    "vendor": 0.667
+   },
+   "edges": [
+    [
+     [
+      "isa",
+      "account",
+      "organization"
+     ],
+     1.0
+    ],
+    [
+     [
+      "isa",
+      "bug",
+      "issue"
+     ],
+     1.0
+    ],
+    [
+     [
+      "isa",
+      "contact",
+      "person"
+     ],
+     1.0
+    ],
+    [
+     [
+      "isa",
+      "feature request",
+      "issue"
+     ],
+     1.0
+    ],
+    [
+     [
+      "isa",
+      "integration",
+      "feature"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "account",
+      "annual contract valu",
+      "money"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "account",
+      "bas in",
+      "region"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "account",
+      "evaluat",
+      "competitor"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "account",
+      "renewal dat",
+      "date"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "account",
+      "seat",
+      "integer"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "account",
+      "subscrib to",
+      "plan"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "account",
+      "use",
+      "feature"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "contact",
+      "email",
+      "string"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "contact",
+      "work at",
+      "account"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "plan",
+      "monthly pric",
+      "money"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "support agent",
+      "belong to",
+      "team"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "ticket",
+      "open by",
+      "account"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "ticket",
+      "priority",
+      "enum"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "ticket",
+      "statu",
+      "enum"
+     ],
+     1.0
+    ],
+    [
+     [
+      "isa",
+      "competitor",
+      "organization"
+     ],
+     0.889
+    ],
+    [
+     [
+      "isa",
+      "support agent",
+      "person"
+     ],
+     0.889
+    ],
+    [
+     [
+      "prop",
+      "issue",
+      "impact",
+      "integration"
+     ],
+     0.778
+    ],
+    [
+     [
+      "isa",
+      "vendor",
+      "organization"
+     ],
+     0.667
+    ],
+    [
+     [
+      "isa",
+      "outage",
+      "issue"
+     ],
+     0.556
+    ],
+    [
+     [
+      "prop",
+      "contact",
+      "job titl",
+      "string"
+     ],
+     0.556
+    ],
+    [
+     [
+      "prop",
+      "outage",
+      "severity",
+      "string"
+     ],
+     0.556
+    ],
+    [
+     [
+      "prop",
+      "ticket",
+      "owner",
+      "support agent"
+     ],
+     0.556
+    ],
+    [
+     [
+      "prop",
+      "issue",
+      "severity",
+      "string"
+     ],
+     0.444
+    ],
+    [
+     [
+      "isa",
+      "region",
+      "location"
+     ],
+     0.222
+    ],
+    [
+     [
+      "prop",
+      "contact",
+      "job titl",
+      "enum"
+     ],
+     0.222
+    ],
+    [
+     [
+      "prop",
+      "issue",
+      "affect",
+      "integration"
+     ],
+     0.222
+    ],
+    [
+     [
+      "prop",
+      "ticket",
+      "assign to",
+      "support agent"
+     ],
+     0.222
+    ],
+    [
+     [
+      "isa",
+      "employee",
+      "person"
+     ],
+     0.111
+    ],
+    [
+     [
+      "isa",
+      "plan",
+      "product"
+     ],
+     0.111
+    ],
+    [
+     [
+      "isa",
+      "support agent",
+      "employee"
+     ],
+     0.111
+    ],
+    [
+     [
+      "prop",
+      "account",
+      "rol",
+      "string"
+     ],
+     0.111
+    ],
+    [
+     [
+      "prop",
+      "account",
+      "typ",
+      "string"
+     ],
+     0.111
+    ],
+    [
+     [
+      "prop",
+      "contact",
+      "rol",
+      "enum"
+     ],
+     0.111
+    ],
+    [
+     [
+      "prop",
+      "contact",
+      "rol",
+      "string"
+     ],
+     0.111
+    ],
+    [
+     [
+      "prop",
+      "support agent",
+      "rol",
+      "enum"
+     ],
+     0.111
+    ],
+    [
+     [
+      "prop",
+      "ticket",
+      "handl by",
+      "support agent"
+     ],
+     0.111
+    ],
+    [
+     [
+      "prop",
+      "ticket",
+      "own by",
+      "support agent"
+     ],
+     0.111
+    ]
+   ]
+  },
+  "3": {
+   "classes": {
+    "account": 1.0,
+    "bug": 1.0,
+    "competitor": 1.0,
+    "contact": 1.0,
+    "document": 0.917,
+    "feature": 1.0,
+    "feature request": 1.0,
+    "integration": 1.0,
+    "issue": 1.0,
+    "location": 0.083,
+    "organization": 1.0,
+    "outage": 0.952,
+    "person": 1.0,
+    "plan": 1.0,
+    "product": 0.56,
+    "region": 1.0,
+    "support agent": 1.0,
+    "team": 1.0,
+    "ticket": 1.0,
+    "vendor": 0.774
+   },
+   "edges": [
+    [
+     [
+      "isa",
+      "account",
+      "organization"
+     ],
+     1.0
+    ],
+    [
+     [
+      "isa",
+      "bug",
+      "issue"
+     ],
+     1.0
+    ],
+    [
+     [
+      "isa",
+      "competitor",
+      "organization"
+     ],
+     1.0
+    ],
+    [
+     [
+      "isa",
+      "contact",
+      "person"
+     ],
+     1.0
+    ],
+    [
+     [
+      "isa",
+      "feature request",
+      "issue"
+     ],
+     1.0
+    ],
+    [
+     [
+      "isa",
+      "integration",
+      "feature"
+     ],
+     1.0
+    ],
+    [
+     [
+      "isa",
+      "support agent",
+      "person"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "account",
+      "annual contract valu",
+      "money"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "account",
+      "bas in",
+      "region"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "account",
+      "evaluat",
+      "competitor"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "account",
+      "renewal dat",
+      "date"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "account",
+      "seat",
+      "integer"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "account",
+      "subscrib to",
+      "plan"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "account",
+      "use",
+      "feature"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "contact",
+      "email",
+      "string"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "contact",
+      "work at",
+      "account"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "issue",
+      "impact",
+      "integration"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "plan",
+      "monthly pric",
+      "money"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "support agent",
+      "belong to",
+      "team"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "ticket",
+      "open by",
+      "account"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "ticket",
+      "own by",
+      "support agent"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "ticket",
+      "priority",
+      "enum"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "ticket",
+      "statu",
+      "enum"
+     ],
+     1.0
+    ],
+    [
+     [
+      "isa",
+      "outage",
+      "issue"
+     ],
+     0.952
+    ],
+    [
+     [
+      "prop",
+      "issue",
+      "severity",
+      "string"
+     ],
+     0.881
+    ],
+    [
+     [
+      "prop",
+      "contact",
+      "job titl",
+      "string"
+     ],
+     0.798
+    ],
+    [
+     [
+      "isa",
+      "vendor",
+      "organization"
+     ],
+     0.774
+    ],
+    [
+     [
+      "prop",
+      "contact",
+      "job titl",
+      "enum"
+     ],
+     0.155
+    ],
+    [
+     [
+      "prop",
+      "outage",
+      "severity",
+      "string"
+     ],
+     0.119
+    ],
+    [
+     [
+      "isa",
+      "region",
+      "location"
+     ],
+     0.083
+    ],
+    [
+     [
+      "prop",
+      "contact",
+      "rol",
+      "enum"
+     ],
+     0.036
+    ],
+    [
+     [
+      "prop",
+      "contact",
+      "rol",
+      "string"
+     ],
+     0.012
+    ]
+   ]
+  }
+ }
+}

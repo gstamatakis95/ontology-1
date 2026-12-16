@@ -1,0 +1,783 @@
+{
+ "domain": "insurance_claims",
+ "readings": 9,
+ "by_k": {
+  "1": {
+   "pairs": 36,
+   "class_jaccard": 0.8698,
+   "edge_jaccard": 0.6487,
+   "edge_p10": 0.5161,
+   "edge_p90": 0.7692,
+   "edge_min": 0.4848
+  },
+  "2": {
+   "pairs": 378,
+   "class_jaccard": 0.9341,
+   "edge_jaccard": 0.8396,
+   "edge_p10": 0.7407,
+   "edge_p90": 0.9565,
+   "edge_min": 0.6207
+  },
+  "3": {
+   "pairs": 400,
+   "class_jaccard": 0.9495,
+   "edge_jaccard": 0.8722,
+   "edge_p10": 0.8148,
+   "edge_p90": 0.9231,
+   "edge_min": 0.6786
+  },
+  "4": {
+   "pairs": 315,
+   "class_jaccard": 0.949,
+   "edge_jaccard": 0.8869,
+   "edge_p10": 0.84,
+   "edge_p90": 0.9565,
+   "edge_min": 0.7778
+  }
+ },
+ "presence": {
+  "1": {
+   "classes": {
+    "adjuster": 1.0,
+    "auto policy": 1.0,
+    "claim": 1.0,
+    "contractor": 1.0,
+    "coverage": 1.0,
+    "document": 0.556,
+    "home policy": 1.0,
+    "location": 0.111,
+    "office": 1.0,
+    "organization": 1.0,
+    "party": 0.667,
+    "person": 0.667,
+    "policy": 1.0,
+    "policy type": 0.111,
+    "policyholder": 1.0,
+    "repair shop": 1.0,
+    "vendor": 1.0
+   },
+   "edges": [
+    [
+     [
+      "isa",
+      "auto policy",
+      "policy"
+     ],
+     1.0
+    ],
+    [
+     [
+      "isa",
+      "contractor",
+      "vendor"
+     ],
+     1.0
+    ],
+    [
+     [
+      "isa",
+      "home policy",
+      "policy"
+     ],
+     1.0
+    ],
+    [
+     [
+      "isa",
+      "repair shop",
+      "vendor"
+     ],
+     1.0
+    ],
+    [
+     [
+      "isa",
+      "vendor",
+      "organization"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "claim",
+      "claim amount",
+      "money"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "claim",
+      "invok",
+      "coverage"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "claim",
+      "statu",
+      "enum"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "policy",
+      "annual premium",
+      "money"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "policy",
+      "deductibl",
+      "money"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "policy",
+      "expiry dat",
+      "date"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "policy",
+      "held by",
+      "policyholder"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "policy",
+      "includ",
+      "coverage"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "policyholder",
+      "email",
+      "string"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "vendor",
+      "rat",
+      "integer"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "claim",
+      "handl by",
+      "adjuster"
+     ],
+     0.889
+    ],
+    [
+     [
+      "prop",
+      "adjuster",
+      "sit in",
+      "office"
+     ],
+     0.778
+    ],
+    [
+     [
+      "isa",
+      "adjuster",
+      "party"
+     ],
+     0.667
+    ],
+    [
+     [
+      "isa",
+      "policyholder",
+      "party"
+     ],
+     0.667
+    ],
+    [
+     [
+      "prop",
+      "claim",
+      "fil under",
+      "policy"
+     ],
+     0.667
+    ],
+    [
+     [
+      "prop",
+      "claim",
+      "went to",
+      "vendor"
+     ],
+     0.667
+    ],
+    [
+     [
+      "prop",
+      "policy",
+      "policy typ",
+      "string"
+     ],
+     0.556
+    ],
+    [
+     [
+      "isa",
+      "adjuster",
+      "person"
+     ],
+     0.333
+    ],
+    [
+     [
+      "isa",
+      "organization",
+      "party"
+     ],
+     0.333
+    ],
+    [
+     [
+      "prop",
+      "adjuster",
+      "rol",
+      "string"
+     ],
+     0.333
+    ],
+    [
+     [
+      "prop",
+      "auto policy",
+      "exclud",
+      "coverage"
+     ],
+     0.333
+    ],
+    [
+     [
+      "prop",
+      "claim",
+      "fil under",
+      "home policy"
+     ],
+     0.333
+    ],
+    [
+     [
+      "prop",
+      "claim",
+      "typ",
+      "enum"
+     ],
+     0.333
+    ],
+    [
+     [
+      "prop",
+      "adjuster",
+      "rol",
+      "enum"
+     ],
+     0.222
+    ],
+    [
+     [
+      "prop",
+      "claim",
+      "sent to",
+      "vendor"
+     ],
+     0.222
+    ],
+    [
+     [
+      "prop",
+      "claim",
+      "typ",
+      "string"
+     ],
+     0.222
+    ],
+    [
+     [
+      "isa",
+      "claim",
+      "document"
+     ],
+     0.111
+    ],
+    [
+     [
+      "isa",
+      "office",
+      "location"
+     ],
+     0.111
+    ],
+    [
+     [
+      "isa",
+      "person",
+      "party"
+     ],
+     0.111
+    ],
+    [
+     [
+      "prop",
+      "auto policy",
+      "typ",
+      "string"
+     ],
+     0.111
+    ],
+    [
+     [
+      "prop",
+      "claim",
+      "handl by",
+      "person"
+     ],
+     0.111
+    ],
+    [
+     [
+      "prop",
+      "claim",
+      "went to",
+      "repair shop"
+     ],
+     0.111
+    ],
+    [
+     [
+      "prop",
+      "home policy",
+      "typ",
+      "string"
+     ],
+     0.111
+    ],
+    [
+     [
+      "prop",
+      "party",
+      "sit in",
+      "office"
+     ],
+     0.111
+    ],
+    [
+     [
+      "prop",
+      "person",
+      "nam",
+      "string"
+     ],
+     0.111
+    ],
+    [
+     [
+      "prop",
+      "person",
+      "rol",
+      "string"
+     ],
+     0.111
+    ],
+    [
+     [
+      "prop",
+      "person",
+      "sit in",
+      "office"
+     ],
+     0.111
+    ],
+    [
+     [
+      "prop",
+      "policy",
+      "exclud",
+      "coverage"
+     ],
+     0.111
+    ],
+    [
+     [
+      "prop",
+      "policy",
+      "policy typ",
+      "enum"
+     ],
+     0.111
+    ],
+    [
+     [
+      "prop",
+      "policy",
+      "typ",
+      "string"
+     ],
+     0.111
+    ]
+   ]
+  },
+  "3": {
+   "classes": {
+    "adjuster": 1.0,
+    "auto policy": 1.0,
+    "claim": 1.0,
+    "contractor": 1.0,
+    "coverage": 1.0,
+    "document": 0.595,
+    "home policy": 1.0,
+    "office": 1.0,
+    "organization": 1.0,
+    "party": 0.988,
+    "person": 0.012,
+    "policy": 1.0,
+    "policyholder": 1.0,
+    "repair shop": 1.0,
+    "vendor": 1.0
+   },
+   "edges": [
+    [
+     [
+      "isa",
+      "auto policy",
+      "policy"
+     ],
+     1.0
+    ],
+    [
+     [
+      "isa",
+      "contractor",
+      "vendor"
+     ],
+     1.0
+    ],
+    [
+     [
+      "isa",
+      "home policy",
+      "policy"
+     ],
+     1.0
+    ],
+    [
+     [
+      "isa",
+      "repair shop",
+      "vendor"
+     ],
+     1.0
+    ],
+    [
+     [
+      "isa",
+      "vendor",
+      "organization"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "adjuster",
+      "sit in",
+      "office"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "claim",
+      "claim amount",
+      "money"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "claim",
+      "handl by",
+      "adjuster"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "claim",
+      "invok",
+      "coverage"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "claim",
+      "sent to",
+      "vendor"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "claim",
+      "statu",
+      "enum"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "policy",
+      "annual premium",
+      "money"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "policy",
+      "deductibl",
+      "money"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "policy",
+      "expiry dat",
+      "date"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "policy",
+      "held by",
+      "policyholder"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "policy",
+      "includ",
+      "coverage"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "policyholder",
+      "email",
+      "string"
+     ],
+     1.0
+    ],
+    [
+     [
+      "prop",
+      "vendor",
+      "rat",
+      "integer"
+     ],
+     1.0
+    ],
+    [
+     [
+      "isa",
+      "adjuster",
+      "party"
+     ],
+     0.988
+    ],
+    [
+     [
+      "isa",
+      "policyholder",
+      "party"
+     ],
+     0.988
+    ],
+    [
+     [
+      "prop",
+      "claim",
+      "fil under",
+      "policy"
+     ],
+     0.988
+    ],
+    [
+     [
+      "prop",
+      "policy",
+      "policy typ",
+      "string"
+     ],
+     0.952
+    ],
+    [
+     [
+      "prop",
+      "adjuster",
+      "rol",
+      "string"
+     ],
+     0.583
+    ],
+    [
+     [
+      "prop",
+      "auto policy",
+      "exclud",
+      "coverage"
+     ],
+     0.345
+    ],
+    [
+     [
+      "isa",
+      "organization",
+      "party"
+     ],
+     0.333
+    ],
+    [
+     [
+      "prop",
+      "claim",
+      "typ",
+      "string"
+     ],
+     0.31
+    ],
+    [
+     [
+      "prop",
+      "claim",
+      "typ",
+      "enum"
+     ],
+     0.143
+    ],
+    [
+     [
+      "prop",
+      "adjuster",
+      "rol",
+      "enum"
+     ],
+     0.095
+    ],
+    [
+     [
+      "prop",
+      "party",
+      "rol",
+      "string"
+     ],
+     0.071
+    ],
+    [
+     [
+      "prop",
+      "policy",
+      "exclud",
+      "coverage"
+     ],
+     0.06
+    ],
+    [
+     [
+      "prop",
+      "policy",
+      "policy typ",
+      "enum"
+     ],
+     0.036
+    ],
+    [
+     [
+      "prop",
+      "party",
+      "rol",
+      "enum"
+     ],
+     0.024
+    ],
+    [
+     [
+      "isa",
+      "adjuster",
+      "person"
+     ],
+     0.012
+    ],
+    [
+     [
+      "prop",
+      "claim",
+      "fil under",
+      "home policy"
+     ],
+     0.012
+    ],
+    [
+     [
+      "prop",
+      "policy",
+      "typ",
+      "string"
+     ],
+     0.012
+    ]
+   ]
+  }
+ }
+}

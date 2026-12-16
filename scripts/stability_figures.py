@@ -101,7 +101,7 @@ rows = []
 for d, lab, _ in DOMS:
     for split in ("test", "holdout"):
         a, b = R / f"{d}-{split}-claude.json", before_dir / f"{d}-{split}-claude.json"
-        if a.exists() and b.exists():
+        if a.exists() and b.exists() and json.loads(a.read_text())["stability"].get("resampled"):  # rerun with consensus discovery
             rows.append((f"{lab}, {split}", json.loads(b.read_text()), json.loads(a.read_text())))
 metrics = [("stability_edge", "Edge stability", 0.85), ("stability_class", "Class stability", 0.85), ("cq_coverage", "Question coverage", 0.80),
            ("relation_f1_typed", "Typed relation F1", 0.55), ("class_f1_fuzzy", "Class F1", 0.70), ("taxonomic_f1", "Taxonomy F1", 0.60)]
@@ -121,5 +121,6 @@ if rows:
         ax.set_xlim(0, 1.14)
         ax.set_title(lab, fontsize=10, color=INK, loc="left")
         style(ax, "x")
-    axes[0].legend(frameon=False, fontsize=9, loc="lower left")
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, frameon=False, fontsize=9, loc="upper right", ncol=2, bbox_to_anchor=(0.99, 1.0))
     save(fig, "stability-gates.png", "Schema gates before and after (black tick: floor)")
