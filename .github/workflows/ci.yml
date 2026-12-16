@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:16
+        image: public.ecr.aws/docker/library/postgres:16  # same official image from the AWS public mirror; Docker Hub rate-limits anonymous pulls from shared runners
         env: {POSTGRES_USER: onto, POSTGRES_PASSWORD: onto, POSTGRES_DB: ontotest}
         ports: ["5432:5432"]
         options: --health-cmd "pg_isready -U onto -d ontotest" --health-interval 5s --health-timeout 5s --health-retries 10
