@@ -196,3 +196,16 @@ def prf_counts(counts: list[tuple[float, float, float]], bootstrap: int = 1000, 
 def dump(path: Path, obj: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(obj, indent=1, default=str), encoding="utf-8")
+
+
+def slim(obj: Any, max_errors: int = 12) -> Any:
+    """A copy without benchmark text: source sentences and quotes are dropped and error samples cut short, so a
+    result file can be committed without redistributing the dataset. Names of entities and relations stay."""
+    if isinstance(obj, dict):
+        return {k: (slim(v, max_errors)[:max_errors] if k == "errors_sample" and isinstance(v, list) else slim(v, max_errors))
+                for k, v in obj.items() if not ((k in ("predictions", "induced") and isinstance(v, (dict, list)))
+                                               or (k in ("sent", "evidence", "quote", "text") and isinstance(v, str)))}
+    if isinstance(obj, list):
+        return [slim(v, max_errors) for v in obj]
+    return obj
+

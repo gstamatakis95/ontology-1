@@ -191,11 +191,13 @@ def bench_audit(results: Path, n: int = 25, out: Optional[Path] = None) -> None:
     """Ask the judge model about a sample of a run's false positives and of its cited evidence (dialogre, redocred)."""
     from .backends.claude import ClaudeBackend
     from .evals.bench.audit import audit
-    from .evals.bench.common import dump
+    from .evals.bench.common import dump, slim
+    from .evals.bench.run import FULL
 
     res = audit(results, ClaudeBackend(), n)
-    path = out or results.with_name(results.stem + "-audit.json")
-    dump(path, res)
+    path = out or Path("eval_results/bench") / (results.stem.removesuffix("-claude") + "-audit.json")
+    dump(FULL / path.name, res)  # with the cited text; runs/ is not committed
+    dump(path, slim(res, 1000))
     typer.echo(f"false positives the source supports: {res['false_positives']['supported_by_source']}/{res['false_positives']['judged']}; "
                f"facts entailed by their cited evidence: {res['evidence']['entailed_by_cited_evidence']}/{res['evidence']['judged']} -> {path}")
 

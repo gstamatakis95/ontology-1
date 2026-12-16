@@ -71,7 +71,7 @@ def audit(path: str | Path, backend: Any, n: int = 25, seed: int = 13) -> dict[s
     with ThreadPoolExecutor(4) as pool:
         fp_rows = list(pool.map(judge_fp, fps[:n]))
         ev_rows = list(pool.map(judge_ev, allp[:n]))
-    return {"benchmark": name, "split": split, "judge_model": backend.cfg.models["judge"],
+    return {"benchmark": name, "setting": res.get("setting", ""), "split": split, "judge_model": backend.cfg.models["judge"],
             "false_positives": {"population": len(fps), "judged": len(fp_rows),
                                 "supported_by_source": sum(r["supported_by_source"] for r in fp_rows), "rows": fp_rows},
             "evidence": {"population": len(allp), "judged": len(ev_rows),

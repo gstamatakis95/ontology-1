@@ -96,7 +96,7 @@ def score(preds: dict[str, list[Pred]], gold: dict[str, Any], relaxed: bool = Fa
         ps.append(pr)
         rs.append(rc)
         fs.append(2 * pr * rc / (pr + rc) if pr + rc else 0.0)
-        if got != want and len(errors) < 12:
+        if got != want and len(errors) < 4:
             errors.append({"sent": g["sent"][:200], "gold": sorted(want), "pred": sorted(got)})
     n = max(1, len(gold))
     return {"p": round(sum(ps) / n, 4), "r": round(sum(rs) / n, 4), "f1": round(sum(fs) / n, 4), "n_sentences": len(gold),

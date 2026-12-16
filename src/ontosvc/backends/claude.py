@@ -52,6 +52,7 @@ class ClaudeConfig:
     budget_usd: float = 10.0
     state_dir: str = ".ontosvc"
     cache_salt: str = ""  # a different salt forces fresh samples (used to measure seed stability honestly)
+    cache_salt_steps: tuple[str, ...] = ()  # when set, the salt applies to these steps only (variance diagnosis)
     gleanings: int = 1  # extra extraction passes that ask only for what the previous pass missed
     workers: int = 8  # parallel requests when the pipeline prefetches a batch of extractions
     region: str | None = None
@@ -280,7 +281,7 @@ class ClaudeBackend:
 
     def _call(self, step: str, system: str, user: str, sample: int = 0) -> dict[str, Any] | None:
         model, schema = self.cfg.models[step], SCHEMAS[step]
-        key = hashlib.sha256(json.dumps([PROMPT_VERSION + self.cfg.cache_salt + (f"#s{sample}" if sample else ""), step, model, self.cfg.effort[step], system, user],
+        key = hashlib.sha256(json.dumps([PROMPT_VERSION + (self.cfg.cache_salt if not self.cfg.cache_salt_steps or step in self.cfg.cache_salt_steps else "") + (f"#s{sample}" if sample else ""), step, model, self.cfg.effort[step], system, user],
                                         sort_keys=True).encode()).hexdigest()
         while True:  # one request per distinct prompt, even when threads ask for it at the same time
             with self._lock:

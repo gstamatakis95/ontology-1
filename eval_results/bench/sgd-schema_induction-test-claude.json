@@ -1,0 +1,653 @@
+{
+ "scores": {
+  "Hotels_4": {
+   "slot": {
+    "p": 0.6875,
+    "r": 0.8,
+    "f1": 0.7395,
+    "induced": 16,
+    "correct": 11,
+    "gold": 10,
+    "gold_covered": 8
+   },
+   "value": {
+    "p": 0.9953,
+    "r": 0.8129,
+    "f1": 0.8949
+   },
+   "mapping": {
+    "property: hotel / star rating": {
+     "gold": "star_rating",
+     "best_candidate": "star_rating",
+     "values": 32,
+     "matched": 32
+    },
+    "property: hotel / price per night": {
+     "gold": "price_per_night",
+     "best_candidate": "price_per_night",
+     "values": 13,
+     "matched": 13
+    },
+    "property: reservation / hotel": {
+     "gold": "place_name",
+     "best_candidate": "place_name",
+     "values": 19,
+     "matched": 19
+    },
+    "property: reservation / city": {
+     "gold": "location",
+     "best_candidate": "location",
+     "values": 19,
+     "matched": 19
+    },
+    "property: reservation / number of rooms": {
+     "gold": "number_of_rooms",
+     "best_candidate": "number_of_rooms",
+     "values": 18,
+     "matched": 17
+    },
+    "property: reservation / duration": {
+     "gold": null,
+     "best_candidate": null,
+     "values": 16,
+     "matched": 0
+    },
+    "property: reservation / check-in date": {
+     "gold": "check_in_date",
+     "best_candidate": "check_in_date",
+     "values": 17,
+     "matched": 17
+    },
+    "property: reservation / status": {
+     "gold": null,
+     "best_candidate": null,
+     "values": 17,
+     "matched": 0
+    },
+    "property: hotel / address": {
+     "gold": "street_address",
+     "best_candidate": "street_address",
+     "values": 10,
+     "matched": 10
+    },
+    "property: hotel / phone number": {
+     "gold": "phone_number",
+     "best_candidate": "phone_number",
+     "values": 8,
+     "matched": 8
+    },
+    "property: hotel / located in": {
+     "gold": "location",
+     "best_candidate": "location",
+     "values": 16,
+     "matched": 16
+    },
+    "property: search / hotels found": {
+     "gold": null,
+     "best_candidate": "number_of_rooms",
+     "values": 14,
+     "matched": 1
+    },
+    "class: hotel": {
+     "gold": "place_name",
+     "best_candidate": "place_name",
+     "values": 32,
+     "matched": 26
+    },
+    "class: city": {
+     "gold": "location",
+     "best_candidate": "location",
+     "values": 28,
+     "matched": 28
+    },
+    "class: country": {
+     "gold": null,
+     "best_candidate": null,
+     "values": 7,
+     "matched": 0
+    },
+    "class: search": {
+     "gold": null,
+     "best_candidate": null,
+     "values": 3,
+     "matched": 0
+    }
+   },
+   "gold_missed": [
+    "smoking_allowed",
+    "stay_length"
+   ],
+   "dialogues": 25,
+   "ontology": {
+    "classes": [
+     {
+      "label": "city",
+      "parent": null
+     },
+     {
+      "label": "country",
+      "parent": null
+     },
+     {
+      "label": "hotel",
+      "parent": null
+     },
+     {
+      "label": "hotel search",
+      "parent": "search"
+     },
+     {
+      "label": "reservation",
+      "parent": null
+     },
+     {
+      "label": "search",
+      "parent": null
+     }
+    ],
+    "properties": [
+     {
+      "label": "address",
+      "kind": "data",
+      "domain": "hotel",
+      "range": "string"
+     },
+     {
+      "label": "check-in date",
+      "kind": "data",
+      "domain": "reservation",
+      "range": "string"
+     },
+     {
+      "label": "city",
+      "kind": "object",
+      "domain": "reservation",
+      "range": "city"
+     },
+     {
+      "label": "duration",
+      "kind": "data",
+      "domain": "reservation",
+      "range": "enum"
+     },
+     {
+      "label": "hotel",
+      "kind": "object",
+      "domain": "reservation",
+      "range": "hotel"
+     },
+     {
+      "label": "hotels found",
+      "kind": "data",
+      "domain": "search",
+      "range": "integer"
+     },
+     {
+      "label": "located in",
+      "kind": "object",
+      "domain": "hotel",
+      "range": "city"
+     },
+     {
+      "label": "number of rooms",
+      "kind": "data",
+      "domain": "reservation",
+      "range": "integer"
+     },
+     {
+      "label": "phone number",
+      "kind": "data",
+      "domain": "hotel",
+      "range": "string"
+     },
+     {
+      "label": "price per night",
+      "kind": "data",
+      "domain": "hotel",
+      "range": "money"
+     },
+     {
+      "label": "star rating",
+      "kind": "data",
+      "domain": "hotel",
+      "range": "integer"
+     },
+     {
+      "label": "status",
+      "kind": "data",
+      "domain": "reservation",
+      "range": "enum"
+     }
+    ]
+   }
+  },
+  "Buses_3": {
+   "slot": {
+    "p": 0.6923,
+    "r": 0.7,
+    "f1": 0.6961,
+    "induced": 13,
+    "correct": 9,
+    "gold": 10,
+    "gold_covered": 7
+   },
+   "value": {
+    "p": 0.8291,
+    "r": 0.7674,
+    "f1": 0.7971
+   },
+   "mapping": {
+    "property: bus trip / destination": {
+     "gold": "to_city",
+     "best_candidate": "to_city",
+     "values": 33,
+     "matched": 27
+    },
+    "property: bus trip / departs from": {
+     "gold": "from_city",
+     "best_candidate": "from_city",
+     "values": 35,
+     "matched": 30
+    },
+    "property: bus trip / departure date": {
+     "gold": "departure_date",
+     "best_candidate": "departure_date",
+     "values": 30,
+     "matched": 30
+    },
+    "property: bus trip / available bus count": {
+     "gold": null,
+     "best_candidate": null,
+     "values": 19,
+     "matched": 0
+    },
+    "property: bus trip / departure time": {
+     "gold": "departure_time",
+     "best_candidate": "departure_time",
+     "values": 33,
+     "matched": 33
+    },
+    "property: bus trip / cost": {
+     "gold": "price",
+     "best_candidate": "price",
+     "values": 32,
+     "matched": 32
+    },
+    "property: bus trip / ticket quantity": {
+     "gold": "num_passengers",
+     "best_candidate": "num_passengers",
+     "values": 10,
+     "matched": 9
+    },
+    "property: bus trip / booking status": {
+     "gold": null,
+     "best_candidate": null,
+     "values": 6,
+     "matched": 0
+    },
+    "class: city": {
+     "gold": "from_city",
+     "best_candidate": "from_city",
+     "values": 42,
+     "matched": 22
+    },
+    "class: bus": {
+     "gold": null,
+     "best_candidate": "departure_time",
+     "values": 9,
+     "matched": 4
+    },
+    "class: place": {
+     "gold": "to_city",
+     "best_candidate": "to_city",
+     "values": 12,
+     "matched": 7
+    },
+    "class: station": {
+     "gold": "to_station",
+     "best_candidate": "to_station",
+     "values": 7,
+     "matched": 4
+    },
+    "class: bus station": {
+     "gold": null,
+     "best_candidate": "from_city",
+     "values": 6,
+     "matched": 2
+    }
+   },
+   "gold_missed": [
+    "additional_luggage",
+    "category",
+    "from_station"
+   ],
+   "dialogues": 25,
+   "ontology": {
+    "classes": [
+     {
+      "label": "bus",
+      "parent": null
+     },
+     {
+      "label": "bus station",
+      "parent": "station"
+     },
+     {
+      "label": "bus trip",
+      "parent": null
+     },
+     {
+      "label": "city",
+      "parent": "place"
+     },
+     {
+      "label": "place",
+      "parent": null
+     },
+     {
+      "label": "station",
+      "parent": "place"
+     }
+    ],
+    "properties": [
+     {
+      "label": "available bus count",
+      "kind": "data",
+      "domain": "bus trip",
+      "range": "integer"
+     },
+     {
+      "label": "booking status",
+      "kind": "data",
+      "domain": "bus trip",
+      "range": "enum"
+     },
+     {
+      "label": "cost",
+      "kind": "data",
+      "domain": "bus trip",
+      "range": "money"
+     },
+     {
+      "label": "departs from",
+      "kind": "object",
+      "domain": "bus trip",
+      "range": "place"
+     },
+     {
+      "label": "departure date",
+      "kind": "data",
+      "domain": "bus trip",
+      "range": "string"
+     },
+     {
+      "label": "departure time",
+      "kind": "data",
+      "domain": "bus trip",
+      "range": "string"
+     },
+     {
+      "label": "destination",
+      "kind": "object",
+      "domain": "bus trip",
+      "range": "place"
+     },
+     {
+      "label": "ticket quantity",
+      "kind": "data",
+      "domain": "bus trip",
+      "range": "integer"
+     }
+    ]
+   }
+  },
+  "Homes_2": {
+   "slot": {
+    "p": 0.6429,
+    "r": 0.5455,
+    "f1": 0.5902,
+    "induced": 14,
+    "correct": 9,
+    "gold": 11,
+    "gold_covered": 6
+   },
+   "value": {
+    "p": 0.9803,
+    "r": 0.6011,
+    "f1": 0.7452
+   },
+   "mapping": {
+    "property: property / address": {
+     "gold": "address",
+     "best_candidate": "address",
+     "values": 20,
+     "matched": 20
+    },
+    "property: property / cost": {
+     "gold": "price",
+     "best_candidate": "price",
+     "values": 20,
+     "matched": 20
+    },
+    "property: visit / property": {
+     "gold": "property_name",
+     "best_candidate": "property_name",
+     "values": 25,
+     "matched": 25
+    },
+    "property: visit / date": {
+     "gold": "visit_date",
+     "best_candidate": "visit_date",
+     "values": 29,
+     "matched": 29
+    },
+    "property: visit / status": {
+     "gold": null,
+     "best_candidate": null,
+     "values": 27,
+     "matched": 0
+    },
+    "property: property / phone number": {
+     "gold": "phone_number",
+     "best_candidate": "phone_number",
+     "values": 13,
+     "matched": 13
+    },
+    "class: rental property": {
+     "gold": "property_name",
+     "best_candidate": "property_name",
+     "values": 5,
+     "matched": 5
+    },
+    "class: visit": {
+     "gold": null,
+     "best_candidate": null,
+     "values": 14,
+     "matched": 0
+    },
+    "class: city": {
+     "gold": "area",
+     "best_candidate": "area",
+     "values": 15,
+     "matched": 15
+    },
+    "class: appliance": {
+     "gold": null,
+     "best_candidate": null,
+     "values": 5,
+     "matched": 0
+    },
+    "class: feature": {
+     "gold": null,
+     "best_candidate": null,
+     "values": 6,
+     "matched": 0
+    },
+    "class: property": {
+     "gold": "property_name",
+     "best_candidate": "property_name",
+     "values": 23,
+     "matched": 19
+    },
+    "class: property search": {
+     "gold": null,
+     "best_candidate": null,
+     "values": 7,
+     "matched": 0
+    },
+    "class: location": {
+     "gold": "area",
+     "best_candidate": "area",
+     "values": 2,
+     "matched": 1
+    }
+   },
+   "gold_missed": [
+    "has_garage",
+    "in_unit_laundry",
+    "intent",
+    "number_of_baths",
+    "number_of_beds"
+   ],
+   "dialogues": 25,
+   "ontology": {
+    "classes": [
+     {
+      "label": "appliance",
+      "parent": null
+     },
+     {
+      "label": "city",
+      "parent": "location"
+     },
+     {
+      "label": "feature",
+      "parent": null
+     },
+     {
+      "label": "house",
+      "parent": "property"
+     },
+     {
+      "label": "location",
+      "parent": null
+     },
+     {
+      "label": "property",
+      "parent": null
+     },
+     {
+      "label": "property search",
+      "parent": "search"
+     },
+     {
+      "label": "rental property",
+      "parent": "property"
+     },
+     {
+      "label": "search",
+      "parent": null
+     },
+     {
+      "label": "visit",
+      "parent": null
+     }
+    ],
+    "properties": [
+     {
+      "label": "address",
+      "kind": "data",
+      "domain": "property",
+      "range": "string"
+     },
+     {
+      "label": "cost",
+      "kind": "data",
+      "domain": "property",
+      "range": "money"
+     },
+     {
+      "label": "date",
+      "kind": "data",
+      "domain": "visit",
+      "range": "string"
+     },
+     {
+      "label": "phone number",
+      "kind": "data",
+      "domain": "property",
+      "range": "string"
+     },
+     {
+      "label": "property",
+      "kind": "object",
+      "domain": "visit",
+      "range": "property"
+     },
+     {
+      "label": "status",
+      "kind": "data",
+      "domain": "visit",
+      "range": "enum"
+     }
+    ]
+   }
+  }
+ },
+ "headline": {
+  "slot_f1": 0.6753,
+  "slot_p": 0.6742,
+  "slot_r": 0.6818,
+  "value_f1": 0.8124,
+  "services": [
+   "Hotels_4",
+   "Buses_3",
+   "Homes_2"
+  ]
+ },
+ "benchmark": "sgd",
+ "split": "test",
+ "setting": "schema_induction",
+ "backend": "claude:anthropic:claude-haiku-5-5+claude-opus-5-5",
+ "seed": 13,
+ "code": "b833d3611a7d",
+ "seconds": 619.6,
+ "usage": {
+  "calls": 953,
+  "input_tokens": 1351116,
+  "output_tokens": 641030,
+  "cost_usd": 1.972855,
+  "cache_hits": 801
+ },
+ "failures": [],
+ "license": "CC BY-SA 4.0",
+ "config": {
+  "models": {
+   "extract": "claude-haiku-5-5",
+   "verify": "claude-haiku-5-5",
+   "cluster": "claude-haiku-5-5",
+   "define": "claude-haiku-5-5",
+   "same_concept": "claude-opus-5-5",
+   "choose_parent": "claude-opus-5-5",
+   "curate": "claude-opus-5-5",
+   "canon_types": "claude-opus-5-5",
+   "canon_preds": "claude-opus-5-5",
+   "taxonomy": "claude-opus-5-5",
+   "judge": "claude-fable-5-2"
+  },
+  "effort": {
+   "extract": "medium",
+   "verify": "low",
+   "cluster": "low",
+   "define": "low",
+   "same_concept": "medium",
+   "choose_parent": "medium",
+   "curate": "medium",
+   "canon_types": "high",
+   "canon_preds": "high",
+   "taxonomy": "high",
+   "judge": "high"
+  },
+  "gleanings": 1
+ }
+}

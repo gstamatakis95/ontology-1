@@ -1,0 +1,447 @@
+{
+ "benchmark": "redocred",
+ "setting": "entities_given",
+ "split": "test",
+ "judge_model": "claude-fable-5-2",
+ "false_positives": {
+  "population": 1359,
+  "judged": 20,
+  "supported_by_source": 19,
+  "rows": [
+   {
+    "doc": "redocred-test-263",
+    "fact": [
+     "Dilma Rousseff",
+     "replaced by",
+     "Michel Miguel Elias Temer Lulia"
+    ],
+    "supported_by_source": true,
+    "reason": "The document states Temer took office after the impeachment and removal of his predecessor Dilma Rousseff, and that he succeeded her to serve out the remainder of her term, which directly asserts that Rousseff was replaced by Temer."
+   },
+   {
+    "doc": "redocred-test-51",
+    "fact": [
+     "Hutchinson Commons",
+     "location",
+     "Hyde Park"
+    ],
+    "supported_by_source": true,
+    "reason": "The document states \"It is located in Chicago's Hyde Park community,\" where \"It\" refers to Hutchinson Commons (or its great room, which is part of the building), so the location in Hyde Park is directly asserted."
+   },
+   {
+    "doc": "redocred-test-364",
+    "fact": [
+     "Acad\u00e9mie royale de musique",
+     "location",
+     "Paris"
+    ],
+    "supported_by_source": true,
+    "reason": "The source says the work was first performed at 'the Acad\u00e9mie royale de musique, Paris', where the appositive place name states that the Acad\u00e9mie is located in Paris."
+   },
+   {
+    "doc": "redocred-test-58",
+    "fact": [
+     "Gransk\u00e4r",
+     "location",
+     "Kvarken"
+    ],
+    "supported_by_source": true,
+    "reason": "The evidence states that Gransk\u00e4r is an island in the Kvarken, directly asserting that Gransk\u00e4r is located in Kvarken."
+   },
+   {
+    "doc": "redocred-test-173",
+    "fact": [
+     "Westfield Group",
+     "participant of",
+     "Orange Grove affair"
+    ],
+    "supported_by_source": true,
+    "reason": "The evidence states the Orange Grove affair was a scandal concerning the government's dealings with The Westfield Group, and that Westfield challenged the centre's legitimacy and was alleged to have influenced the government's decision, making it a participant in the affair."
+   },
+   {
+    "doc": "redocred-test-141",
+    "fact": [
+     "Pat Burns",
+     "member of sports team",
+     "National Hockey League"
+    ],
+    "supported_by_source": false,
+    "reason": "The evidence says Pat Burns went on to coach in the National Hockey League, which it identifies as a league, not a team. Coaching in a league does not make him a member of a sports team called the NHL, so the stated relation is not supported as written."
+   },
+   {
+    "doc": "redocred-test-107",
+    "fact": [
+     "Street Fighter X Mega Man V2",
+     "follows",
+     "Street Fighter X Mega Man"
+    ],
+    "supported_by_source": true,
+    "reason": "The evidence states the original game was released on December 17, 2012, and that an update titled Street Fighter X Mega Man V2 was released afterwards on January 28, 2013 in response to complaints about it, so V2 comes after and succeeds the original."
+   },
+   {
+    "doc": "redocred-test-424",
+    "fact": [
+     "Defence",
+     "end time",
+     "March 2011"
+    ],
+    "supported_by_source": true,
+    "reason": "The source states \u00d3 Cu\u00edv served as Minister for Defence from January 2011 to March 2011, so the end time of his Defence role is March 2011, asserted directly. The subject 'Defence' is read as shorthand for that ministerial post."
+   },
+   {
+    "doc": "redocred-test-298",
+    "fact": [
+     "Death Spa",
+     "characters",
+     "Lido Moray"
+    ],
+    "supported_by_source": true,
+    "reason": "The evidence states that Joseph Whipp starred in the 1989 horror video Death Spa as the paranormal investigator Dr. Lido Moray, which directly asserts that Lido Moray is a character in Death Spa."
+   },
+   {
+    "doc": "redocred-test-199",
+    "fact": [
+     "Nothing Like the Sun",
+     "creator",
+     "Sting"
+    ],
+    "supported_by_source": true,
+    "reason": "The evidence states that Nothing Like the Sun is the second solo studio album by English singer-songwriter Sting, which directly asserts Sting as the album's creator."
+   },
+   {
+    "doc": "redocred-test-49",
+    "fact": [
+     "Chabad",
+     "location",
+     "Liadi"
+    ],
+    "supported_by_source": true,
+    "reason": "The sentence describes Chabad as 'a branch of Hasidic Judaism, then based in Liadi in the Russian Empire'; the most natural reading is that Chabad was based in Liadi at that time, which supports the location relation."
+   },
+   {
+    "doc": "redocred-test-333",
+    "fact": [
+     "Samizdat",
+     "instance of",
+     "Clandestine literature"
+    ],
+    "supported_by_source": true,
+    "reason": "The document states 'Examples of clandestine literature include the Samizdat literature of Soviet dissidents', directly asserting Samizdat as an example/instance of clandestine literature."
+   },
+   {
+    "doc": "redocred-test-22",
+    "fact": [
+     "Carmen Soler",
+     "residence",
+     "Argentina"
+    ],
+    "supported_by_source": true,
+    "reason": "The evidence states Carmen Soler 'moved to Argentina', which directly asserts that she took up residence in Argentina."
+   },
+   {
+    "doc": "redocred-test-386",
+    "fact": [
+     "Center for the Study of Political Islam",
+     "founded by",
+     "Bill French"
+    ],
+    "supported_by_source": true,
+    "reason": "The evidence states that Bill French, known as Bill Warner, is 'the founder of the Center for the Study of Political Islam', which directly asserts that the Center was founded by Bill French."
+   },
+   {
+    "doc": "redocred-test-424",
+    "fact": [
+     "\u00c9amon \u00d3 Cu\u00edv",
+     "position held",
+     "Environment , Community and Local Government"
+    ],
+    "supported_by_source": true,
+    "reason": "The document states he previously served as Minister for the Environment, Community and Local Government from January 2011 to March 2011, which supports the asserted position held; the object names the portfolio of that ministerial post."
+   },
+   {
+    "doc": "redocred-test-357",
+    "fact": [
+     "Alex Hardcastle",
+     "director",
+     "Grace & Frankie"
+    ],
+    "supported_by_source": true,
+    "reason": "The evidence states that Hardcastle directed multiple episodes of Grace & Frankie for Netflix, directly supporting that he is a director of that show."
+   },
+   {
+    "doc": "redocred-test-299",
+    "fact": [
+     "Victoria",
+     "head of state",
+     "United Kingdom"
+    ],
+    "supported_by_source": true,
+    "reason": "The text says that at Victoria's death in 1901 the throne of the United Kingdom passed to her eldest son Edward VII, which implies Victoria held the throne (was monarch, i.e. head of state) of the United Kingdom until then."
+   },
+   {
+    "doc": "redocred-test-295",
+    "fact": [
+     "Township High School District 214",
+     "located in the administrative territorial entity",
+     "Cook County"
+    ],
+    "supported_by_source": true,
+    "reason": "The document describes Township High School District 214 as 'the Cook County district of Elk Grove and Wheeling townships', directly asserting that the district is located in Cook County."
+   },
+   {
+    "doc": "redocred-test-5",
+    "fact": [
+     "M-52",
+     "location",
+     "Lyndon Township"
+    ],
+    "supported_by_source": true,
+    "reason": "The evidence places the transmitter \"on M-52 in Lyndon Township, Washtenaw County\". A transmitter that is on M-52 and in Lyndon Township means M-52 lies, at least at that point, in Lyndon Township, and the statement is asserted. The evidence does not say M-52 lies only there, but the fact does not claim that."
+   },
+   {
+    "doc": "redocred-test-484",
+    "fact": [
+     "EU Council",
+     "participant of",
+     "Contact Group"
+    ],
+    "supported_by_source": true,
+    "reason": "The source states that representatives of the EU Council generally attend Contact Group meetings, which supports the EU Council being a participant (though not a member) of the Contact Group."
+   }
+  ]
+ },
+ "evidence": {
+  "population": 3332,
+  "judged": 20,
+  "entailed_by_cited_evidence": 19,
+  "rows": [
+   {
+    "doc": "redocred-test-36",
+    "fact": [
+     "Maggie Simpson in \" The Longest Daycare \"",
+     "screenwriter",
+     "Matt Groening"
+    ],
+    "confidence": 0.35,
+    "entailed_by_cited_evidence": true,
+    "reason": "The earlier line identifies the film as Maggie Simpson in \"The Longest Daycare\", and the quote states that the picture was written by, among others, show creator Matt Groening, which supports him being a screenwriter of the film as asserted."
+   },
+   {
+    "doc": "redocred-test-343",
+    "fact": [
+     "Natasha Trethewey",
+     "award received",
+     "Pulitzer Prize"
+    ],
+    "confidence": 0.35,
+    "entailed_by_cited_evidence": true,
+    "reason": "The phrase 'Pulitzer Prize-winning authors' modifies the whole list that follows, which includes Natasha Trethewey, so the evidence asserts that she won a Pulitzer Prize."
+   },
+   {
+    "doc": "redocred-test-173",
+    "fact": [
+     "Westfield Group",
+     "participant of",
+     "Orange Grove affair"
+    ],
+    "confidence": 0.88,
+    "entailed_by_cited_evidence": true,
+    "reason": "The evidence states the affair concerned the government's dealings with The Westfield Group, making Westfield a directly involved party in the scandal."
+   },
+   {
+    "doc": "redocred-test-384",
+    "fact": [
+     "Operation Unified Resolve",
+     "participant",
+     "Pakistan"
+    ],
+    "confidence": 0.96,
+    "entailed_by_cited_evidence": true,
+    "reason": "The evidence states Operation Unified Resolve is a joint operation between Pakistan, United States, and Afghanistan, directly asserting Pakistan as a participant."
+   },
+   {
+    "doc": "redocred-test-181",
+    "fact": [
+     "Pettigrew State Park",
+     "operator",
+     "Lake Phelps"
+    ],
+    "confidence": 0.19999999999999996,
+    "entailed_by_cited_evidence": true,
+    "reason": "The earlier line identifies 'the park' as Pettigrew State Park, and the quote states that it manages Lake Phelps, which supports the park being the operator of the lake. This assumes the arrow is read as 'Pettigrew State Park is operator of Lake Phelps'."
+   },
+   {
+    "doc": "redocred-test-120",
+    "fact": [
+     "Joel",
+     "mother",
+     "Ann Savoy"
+    ],
+    "confidence": 0.4,
+    "entailed_by_cited_evidence": true,
+    "reason": "The quote says Joel is one of \"their sons\", referring to him and his wife Ann, and the earlier line identifies the wife as Ann Savoy, so Ann Savoy is Joel's mother."
+   },
+   {
+    "doc": "redocred-test-495",
+    "fact": [
+     "Maksim Dyldin",
+     "participant of",
+     "European Indoor Athletics Championships"
+    ],
+    "confidence": 0.92,
+    "entailed_by_cited_evidence": true,
+    "reason": "The quote states that Maksim Dyldin was one of the teammates in the 4 x 400 metres relay that won silver at the 2007 European Indoor Athletics Championships, which directly means he participated in that event."
+   },
+   {
+    "doc": "redocred-test-307",
+    "fact": [
+     "Battle of New Orleans",
+     "point in time",
+     "January 8, 1815"
+    ],
+    "confidence": 0.92,
+    "entailed_by_cited_evidence": true,
+    "reason": "The quote directly states that the Battle of New Orleans was won on January 8, 1815, which asserts that date as the battle's point in time."
+   },
+   {
+    "doc": "redocred-test-180",
+    "fact": [
+     "University for the Creative Arts",
+     "located in the administrative territorial entity",
+     "Farnham"
+    ],
+    "confidence": 0.75,
+    "entailed_by_cited_evidence": true,
+    "reason": "The quote places the University for the Creative Arts 'in Farnham, England', which directly supports the university being located in Farnham."
+   },
+   {
+    "doc": "redocred-test-298",
+    "fact": [
+     "Escape from Alcatraz",
+     "publication date",
+     "1979"
+    ],
+    "confidence": 0.4,
+    "entailed_by_cited_evidence": true,
+    "reason": "The evidence refers to 'the 1979 movie Escape from Alcatraz', which directly states the film's release year as 1979, matching the asserted publication date."
+   },
+   {
+    "doc": "redocred-test-249",
+    "fact": [
+     "Anton Erhard Martinelli",
+     "ethnic group",
+     "Italian"
+    ],
+    "confidence": 0.5,
+    "entailed_by_cited_evidence": true,
+    "reason": "The evidence explicitly states Martinelli was 'of Italian descent', which directly asserts Italian ethnic heritage."
+   },
+   {
+    "doc": "redocred-test-293",
+    "fact": [
+     "Amundsen \u2013 Scott South Pole Station",
+     "location",
+     "Geographic South Pole"
+    ],
+    "confidence": 0.92,
+    "entailed_by_cited_evidence": true,
+    "reason": "The quote directly states the Amundsen\u2013Scott South Pole Station is at the Geographic South Pole, asserting its location."
+   },
+   {
+    "doc": "redocred-test-443",
+    "fact": [
+     "Upper Rhine Railway",
+     "located in or next to body of water",
+     "Rhine"
+    ],
+    "confidence": 0.88,
+    "entailed_by_cited_evidence": true,
+    "reason": "The quote states the Upper Rhine Railway runs along the northern, mostly German bank of the Rhine, which directly asserts that the railway is located next to the Rhine."
+   },
+   {
+    "doc": "redocred-test-408",
+    "fact": [
+     "Rudolph Palm",
+     "date of death",
+     "1950"
+    ],
+    "confidence": 0.84,
+    "entailed_by_cited_evidence": true,
+    "reason": "The parenthetical '(1880 \u2013 1950)' following the person's name is the standard lifespan notation, so the end year 1950 is stated as Rudolph Palm's year of death."
+   },
+   {
+    "doc": "redocred-test-427",
+    "fact": [
+     "Chocolate",
+     "screenwriter",
+     "K R Sachidanandan"
+    ],
+    "confidence": 0.22499999999999998,
+    "entailed_by_cited_evidence": true,
+    "reason": "The earlier line identifies 'His' as K R Sachidanandan, a film script writer, and the quote says his collaboration with writer Sethu produced Chocolate (2007). The natural reading is a writing collaboration, though the screenwriter role is implied rather than stated outright."
+   },
+   {
+    "doc": "redocred-test-332",
+    "fact": [
+     "Port Lavaca",
+     "located in or next to body of water",
+     "Lavaca Bay"
+    ],
+    "confidence": 0.92,
+    "entailed_by_cited_evidence": true,
+    "reason": "The quote directly states that Port Lavaca is located on Lavaca Bay (the system's northwestern extension), which asserts that the port sits on that body of water."
+   },
+   {
+    "doc": "redocred-test-39",
+    "fact": [
+     "Assassin 's Creed Unity",
+     "platform",
+     "Xbox One"
+    ],
+    "confidence": 0.96,
+    "entailed_by_cited_evidence": false,
+    "reason": "The quote says only that \"It\" was released for Xbox One. No cited context line identifies \"It\" as Assassin's Creed Unity, so the subject of the fact is not established by the evidence alone."
+   },
+   {
+    "doc": "redocred-test-153",
+    "fact": [
+     "Gary Allan Anderson",
+     "member of sports team",
+     "Pittsburgh Steelers"
+    ],
+    "confidence": 0.94,
+    "entailed_by_cited_evidence": true,
+    "reason": "The earlier line identifies 'He' as Gary Allan Anderson, an NFL placekicker, and the quote states he spent the majority of his career with the Pittsburgh Steelers, which asserts he was a member of that team."
+   },
+   {
+    "doc": "redocred-test-112",
+    "fact": [
+     "Thomas Marlow",
+     "date of birth",
+     "15 December 1878"
+    ],
+    "confidence": 0.98,
+    "entailed_by_cited_evidence": true,
+    "reason": "The evidence gives Thomas Marlow's lifespan as 15 December 1878 \u2013 13 August 1954, where the first date is the standard notation for his date of birth, directly asserted."
+   },
+   {
+    "doc": "redocred-test-412",
+    "fact": [
+     "Crazy Town",
+     "founded by",
+     "Bret Mazur"
+    ],
+    "confidence": 0.96,
+    "entailed_by_cited_evidence": true,
+    "reason": "The evidence explicitly states Crazy Town was formed in 1995 by Bret Mazur and Seth Binzer, which directly asserts that Bret Mazur founded the band."
+   }
+  ]
+ },
+ "usage": {
+  "calls": 40,
+  "input_tokens": 25521,
+  "output_tokens": 8738,
+  "cost_usd": 0.553688,
+  "cache_hits": 0
+ }
+}

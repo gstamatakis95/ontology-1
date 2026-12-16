@@ -80,6 +80,17 @@ ontosvc report                                           # docs/05-evaluation-re
 
 `ontosvc eval` runs all five tiers (schema, instances, validity, grounding, human edit cost with a simulated reviewer), the ablations and the 21 release gates. It exits 1 when a hard gate fails or when `--baseline` shows a regression.
 
+## Public benchmarks
+
+```bash
+ontosvc bench list                                             # the benchmarks, their settings and licences
+ontosvc bench run dialogre --split dev --setting standard      # dev for tuning; test once per frozen configuration
+ontosvc bench audit runs/bench-full/dialogre-standard-test-claude.json   # second opinion from the judge model
+ontosvc bench report                                           # docs/07-public-benchmarks.md and charts
+```
+
+Five public benchmarks run through the same pipeline as the service: DialogRE (relations in dialogue), Re-DocRED (relations in documents), Text2KGBench (ontology-driven triples), LLMs4OL 2025 Task C (taxonomy) and Schema-Guided Dialogue (inducing a schema from conversations and filling it). Data is downloaded on first use and never committed. DialogRE and the WebNLG sentences are licensed for non-commercial research only. Results against published numbers: [docs/07-public-benchmarks.md](docs/07-public-benchmarks.md).
+
 ## Running with Claude
 
 ```bash
@@ -112,10 +123,11 @@ Spend is capped. Every call is priced before it is sent at its worst case, and t
 | `src/ontosvc/mcp_server.py` | MCP tools for agents that consume the ontology |
 | `src/ontosvc/export.py`, `validate.py` | OWL, SHACL, LinkML, JSON Schema, and tier 3 checks |
 | `src/ontosvc/evals/` | Gold generator, alignment, metrics, reviewer simulation, gates, report |
+| `src/ontosvc/evals/bench/` | Public benchmark loaders, metric adapters, judge audit and report |
 
 ## Docs
 
-Start at [docs/README.md](docs/README.md). The as-built description is [docs/04-implementation.md](docs/04-implementation.md) and the scores are in [docs/05-evaluation-report.md](docs/05-evaluation-report.md).
+Start at [docs/README.md](docs/README.md). The as-built description is [docs/04-implementation.md](docs/04-implementation.md) the scores on synthetic data are in [docs/05-evaluation-report.md](docs/05-evaluation-report.md) and the public benchmark results in [docs/07-public-benchmarks.md](docs/07-public-benchmarks.md).
 
 ## License
 

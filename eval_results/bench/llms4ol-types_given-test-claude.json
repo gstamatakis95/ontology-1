@@ -1,0 +1,419 @@
+{
+ "scores": {
+  "schemaorg": {
+   "p": 0.9077,
+   "r": 0.9891,
+   "f1": 0.9467,
+   "tp": 364,
+   "n_pred": 401,
+   "n_gold": 368,
+   "errors_sample": {
+    "false_positive": [
+     [
+      "Action",
+      "AssessAction"
+     ],
+     [
+      "BroadcastChannel",
+      "RadioChannel"
+     ],
+     [
+      "CivicStructure",
+      "GovernmentBuilding"
+     ],
+     [
+      "CreativeWork",
+      "Clip"
+     ],
+     [
+      "CreativeWork",
+      "Comment"
+     ],
+     [
+      "CreativeWork",
+      "CreativeWorkSeason"
+     ],
+     [
+      "CreativeWork",
+      "Dataset"
+     ],
+     [
+      "CreativeWork",
+      "DefinedTermSet"
+     ],
+     [
+      "CreativeWork",
+      "Episode"
+     ],
+     [
+      "CreativeWork",
+      "Game"
+     ],
+     [
+      "CreativeWork",
+      "HowTo"
+     ],
+     [
+      "CreativeWork",
+      "LearningResource"
+     ],
+     [
+      "CreativeWork",
+      "MediaObject"
+     ],
+     [
+      "CreativeWork",
+      "Message"
+     ],
+     [
+      "CreativeWork",
+      "Review"
+     ],
+     [
+      "CreativeWork",
+      "WebContent"
+     ],
+     [
+      "CreativeWork",
+      "WebPageElement"
+     ],
+     [
+      "Enumeration",
+      "QualitativeValue"
+     ],
+     [
+      "Intangible",
+      "Enumeration"
+     ],
+     [
+      "Intangible",
+      "ItemList"
+     ],
+     [
+      "Intangible",
+      "PaymentMethod"
+     ],
+     [
+      "Intangible",
+      "Quantity"
+     ],
+     [
+      "Intangible",
+      "Role"
+     ],
+     [
+      "LocalBusiness",
+      "FinancialService"
+     ],
+     [
+      "LocalBusiness",
+      "HomeAndConstructionBusiness"
+     ]
+    ],
+    "missed": [
+     [
+      "CreativeWork",
+      "HowToSection"
+     ],
+     [
+      "CreativeWork",
+      "TVSeason"
+     ],
+     [
+      "Enumeration",
+      "CarUsageType"
+     ],
+     [
+      "LocalBusiness",
+      "Dentist"
+     ]
+    ]
+   },
+   "types": 392,
+   "single_sample_pairs": [
+    402,
+    400,
+    401
+   ],
+   "agreement": 0.971
+  },
+  "matonto": {
+   "p": 0.5758,
+   "r": 0.5971,
+   "f1": 0.5863,
+   "tp": 209,
+   "n_pred": 363,
+   "n_gold": 350,
+   "errors_sample": {
+    "false_positive": [
+     [
+      "Chemical Formula",
+      "molecular formula"
+     ],
+     [
+      "Hardness",
+      "Hardness Range Upper Bound"
+     ],
+     [
+      "MolecularQuality",
+      "hydrophobicity"
+     ],
+     [
+      "MolecularQuality",
+      "molar mass"
+     ],
+     [
+      "alkaline earth metal",
+      "Beryllium"
+     ],
+     [
+      "alkaline earth metal",
+      "Magnesium"
+     ],
+     [
+      "alkaline earth metal",
+      "Strontium"
+     ],
+     [
+      "atom property",
+      "Electronegativity"
+     ],
+     [
+      "bond",
+      "covalent bond"
+     ],
+     [
+      "bond",
+      "polar bond"
+     ],
+     [
+      "boron group element",
+      "Boron"
+     ],
+     [
+      "chemical quality",
+      "MolecularQuality"
+     ],
+     [
+      "chemical quality",
+      "atom property"
+     ],
+     [
+      "chemical reaction",
+      "molecular complex disassociation"
+     ],
+     [
+      "chemical reaction",
+      "molecular complex formation"
+     ],
+     [
+      "chemical reaction",
+      "polar addition reaction"
+     ],
+     [
+      "chemical reaction",
+      "synthesis reaction"
+     ],
+     [
+      "chemical substance",
+      "carbon allotrope"
+     ],
+     [
+      "chemical substance",
+      "element"
+     ],
+     [
+      "chemical substance",
+      "mixture"
+     ],
+     [
+      "common chemical phase",
+      "plasma phase"
+     ],
+     [
+      "component count",
+      "MoleculeComponentCount"
+     ],
+     [
+      "compound",
+      "organic compound"
+     ],
+     [
+      "continuant",
+      "object"
+     ],
+     [
+      "count",
+      "component count"
+     ]
+    ],
+    "missed": [
+     [
+      "Concentration",
+      "parts per notation"
+     ],
+     [
+      "DerivedUnit",
+      "scaled unit"
+     ],
+     [
+      "Hardness Range",
+      "Hardness Range Upper Bound"
+     ],
+     [
+      "MolecularQuality",
+      "MoleculeComponentCount"
+     ],
+     [
+      "MolecularQuality",
+      "identifier"
+     ],
+     [
+      "MoleculeComponentCount",
+      "component count"
+     ],
+     [
+      "MoleculeComponentCount",
+      "defined stereo bond count"
+     ],
+     [
+      "MoleculeComponentCount",
+      "hydrogen bond donor count"
+     ],
+     [
+      "MoleculeComponentCount",
+      "tautomer count"
+     ],
+     [
+      "MoleculeComponentCount",
+      "undefined stereo atom count"
+     ],
+     [
+      "MoleculeComponentCount",
+      "undefined stereo bond count"
+     ],
+     [
+      "Reagent",
+      "catalyst"
+     ],
+     [
+      "Solution",
+      "racemic mixture"
+     ],
+     [
+      "Temperature Range",
+      "Temperature Range Lower Bound"
+     ],
+     [
+      "Temperature Range",
+      "Temperature Range Upper Bound"
+     ],
+     [
+      "bond",
+      "double bond"
+     ],
+     [
+      "chemical interaction",
+      "bond"
+     ],
+     [
+      "chemical quality",
+      "Chemical Class"
+     ],
+     [
+      "chemical quality",
+      "Chemical Family"
+     ],
+     [
+      "chemical quality",
+      "Chemical Formula"
+     ],
+     [
+      "chemical quality",
+      "Electronegativity"
+     ],
+     [
+      "chemical quality",
+      "electric charge"
+     ],
+     [
+      "chemical quality",
+      "hydrophobicity"
+     ],
+     [
+      "chemical quality",
+      "molecular geometry"
+     ],
+     [
+      "chemical substance",
+      "Reagent"
+     ]
+    ]
+   },
+   "types": 371,
+   "single_sample_pairs": [
+    361,
+    365,
+    378
+   ],
+   "agreement": 0.643
+  }
+ },
+ "headline": {
+  "schemaorg": {
+   "f1": 0.9467,
+   "p": 0.9077,
+   "r": 0.9891
+  },
+  "matonto": {
+   "f1": 0.5863,
+   "p": 0.5758,
+   "r": 0.5971
+  }
+ },
+ "benchmark": "llms4ol",
+ "split": "test",
+ "setting": "types_given",
+ "backend": "claude:anthropic:claude-haiku-5-5+claude-opus-5-5",
+ "seed": 13,
+ "code": "b833d3611a7d",
+ "seconds": 168.0,
+ "usage": {
+  "calls": 6,
+  "input_tokens": 28047,
+  "output_tokens": 71033,
+  "cost_usd": 1.528729,
+  "cache_hits": 0
+ },
+ "failures": [],
+ "license": "MIT (challenge repository)",
+ "config": {
+  "models": {
+   "extract": "claude-haiku-5-5",
+   "verify": "claude-haiku-5-5",
+   "cluster": "claude-haiku-5-5",
+   "define": "claude-haiku-5-5",
+   "same_concept": "claude-opus-5-5",
+   "choose_parent": "claude-opus-5-5",
+   "curate": "claude-opus-5-5",
+   "canon_types": "claude-opus-5-5",
+   "canon_preds": "claude-opus-5-5",
+   "taxonomy": "claude-opus-5-5",
+   "judge": "claude-fable-5-2"
+  },
+  "effort": {
+   "extract": "medium",
+   "verify": "low",
+   "cluster": "low",
+   "define": "low",
+   "same_concept": "medium",
+   "choose_parent": "medium",
+   "curate": "medium",
+   "canon_types": "high",
+   "canon_preds": "high",
+   "taxonomy": "high",
+   "judge": "high"
+  },
+  "gleanings": 1
+ }
+}

@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
-from .common import dump
+from .common import dump, slim
 
 OUT = Path("eval_results/bench")
 FULL = Path("runs/bench-full")
@@ -51,6 +51,6 @@ def run(name: str, split: str = "dev", n: int | None = None, backend: str = "cla
     # Scores go to the results directory. Predictions quote the benchmark text, which is not ours to redistribute,
     # so the full record stays in a local directory that is not committed (the audit reads it from there).
     dump(FULL / fname, res)
-    dump(path, {k: v for k, v in res.items() if k not in ("predictions", "induced")})
+    dump(path, slim(res))
     log(f"{name}/{res['setting']}/{split}: {res.get('headline')}  cost ${be.usage.cost_usd:.2f}  -> {path}")
     return res
