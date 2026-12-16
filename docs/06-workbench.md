@@ -216,7 +216,7 @@ flowchart LR
 - **No build step.** The UI is plain ES modules under `src/ontosvc/static/app/`, shipped inside the Python package. Preact with htm (13 KB, vendored) renders it. The two typefaces (Familjen Grotesk, Newsreader; both SIL Open Font License) are vendored too, so the UI makes no outside request.
 - **`explore.py`** holds what a screen needs and the core API did not have: rows joined with labels, counts and facets for filters, paging, document text with evidence and mention offsets, search across everything, a grouped activity log, rules as sentences. It also adds the few writes that were missing (edit a fact by id, rename an entity, bulk merge and re-type, add a fact or entity by hand, keep two entities apart). All are documented at `/docs` under the tag "workbench".
 - **The map** is a small deterministic force layout, computed in the browser from the class hierarchy and the object properties. The same ontology always draws the same way. Nodes can be dragged; the outline on the left is the keyboard and screen-reader route to the same classes.
-- **Access.** If `ONTOSVC_API_TOKEN` is set the UI asks for it once and keeps it for the browser tab. The name under "Reviewing as" is recorded with every change. It is a label, not a login: there are no user accounts yet.
+- **Access.** If `ONTOSVC_API_TOKEN` is set the UI asks for it once and keeps it for the browser tab. The name under "Reviewing as" is recorded with every change. Since the team features ([08-team-curation.md](08-team-curation.md)) the name is chosen from the team list, and with `ONTOSVC_ACCESS=members` each person signs in with a personal token and their role is enforced.
 - The earlier single-file review page is still served at `/classic`.
 
 ## Tests
@@ -227,8 +227,8 @@ flowchart LR
 ## Limits
 
 - Lists are filtered in memory per request. That is comfortable up to some tens of thousands of facts; beyond that the filters in `explore.py` should move into SQL.
-- No user accounts or roles. Anyone who can reach the service can edit, and the reviewer name is self-declared.
-- Two people editing the same item at once: the last write wins. Nothing is lost (the log keeps both), but there is no live refresh; a screen shows new data after its next action or reload.
+- Accounts and roles arrived with the team features ([08-team-curation.md](08-team-curation.md)). In the default open mode the name is still self-declared; set `ONTOSVC_ACCESS=members` to require personal tokens. There is no SSO.
+- Two people editing the same item at once: the second person is now shown the other change and chooses whether to save anyway, and open screens refresh within a few seconds (see [08-team-curation.md](08-team-curation.md)).
 - The map is tuned for tens of classes. With several hundred it will need clustering or a search-first view; the outline and search still work.
 - Sources show the stored text, which is already PII-redacted. There is no audio playback for calls; turns show their timestamps.
 - The UI has been tested against the heuristic backend's output only.

@@ -1,5 +1,7 @@
 // History: every version of the ontology with what changed, and the running log of who did what.
 import { html, useState, api, act, reviewer, useData, Loading, href, go, plural, when } from "./ui.js";
+import { DiffLines } from "./proposals.js";
+import { Person } from "./team.js";
 
 const FIELD = { label: "name", definition: "definition", parent: "parent class", aliases: "other names", domain: "belongs to", range: "points to", cardinality: "how many values",
   status: "status", locked: "lock", disjoint_with: "mutually exclusive with", key: "identifying property", merged_into: "merged into", enum_values: "allowed values", examples: "examples", origin: "author" };
@@ -66,12 +68,36 @@ const NOUN = { assert: ["fact recorded", "facts recorded"], add_entity: ["entity
   supersede: ["value replaced", "values replaced"], approve: ["fact accepted", "facts accepted"], retract: ["fact rejected", "facts rejected"], merge_entities: ["entity merged", "entities merged"] };
 const summary = g => Object.entries(g.kinds).map(([k, n]) => NOUN[k] ? `${n} ${NOUN[k][n === 1 ? 0 : 1]}` : `${n} × ${k.replace(/_/g, " ")}`).join(", ");
 
+function Compare({ query, graph }) {
+  const versions = useData(() => api("/ui/versions"), []);
+  return html`<${Loading} state=${versions}>${list => { if (!list.length) return html`<div class="panel empty"><b>Nothing to compare yet</b>There is only the empty starting point.</div>`;
+    const all = [...list.map(v => v.version), "0.0.0"], to = query.to || all[0], from = query.from || all[Math.min(all.length - 1, 1)];
+    const set = patch => go("history", null, { tab: "compare", from, to, ...patch });
+    return html`<div style="max-width:900px"><div class="toolbar"><span class="dim">From</span><select class="field" value=${from} onChange=${e => set({ from: e.target.value })} aria-label="From version">${all.map(v => html`<option value=${v}>${v === "0.0.0" ? "the start (empty)" : "version " + v}</option>`)}</select>
+        <span class="dim">to</span><select class="field" value=${to} onChange=${e => set({ to: e.target.value })} aria-label="To version">${all.filter(v => v !== "0.0.0").map(v => html`<option value=${v}>version ${v}${v === all[0] ? " (latest)" : ""}</option>`)}</select>
+        <button class="btn sm quiet" onClick=${() => set({ from: to, to: from === "0.0.0" ? to : from })}>Swap</button></div>
+      <${CompareBody} from=${from} to=${to} key=${from + to}/></div>`; }}<//>`;
+}
+
+function CompareBody({ from, to }) {
+  const state = useData(() => api("/ui/team/compare", { params: { frm: from, to } }), [from, to]);
+  return html`<${Loading} state=${state}>${d => { const s = d.summary;
+    return html`<div><div class="tiles" style="margin-bottom:14px">
+        <div class="tile"><b class="num">${s.added}</b><span>added</span></div><div class="tile"><b class="num">${s.changed}</b><span>changed</span></div><div class="tile"><b class="num">${s.removed}</b><span>retired</span></div>
+        <div class="tile"><b class="num">${s.classes[0]} → ${s.classes[1]}</b><span>classes</span></div><div class="tile"><b class="num">${s.properties[0]} → ${s.properties[1]}</b><span>properties</span></div>
+        <div class="tile"><b class="num">${s.entities_touched}</b><span>entities under changed classes</span><small>${plural(s.facts_touched, "fact")} under changed properties</small></div></div>
+      ${Object.keys(d.people).length > 0 && html`<p class="row dim" style="margin-bottom:12px">Changed by ${Object.entries(d.people).map(([p, n]) => html`<span class="row" style="gap:4px">${p === "Agents" ? html`<span><span class="agent-dot"></span>Agents</span>` : html`<${Person} name=${p}/>`}<span class="num faint">${n}</span></span>`)}</p>`}
+      <${DiffLines} d=${d} names=${d.names}/>
+      <p class="help" style="margin-top:10px">Counts next to a line are the entities and facts that use that class or property today.</p></div>`; }}<//>`;
+}
+
 export function HistoryView({ id, query, graph }) {
   const tab = query.tab || "versions";
   return html`<div>
     <div class="page-head"><div><h1>History</h1><p class="lede">Nothing is ever erased. Every version of the ontology can be opened, compared and undone, and every change to an entity or fact is on record with who made it.</p></div></div>
     <div class="toolbar"><div class="seg"><button aria-pressed=${tab === "versions"} onClick=${() => go("history")}>Ontology versions</button>
+      <button aria-pressed=${tab === "compare"} onClick=${() => go("history", null, { tab: "compare" })}>Compare two versions</button>
       <button aria-pressed=${tab === "log"} onClick=${() => go("history", null, { tab: "log" })}>Activity log</button></div></div>
-    ${tab === "versions" ? html`<${Versions} id=${id} graph=${graph}/>` : html`<${Log} query=${query}/>`}
+    ${tab === "versions" ? html`<${Versions} id=${id} graph=${graph}/>` : tab === "compare" ? html`<${Compare} query=${query} graph=${graph}/>` : html`<${Log} query=${query}/>`}
   </div>`;
 }

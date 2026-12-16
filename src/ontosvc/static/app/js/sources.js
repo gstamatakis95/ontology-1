@@ -149,7 +149,7 @@ export function SourceDrawer({ graph }) {
   const active = useMemo(() => { if (!req || !doc) return new Set();
     if (req.factId) return new Set([req.factId]);
     return new Set(doc.evidence.filter(e => req.span && e.start < req.span[1] && e.end > req.span[0]).flatMap(e => e.facts)); }, [req, doc]);
-  useEffect(() => { if (doc && ref.current) setTimeout(() => { const m = ref.current.querySelector("mark.on") || ref.current.querySelector("mark"); m && m.scrollIntoView({ block: "center" }); }, 40); }, [doc]);
+  useEffect(() => { if (doc && ref.current) setTimeout(() => { if (!ref.current) return; const m = ref.current.querySelector("mark.on") || ref.current.querySelector("mark"); m && m.scrollIntoView({ block: "center" }); }, 40); }, [doc]);
   if (!req) return null;
   const facts = doc ? [...active].map(f => doc.facts[f]).filter(Boolean) : [];
   return html`<div><div class="drawer-back" onClick=${() => setReq(null)}></div>

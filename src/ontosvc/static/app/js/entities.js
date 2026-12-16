@@ -2,6 +2,7 @@
 import { html, useState, useEffect, api, act, reviewer, useData, Loading, Pager, StatusFilter, StatusPicker, Lock, Quote, EntityPicker, ClassSelect, Modal,
   Editable, Aliases, href, go, plural, when, toast, af } from "./ui.js";
 import { FactBody, BulkBar, AddFact } from "./facts.js";
+import { Marks, SavedViews, ExportMenu, Discussion, AssignControl, useTeam } from "./team.js";
 
 function MergeDialog({ rows, onClose, onDone }) {
   const [keep, setKeep] = useState(rows.slice().sort((a, b) => b.facts - a.facts)[0].id);
@@ -49,7 +50,7 @@ export function EntitiesView({ query, graph }) {
   const th = (key, label, cls = "") => html`<th class=${cls}><button aria-sort=${q.sort === key ? "ascending" : null} onClick=${() => set({ sort: key })}>${label}</button></th>`;
   return html`<div>
     <div class="page-head"><div><h1>Entities</h1><p class="lede">The people, accounts, products and other things the agents found. Merge duplicates, fix a class or a name, and mark what you have checked.</p></div>
-      <span class="grow"></span><button class="btn" onClick=${() => setDialog("add")}>Add entity</button></div>
+      <span class="grow"></span><${SavedViews} view="entities" query=${q}/><${ExportMenu} what="entities" params=${{ ...q, offset: null }}/><button class="btn" onClick=${() => setDialog("add")}>Add entity</button></div>
     <div class="toolbar">
       <form onSubmit=${e => { e.preventDefault(); set({ q: text }); }}><input class="field" style="width:230px" placeholder="Filter by name or alias" value=${text} onInput=${e => setText(e.target.value)} onBlur=${() => text !== q.q && set({ q: text })}/></form>
       <${ClassSelect} classes=${graph.classes} value=${q.class_id} onChange=${v => set({ class_id: v })}/>
@@ -61,7 +62,7 @@ export function EntitiesView({ query, graph }) {
         ${th("name", "Name")}${th("class", "Class")}<th>Also called</th>${th("facts", "Facts", "r")}${th("documents", "Sources", "r")}<th>Status</th></tr></thead>
       <tbody>${d.items.map(e => html`<tr key=${e.id} class="${sel.has(e.id) ? "sel" : ""} ${e.status === "rejected" ? "gone" : ""}">
         <td class="check"><input type="checkbox" aria-label="Select ${e.name}" checked=${sel.has(e.id)} onChange=${() => toggle(e)}/></td>
-        <td><a class="name" href=${href("entities", e.id)}>${e.name}</a> <${Lock} on=${e.locked}/></td>
+        <td><a class="name" href=${href("entities", e.id)}>${e.name}</a> <${Lock} on=${e.locked}/> <${Marks} kind="entity" id=${e.id} label=${e.name}/></td>
         <td><a class="tag class" href=${href("ontology", e.class_id)}>${e.class}</a></td>
         <td class="dim">${e.aliases.slice(0, 3).join(", ")}${e.aliases.length > 3 ? ` and ${e.aliases.length - 3} more` : ""}</td>
         <td class="r num">${e.facts}</td><td class="r num">${e.documents}</td>
@@ -142,6 +143,8 @@ export function EntityView({ id, graph }) {
           ${gone > 0 && html`<p style="margin-top:12px"><button class="link" onClick=${() => setShowGone(!showGone)}>${showGone ? "Hide" : "Show"} ${plural(gone, "replaced or rejected fact")}</button></p>`}
         </div>
         <div class="side">
+          <section><h3>Assigned to</h3><${AssignControl} kind="entity" id=${e.id}/></section>
+          <section><h3>Discussion</h3><${Discussion} kind="entity" id=${e.id} key=${e.id}/></section>
           <section><${Ego} e=${e}/></section>
           ${e.possible_duplicates.length > 0 && html`<section><h3>Could be the same as</h3>
             ${e.possible_duplicates.map(d => html`<div class="row" style="padding:5px 0;border-bottom:1px solid var(--line-2)"><a class="name grow" href=${href("entities", d.id)}>${d.name}</a><span class="dim small">${d.class}</span>
