@@ -130,6 +130,7 @@ export function EntityView({ id, graph }) {
             <span class="faint small">${e.origin === "agent" ? "Found by the agents" : "Added by a person"}${e.reviewed_by ? `, last reviewed by ${e.reviewed_by} ${when(e.reviewed_at)}` : ""}</span></div>
           <div style="margin-top:10px"><${Aliases} list=${e.aliases} onAdd=${a => patch({ aliases: [...e.aliases, a] }, `“${a}” now resolves to this entity`)} onRemove=${a => patch({ aliases: e.aliases.filter(x => x !== a) }, `Removed “${a}”`)}/></div></div>
         <span class="grow"></span>
+        <a class="btn" href=${href("graph", null, { focus: e.id })}>Show in graph</a>
         <button class="btn" onClick=${() => setDialog("fact")}>Add fact</button>
         <button class="btn" onClick=${() => setDialog("merge")}>Merge with another</button>
       </div>
