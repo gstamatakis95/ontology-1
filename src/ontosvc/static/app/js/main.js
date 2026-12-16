@@ -14,8 +14,9 @@ import { ProposalsView } from "./proposals.js";
 import { QualityView, GlossaryView } from "./quality.js";
 import { loadTeam, useTeam, usePulse, Identity, Presence, Bell, ConflictDialog, TalkDrawer, Discussion, AssignControl } from "./team.js";
 import { FactBody } from "./facts.js";
+import { GraphView } from "./graph.js";
 
-const NAV = [["overview", "Overview"], ["ontology", "Ontology"], ["glossary", "Glossary"], ["entities", "Entities"], ["facts", "Facts"], ["sources", "Sources"], null,
+const NAV = [["overview", "Overview"], ["ontology", "Ontology"], ["glossary", "Glossary"], ["entities", "Entities"], ["graph", "Graph"], ["facts", "Facts"], ["sources", "Sources"], null,
   ["inbox", "Inbox"], ["review", "Review"], ["proposals", "Proposals"], ["discussions", "Discussions"], null, ["quality", "Quality"], ["history", "History"], ["team", "Team"], ["guidance", "Guidance"]];
 const SECTION = { classes: ["Classes", x => href("ontology", x.id)], properties: ["Properties", x => href("ontology", x.id)], entities: ["Entities", x => href("entities", x.id)], documents: ["Sources", null], facts: ["Facts", null] };
 
@@ -83,6 +84,7 @@ function App() {
   else if (!g) view = graph.error ? html`<div class="panel empty err"><b>Could not reach the service</b>${graph.error.message}</div>` : html`<div class="empty">Loading</div>`;
   else if (route.view === "ontology") view = html`<${OntologyView} id=${route.id} query=${route.query} graph=${g}/>`;
   else if (route.view === "entities") view = route.id ? html`<${EntityView} id=${route.id} graph=${g} key=${route.id}/>` : html`<${EntitiesView} query=${route.query} graph=${g}/>`;
+  else if (route.view === "graph") view = html`<${GraphView} query=${route.query} graph=${g}/>`;
   else if (route.view === "facts") view = html`<${FactsView} query=${route.query} graph=${g}/>`;
   else if (route.view === "sources") view = route.id ? html`<${DocumentView} id=${route.id} query=${route.query} graph=${g} key=${route.id}/>` : html`<${SourcesView} query=${route.query}/>`;
   else if (route.view === "review") view = html`<${ReviewView} id=${route.id} query=${route.query} graph=${g}/>`;
