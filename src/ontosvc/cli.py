@@ -159,6 +159,24 @@ def eval_cmd(domain: str = typer.Option("saas_support", help="saas_support | ins
     raise typer.Exit(1 if bad else 0)
 
 
+@app.command("eval-temporal")
+def eval_temporal(backend: str = "heuristic", out: Path = Path("eval_results"), seed: int = 11,
+                  orders: int = typer.Option(4, help="How many other arrival orders to replay."),
+                  strict: bool = typer.Option(False, help="Exit 1 unless every gate passes.")) -> None:
+    """Temporal correctness gates for the two time axes: nothing lost, the past reproducible, arrival order
+    irrelevant, people's edits kept, as-of accuracy on both axes. Exit code 1 if a hard gate fails."""
+    from .config import make_backend
+    from .evals import temporal as T
+
+    res = T.run_temporal(lambda: make_backend(backend), seed=seed, orders=orders, log=lambda s: typer.echo(s, err=True))
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / f"temporal-{backend}.json"
+    path.write_text(json.dumps(res, indent=1))
+    typer.echo(T.markdown(res))
+    typer.echo(f"results: {path}")
+    raise typer.Exit(1 if not res["summary"]["hard_gates_passed"] or (strict and res["summary"]["failed"]) else 0)
+
+
 @app.command()
 def report(results: Path = Path("eval_results"), out: Path = Path("docs/05-evaluation-report.md")) -> None:
     """Write the evaluation report (Markdown with charts) from every results file in a directory."""

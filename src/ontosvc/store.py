@@ -274,49 +274,66 @@ class Store:
         return row.get("at") or row.get("created_at") or tx, None
 
     def _emit(self, c: sa.Connection, kind: str, items: list[tuple[str, dict[str, Any] | None, str | None, str | None]],
-              fresh: bool = False, tx: str | None = None, actor: dict[str, Any] | None = None) -> None:
-        """Append versions. items are (id, state or None for a removal, valid_from, valid_to). The open version
-        of each id is closed at the transaction time and the new state appended; unchanged states are skipped."""
+              fresh: bool = False, tx: str | None = None, actor: dict[str, Any] | None = None, effective: str | None = None) -> None:
+        """Append versions. items are (id, state or None for a removal, valid_from, valid_to).
+
+        A plain change is a *correction*: the open version is closed at the transaction time and the new state
+        takes over its valid interval (we now believe something else about the same stretch of the world).
+        With `effective` the change is a *change in the world*: the open version is closed and replaced by two,
+        the old state up to `effective` and the new state from it, both believed from now on. A thing can
+        therefore have several open versions; their valid intervals never overlap."""
         if not items:
             return
         tx = tx or self._tick()
         a = actor or _actor.get() or {}
-        opens: dict[str, Any] = {}
+        opens: dict[str, list[Any]] = {}
         if not fresh:
             ids = [i for i, *_ in items]
             for k in range(0, len(ids), 400):
                 for r in c.execute(sa.select(versions).where(versions.c.kind == kind, versions.c.id.in_(ids[k:k + 400]),
                                                              versions.c.tx_to.is_(None))):
-                    opens[r.id] = r
+                    opens.setdefault(r.id, []).append(r)
         close, add = [], []
+
+        def new(id_: str, data: dict[str, Any], vf: str | None, vt: str | None, prev: Any) -> None:
+            add.append({"vid": new_id("v"), "kind": kind, "id": id_, "valid_from": vf, "valid_to": vt, "tx_from": tx, "tx_to": None,
+                        "data": data, "author_kind": a.get("author_kind") or data.get("origin") or "system",
+                        "author": a.get("author") or "pipeline", "reason": (a.get("reason") or "")[:200] or None,
+                        "prev_vid": prev.vid if prev is not None else None})
+
+        at = effective or bt.today()
         for id_, data, vf, vt in items:
-            o = opens.get(id_)
+            mine = opens.get(id_, [])
             if data is None:
-                if o is not None:
-                    close.append(o.vid)
+                close += [o.vid for o in mine]
                 continue
-            if o is not None and o.data == data and (o.valid_from, o.valid_to) == (vf, vt):
+            o = next((x for x in mine if bt.contains(x.valid_from, x.valid_to, at)), None)
+            if o is None and mine:
+                o = max(mine, key=lambda x: bt.lo(x.valid_from))
+            if o is not None and o.data == data and ((o.valid_from, o.valid_to) == (vf, vt) or effective):
+                continue
+            if effective and o is not None and bt.lo(o.valid_from) < effective < bt.hi(o.valid_to):
+                close.append(o.vid)
+                new(id_, {**o.data, **({"valid_to": effective} if "valid_to" in o.data else {})}, o.valid_from, effective, o)
+                new(id_, data, effective, o.valid_to, o)
                 continue
             if o is not None and o.tx_from == tx:  # same transaction: one version, latest state
                 c.execute(versions.update().where(versions.c.vid == o.vid).values(data=data, valid_from=vf, valid_to=vt))
                 continue
             if o is not None:
                 close.append(o.vid)
-            add.append({"vid": new_id("v"), "kind": kind, "id": id_, "valid_from": vf, "valid_to": vt, "tx_from": tx, "tx_to": None,
-                        "data": data, "author_kind": a.get("author_kind") or data.get("origin") or "system",
-                        "author": a.get("author") or "pipeline", "reason": (a.get("reason") or "")[:200] or None,
-                        "prev_vid": o.vid if o is not None else None})
+            new(id_, data, vf, vt, o)
         for k in range(0, len(close), 400):
             c.execute(versions.update().where(versions.c.vid.in_(close[k:k + 400])).values(tx_to=tx))
         if add:
             c.execute(versions.insert(), add)
 
     def _record(self, c: sa.Connection, table: sa.Table, after: list[dict[str, Any]], gone: Iterable[str] = (),
-                fresh: bool = False) -> None:
+                fresh: bool = False, effective: str | None = None) -> None:
         tx, key = self._tick(), self.key_of(table)
         items = [(str(r[key]), self.clean(table, r), *self._valid_of(c, table, r, tx)) for r in after]
         items += [(str(g), None, None, None) for g in gone]
-        self._emit(c, table.name, items, fresh=fresh, tx=tx)
+        self._emit(c, table.name, items, fresh=fresh, tx=tx, effective=effective)
 
     def backfill(self) -> int:
         """Give a database from before the version log its first versions: each existing row becomes a version
@@ -338,15 +355,17 @@ class Store:
             for r in [dict(x._mapping) for x in c.execute(sa.select(oplog).where(oplog.c.layer == "tbox").order_by(oplog.c.seq))]:
                 before = o.copy()
                 apply_op(o, r["op"], r["author_kind"])
-                self._emit_schema(c, before, o, r["created_at"], {"author_kind": r["author_kind"], "author": r["author"], "reason": r["op"].get("op")})
+                self._emit_schema(c, before, o, r["created_at"], {"author_kind": r["author_kind"], "author": r["author"], "reason": r["op"].get("op")},
+                                  effective=r["op"].get("effective"))
                 n += 1
         return n
 
-    def _emit_schema(self, c: sa.Connection, before: Ontology, after: Ontology, tx: str, actor: dict[str, Any] | None = None) -> None:
+    def _emit_schema(self, c: sa.Connection, before: Ontology, after: Ontology, tx: str, actor: dict[str, Any] | None = None,
+                     effective: str | None = None) -> None:
         for kind, b, a in (("class", before.classes, after.classes), ("property", before.properties, after.properties)):
             items = [(i, asdict(el), el.valid_from, el.valid_to) for i, el in a.items() if i not in b or b[i] != el]
             items += [(i, None, None, None) for i in b if i not in a]
-            self._emit(c, kind, items, tx=tx, actor=actor)
+            self._emit(c, kind, items, tx=tx, actor=actor, effective=effective)
 
     def _snapshot(self, p: bt.Point, table: sa.Table | None) -> sa.Engine:
         """An in-memory database holding the tables as they were at point p. Tables are filled on first use;
@@ -370,7 +389,15 @@ class Store:
                     rows_ = [dict(r) for r in self.raw_rows(t, *w)]
                 else:
                     world = t.name in WORLD_KINDS and p.valid_at is not None
-                    rows_ = [dict(v["data"]) for v in self.temporal.snapshot(t.name, p.valid_at, p.tx_at, valid_filter=world)]
+                    vs = self.temporal.snapshot(t.name, p.valid_at, p.tx_at, valid_filter=world)
+                    if not world:  # a thing with several valid-time slices shows the one that holds now, else its latest
+                        at, pick = bt.today(), {}
+                        for v in sorted(vs, key=lambda v: bt.lo(v["valid_from"])):
+                            if v["id"] not in pick or bt.contains(v["valid_from"], v["valid_to"], at) or \
+                                    not bt.contains(pick[v["id"]]["valid_from"], pick[v["id"]]["valid_to"], at):
+                                pick[v["id"]] = v
+                        vs = list(pick.values())
+                    rows_ = [dict(v["data"]) for v in vs]
                     heavy = HASHED.get(t.name, ())
                     if heavy and rows_:
                         full = {r["id"]: r for r in self.raw_rows(t)}
@@ -446,8 +473,17 @@ class Store:
         r = self.rows(table, table.c.id == id_)
         return r[0] if r else None
 
-    def update(self, table: sa.Table, where: Any, **vals: Any) -> int:
-        """Change rows. Nothing is lost: the state before the change stays in `versions` with its tx_to set."""
+    def update(self, table: sa.Table, where: Any, _effective: str | None = None, **vals: Any) -> int:
+        """Change rows. Nothing is lost: the state before the change stays in `versions` with its tx_to set.
+
+        `_effective` (a day, not in the future) says the change happened in the world on that day, as opposed to
+        correcting what we had wrong: history then shows the old state until that day and the new one from it."""
+        if _effective:
+            _effective = bt.norm_time(_effective)
+            if _effective > bt.today():  # type: ignore[operator]
+                raise ValueError("an effective date in the future is not supported for rows; state it as a fact with valid_from")
+            if "valid_from" in table.c and "valid_from" not in vals:
+                vals["valid_from"] = _effective
         with self._w().begin() as c:
             if not self.versioned(table):
                 return c.execute(table.update().where(where).values(**vals)).rowcount
@@ -459,7 +495,7 @@ class Store:
             for k in range(0, len(ids), 400):
                 part = table.c[key].in_(ids[k:k + 400])
                 n += c.execute(table.update().where(part).values(**vals)).rowcount
-                self._record(c, table, [dict(x._mapping) for x in c.execute(sa.select(table).where(part))])
+                self._record(c, table, [dict(x._mapping) for x in c.execute(sa.select(table).where(part))], effective=_effective)
             return n
 
     def delete(self, table: sa.Table, where: Any) -> int:
@@ -502,8 +538,17 @@ class Store:
             log = self.rows(oplog, oplog.c.layer == "tbox", order=oplog.c.seq)
             o = Ontology()
             found = version is None or version == "0.0.0"
+            vnow, skipped = (p.valid_at if p is not None and p.valid_at else bt.today()), False
             for i, r in enumerate(log):
-                apply_op(o, r["op"], r["author_kind"])
+                eff = r["op"].get("effective")
+                if eff and eff > vnow:
+                    skipped = True  # a change in the world that had not happened yet at the viewed valid time
+                else:
+                    try:
+                        apply_op(o, r["op"], r["author_kind"])
+                    except OpError:
+                        if not skipped:
+                            raise
                 o.version = tuple(int(x) for x in r["version"].split("."))  # type: ignore[assignment]
                 o.seq = r["seq"]
                 if version is not None and r["version"] == version and (
@@ -514,7 +559,7 @@ class Store:
                 return Ontology()
             if not found:
                 raise KeyError(f"unknown ontology version {version}")
-            if version is None and p is None:
+            if version is None and p is None and not skipped:
                 self._onto_cache = (o.seq, o.copy())
             if p is not None and p.valid_at:
                 for el in [*o.classes.values(), *o.properties.values()]:
@@ -542,14 +587,22 @@ class Store:
             o = self.ontology()
             before = o.copy()
             applied, failed, rows_ = [], [], []
+            steps: list[tuple[Ontology, Ontology, str | None]] = []
             for item in ops:
                 op, kind = item if isinstance(item, tuple) else (item, author_kind)  # per-op author kind allowed
+                if op.get("effective"):
+                    op = {**op, "effective": bt.norm_time(op["effective"])}
+                    steps.append((before, o.copy(), None))
+                    before = o.copy()
                 try:
                     inv = apply_op(o, op, kind)
                 except OpError as e:
                     failed.append((op, str(e)))
                     continue
                 applied.append(op)
+                if op.get("effective"):
+                    steps.append((before, o.copy(), op["effective"]))
+                    before = o.copy()
                 rows_.append({"layer": "tbox", "changeset_id": changeset_id, "op": op, "inverse": inv,
                               "author_kind": kind, "author": author})
             if not applied:
@@ -559,8 +612,9 @@ class Store:
             with self._w().begin() as c:
                 for r in rows_:
                     c.execute(oplog.insert().values(**r, version=version, created_at=ts))
-                self._emit_schema(c, before, o, ts, {"author_kind": author_kind, "author": author,
-                                                     "reason": ", ".join(dict.fromkeys(a["op"] for a in applied))})
+                who = {"author_kind": author_kind, "author": author, "reason": ", ".join(dict.fromkeys(a["op"] for a in applied))}
+                for b4, aft, eff in [*steps, (before, o, None)]:
+                    self._emit_schema(c, b4, aft, ts, who, effective=eff)
             self._onto_cache = None
             return applied, failed, version
 

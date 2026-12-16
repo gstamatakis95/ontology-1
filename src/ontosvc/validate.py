@@ -14,6 +14,7 @@ from __future__ import annotations
 from collections import defaultdict
 from typing import Any
 
+from . import bitemporal as bt
 from . import store as S
 from .ontology import GUARDED, Ontology, OpError, apply_op
 from .store import Store
@@ -94,7 +95,7 @@ def check_abox(store: Store, o: Ontology) -> list[dict[str, Any]]:
                 v.append({"check": "datatype", **tag, "detail": f"{p.label}: {a['value']!r} is not {p.range}"})
             if p.range == "enum" and p.enum_values and a["value_norm"] not in p.enum_values:
                 v.append({"check": "enum", **tag, "detail": f"{p.label}: {a['value_norm']!r} not allowed"})
-        if a["assertion_status"] == "asserted" and a["valid_to"] is None:
+        if a["assertion_status"] == "asserted" and S.holds(a) and (a["valid_from"] or "") <= bt.today():
             current[(a["subject_id"], p.id)].add(a["object_id"] or a["value_norm"])
         evs = ev_by.get(a["id"], [])
         if not evs:

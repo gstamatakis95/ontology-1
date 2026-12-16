@@ -418,6 +418,10 @@ class Population:
         h = T.resolve(f.quote, day, exclude=tuple(x for x in (literal, f.value, f.object) if x))
         if not h:
             return day, None, {}
+        if f.status != "asserted":
+            # "no longer uses X" is a denial that starts on the stated day; it is not a fact that ended
+            return (h.valid_to if h.ended else h.valid_from) or h.valid_from or day, None if h.ended else h.valid_to, \
+                {"rule": h.rule, "phrase": h.phrase}
         vf = h.valid_from or (None if h.ended else day)
         if vf and h.valid_to and vf >= h.valid_to:
             vf = None
@@ -438,8 +442,12 @@ class Population:
         status, reason = "committed", None
         for a in self._timeline(s_id, pid, self_id):
             af, at = a["valid_from"], a["valid_to"]
-            if not date or not af:
-                if at is None or not date or at > date:
+            if not date:  # the new statement has no known start: it covers everything before its end
+                if valid_to is None or not af or af < valid_to:
+                    status, reason = "pending", "conflict"
+                    self.stats["conflicts"] += 1
+            elif not af:  # the existing value has no known start
+                if at is None or at > date:
                     status, reason = "pending", "conflict"
                     self.stats["conflicts"] += 1
             elif af > date:
@@ -495,6 +503,14 @@ class Population:
             if not onto.is_a(o_cls, prop.range):
                 violations.append(f"range: {onto.classes[o_cls].label} is not a {onto.classes[prop.range].label}")
         okey = o_id or value_norm
+        if prop.kind == "data" and prop.range == "date" and self.p.temporal and literal:
+            # "on Scale since 12 April 2026": the date says when another fact held, it is not this property's value
+            h = T.resolve(f.quote, dx.date or None)
+            words = {w for lab in [prop.label, *prop.aliases] for w in norm_label(lab).split() if len(w) > 3 and w != "date"}
+            if h and h.rule.split("+")[0] in ("since", "until", "from_to") and not any(w in f.quote.lower() for w in words) and (
+                    literal.lower() in h.phrase.lower() or any(x and x in (h.valid_from, h.valid_to) for x in (value_norm,))):
+                self.stats["time_qualifier_not_value"] += 1
+                return
         if (s_id, pid, okey) in self.blocked:
             self.stats["rule_blocked"] += 1
             return
@@ -520,7 +536,9 @@ class Population:
                 conf = self.cal.score(feats)
                 upd: dict[str, Any] = {"features": feats, "confidence": conf}
                 vf = a["valid_from"]
-                if valid_from and vf and valid_from < vf and not a["locked"]:
+                if valid_from and not vf and not a["locked"] and a["valid_to"] and valid_from < a["valid_to"]:
+                    upd["valid_from"] = vf = valid_from  # we only knew when it ended; now we know a day it already held
+                elif valid_from and vf and valid_from < vf and not a["locked"]:
                     upd["valid_from"] = vf = valid_from  # it already held on an earlier day than we knew
                     if functional and a["status"] in ("committed", "superseded"):
                         for o in self._timeline(s_id, pid, a["id"]):
@@ -568,6 +586,22 @@ class Population:
             status, valid_to, reason = self._reconcile(s_id, pid, valid_from, None, valid_to)
         elif status == "committed" and valid_to is not None and valid_to <= bt.today():
             status = "superseded"  # the wording itself says it has ended
+        if status == "committed" and f.status == "asserted" and not functional and valid_from and valid_to is None:
+            # the denial may have been read before the statement it ends
+            later = [a["valid_from"] for a in st.rows(S.assertions, S.assertions.c.subject_id == s_id, S.assertions.c.property_id == pid,
+                                                      S.assertions.c.status == "committed")
+                     if (a["object_id"] or a["value_norm"]) == okey and a["assertion_status"] == "negated" and (a["valid_from"] or "") > valid_from]
+            if later:
+                valid_to = min(later)
+                status = "superseded" if valid_to <= bt.today() else status
+        if status == "committed" and f.status == "negated" and valid_from:
+            # a denial ends the matching statement on the day it starts (never one a person locked)
+            for a in st.rows(S.assertions, S.assertions.c.subject_id == s_id, S.assertions.c.property_id == pid,
+                             S.assertions.c.status == "committed"):
+                if (a["object_id"] or a["value_norm"]) == okey and a["assertion_status"] == "asserted" and not a["locked"] \
+                        and (a["valid_from"] or "") < valid_from and (a["valid_to"] is None or a["valid_to"] > valid_from):
+                    st.close_valid(S.assertions, a["id"], valid_from, reason="later denied")
+                    self.stats["superseded"] += 1
         aid = st.insert(S.assertions, subject_id=s_id, property_id=pid, object_id=o_id, value=literal,
                         value_norm=value_norm, assertion_status=f.status, confidence=conf, status=status,
                         speaker=f.speaker, valid_from=valid_from, valid_to=valid_to, ontology_version=onto.version_str,

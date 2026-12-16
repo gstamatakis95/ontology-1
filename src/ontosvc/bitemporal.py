@@ -233,7 +233,8 @@ class Temporal:
         """The structural rules of the model. Each returns the violations found (empty = holds).
 
         well_formed   every interval has from < to on both axes
-        tx_chain      versions of one thing never overlap in transaction time and at most one is open
+        tx_chain      two versions of one thing believed at the same time never overlap in valid time
+                      (no point of the plane has two states)
         projection    the current tables equal the open versions (nothing changed behind the log's back)
         """
         V = self.V
@@ -241,19 +242,22 @@ class Temporal:
         with self.store.raw_engine.connect() as c:
             rows = [dict(r._mapping) for r in c.execute(sa.select(
                 V.c.vid, V.c.kind, V.c.id, V.c.valid_from, V.c.valid_to, V.c.tx_from, V.c.tx_to).order_by(V.c.kind, V.c.id, V.c.tx_from))]
-        last: dict[tuple[str, str], dict[str, Any]] = {}
+        live: dict[tuple[str, str], list[dict[str, Any]]] = {}
         for r in rows:
             if r["tx_to"] is not None and not r["tx_from"] <= r["tx_to"]:
                 bad["well_formed"].append(f"{r['vid']}: tx {r['tx_from']} > {r['tx_to']}")
             if r["valid_from"] and r["valid_to"] and not r["valid_from"] <= r["valid_to"]:
                 bad["well_formed"].append(f"{r['vid']}: valid {r['valid_from']} > {r['valid_to']}")
             k = (r["kind"], r["id"])
-            p = last.get(k)
-            if p is not None and (p["tx_to"] is None or p["tx_to"] > r["tx_from"]):
-                bad["tx_chain"].append(f"{k}: {p['vid']} still open at {r['tx_from']} when {r['vid']} begins")
-            last[k] = r
+            mine = live[k] = [x for x in live.get(k, []) if x["tx_to"] is None or x["tx_to"] > r["tx_from"]]
+            for x in mine:  # believed at the same time: then they must be about different stretches of valid time
+                if overlaps(x["valid_from"], x["valid_to"], r["valid_from"], r["valid_to"]):
+                    bad["tx_chain"].append(f"{k}: {x['vid']} and {r['vid']} are both believed at {r['tx_from']} for overlapping valid time")
+            mine.append(r)
         for t in tables:
-            cur = {v["id"]: v["data"] for v in self.snapshot(t.name)}
+            cur = {}
+            for v in sorted(self.snapshot(t.name), key=lambda v: lo(v["valid_from"])):
+                cur[v["id"]] = v["data"]  # with several valid-time slices the table holds the latest one
             key = self.store.key_of(t)
             base = {str(r[key]): self.store.clean(t, r) for r in self.store.raw_rows(t)}
             for i in set(cur) | set(base):
