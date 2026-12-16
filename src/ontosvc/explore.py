@@ -567,7 +567,7 @@ class Explorer:
         if kind:
             items = [i for i in items if i["kind"] == kind]
         page = items[offset:offset + limit]
-        fact_ids = [i["target_id"] for i in page if i["kind"] not in ("retype", "lock_conflict")]
+        fact_ids = [i["target_id"] for i in page if i["kind"] not in ("retype", "lock_conflict", "duplicate", "contradiction")]
         rows = {a["id"]: a for a in st.rows(S.assertions, S.assertions.c.id.in_(fact_ids))} if fact_ids else {}
         ev = self._evidence_index(list(rows))
         lab = self._label(ctx)
@@ -584,6 +584,10 @@ class Explorer:
                 v["suggested"] = {"id": sug, "label": o.classes[sug].label} if sug in o.classes else None
             elif i["kind"] == "lock_conflict":
                 v["text"] = describe_op((i["payload"] or {}).get("op", {}), lab)
+            elif i["kind"] in ("duplicate", "contradiction"):
+                from .knowledge import describe_item
+
+                v["detail"] = describe_item(st, i)
             out.append(v)
         return {"total": len(items), "items": out, "facets": {"kind": dict(kinds)}}
 

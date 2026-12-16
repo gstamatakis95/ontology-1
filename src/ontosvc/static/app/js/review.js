@@ -2,9 +2,11 @@
 // they made. Nothing here blocks anything. It is a to-do list, not a gate.
 import { html, useState, api, act, reviewer, useData, Loading, Pager, Status, Conf, Quote, ClassSelect, href, go, plural, when, STATUS_LABEL } from "./ui.js";
 import { FactBody, Triple } from "./facts.js";
+import { DuplicateItem, ContradictionItem } from "./knowledge.js";
 import { useTeam, Avatar, Marks } from "./team.js";
 
-const KIND = { assertion: "Low confidence", audit: "Spot checks", conflict: "Conflicting values", violation: "Breaks a rule", retype: "Class in doubt", lock_conflict: "Clashes with your edits" };
+const KIND = { assertion: "Low confidence", audit: "Spot checks", conflict: "Conflicting values", violation: "Breaks a rule", retype: "Class in doubt", lock_conflict: "Clashes with your edits",
+  duplicate: "Possible duplicates", contradiction: "Possibly out of date" };
 const KIND_HELP = {
   assertion: "The agents extracted this but were not sure. It is live; confirm or fix it.",
   audit: "A random sample of confident facts. Your answers teach the service how far to trust its own confidence.",
@@ -12,6 +14,8 @@ const KIND_HELP = {
   violation: "This fact does not fit the ontology as it now stands.",
   retype: "The same name was seen under two classes.",
   lock_conflict: "The agents wanted to change something you locked. Nothing was changed.",
+  duplicate: "Two entities that may be the same thing under two names. Strong matches are merged on their own; these need a person.",
+  contradiction: "A newer fact seems to end an older one, but the agents could not act on it themselves.",
 };
 const decide = (id, action, extra, done) => act(() => api(`/review/items/${id}/decision`, { method: "POST", body: { action, reviewer: reviewer(), ...extra } }), done);
 
@@ -20,7 +24,9 @@ function Item({ it, graph }) {
   return html`<div class="panel" style="padding:12px 14px">
     <div class="row" style="margin-bottom:6px"><span class="tag flag">${KIND[it.kind] || it.kind}</span><span class="grow"></span>
       <button class="btn sm quiet" title="Take it off this list without deciding" onClick=${() => decide(it.id, "defer", {}, "Set aside")}>Set aside</button></div>
-    ${it.fact && html`<div><${FactBody} f=${it.fact} properties=${graph.properties}/>
+    ${it.kind === "duplicate" && html`<${DuplicateItem} it=${it} decide=${decide}/>`}
+    ${it.kind === "contradiction" && html`<${ContradictionItem} it=${it} decide=${decide}/>`}
+    ${it.fact && it.kind !== "contradiction" && html`<div><${FactBody} f=${it.fact} properties=${graph.properties}/>
       <div class="row" style="margin-top:10px"><button class="btn primary sm" onClick=${() => decide(it.id, "accept", {}, "Accepted")}>Accept</button>
         <button class="btn sm danger" onClick=${() => decide(it.id, "reject", { reason: "not_stated" }, "Rejected. The agents will not extract it again.")}>Reject</button>
         <span class="help">or use Edit to correct it</span></div></div>`}

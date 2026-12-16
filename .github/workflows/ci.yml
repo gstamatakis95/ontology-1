@@ -32,3 +32,5 @@ jobs:
       # Offline release gates on the synthetic set: fails on any hard gate or on a regression against the committed results.
       - run: ontosvc eval --domain saas_support --split test --out /tmp/eval --baseline eval_results/saas_support-test-heuristic.json
       - run: ontosvc eval --domain insurance_claims --split test --out /tmp/eval --baseline eval_results/insurance_claims-test-heuristic.json
+      # Entity resolution, contradiction handling and summaries on the planted scenario (no model call).
+      - run: ontosvc eval-knowledge

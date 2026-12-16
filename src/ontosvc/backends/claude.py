@@ -33,13 +33,16 @@ PRICES: dict[str, tuple[float, float]] = {
 }
 DEFAULT_MODELS = {"extract": "claude-haiku-5-5", "verify": "claude-haiku-5-5", "cluster": "claude-haiku-5-5",
                   "define": "claude-haiku-5-5", "same_concept": "claude-opus-5-5", "choose_parent": "claude-opus-5-5",
-                  "curate": "claude-opus-5-5", "canon_types": "claude-opus-5-5", "canon_preds": "claude-opus-5-5", "taxonomy": "claude-opus-5-5", "judge": "claude-fable-5-2"}
+                  "curate": "claude-opus-5-5", "canon_types": "claude-opus-5-5", "canon_preds": "claude-opus-5-5", "taxonomy": "claude-opus-5-5", "judge": "claude-fable-5-2",
+                  "contradict": "claude-haiku-5-5", "summarize": "claude-haiku-5-5"}
 DEFAULT_EFFORT = {"extract": "medium", "verify": "low", "cluster": "low", "define": "low", "same_concept": "medium",
-                  "choose_parent": "medium", "curate": "medium", "canon_types": "high", "canon_preds": "high", "taxonomy": "high", "judge": "high"}
+                  "choose_parent": "medium", "curate": "medium", "canon_types": "high", "canon_preds": "high", "taxonomy": "high", "judge": "high",
+                  "contradict": "low", "summarize": "low"}
 # Thinking is always on for these models and its tokens count against max_tokens, so short answers still need
 # headroom: a response cut off at the limit is billed and then discarded.
 MAX_TOKENS = {"extract": 16000, "verify": 2000, "cluster": 4000, "define": 2000, "same_concept": 3000,
-              "choose_parent": 3000, "curate": 6000, "canon_types": 16000, "canon_preds": 16000, "taxonomy": 16000, "judge": 6000}
+              "choose_parent": 3000, "curate": 6000, "canon_types": 16000, "canon_preds": 16000, "taxonomy": 16000, "judge": 6000,
+              "contradict": 2000, "summarize": 6000}
 SERVER_FALLBACK_MODELS = ("claude-opus-5-5", "claude-fable-5-2")
 _SLOTS = threading.BoundedSemaphore(int(os.environ.get("ONTOSVC_LLM_MAX_CONCURRENCY", "8")))
 
@@ -140,6 +143,9 @@ SCHEMAS: dict[str, dict[str, Any]] = {
     "verify": _obj({"supported": _B, "confidence": _N}),
     "judge": _obj({"entailed": _B, "reason": _S}),
     "cluster": _obj({"groups": {"type": "array", "items": {"type": "array", "items": {"type": "integer"}}}}),
+    "contradict": _obj({"verdict": {"type": "string", "enum": ["contradicts", "compatible"]}, "confidence": {"type": "number"}}),
+    "summarize": _obj({"sentences": {"type": "array", "items": _obj({"text": {"type": "string"},
+                                                                     "fact_ids": {"type": "array", "items": {"type": "string"}}})}}),
     "canon_types": _obj({"types": {"type": "array", "items": _obj({
         "id": {"type": "integer"}, "kind": {"type": "string", "enum": ["class", "value", "drop"]}, "canonical": _S, "parent": _S})}}),
     "canon_preds": _obj({"predicates": {"type": "array", "items": _obj({"id": {"type": "integer"}, "canonical": _S, "inverse": _B,
@@ -520,6 +526,29 @@ class ClaudeBackend:
         groups = (data or {}).get("groups") or []
         seen = {i for g in groups for i in g}
         return [[i for i in g if 0 <= i < len(records)] for g in groups] + [[i] for i in range(len(records)) if i not in seen]
+
+    # The two steps below are used only when ONTOSVC_CONTRADICTION=model or ONTOSVC_SUMMARIES=model (see knowledge.py).
+    def contradicts(self, new: dict[str, Any], old: dict[str, Any]) -> tuple[str, float]:
+        """Does the newer fact end the older one? Asked only about pairs whose wording signals a change."""
+        show = lambda f: json.dumps({k: f.get(k) for k in ("subject", "property", "value", "date", "quotes")}, ensure_ascii=False)  # noqa: E731
+        data = self._call("contradict", "Two facts about the same subject and property, from different dates. Decide whether "
+                          "the newer fact ends the older one. Answer contradicts only when the newer fact's quotes say that the "
+                          "older value stopped holding (it was replaced, dropped, cancelled, moved away from). If both can hold "
+                          "at once, or the quotes do not say, answer compatible.",
+                          f"Newer fact: {show(new)}\nOlder fact: {show(old)}")
+        return (data["verdict"], float(data["confidence"])) if data else ("compatible", 0.0)
+
+    def summarize(self, entity: dict[str, Any], facts: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """Sentences about one entity, each citing the ids of the facts it restates. Sentences that cite nothing are
+        dropped by the caller, so nothing here can add knowledge."""
+        listing = "\n".join(json.dumps(f, ensure_ascii=False) for f in facts)
+        data = self._call("summarize", "Write a short summary of one entity from the facts listed, for a reader who does not "
+                          "know it. At most eight plain sentences. Every sentence restates one or more of the facts and lists "
+                          "their ids in fact_ids. Say nothing that is not in the facts. A fact with ended true no longer "
+                          "holds: put it in the past tense with its dates. Keep denied, requested and hypothetical facts "
+                          "marked as such. Lead with what holds now.",
+                          f"Entity: {entity.get('name')} (a {entity.get('class')})\nFacts:\n{listing}")
+        return list((data or {}).get("sentences") or [])
 
     consensus_samples = 3  # independent answers per consolidation pass; discovery keeps what a majority agrees on
     view = 0  # which independent reading of the corpus this object extracts for (see for_view)

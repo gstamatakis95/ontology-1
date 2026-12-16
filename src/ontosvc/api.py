@@ -147,6 +147,9 @@ def create_app(service: Service | None = None) -> FastAPI:
     app.include_router(build_router(svc, dep))
     from .graphview import build_router as build_graph_router
     app.include_router(build_graph_router(svc, dep))
+    from .knowledge import build_knowledge_router
+
+    app.include_router(build_knowledge_router(svc, dep))
     from .team import install as install_team
 
     install_team(app, svc, dep)  # people, roles, discussion, assignment; also the gate that enforces roles
