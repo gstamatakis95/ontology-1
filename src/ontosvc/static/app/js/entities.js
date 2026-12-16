@@ -3,6 +3,7 @@ import { html, useState, useEffect, api, act, reviewer, useData, Loading, Pager,
   Editable, Aliases, href, go, plural, when, toast, af } from "./ui.js";
 import { FactBody, BulkBar, AddFact } from "./facts.js";
 import { Marks, SavedViews, ExportMenu, Discussion, AssignControl, useTeam } from "./team.js";
+import { SummaryPanel, AgentActions } from "./knowledge.js";
 
 function MergeDialog({ rows, onClose, onDone }) {
   const [keep, setKeep] = useState(rows.slice().sort((a, b) => b.facts - a.facts)[0].id);
@@ -135,6 +136,7 @@ export function EntityView({ id, graph }) {
         <button class="btn" onClick=${() => setDialog("merge")}>Merge with another</button>
       </div>
       ${e.status === "rejected" && html`<p class="panel" style="padding:8px 12px;margin-bottom:12px">This entity was rejected. It is kept for the record and left out of exports. Change its status to bring it back.</p>`}
+      <${SummaryPanel} entityId=${e.id}/>
       <div class="two">
         <div>
           ${groups.size === 0 && html`<div class="empty" style="padding-left:0"><b>No facts yet</b>Nothing has been extracted about this entity. Add a fact, or wait for the next run.</div>`}
@@ -155,6 +157,7 @@ export function EntityView({ id, graph }) {
             ${e.documents.slice(0, 12).map(d => html`<a class="row" style="padding:5px 0;border-bottom:1px solid var(--line-2)" href=${href("sources", d.id, { entity: e.id })}>
               <span class="grow name" style="font-weight:500">${d.title}</span><span class="dim small num">${d.mentions}×</span></a>`)}
             ${e.documents.length > 12 && html`<p class="help" style="margin-top:6px">and ${e.documents.length - 12} more</p>`}</section>
+          <${AgentActions} entityId=${e.id}/>
           ${e.merged_from.length > 0 && html`<section><h3>Merged in</h3><p class="dim">${e.merged_from.map(m => m.name).join(", ")}</p></section>`}
           <section><h3>History</h3><div class="feed">${e.history.slice(0, 12).map(h => html`<div><time>${when(h.at)}</time><span><span class=${h.author_kind === "human" ? "human-dot" : "agent-dot"}></span>${h.text} <span class="faint">by ${h.author}</span></span></div>`)}</div></section>
         </div>

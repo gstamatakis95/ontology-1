@@ -451,6 +451,14 @@ class Review:
                 if not cls:
                     raise ValueError("a class_id is required")
                 self.retype_entity(it["target_id"], cls, reviewer)
+        elif it["kind"] == "duplicate":  # two entities that may be one (resolution.py)
+            from .resolution import decide_duplicate
+
+            result = decide_duplicate(st, self, it, "accept" if action in ("accept", "edit") else "reject", reviewer)
+        elif it["kind"] == "contradiction":  # a fact that a newer one may have ended (contradiction.py)
+            from .contradiction import decide as decide_contradiction
+
+            result = decide_contradiction(st, it, "accept" if action in ("accept", "edit") else "reject", reviewer, edit)
         else:
             a = st.get(S.assertions, it["target_id"])
             if a is None:

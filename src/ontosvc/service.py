@@ -70,6 +70,10 @@ class Service:
             elif run["kind"] == "population":
                 pp = PopParams(commit_threshold=p.get("commit_threshold", self.settings.commit_threshold), hold_low_confidence=gated)
                 stats = Population(self.store, self.backend, pp).run(self._latest_docs(p.get("doc_ids"), p.get("only_new", False)), run_id)
+                if p.get("knowledge", True):  # entity resolution, contradiction handling, summaries (knowledge.py)
+                    from .knowledge import after_population
+
+                    stats = {**stats, "knowledge": after_population(self.store, self.backend)}
             else:
                 raise ValueError(f"unknown run kind {run['kind']}")
             stats = {**stats, "usage": self.backend.usage.model_dump()}
@@ -97,7 +101,10 @@ class Service:
             facts.append({**a, "review": self.store.tag_of(a, tags), "property": p.label if p else a["property_id"], "subject": subj["name"] if subj else None,
                           "object": other["name"] if other else None, "evidence": self.store.evidence_for(a["id"])})
         cls = o.classes.get(e["class_id"])
-        return {**e, "review": self.store.tag_of(e, tags), "class": cls.label if cls else None, "assertions": facts}
+        from .summaries import Summaries
+
+        return {**e, "review": self.store.tag_of(e, tags), "class": cls.label if cls else None, "assertions": facts,
+                "summary": Summaries(self.store).get(e["id"])}
 
     def ontology_view(self, version: str | None = None) -> dict[str, Any]:
         """The ontology with a review tag on every class and property."""
@@ -119,7 +126,7 @@ class Service:
         out = []
         for it in self.store.rows(S.review_items, *where, order=S.review_items.c.priority.desc(), limit=limit):
             view = dict(it)
-            a = self.store.get(S.assertions, it["target_id"]) if it["kind"] not in ("retype", "lock_conflict") else None
+            a = self.store.get(S.assertions, it["target_id"]) if it["kind"] not in ("retype", "lock_conflict", "duplicate") else None
             if a:
                 p, s = o.properties.get(a["property_id"]), self.store.entity(a["subject_id"])
                 ob = self.store.entity(a["object_id"]) if a["object_id"] else None
@@ -131,6 +138,10 @@ class Service:
                 view["entity"] = {"name": e["name"], "class": o.classes[e["class_id"]].label} if e else None
                 sug = o.classes.get((it["payload"] or {}).get("suggested", ""))
                 view["suggested_class"] = sug.label if sug else None
+            if it["kind"] in ("duplicate", "contradiction"):
+                from .knowledge import describe_item
+
+                view["detail"] = describe_item(self.store, it)
             out.append(view)
         return out
 
