@@ -30,7 +30,7 @@ _EXPR = re.compile(
     rf"|(?P<dmy>\d{{1,2}})(?:st|nd|rd|th)?(?: of)? (?P<dmy_m>{_MON})\.?,?(?: (?P<dmy_y>\d{{4}}))?"
     rf"|(?P<mdy_m>{_MON})\.? (?P<mdy>\d{{1,2}})(?:st|nd|rd|th)?(?:,? (?P<mdy_y>\d{{4}}))?(?![\d-])"
     rf"|(?P<my_m>{_MON})\.?(?: of)?,? (?P<my_y>\d{{4}})"
-    rf"|q(?P<q>[1-4])(?: of)?,? (?P<q_y>\d{{4}})"
+    rf"|\bq(?P<q>[1-4])(?:(?: of)?,? (?P<q_y>\d{{4}}))?(?![\w-])"
     rf"|(?P<ago_n>{_NUM})(?P<ago_h1> and a half)? (?P<ago_u>{_UNIT})(?P<ago_h2> and a half)? ago"
     rf"|the (?P<bl_u>week|month) before last"
     rf"|(?:the )?(?P<edge>beginning|start|end) of (?:the|this|last|next) (?P<edge_u>year|month|quarter)"
@@ -47,6 +47,7 @@ _END = r"until|till|up to|through|thru|ending(?: on| in)?|ends(?: on| in)?|ended
 _AT = r"on|in|at|during|back in"
 _CUE = re.compile(rf"\b(?P<cue>{_START}|{_END}|{_AT})\s+(?:the\s+)?(?:(?P<part>early|mid|late|(?:the\s+)?(?:beginning|start|end)\s+of)[\s-]+)?$", re.I)
 _FOR = re.compile(rf"\b(?:has|have|'s|'ve) been\b[^.;]*?\bfor (?P<n>{_NUM}) (?P<u>{_UNIT})\b", re.I)
+_FOR_LAST = re.compile(rf"\bfor (?:the |over the )?(?:last|past) (?P<n>{_NUM}) (?P<u>{_UNIT})\b", re.I)
 _BETWEEN = re.compile(r"\bbetween\s+(?:the\s+)?$", re.I)
 _ENDED = re.compile(r"\b(no longer|not any ?more|any ?more|used to|formerly|previously|stopped|ceased|discontinued|"
                     r"was (?:on|using|with|at)|were (?:on|using|with|at)|churned|cancell?ed|left us|moved (?:off|away from)|switched (?:off|away from))\b", re.I)
@@ -114,7 +115,7 @@ def _period(m: re.Match[str], ref: dt.date, past_only: bool) -> tuple[dt.date, d
             d = dt.date(int(g["my_y"]), MONTHS[g["my_m"].lower()], 1)
             return d, _shift_months(d, 1)
         if g["q"]:
-            d = dt.date(int(g["q_y"]), 3 * int(g["q"]) - 2, 1)
+            d = dt.date(int(g["q_y"] or ref.year), 3 * int(g["q"]) - 2, 1)
             return d, _shift_months(d, 3)
         if g["ago_n"]:
             d = _shift(ref, -_n(g["ago_n"]), g["ago_u"])
@@ -227,12 +228,13 @@ def resolve(text: str, ref_date: str | None, exclude: tuple[str, ...] = ()) -> H
         phrase = text[cue_m.start():m.end()] if cue_m else m.group(0)
         if is_end:
             inclusive = cue.startswith(("through", "thru", "runs through")) or "expire" in cue or "ends" in cue or "ending" in cue
+            inclusive = (inclusive or "end" in part) and not ("start" in part or "beginning" in part)  # "until the end of June": to 1 July
             hit.valid_to, hit.rule, hit.phrase = (end if inclusive else start).isoformat(), hit.rule or "until", hit.phrase or phrase
         elif is_start or relative or cue in ("on", "in", "at", "during", "back in"):
             if hit.valid_from is None:
                 hit.valid_from = start.isoformat()
                 hit.rule, hit.phrase = ("since" if is_start else "relative" if relative else "at"), phrase
-    dur = _FOR.search(text)
+    dur = _FOR.search(text) or _FOR_LAST.search(text)
     if dur and hit.valid_from is None and hit.valid_to is None:
         hit.valid_from, hit.rule, hit.phrase = _shift(ref, -_n(dur.group("n")), dur.group("u")).isoformat(), "since", dur.group(0)
     e = _ENDED.search(text)

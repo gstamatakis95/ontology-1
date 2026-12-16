@@ -78,6 +78,11 @@ EXPRESSIONS = [
     ("Acme moved to Scale the week before last.", "2026-06-09", "2026-05-25", None),
     ("Acme joined a year and a half ago.", "2026-06-09", "2024-12-09", None),
     ("Acme has been with us since the summer of 2024.", "2026-06-09", "2024-06-01", None),
+    ("Acme is on Scale until the end of June.", "2026-06-09", None, "2026-07-01"),
+    ("Acme stays on Launch through the end of Q2.", "2026-06-09", None, "2026-07-01"),
+    ("Acme has used Smart Routing for the last two months.", "2026-06-09", "2026-04-09", None),
+    ("Acme is on Launch until the start of July.", "2026-06-09", None, "2026-07-01"),
+    ("Q2 was a good quarter for Acme.", "2026-06-09", None, None),
     ("Acme will be on Summit by the end of June.", "2026-06-09", "2026-07-01", None),
 ]
 
