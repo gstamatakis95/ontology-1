@@ -46,11 +46,16 @@ def build_server(service: Service | None = None) -> Any:
 
     @server.tool()
     def get_entity(entity_id: str) -> dict[str, Any]:
-        """Everything known about one entity: its facts, their status and the source quotes that support them."""
+        """Everything known about one entity: a summary whose sentences cite source quotes, then its facts, their status
+        and the source quotes that support them."""
         v = svc.entity_view(entity_id)
         if v is None:
             return {"error": "no such entity"}
+        sm = v.get("summary") or {}
         return {"id": v["id"], "name": v["name"], "class": v["class"], "review": v["review"],
+                "summary": {"text": sm.get("text", ""), "proof_count": sm.get("proof_count", 0), "stale": sm.get("stale", False),
+                            "sentences": [{"text": s["text"], "proof_count": s["proof_count"], "quotes": [q["quote"] for q in s["quotes"]]}
+                                          for s in sm.get("sentences", [])]},
                 "facts": [{"subject": a["subject"], "property": a["property"], "object": a["object"] or a["value_norm"],
                            "state": a["status"], "review": a["review"], "assertion_status": a["assertion_status"], "valid_from": a["valid_from"],
                            "valid_to": a["valid_to"], "confidence": a["confidence"],
