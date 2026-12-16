@@ -39,6 +39,7 @@ class Params:
     max_passes: int = 3
     embed_neighbours: float = 0.7
     auto_apply: bool = True  # apply valid schema changes at once; review corrects them afterwards (False: hold for review)
+    views: int = 0  # independent readings merged by majority vote (consensus.py); 0 = the backend's default (1 unless it samples)
 
 
 @dataclass
@@ -86,6 +87,10 @@ class Groups:
             self.root[m] = ra
 
 
+# "X is a Y" says what kind of thing X is. It is evidence for a class, never a property of its own.
+TYPE_STATEMENTS = {"a", "an", "kind of", "typ of", "a kind of", "a typ of", "instanc of", "an instanc of", "exampl of", "an exampl of"}
+
+
 def canonical_wording(forms: Counter) -> str:
     """The label of a predicate, chosen from its surface forms by a rule that does not depend on sampling noise:
     among the forms used at least half as often as the most frequent one, the shortest, then the first in
@@ -124,7 +129,7 @@ class Discovery:
         self.embedder = embedder or HashEmbedder()
 
     # ---- vocabulary consolidation ------------------------------------------------------
-    def _canonicalize(self, dxs: list[DocExtraction]) -> None:
+    def _canonicalize(self, dxs: list[DocExtraction], samples: list[int] | None = None) -> None:
         """Ask the backend, in two global passes, which type words and which predicate wordings mean the same
         thing. Pairwise checks only see candidates that already share instances; this sees the whole vocabulary.
         The answer adds merge edges, parent hints and literal-valued type words; evidence thresholds still apply."""
@@ -158,7 +163,9 @@ class Discovery:
         types = [{"label": sorted(tlab[k].items(), key=lambda kv: (-kv[1], kv[0]))[0][0], "key": k, "n": len(v),
                   "examples": [x for x, _ in sorted(tex[k].items(), key=lambda kv: (-kv[1], kv[0]))[:4]]}
                  for k, v in sorted(tinst.items())]
-        k_samples = max(1, int(getattr(self.backend, "consensus_samples", 1)))
+        # one reading of several asks each pass once, with its own sample: the vote is then taken across readings
+        idx = samples if samples is not None else list(range(max(1, int(getattr(self.backend, "consensus_samples", 1)))))
+        k_samples = len(idx)
         need = k_samples // 2 + 1
         if types:
             by_label = {t["label"]: t["key"] for t in types}
@@ -166,7 +173,7 @@ class Discovery:
             votes_parent: dict[str, Counter] = defaultdict(Counter)
             votes_head: Counter = Counter()
             co: Counter = Counter()
-            for res in self._samples(lambda i: self.backend.canonicalize_types(types, i), k_samples):
+            for res in self._samples(lambda i: self.backend.canonicalize_types(types, i), idx):
                 groups: dict[str, list[str]] = defaultdict(list)
                 for lab, (canon, kind, parent) in res.items():
                     k, ck, pk = by_label[lab], norm_label(canon), norm_label(parent)
@@ -211,12 +218,13 @@ class Discovery:
                 d = preds.setdefault(k, {"key": k, "labels": Counter(), "n": 0, "example": f.quote, "subject_type": st, "object_type": ot})
                 d["labels"][f.predicate.lower()] += 1
                 d["n"] += 1
+                d["example"] = min(d["example"], f.quote, key=lambda q: (len(q), q))  # the same example in any document order
         plist = [{**d, "label": sorted(d["labels"].items(), key=lambda kv: (-kv[1], kv[0]))[0][0]} for _, d in sorted(preds.items())]
         self.pred_single: dict[str, bool] = {}
         if plist:
             pco: dict[tuple[str, str], Counter] = defaultdict(Counter)
             single: dict[str, Counter] = defaultdict(Counter)
-            for res in self._samples(lambda i: self.backend.canonicalize_predicates(plist, i), k_samples):
+            for res in self._samples(lambda i: self.backend.canonicalize_predicates(plist, i), idx):
                 pgroups: dict[str, list[tuple[str, bool]]] = defaultdict(list)
                 for k, (canon, inv, one) in res.items():
                     pgroups[canon].append((k, inv))
@@ -239,14 +247,14 @@ class Discovery:
             self.pred_single = {k: v[True] >= need for k, v in single.items()}
 
     @staticmethod
-    def _samples(fn: Any, k: int) -> list[Any]:
-        """The k independent answers of one consolidation pass, asked at the same time, returned in order."""
-        if k <= 1:
-            return [fn(0)]
+    def _samples(fn: Any, idx: list[int]) -> list[Any]:
+        """The independent answers of one consolidation pass, asked at the same time, returned in order."""
+        if len(idx) <= 1:
+            return [fn(idx[0])]
         from concurrent.futures import ThreadPoolExecutor
 
-        with ThreadPoolExecutor(k) as pool:
-            return list(pool.map(fn, range(k)))
+        with ThreadPoolExecutor(len(idx)) as pool:
+            return list(pool.map(fn, idx))
 
     def _sig_type(self, label: str | None) -> str:
         k = norm_label(label or "")
@@ -260,7 +268,7 @@ class Discovery:
         """Observation key of a fact's predicate. With a consolidating backend the key carries the type signature,
         so one wording used for two different relations is not forced into one property."""
         key = pred_key(f.predicate)
-        if not key:
+        if not key or key in TYPE_STATEMENTS:
             return ""
         if f.quote.startswith("|") and f.subject_type:
             key += "@" + norm_label(f.subject_type)  # a column header only has meaning within its table
@@ -333,8 +341,10 @@ class Discovery:
                 o.labels[f.predicate.lower()] += 1 if f.status == "asserted" else 0
                 o.labels.setdefault(f.predicate.lower(), 0)
                 o.docs.add(dx.doc_id)
-                if len(o.ev) < 3 and f.status == "asserted":
+                if f.status == "asserted":
                     o.ev.append(ev)
+        for o in [*self.rels.values(), *self.atts.values(), *self.types.values()]:
+            o.ev = sorted(o.ev, key=lambda e: (len(e["quote"]), e["quote"], e["start"]))[:3]  # the same evidence in any document order
 
     def _type_ev(self, label: str, ek: str, dx: DocExtraction, start: int, end: int, quote: str) -> None:
         tk = norm_label(label)
@@ -345,8 +355,7 @@ class Discovery:
         t.inst.add(ek)
         t.docs.add(dx.doc_id)
         self.ent_type[ek][tk] += 1
-        if len(t.ev) < 3:
-            t.ev.append({"doc_id": dx.doc_id, "start": start, "end": end, "quote": quote})
+        t.ev.append({"doc_id": dx.doc_id, "start": start, "end": end, "quote": quote})
 
     # ---- rules ------------------------------------------------------------------------
     def _load_rules(self) -> None:
@@ -452,7 +461,8 @@ class Discovery:
             self.cl[root] = {"key": root, "members": ms, "head": head, "label": labels[head], "bound": bound,
                              "aliases": sorted({labels[m] for m in ms if m != head}), "inst": inst, "docs": docs,
                              "definition": next((self.types[m].definition for m in defined), ""),
-                             "ev": [e for m in ms for e in self.types[m].ev][:3], "parent": None}
+                             "ev": [e for m in ms for e in self.types[m].ev][:3], "parent": None,
+                             "stated": bool(defined)}  # the sources define the term themselves
             for m in ms:
                 self.t2c[m] = root
         for c in self.cl.values():
@@ -656,6 +666,7 @@ class Discovery:
                 out.append({"kind": kind, "members": ms, "flip": {m: members[m] ^ flip0 for m in ms}, "label": labels[canon],
                             "labels": labels, "pairs": pairs, "docs": set().union(*(obs[m].docs for m in ms)),
                             "sig_s": sig_s, "sig_o": sig_o, "dtypes": dtypes, "by_sd": by_sd,
+                            "forms": {m: Counter(obs[m].labels) for m in ms},
                             "ev": [e for m in ms for e in obs[m].ev][:3]})
             return out
 
@@ -716,6 +727,7 @@ class Discovery:
                     for m in b["members"]:
                         a["members"].append(m)
                         a["flip"][m], a["labels"][m] = b["flip"][m], b["labels"][m]
+                        a["forms"][m] = b["forms"][m]
                     for k, v in b["pairs"].items():
                         a["pairs"][k] |= v
                     for k, v in b["by_sd"].items():
@@ -775,12 +787,13 @@ class Discovery:
     def run(self, doc_ids: list[str], run_id: str | None = None, author: str = "discovery") -> dict[str, Any]:
         onto = self.store.ontology()
         self._load_rules()
-        dxs = gather(self.store, self.backend, doc_ids, onto, self.p)
-        self._canonicalize(dxs)
-        self._observe(dxs)
-        self._classes(onto)
-        self._hierarchy(onto)
-        self._properties(onto)
+        k_views = self.p.views or int(getattr(self.backend, "discovery_views", 1))
+        self.consensus: dict[str, Any] | None = None
+        if k_views <= 1 or not hasattr(self.backend, "for_view"):
+            dxs = gather(self.store, self.backend, doc_ids, onto, self.p)
+            self._read(dxs, onto)
+        else:
+            dxs = self._consensus(doc_ids, onto, k_views)
         ops = self._ops(onto)
         rejected = {r["payload"]["signature"] for r in self.store.active_rules("rejected_op")}
         if rejected:  # never re-propose what a reviewer already rejected
@@ -807,6 +820,8 @@ class Discovery:
         stats = {"documents": len(doc_ids), "ops": len(good), "lock_conflicts": len(lock_conflicts), "invalid": len(invalid),
                  "dropped_ungrounded": sum(d.dropped_ungrounded for d in dxs), "facts_seen": sum(len(d.facts) for d in dxs),
                  "backend": self.backend.name}
+        if self.consensus:
+            stats["consensus"] = self.consensus
         if not good:
             return {"changeset_id": None, **stats}
         cs = self.store.insert(S.change_sets, status="proposed", kind="discovery", author=author,
@@ -821,6 +836,36 @@ class Discovery:
             res = Review(self.store, self.backend).apply_changeset(cs, author)
             stats.update(applied=res["applied"], version=res["version"])
         return {"changeset_id": cs, **stats}
+
+    def _read(self, dxs: list[DocExtraction], onto: Ontology, samples: list[int] | None = None) -> "Discovery":
+        """One complete reading: consolidate the vocabulary of one extraction, then cluster classes and properties."""
+        self._canonicalize(dxs, samples)
+        self._observe(dxs)
+        self._classes(onto)
+        self._hierarchy(onto)
+        self._properties(onto)
+        return self
+
+    def _consensus(self, doc_ids: list[str], onto: Ontology, k_views: int) -> list[DocExtraction]:
+        """K independent readings of the same documents, merged by majority vote (see consensus.py). Each reading
+        has its own extraction sample and its own sample of the consolidation passes, so the vote covers both
+        sources of run-to-run variance for the price of the extraction, which is the cheap part."""
+        from concurrent.futures import ThreadPoolExecutor
+
+        from . import consensus
+
+        subs = [Discovery(self.store, self.backend.for_view(i), self.p, self.embedder) for i in range(k_views)]
+        for s in subs:
+            s.forbid_type, s.forbid_prop, s.cannot, s.must, s.force_parent = (
+                self.forbid_type, self.forbid_prop, self.cannot, self.must, self.force_parent)
+        all_dxs = [gather(self.store, s.backend, doc_ids, onto, self.p) for s in subs]  # the store is read on this thread only
+        with ThreadPoolExecutor(k_views) as pool:
+            list(pool.map(lambda a: a[1]._read(all_dxs[a[0]], onto, [a[0]]), enumerate(subs)))
+        m = consensus.merge(subs)
+        self.cl, self.parent, self.props, self.surface = m["cl"], m["parent"], m["props"], m["surface"]
+        self.consensus = m["report"]
+        self.views = subs
+        return all_dxs[0]
 
     def _ops(self, onto: Ontology) -> list[dict[str, Any]]:
         ops: list[dict[str, Any]] = []
@@ -887,3 +932,21 @@ class Discovery:
                         emit({"op": "set_disjoint", "a": ids[a], "b": ids[b], "value": True}, 0.6,
                              min(len(cl[a]["inst"]), len(cl[b]["inst"])), cl[a]["ev"][:1] + cl[b]["ev"][:1])
         return ops
+
+
+def schema_of_views(views: list[Any], params: Params | None = None) -> Ontology:
+    """The schema that discovery proposes from these readings alone, on an empty ontology. Used to replay
+    saved readings in other combinations (how stable is the consensus?) without another model call."""
+    from . import consensus
+
+    d = Discovery.__new__(Discovery)
+    d.p = params or Params()
+    m = consensus.merge(views)
+    d.cl, d.parent, d.props, d.surface = m["cl"], m["parent"], m["props"], m["surface"]
+    onto = Ontology()
+    for item in d._ops(onto):
+        try:
+            apply_op(onto, item["op"], "agent")
+        except OpError:
+            pass
+    return onto

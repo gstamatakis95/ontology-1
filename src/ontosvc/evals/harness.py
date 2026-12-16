@@ -43,6 +43,8 @@ class EvalConfig:
     seed: int = 13
     use_rules: bool = True
     judge_n: int = 40  # facts sent to the judge model for tier 4, when the backend has one
+    subsample: bool = True  # also run discovery on 85% subsamples (reported, not gated; three more discoveries)
+    stability_resamples: int = 400  # pairs of disjoint reading subsets averaged when the backend makes several readings
 
 
 class Gold:
@@ -633,21 +635,28 @@ def run_gold_schema(gold: Gold, backend_factory: Callable[[], StepBackend], cfg:
     return res
 
 
-def run_stability(gold: Gold, backend_factory: Callable[[], StepBackend], cfg: EvalConfig, subsample: bool = True) -> dict[str, Any]:
+def run_stability(gold: Gold, backend_factory: Callable[[], StepBackend], cfg: EvalConfig, subsample: bool | None = None) -> dict[str, Any]:
     """Seed stability. Gate: the same train corpus in a different document order (and, for a sampling
-    backend, a different seed). Also reported, not gated: discovery on 85% subsamples of the corpus."""
-    train = gold.docs("train")
+    backend, a different seed). Also reported, not gated: discovery on 85% subsamples of the corpus.
 
-    def one(docs: list[dict[str, Any]], salt: str = "") -> tuple[set, set]:
+    A backend whose discovery merges K independent readings gives 3K readings over the three runs. They are
+    exchangeable samples of the same corpus, so every pair of disjoint K-subsets is a pair of possible runs.
+    The mean Jaccard over many such pairs estimates the same quantity as the three-run number, with far less
+    noise and no further model call; when it is available the gate reads that mean (`resampled`)."""
+    train = gold.docs("train")
+    subsample = cfg.subsample if subsample is None else subsample
+
+    def one(docs: list[dict[str, Any]], salt: str = "") -> tuple[set, set, list[Any]]:
         store = Store()
         located = ingest_gold(store, gold, docs)
         backend = backend_factory()
         if salt and hasattr(getattr(backend, "cfg", None), "cache_salt"):
             backend.cfg.cache_salt = salt  # a sampling backend must answer afresh, not replay its cache
-        r = Discovery(store, backend).run([located[d["id"]]["doc_id"] for d in docs])
+        d = Discovery(store, backend)
+        r = d.run([located[x["id"]]["doc_id"] for x in docs])
         if r["changeset_id"]:
             Review(store, backend).decide_changeset(r["changeset_id"], [], "eval", accept_rest=True)
-        return _class_keys(store.ontology())
+        return (*_class_keys(store.ontology()), list(getattr(d, "views", []) or []))
 
     same, sub = [], []
     for i in range(cfg.stability_runs):
@@ -657,14 +666,47 @@ def run_stability(gold: Gold, backend_factory: Callable[[], StepBackend], cfg: E
         same.append(one(docs, f"seed{i}" if i else ""))
         if subsample:
             sub.append(one([d for d in docs if "glossary" in d["id"] or rng.random() < 0.85]))
-    if not subsample:
-        sub = same
-    return {"runs": cfg.stability_runs, "class_jaccard": M.jaccard_sets([c for c, _ in same]),
-            "run_sets": [{"classes": sorted(c), "edges": sorted(map(list, e))} for c, e in same],
-            "edge_jaccard": M.jaccard_sets([e for _, e in same]),
-            "subsample_class_jaccard": M.jaccard_sets([c for c, _ in sub]),
-            "subsample_edge_jaccard": M.jaccard_sets([e for _, e in sub]),
-            "method": "gate: same train corpus, shuffled order, fresh model samples for runs after the first, label-level class and edge sets; subsample: 85% samples"}
+    out = {"runs": cfg.stability_runs, "class_jaccard": M.jaccard_sets([c for c, _, _ in same]),
+           "run_sets": [{"classes": sorted(c), "edges": sorted(map(list, e))} for c, e, _ in same],
+           "edge_jaccard": M.jaccard_sets([e for _, e, _ in same]),
+           "subsample_class_jaccard": M.jaccard_sets([c for c, _, _ in sub]) if subsample else None,
+           "subsample_edge_jaccard": M.jaccard_sets([e for _, e, _ in sub]) if subsample else None,
+           "method": "gate: same train corpus, shuffled order, fresh model samples for runs after the first, label-level class and edge sets; subsample: 85% samples"}
+    k = len(same[0][2])
+    if k > 1 and all(len(v) == k for _, _, v in same):
+        out["resampled"] = resample_stability([v for _, _, vs in same for v in vs], k, cfg.stability_resamples, cfg.seed)
+        out["method"] += f"; resampled: mean over pairs of disjoint {k}-subsets of the {k * len(same)} readings (the gate value)"
+    return out
+
+
+def resample_stability(views: list[Any], k: int, pairs: int = 400, seed: int = 13, by_k: bool = True) -> dict[str, Any]:
+    """Mean class and edge Jaccard between the consensus schemas of two disjoint k-subsets of the readings."""
+    import itertools
+
+    from ..discovery import schema_of_views
+
+    cache: dict[tuple[int, ...], tuple[set, set]] = {}
+
+    def schema(idx: tuple[int, ...]) -> tuple[set, set]:
+        if idx not in cache:
+            cache[idx] = _class_keys(schema_of_views([views[i] for i in idx]))
+        return cache[idx]
+
+    def at(size: int) -> dict[str, Any]:
+        combos = list(itertools.combinations(range(len(views)), size))
+        ps = [(a, b) for a in combos for b in combos if a < b and not set(a) & set(b)]
+        if len(ps) > pairs:
+            ps = random.Random(seed).sample(ps, pairs)
+        jac = lambda x, y: len(x & y) / len(x | y) if x | y else 1.0  # noqa: E731
+        cj = [jac(schema(a)[0], schema(b)[0]) for a, b in ps]
+        ej = sorted(jac(schema(a)[1], schema(b)[1]) for a, b in ps)
+        return {"pairs": len(ps), "class_jaccard": round(sum(cj) / len(cj), 4), "edge_jaccard": round(sum(ej) / len(ej), 4),
+                "edge_p10": round(ej[len(ej) // 10], 4), "edge_p90": round(ej[9 * len(ej) // 10], 4), "edge_min": round(ej[0], 4)}
+
+    out = {"readings": len(views), "k": k, **at(k)}
+    if by_k:  # how the same readings would do with fewer or more of them per run
+        out["by_k"] = {str(size): at(size) for size in range(2, len(views) // 2 + 1) if size != k}
+    return out
 
 
 def pins(gold: Gold, cfg: EvalConfig, backend_name: str) -> dict[str, Any]:

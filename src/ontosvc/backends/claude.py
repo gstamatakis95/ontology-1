@@ -53,7 +53,9 @@ class ClaudeConfig:
     state_dir: str = ".ontosvc"
     cache_salt: str = ""  # a different salt forces fresh samples (used to measure seed stability honestly)
     cache_salt_steps: tuple[str, ...] = ()  # when set, the salt applies to these steps only (variance diagnosis)
+    sample_salts: dict[str, str] = field(default_factory=dict)  # per-step salt on top of cache_salt (independent samples of one step)
     gleanings: int = 1  # extra extraction passes that ask only for what the previous pass missed
+    views: int = 3  # independent readings of the corpus that discovery merges by majority vote
     workers: int = 8  # parallel requests when the pipeline prefetches a batch of extractions
     region: str | None = None
     project_id: str | None = None
@@ -65,6 +67,7 @@ class ClaudeConfig:
                 budget_usd=float(os.environ.get("ONTOSVC_BUDGET_USD", "10")),
                 state_dir=os.environ.get("ONTOSVC_STATE_DIR", ".ontosvc"),
                 workers=int(os.environ.get("ONTOSVC_LLM_WORKERS", "8")), gleanings=int(os.environ.get("ONTOSVC_GLEANINGS", "1")),
+                views=int(os.environ.get("ONTOSVC_DISCOVERY_VIEWS", "3")),
                 region=os.environ.get("ONTOSVC_LLM_REGION"), project_id=os.environ.get("ONTOSVC_GCP_PROJECT"))
         for step in DEFAULT_MODELS:  # platform model ids differ on Vertex and Bedrock: set them per step
             if v := os.environ.get(f"ONTOSVC_MODEL_{step.upper()}"):
@@ -268,6 +271,7 @@ class ClaudeBackend:
                     rec = json.loads(line)
                     self.cache[rec["k"]] = rec["v"]
         self.failures: list[dict[str, Any]] = []
+        self.step_cost: dict[str, float] = {}  # spend of this backend object per pipeline step
         self.workers = self.cfg.workers
         self._lock = threading.Lock()  # guards the cache, the usage counters and in-flight keys
         self._inflight: dict[str, threading.Event] = {}
@@ -281,7 +285,7 @@ class ClaudeBackend:
 
     def _call(self, step: str, system: str, user: str, sample: int = 0) -> dict[str, Any] | None:
         model, schema = self.cfg.models[step], SCHEMAS[step]
-        key = hashlib.sha256(json.dumps([PROMPT_VERSION + (self.cfg.cache_salt if not self.cfg.cache_salt_steps or step in self.cfg.cache_salt_steps else "") + (f"#s{sample}" if sample else ""), step, model, self.cfg.effort[step], system, user],
+        key = hashlib.sha256(json.dumps([PROMPT_VERSION + (self.cfg.cache_salt if not self.cfg.cache_salt_steps or step in self.cfg.cache_salt_steps else "") + self.cfg.sample_salts.get(step, "") + (f"#v{self.view}" if self.view and step == "extract" else "") + (f"#s{sample}" if sample else ""), step, model, self.cfg.effort[step], system, user],
                                         sort_keys=True).encode()).hexdigest()
         while True:  # one request per distinct prompt, even when threads ask for it at the same time
             with self._lock:
@@ -330,6 +334,7 @@ class ClaudeBackend:
                 getattr(u, "cache_creation_input_tokens", 0) or 0)
             self.usage.output_tokens += u.output_tokens
             self.usage.cost_usd = round(self.usage.cost_usd + cost, 6)
+            self.step_cost[step] = round(self.step_cost.get(step, 0.0) + cost, 6)
         if resp.stop_reason in ("refusal", "max_tokens"):
             self.failures.append({"step": step, "stop_reason": resp.stop_reason})
             return None
@@ -517,6 +522,20 @@ class ClaudeBackend:
         return [[i for i in g if 0 <= i < len(records)] for g in groups] + [[i] for i in range(len(records)) if i not in seen]
 
     consensus_samples = 3  # independent answers per consolidation pass; discovery keeps what a majority agrees on
+    view = 0  # which independent reading of the corpus this object extracts for (see for_view)
+
+    @property
+    def discovery_views(self) -> int:
+        """Independent readings that discovery merges by majority vote (ONTOSVC_DISCOVERY_VIEWS, 1 turns it off)."""
+        return self.cfg.views
+
+    def for_view(self, i: int) -> "ClaudeBackend":
+        """The same backend (cache, ledger, budget, counters) drawing a separate extraction sample for reading i."""
+        import copy
+
+        b = copy.copy(self)
+        b.view = i
+        return b
 
     def canonicalize_types(self, types: list[dict[str, Any]], sample: int = 0) -> dict[str, tuple[str, str, str]]:
         """One global pass over every type word: label -> (canonical label, kind, parent label)."""

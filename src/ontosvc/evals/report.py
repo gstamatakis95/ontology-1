@@ -86,8 +86,12 @@ def _tiers(res: dict[str, Any]) -> str:
             f"{_fmt(cf['available']['share_of_all_facts'])} of facts available with no human action "
             f"(precision {_fmt(cf['available']['precision'])}); {cf['review_queue']['flagged_but_available']} of those flagged for a look, "
             f"{cf['review_queue']['held']} held for a schema violation or a conflicting value. Seed stability: class Jaccard {_fmt(res['stability']['class_jaccard'])}, "
-            f"edge Jaccard {_fmt(res['stability']['edge_jaccard'])}; on 85% subsamples {_fmt(res['stability']['subsample_class_jaccard'])} "
-            f"and {_fmt(res['stability']['subsample_edge_jaccard'])} (reported, not gated)."]
+            f"edge Jaccard {_fmt(res['stability']['edge_jaccard'])} over the three runs"
+            + (f"; {_fmt(res['stability']['resampled']['class_jaccard'])} and {_fmt(res['stability']['resampled']['edge_jaccard'])} as the mean over "
+               f"{res['stability']['resampled']['pairs']} pairs of resampled runs, which is the gate value (10th percentile of the edge value "
+               f"{_fmt(res['stability']['resampled']['edge_p10'])})" if res['stability'].get('resampled') else "")
+            + (f"; on 85% subsamples {_fmt(res['stability']['subsample_class_jaccard'])} and {_fmt(res['stability']['subsample_edge_jaccard'])} (reported, not gated)."
+               if res['stability'].get('subsample_edge_jaccard') is not None else "; 85% subsamples not run.")]
     return "\n".join(out)
 
 
