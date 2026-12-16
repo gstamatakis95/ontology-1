@@ -36,7 +36,7 @@ def serve(host: str = "127.0.0.1", port: int = 8000, db: Optional[str] = None, b
 
 @app.command()
 def demo(db: str = typer.Option("sqlite:///demo.db", help="Database to fill. Use a fresh one."),
-         domain: str = typer.Option("saas_support", help="saas_support | insurance_claims"), serve_after: bool = typer.Option(True, "--serve/--no-serve"),
+         domain: str = typer.Option("saas_support", help="saas_support | insurance_claims | knowledge"), serve_after: bool = typer.Option(True, "--serve/--no-serve"),
          host: str = "127.0.0.1", port: int = 8000) -> None:
     """Load the synthetic sample corpus, run both agents on it, and open the workbench on the result."""
     from . import store as S
@@ -46,6 +46,12 @@ def demo(db: str = typer.Option("sqlite:///demo.db", help="Database to fill. Use
     svc = _svc(db, "heuristic")
     if svc.store.count(S.documents):
         typer.echo("this database already has documents; serving it as it is", err=True)
+    elif domain == "knowledge":  # the planted scenario of docs/11: duplicates under two names, facts that are later denied or replaced
+        from .evals import knowledge as K
+        from .knowledge import after_population
+
+        K.build(svc.store)
+        typer.echo(json.dumps(after_population(svc.store, svc.backend)))
     else:
         g = H.Gold(G.generate(domain))
         H.ingest_gold(svc.store, g, g.data["documents"])
@@ -125,6 +131,29 @@ def gold_generate(out: Path = Path("data/gold"), seed: int = 7) -> None:
 
     for p in write(out, seed):
         typer.echo(str(p))
+
+
+@app.command("eval-knowledge")
+def eval_knowledge(out: Optional[Path] = typer.Option(None, help="Write the result JSON here.")) -> None:
+    """Score entity resolution, contradiction handling and summaries on the planted scenario. No model call.
+    Exit code 1 if a hard gate fails."""
+    from .evals import knowledge as K
+
+    res = K.run()
+    typer.echo(K.markdown(res))
+    if out:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(res, indent=1))
+    raise typer.Exit(0 if res["summary"]["hard_gates_passed"] else 1)
+
+
+@app.command("knowledge")
+def knowledge_cmd(db: Optional[str] = None, only: str = typer.Option("", help="resolution,contradiction,summaries")) -> None:
+    """Run entity resolution, contradiction handling and the summary refresh over the knowledge base now."""
+    from .knowledge import after_population
+
+    svc = _svc(db, None)
+    typer.echo(json.dumps(after_population(svc.store, svc.backend, [x for x in only.split(",") if x] or None), indent=1))
 
 
 @app.command("eval")

@@ -1,0 +1,160 @@
+{
+ "metrics": {
+  "merges": 3,
+  "suggestions": 2,
+  "merge_precision": 1.0,
+  "merge_recall_strong": 1.0,
+  "duplicate_recall": 1.0,
+  "suggestion_precision": 1.0,
+  "apart_respected": 1.0,
+  "wrong_merges": [],
+  "wrong_suggestions": [],
+  "missed_duplicates": [],
+  "retired": 5,
+  "asked": 2,
+  "retire_precision": 1.0,
+  "retire_recall": 1.0,
+  "retire_date_accuracy": 1.0,
+  "ask_recall": 1.0,
+  "unexpected_asks": 0,
+  "locked_retired": 0,
+  "wrongly_retired": [],
+  "missed_retirements": [],
+  "undo_exact": 1.0,
+  "summaries": 31,
+  "summary_sentences": 62,
+  "summary_support": 1.0,
+  "summary_coverage": 1.0,
+  "unsupported_admitted": 0,
+  "unsupported_dropped": 2,
+  "idempotent": 1.0
+ },
+ "gates": [
+  {
+   "gate": "Automatic merges that are correct",
+   "key": "merge_precision",
+   "value": 1.0,
+   "threshold": ">= 1.0",
+   "hard": true,
+   "passed": true
+  },
+  {
+   "gate": "Pairs kept apart that should be",
+   "key": "apart_respected",
+   "value": 1.0,
+   "threshold": ">= 1.0",
+   "hard": true,
+   "passed": true
+  },
+  {
+   "gate": "True duplicates found (merged or suggested)",
+   "key": "duplicate_recall",
+   "value": 1.0,
+   "threshold": ">= 0.8",
+   "hard": false,
+   "passed": true
+  },
+  {
+   "gate": "Suggestions that are true duplicates",
+   "key": "suggestion_precision",
+   "value": 1.0,
+   "threshold": ">= 0.5",
+   "hard": false,
+   "passed": true
+  },
+  {
+   "gate": "Retired facts that should have been retired",
+   "key": "retire_precision",
+   "value": 1.0,
+   "threshold": ">= 1.0",
+   "hard": true,
+   "passed": true
+  },
+  {
+   "gate": "Facts that should be retired and were",
+   "key": "retire_recall",
+   "value": 1.0,
+   "threshold": ">= 0.8",
+   "hard": false,
+   "passed": true
+  },
+  {
+   "gate": "Retired at the right date",
+   "key": "retire_date_accuracy",
+   "value": 1.0,
+   "threshold": ">= 1.0",
+   "hard": false,
+   "passed": true
+  },
+  {
+   "gate": "Facts a person confirmed that the agent retired",
+   "key": "locked_retired",
+   "value": 0,
+   "threshold": "<= 0",
+   "hard": true,
+   "passed": true
+  },
+  {
+   "gate": "Summary sentences backed by at least one quote",
+   "key": "summary_support",
+   "value": 1.0,
+   "threshold": ">= 1.0",
+   "hard": true,
+   "passed": true
+  },
+  {
+   "gate": "Current facts covered by the summary of their subject",
+   "key": "summary_coverage",
+   "value": 1.0,
+   "threshold": ">= 0.95",
+   "hard": false,
+   "passed": true
+  },
+  {
+   "gate": "Unsupported sentences from a backend that got in",
+   "key": "unsupported_admitted",
+   "value": 0,
+   "threshold": "<= 0",
+   "hard": true,
+   "passed": true
+  },
+  {
+   "gate": "Undo restores the state exactly",
+   "key": "undo_exact",
+   "value": 1.0,
+   "threshold": ">= 1.0",
+   "hard": true,
+   "passed": true
+  },
+  {
+   "gate": "A second run changes nothing",
+   "key": "idempotent",
+   "value": 1.0,
+   "threshold": ">= 1.0",
+   "hard": true,
+   "passed": true
+  }
+ ],
+ "passes": {
+  "resolution": {
+   "merged": 3,
+   "suggested": 2
+  },
+  "contradiction": {
+   "retired": 5,
+   "retired_denial": 2,
+   "asked": 2,
+   "retired_replacement": 3
+  }
+ },
+ "summary": {
+  "passed": 13,
+  "total": 13,
+  "hard_gates_passed": true
+ },
+ "scenario": {
+  "entities": 34,
+  "facts": 52,
+  "planted_pairs": 9
+ }
+}

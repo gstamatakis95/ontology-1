@@ -5,6 +5,8 @@ Research of 16 December 2026. No model calls were made for this document. It com
 - **Hindsight** ([vectorize-io/hindsight](https://github.com/vectorize-io/hindsight), [paper](https://arxiv.org/abs/2512.12818)): memory for agents. Three operations: retain (extract facts from content), recall (retrieve them), reflect (answer from them).
 - **Graphiti** ([getzep/graphiti](https://github.com/getzep/graphiti), [paper](https://arxiv.org/abs/2501.13956)): a library that builds a temporal knowledge graph from "episodes" of text or JSON. It reached 1.0 and now follows semantic versioning.
 
+> Status, 16 December 2026: all six P1 items were approved. Items 3, 4 and 5 are built, see [11-knowledge-passes.md](11-knowledge-passes.md). Item 1 is being built as a full two-axis (bitemporal) model and items 2 and 6 on an Elasticsearch read layer, both in separate work. The storage recommendation below predates those two decisions.
+
 ## Summary
 
 Both projects are built for an agent that needs to *read* a knowledge base quickly. `ontosvc` is built to *produce a correct one* and to let people govern it. So the overlap is uneven:
