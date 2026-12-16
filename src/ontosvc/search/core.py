@@ -22,7 +22,7 @@ import sqlalchemy as sa
 from .. import store as S
 from .elastic import Elastic
 from .embed import make_embedder
-from .project import KINDS, LIVE, Projector, iso, now_us
+from .project import KINDS, Projector, iso, now_us
 
 SEARCHABLE = ("entities", "facts", "chunks", "schema", "documents")
 RRF_K = 60

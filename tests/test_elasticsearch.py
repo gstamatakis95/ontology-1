@@ -9,7 +9,6 @@ import os
 import uuid
 
 import pytest
-import sqlalchemy as sa
 from fastapi.testclient import TestClient
 
 from ontosvc import store as S

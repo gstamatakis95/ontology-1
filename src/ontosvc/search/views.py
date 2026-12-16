@@ -15,7 +15,6 @@ from typing import Any
 from .. import store as S
 from ..extraction import name_key
 from .core import Search, When
-from .project import LIVE
 
 MAX_WINDOW = 10000
 ORDER = {"REJECTED": 0, "UNREVIEWED": 1, "REVIEWED": 2, "ACCEPTED": 3}

@@ -50,7 +50,15 @@ ontosvc validate                      # tier 3 validity checks, exit 1 on violat
 ontosvc mcp                           # MCP server on stdio
 ```
 
-SQLite is the default store. Set `ONTOSVC_DATABASE_URL=postgresql+psycopg://...` for Postgres, or run `docker compose up` for the API with Postgres 16.
+SQLite is the default store. Set `ONTOSVC_DATABASE_URL=postgresql+psycopg://...` for Postgres.
+
+`docker compose up -d` starts the full stack: Postgres 16 for the writes, Elasticsearch for the reads and search, and Debezium with Kafka carrying every committed change from one to the other. With `ONTOSVC_ES_URL` unset the service reads from the database and searches in process, so SQLite and Postgres-only installs keep working. See [docs/12-elasticsearch-and-cdc.md](docs/12-elasticsearch-and-cdc.md).
+
+```bash
+ontosvc search query "acme renewal" --trace   # hybrid search: BM25 and vectors, fused by reciprocal rank
+ontosvc search status                         # index and row counts per read model
+ontosvc cdc status                            # connector state, replication lag, projector checkpoint
+```
 
 ## Workbench
 
@@ -123,6 +131,7 @@ Spend is capped. Every call is priced before it is sent at its worst case, and t
 | `src/ontosvc/backends/` | `heuristic` (offline, deterministic) and `claude` |
 | `src/ontosvc/api.py`, `static/` | FastAPI service and review UI |
 | `src/ontosvc/mcp_server.py` | MCP tools for agents that consume the ontology |
+| `src/ontosvc/search/` | Elasticsearch read models, hybrid search, time travel on both axes, the Debezium change stream and its projector |
 | `src/ontosvc/export.py`, `validate.py` | OWL, SHACL, LinkML, JSON Schema, and tier 3 checks |
 | `src/ontosvc/evals/` | Gold generator, alignment, metrics, reviewer simulation, gates, report |
 | `src/ontosvc/evals/bench/` | Public benchmark loaders, metric adapters, judge audit and report |
