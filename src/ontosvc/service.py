@@ -124,8 +124,9 @@ class Service:
         return d
 
     def review_counts(self) -> dict[str, dict[str, int]]:
-        if self.search.enabled:  # four aggregations instead of loading every fact and entity
-            from .search.views import Views
+        from .search.views import Views, time_travelling
+
+        if self.search.enabled and not time_travelling():  # four aggregations instead of loading every fact and entity
 
             n, o = Views(self).counts(), self.ontology_view()
             return {"facts": n["fact_review_kept"], "entities": n["entity_review"], "classes": dict(Counter(c["review"] for c in o["classes"])),
@@ -188,9 +189,9 @@ class Service:
                  and i["kind"] in ("assertion", "audit", "conflict", "violation")]
         icost = sum({"accepted": 0, "rejected": WEIGHTS["delete"], "edited": WEIGHTS["rename"]}[i["status"]] for i in items)
         n = None
-        if self.search.enabled:
-            from .search.views import Views
+        from .search.views import Views, time_travelling
 
+        if self.search.enabled and not time_travelling():
             n = Views(self).counts()
         by = Counter(n["fact_states"]) if n else Counter(a["status"] for a in st.rows(S.assertions))
         return {"ontology_version": st.ontology().version_str,

@@ -33,6 +33,13 @@ def _buckets(agg: dict[str, Any]) -> dict[str, int]:
     return {b["key"]: b["doc_count"] for b in agg.get("buckets", [])}
 
 
+def time_travelling() -> bool:
+    """True when the current request looks at a past (or future) point on either axis (store.view of the bitemporal
+    write model). Those reads are answered from the versions the write model keeps, not from the current indices."""
+    cur = getattr(S, "current_view", None)
+    return bool(callable(cur) and cur() is not None)
+
+
 class Views:
     def __init__(self, svc: Any):
         self.svc = svc
@@ -43,10 +50,9 @@ class Views:
     # ---- helpers -------------------------------------------------------------------------------------
     @staticmethod
     def when() -> When:
-        """The time-travel point of the current request, when the write model publishes one (see store.current_view)."""
-        cur = getattr(S, "current_view", None)
-        got = cur() if callable(cur) else None
-        return When(valid_at=got[0], tx_at=got[1]) if got else When()
+        """The current indices hold the present. A request that looks at another point in time is not answered here at
+        all (see `time_travelling`): the write model serves it from its versions."""
+        return When()
 
     def _hits(self, kind: str, body: dict[str, Any], offset: int, limit: int) -> tuple[list[dict[str, Any]], dict[str, Any]]:
         """One page, or, past Elasticsearch's result window, a search_after walk (exports ask for everything)."""

@@ -52,7 +52,8 @@ def test_postgres_to_elasticsearch_through_debezium():
     plain = Service(st, HeuristicBackend(), Settings(database_url=PG))
     pg = TestClient(create_app(plain))  # creates every table, including the team and knowledge ones
     svc = Service(st, HeuristicBackend(), Settings(database_url=PG, es_url=ES))
-    assert "assertions" in cdc.prepare_postgres(st)["tables"]
+    native = "versions" in sa.inspect(st.engine).get_table_names()  # the bitemporal write model: history comes from its versions table
+    assert ("versions" if native else "assertions") in cdc.prepare_postgres(st)["tables"]
     status = cdc.register_connector(CONNECT, cdc.connector_config(st), wait=120)
     assert status["tasks"][0]["state"] == "RUNNING"
     svc.search.ensure()
@@ -114,15 +115,28 @@ def test_postgres_to_elasticsearch_through_debezium():
         before_rename = v.as_of("entities", When(tx_at=hist[0]["tx_from"]), filters={"logical_id": ent["id"]})["items"]
         assert [h["name"] for h in before_rename] == [ent["name"]]
 
-        # 4. deleting a source in Postgres removes its passages and source document from the index
+        # 4. deleting a source removes its passages and source document from the index, and what was derived from it alone
         doc = st.rows(S.documents, limit=1)[0]
-        with st.engine.begin() as c:
-            c.execute(S.chunks.delete().where(S.chunks.c.doc_id == doc["id"]))
-            c.execute(S.documents.delete().where(S.documents.c.id == doc["id"]))
+        if native:  # the write model's own cascade: evidence and mentions go, facts with no other source are retracted
+            r = es_client.delete(f"/documents/{doc['id']}", params={"reviewer": "ana"})
+            assert r.status_code == 200 and r.json()["facts_retracted"] > 0, r.text
+        else:
+            with st.engine.begin() as c:
+                c.execute(S.chunks.delete().where(S.chunks.c.doc_id == doc["id"]))
+                c.execute(S.documents.delete().where(S.documents.c.id == doc["id"]))
         mark = cdc.bump_marker(st)
         wait_for(lambda: caught_up(mark) or errors, 30, "the delete to arrive")
         assert not errors, errors
         assert es.count("documents", {"ids": {"values": [doc["id"]]}}) == 0 and es.count("chunks", {"term": {"doc_id": doc["id"]}}) == 0
+        if native:
+            assert es.count("facts", {"term": {"doc_ids": doc["id"]}}) == 0
+            for path, params in (("/ui/entities", {"limit": 500}), ("/ui/facts", {"limit": 500, "state": "all"}), ("/ui/documents", {"limit": 500})):
+                a, b = pg.get(path, params=params).json(), es_client.get(path, params=params).json()
+                assert a["total"] == b["total"] and {i["id"] for i in a["items"]} == {i["id"] for i in b["items"]}, path
+            assert pg.get("/ui/graph").json() == es_client.get("/ui/graph").json()
+            # a time-travel read is answered by the write model's versions, so both services agree on the past as well
+            past = {"tx_at": hist[0]["tx_from"], "limit": 500}
+            assert pg.get("/ui/entities", params=past).json()["total"] == es_client.get("/ui/entities", params=past).json()["total"]
 
         # 5. a rebuild while the stream runs ends in sync
         svc.search.reindex(["entities", "facts"])

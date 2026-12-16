@@ -139,9 +139,9 @@ class Explorer:
         search = getattr(self.svc, "search", None)
         if search is None or not search.enabled:
             return None
-        from .search.views import Views
+        from .search.views import Views, time_travelling
 
-        return Views(self.svc)
+        return None if time_travelling() else Views(self.svc)
 
     # ---- shared lookups ------------------------------------------------------------------
     def _ctx(self) -> dict[str, Any]:

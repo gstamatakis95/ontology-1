@@ -139,7 +139,7 @@ def test_debezium_plumbing():
         cdc.Syncer(Search(st, es_url=""))
     cfg = cdc.connector_config(Store("sqlite://"), db_host="db")
     assert cfg["plugin.name"] == "pgoutput" and cfg["snapshot.mode"] == "no_data" and cfg["transforms.route.replacement"] == "onto.cdc"
-    assert "public.assertions" in cfg["table.include.list"] and "public.kv" not in cfg["table.include.list"] and "pii_map" not in cfg["table.include.list"]
+    assert ("public.assertions" in cfg["table.include.list"] or "public.versions" in cfg["table.include.list"]) and "public.kv" not in cfg["table.include.list"] and "pii_map" not in cfg["table.include.list"]
     v = Projector.version_doc("assertions", "ass_1", "v1", {"subject_id": "e1", "value_norm": "42", "features": {"x": 1}, "body": "long"},
                               "2026-01-01", None, "2026-02-01T00:00:00+00:00", None)
     assert v["key"] == "assertions:ass_1" and v["current"] and v["data"] == {"subject_id": "e1", "value_norm": "42"} and v["text"] == "42"

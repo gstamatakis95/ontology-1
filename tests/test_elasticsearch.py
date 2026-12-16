@@ -218,6 +218,7 @@ def test_change_stream_keeps_the_indices_current(world):
 def test_deleting_a_source_removes_what_was_derived_from_it(world):
     st, svc = world["st"], world["svc"]
     es, sync = svc.search.es, Syncer(svc.search)
+    sync.native_versions = False  # this test is about history derived from row events; the versions table has its own below
     doc = st.rows(S.documents, limit=1)[0]
     ev = st.rows(S.evidence, S.evidence.c.doc_id == doc["id"])
     only_here = [f for f in {e["target_id"] for e in ev} if st.count(S.evidence, S.evidence.c.target_id == f, S.evidence.c.doc_id != doc["id"]) == 0]
@@ -237,6 +238,7 @@ def test_deleting_a_source_removes_what_was_derived_from_it(world):
 def test_history_is_derived_from_the_stream_and_answers_both_time_axes(world):
     st, svc = world["st"], world["svc"]
     sync, v = Syncer(svc.search), Views(svc)
+    sync.native_versions = False
     eid = st.add_entity(st.active_entities()[0]["class_id"], "Halcyon Ltd")
     row = st.get(S.entities, eid)
     t1, t2, t3 = "2026-03-01T00:00:00.000000+00:00", "2026-06-01T00:00:00.000000+00:00", "2026-09-01T00:00:00.000000+00:00"
