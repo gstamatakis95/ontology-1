@@ -36,6 +36,7 @@ class RawFact(BaseModel):
     end: int = 0
     speaker: str | None = None
     confidence: float = 0.8
+    context: str = ""  # text just before the quote (and the table header), for resolving pronouns when verifying
 
 
 class TypeHint(BaseModel):

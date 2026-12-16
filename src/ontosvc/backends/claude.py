@@ -23,7 +23,7 @@ from typing import Any
 
 from .base import BudgetExceeded, ConceptCard, Extraction, Mention, RawFact, SchemaView, TypeHint, Usage
 
-PROMPT_VERSION = "ccl-prompts-1"
+PROMPT_VERSION = "ccl-prompts-3"
 
 # USD per million tokens (input, output), first-party list prices as of 2026-11. Bedrock and Vertex set
 # their own prices: override with ONTOSVC_PRICES='{"model": [in, out]}' when running there.
@@ -33,11 +33,13 @@ PRICES: dict[str, tuple[float, float]] = {
 }
 DEFAULT_MODELS = {"extract": "claude-haiku-5-5", "verify": "claude-haiku-5-5", "cluster": "claude-haiku-5-5",
                   "define": "claude-haiku-5-5", "same_concept": "claude-opus-5-5", "choose_parent": "claude-opus-5-5",
-                  "curate": "claude-opus-5-5", "judge": "claude-fable-5-2"}
+                  "curate": "claude-opus-5-5", "canon_types": "claude-opus-5-5", "canon_preds": "claude-opus-5-5", "judge": "claude-fable-5-2"}
 DEFAULT_EFFORT = {"extract": "low", "verify": "low", "cluster": "low", "define": "low", "same_concept": "medium",
-                  "choose_parent": "medium", "curate": "medium", "judge": "high"}
-MAX_TOKENS = {"extract": 8000, "verify": 600, "cluster": 1500, "define": 600, "same_concept": 1500,
-              "choose_parent": 1500, "curate": 3000, "judge": 2500}
+                  "choose_parent": "medium", "curate": "medium", "canon_types": "high", "canon_preds": "high", "judge": "high"}
+# Thinking is always on for these models and its tokens count against max_tokens, so short answers still need
+# headroom: a response cut off at the limit is billed and then discarded.
+MAX_TOKENS = {"extract": 16000, "verify": 2000, "cluster": 4000, "define": 2000, "same_concept": 3000,
+              "choose_parent": 3000, "curate": 6000, "canon_types": 16000, "canon_preds": 16000, "judge": 6000}
 SERVER_FALLBACK_MODELS = ("claude-opus-5-5", "claude-fable-5-2")
 
 
@@ -48,6 +50,8 @@ class ClaudeConfig:
     effort: dict[str, str] = field(default_factory=lambda: dict(DEFAULT_EFFORT))
     budget_usd: float = 10.0
     state_dir: str = ".ontosvc"
+    cache_salt: str = ""  # a different salt forces fresh samples (used to measure seed stability honestly)
+    workers: int = 8  # parallel requests when the pipeline prefetches a batch of extractions
     region: str | None = None
     project_id: str | None = None
     prices: dict[str, tuple[float, float]] = field(default_factory=lambda: dict(PRICES))
@@ -57,6 +61,7 @@ class ClaudeConfig:
         c = cls(provider=os.environ.get("ONTOSVC_LLM_PROVIDER", "anthropic"),
                 budget_usd=float(os.environ.get("ONTOSVC_BUDGET_USD", "10")),
                 state_dir=os.environ.get("ONTOSVC_STATE_DIR", ".ontosvc"),
+                workers=int(os.environ.get("ONTOSVC_LLM_WORKERS", "8")),
                 region=os.environ.get("ONTOSVC_LLM_REGION"), project_id=os.environ.get("ONTOSVC_GCP_PROJECT"))
         for step in DEFAULT_MODELS:  # platform model ids differ on Vertex and Bedrock: set them per step
             if v := os.environ.get(f"ONTOSVC_MODEL_{step.upper()}"):
@@ -93,12 +98,19 @@ class Ledger:
         return float(self.data["spent_usd"])
 
     def add(self, model: str, cost: float) -> None:
+        """Read, add and write under a file lock, so several processes can share one ledger."""
+        import fcntl
+
         with self.lock:
-            self.data["spent_usd"] = round(self.spent + cost, 6)
-            self.data["calls"] += 1
-            self.data["by_model"][model] = round(self.data["by_model"].get(model, 0.0) + cost, 6)
             self.path.parent.mkdir(parents=True, exist_ok=True)
-            self.path.write_text(json.dumps(self.data, indent=1))
+            with open(self.path.with_suffix(".lock"), "w") as lk:
+                fcntl.flock(lk, fcntl.LOCK_EX)
+                if self.path.exists():
+                    self.data = json.loads(self.path.read_text())
+                self.data["spent_usd"] = round(self.spent + cost, 6)
+                self.data["calls"] += 1
+                self.data["by_model"][model] = round(self.data["by_model"].get(model, 0.0) + cost, 6)
+                self.path.write_text(json.dumps(self.data, indent=1))
 
 
 def _obj(props: dict[str, Any]) -> dict[str, Any]:
@@ -122,6 +134,10 @@ SCHEMAS: dict[str, dict[str, Any]] = {
     "verify": _obj({"supported": _B, "confidence": _N}),
     "judge": _obj({"entailed": _B, "reason": _S}),
     "cluster": _obj({"groups": {"type": "array", "items": {"type": "array", "items": {"type": "integer"}}}}),
+    "canon_types": _obj({"types": {"type": "array", "items": _obj({
+        "id": {"type": "integer"}, "kind": {"type": "string", "enum": ["class", "value", "drop"]}, "canonical": _S, "parent": _S})}}),
+    "canon_preds": _obj({"predicates": {"type": "array", "items": _obj({"id": {"type": "integer"}, "canonical": _S, "inverse": _B,
+                                                                       "single_valued": _B})}}),
     "curate": _obj({"ops": {"type": "array", "items": _obj({
         "op": {"type": "string", "enum": ["rename", "merge", "split", "set_parent", "deprecate", "add_class", "lock",
                                           "set_definition", "add_alias"]},
@@ -145,10 +161,63 @@ Rules
 - "datatype" is set for attribute values (date, money, integer, number, boolean, string), empty for relations.
 - "confidence" is your probability, 0 to 1, that a careful reviewer would accept the fact as extracted.
 - Do not infer facts the text does not state. Small talk carries no facts.
+- Type an entity by the most specific role the text gives it in this business ("pilot", "passenger", "airline"),
+  not by a generic category ("person", "organization"), whenever the text makes the role clear.
+- Name an entity by its name alone, without the type word or article around it: "Berlin", not "the Berlin office".
+- Copy a value exactly as the text writes it. Do not reformat dates, numbers or amounts, and treat a redaction
+  placeholder such as [EMAIL_1a2b3c4d] as the value it stands for.
+- A table states one fact per cell: for every row, every column after the first is a fact about the entity in the
+  first column, with the column header as the predicate and the whole row as the quote. Skip no column.
 - "hints" record schema knowledge stated in the text: "X is a kind of Y" (subclass a=X b=Y), "X, also called Y"
   (synonym), "An X is ..." (definition a=X b=the definition).
 {mode}
 {schema}"""
+
+CANON_TYPES_SYSTEM = """You are consolidating the raw vocabulary that an open information extraction pass produced
+over a company's call transcripts and wiki pages, so that it can become a clean ontology. You get every type word
+it used, with how many entities carry it and some examples.
+
+For each type word (id is the number after T) give:
+- kind: "class" for a kind of entity; "value" when the word names a literal or measurement rather than a kind of
+  entity (date, amount of money, count, price, email address, job title, status, priority or severity level,
+  percentage, duration); "drop" when the word is not a kind of business entity at all: a word for the document
+  itself or a part of it (page, brief, call, table, section), or a tagging slip whose examples plainly belong to
+  other types.
+- canonical: the one type word, chosen from the list, that should name its concept. Type words that name the same
+  kind of thing share one canonical word. Keep a genuinely narrower kind (a subclass with its own instances, such
+  as a kind of vehicle or a kind of document) as its own canonical word; do not fold subclasses into their parent,
+  and do not fold a parent word into one of its kinds: when the list has a broad word and narrower kinds of it
+  ("vehicle" beside "truck" and "van"), each keeps its own canonical word. For "value" and "drop" words the
+  canonical is the word itself.
+- parent: for a class, the canonical word of its direct parent (every instance of this class is an instance of the
+  parent) when that parent is in the list, else an empty string. Part-of and related-to are not is-a.
+Prefer the most frequent natural word of a group as its canonical word. Answer for every id."""
+
+CANON_PREDS_SYSTEM = """You are consolidating the raw vocabulary that an open information extraction pass produced
+over a company's call transcripts and wiki pages, so that it can become a clean ontology. You get every predicate
+wording it used, split by the types it connects (subject type -> object type, or -> a datatype for attributes),
+with a fact count and an example sentence. The same wording can appear on several rows with different types, and
+may then mean different relations.
+
+For each row (id is the number after P) give:
+- canonical: one short wording, lower case, chosen from the list where possible, shared by every row that
+  expresses the same relation or attribute between the same kinds of things. Merge differences of wording, tense
+  and modality ("might hire", "is hiring"), events whose result is the relation ("joined department X",
+  "was moved to department X" and "is in department X" all say which department the employee has), a wording
+  specialised to a subtype of the same relation ("drives truck" is "operates vehicle" when trucks are vehicles),
+  and rows that differ only because one side was typed more broadly or more narrowly.
+  Keep apart predicates that mean different things even between the same types (height and width; start date
+  and end date), never merge antonyms that name different relations, and never merge rows whose subject or
+  object types are unrelated kinds of things, even when the wording is identical.
+  Negation and uncertainty are recorded separately as a status on each fact, so "does not own", "no longer owns"
+  and "is considering buying" belong to the same canonical predicate as "owns".
+- inverse: true when this row states the canonical relation with subject and object swapped ("employee managed by
+  manager" against canonical "manager manages employee"). All rows of one canonical predicate must read in the
+  same direction once inverse rows are swapped.
+- single_valued: true when one subject can have only one value of the canonical predicate at a time, even if it
+  changes over time (a person's date of birth, an employee's current department), false when a subject can have
+  several at once (a person's skills).
+Choose as canonical the most frequent natural wording of its group, and use it consistently. Answer for every id."""
 
 OPEN_MODE = """- Schema mode: OPEN. Use the classes and properties below when they fit. When nothing fits, name a new type or
   predicate in the words of the text (short, lower case, singular types, verb-phrase predicates)."""
@@ -158,6 +227,7 @@ CLOSED_MODE = """- Schema mode: CLOSED. Use only the classes and properties belo
 
 class ClaudeBackend:
     needs_lexicon_passes = False
+    independent_verifier = True  # verify() is a second model reading the span, so its confidence is evidence of its own
 
     def __init__(self, cfg: ClaudeConfig | None = None, client: Any = None):
         self.cfg = cfg or ClaudeConfig.from_env()
@@ -174,6 +244,9 @@ class ClaudeBackend:
                     rec = json.loads(line)
                     self.cache[rec["k"]] = rec["v"]
         self.failures: list[dict[str, Any]] = []
+        self.workers = self.cfg.workers
+        self._lock = threading.Lock()  # guards the cache, the usage counters and in-flight keys
+        self._inflight: dict[str, threading.Event] = {}
 
     # ---- the one place a model is called -------------------------------------------------
     def _price(self, model: str) -> tuple[float, float]:
@@ -182,13 +255,30 @@ class ClaudeBackend:
                 return v
         return max(self.cfg.prices.values())  # unknown model id: assume the most expensive
 
-    def _call(self, step: str, system: str, user: str) -> dict[str, Any] | None:
+    def _call(self, step: str, system: str, user: str, sample: int = 0) -> dict[str, Any] | None:
         model, schema = self.cfg.models[step], SCHEMAS[step]
-        key = hashlib.sha256(json.dumps([PROMPT_VERSION, step, model, self.cfg.effort[step], system, user],
+        key = hashlib.sha256(json.dumps([PROMPT_VERSION + self.cfg.cache_salt + (f"#s{sample}" if sample else ""), step, model, self.cfg.effort[step], system, user],
                                         sort_keys=True).encode()).hexdigest()
-        if key in self.cache:
-            self.usage.cache_hits += 1
-            return self.cache[key]
+        while True:  # one request per distinct prompt, even when threads ask for it at the same time
+            with self._lock:
+                if key in self.cache:
+                    self.usage.cache_hits += 1
+                    return self.cache[key]
+                waiter = self._inflight.get(key)
+                if waiter is None:
+                    self._inflight[key] = threading.Event()
+                    break
+            waiter.wait()
+            with self._lock:
+                if key not in self.cache:  # the other thread's request failed: do not repeat it here
+                    return None
+        try:
+            return self._request(step, model, schema, key, system, user)
+        finally:
+            with self._lock:
+                self._inflight.pop(key).set()
+
+    def _request(self, step: str, model: str, schema: dict[str, Any], key: str, system: str, user: str) -> dict[str, Any] | None:
         p_in, p_out = self._price(model)
         max_tokens = MAX_TOKENS[step]
         worst = ((len(system) + len(user)) / 2.5 * p_in + max_tokens * p_out) / 1e6
@@ -209,11 +299,12 @@ class ClaudeBackend:
         cost = (u.input_tokens * p_in + (getattr(u, "cache_read_input_tokens", 0) or 0) * p_in * 0.1
                 + (getattr(u, "cache_creation_input_tokens", 0) or 0) * p_in * 1.25 + u.output_tokens * p_out) / 1e6
         self.ledger.add(model, cost)
-        self.usage.calls += 1
-        self.usage.input_tokens += u.input_tokens + (getattr(u, "cache_read_input_tokens", 0) or 0) + (
-            getattr(u, "cache_creation_input_tokens", 0) or 0)
-        self.usage.output_tokens += u.output_tokens
-        self.usage.cost_usd = round(self.usage.cost_usd + cost, 6)
+        with self._lock:
+            self.usage.calls += 1
+            self.usage.input_tokens += u.input_tokens + (getattr(u, "cache_read_input_tokens", 0) or 0) + (
+                getattr(u, "cache_creation_input_tokens", 0) or 0)
+            self.usage.output_tokens += u.output_tokens
+            self.usage.cost_usd = round(self.usage.cost_usd + cost, 6)
         if resp.stop_reason in ("refusal", "max_tokens"):
             self.failures.append({"step": step, "stop_reason": resp.stop_reason})
             return None
@@ -226,10 +317,11 @@ class ClaudeBackend:
         except json.JSONDecodeError:
             self.failures.append({"step": step, "stop_reason": "invalid_json"})
             return None
-        self.cache[key] = out
-        self.cache_path.parent.mkdir(parents=True, exist_ok=True)
-        with self.cache_path.open("a", encoding="utf-8") as fh:
-            fh.write(json.dumps({"k": key, "v": out}) + "\n")
+        with self._lock:
+            self.cache[key] = out
+            self.cache_path.parent.mkdir(parents=True, exist_ok=True)
+            with self.cache_path.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps({"k": key, "v": out}) + "\n")
         return out
 
     # ---- steps ---------------------------------------------------------------------------
@@ -342,9 +434,11 @@ class ClaudeBackend:
         return f"({f.subject}) -[{f.predicate}]-> ({tail}), status: {f.status}"
 
     def verify(self, fact: RawFact, span_text: str) -> tuple[bool, float]:
+        ctx = f"Text before the span (use it only to resolve pronouns, speakers and table column headers):\n{fact.context}\n\n" if fact.context else ""
         data = self._call("verify", "Check one extracted fact against its source span. supported is true only when the "
-                          "span, read on its own with pronouns resolved as given, states the fact with that status.",
-                          f"Span: {span_text}\nFact: {self._fact(fact)}")
+                          "span states the fact with that status, once pronouns and column headers are resolved from the "
+                          "text before it. The fact's predicate may be a paraphrase of the span's wording.",
+                          f"{ctx}Span: {span_text}\nFact: {self._fact(fact)}")
         return (bool(data["supported"]), float(data["confidence"])) if data else (False, 0.0)
 
     def judge_entailment(self, fact: RawFact, span_text: str) -> tuple[bool, str]:
@@ -362,6 +456,30 @@ class ClaudeBackend:
         groups = (data or {}).get("groups") or []
         seen = {i for g in groups for i in g}
         return [[i for i in g if 0 <= i < len(records)] for g in groups] + [[i] for i in range(len(records)) if i not in seen]
+
+    consensus_samples = 3  # independent answers per consolidation pass; discovery keeps what a majority agrees on
+
+    def canonicalize_types(self, types: list[dict[str, Any]], sample: int = 0) -> dict[str, tuple[str, str, str]]:
+        """One global pass over every type word: label -> (canonical label, kind, parent label)."""
+        tl = "\n".join(f"T{i} | {t['label']} | {t['n']} entities | e.g. {', '.join(t['examples'][:4])}" for i, t in enumerate(types))
+        data = self._call("canon_types", CANON_TYPES_SYSTEM, f"Type words\n{tl}", sample)
+        out: dict[str, tuple[str, str, str]] = {}
+        for t in (data or {}).get("types", []):
+            if 0 <= int(t["id"]) < len(types):
+                lab = types[int(t["id"])]["label"]
+                out[lab] = ((t.get("canonical") or lab).strip().lower(), t["kind"], (t.get("parent") or "").strip().lower())
+        return out
+
+    def canonicalize_predicates(self, predicates: list[dict[str, Any]], sample: int = 0) -> dict[str, tuple[str, bool, bool]]:
+        """One global pass over every predicate wording per type signature: key -> (canonical wording, inverse, single valued)."""
+        pl = "\n".join(f"P{i} | {p['label']} | {p['subject_type'] or '?'} -> {p['object_type'] or '?'} | {p['n']} facts | "
+                       f"e.g. {p['example'][:160]}" for i, p in enumerate(predicates))
+        data = self._call("canon_preds", CANON_PREDS_SYSTEM, f"Predicates\n{pl}", sample)
+        out: dict[str, tuple[str, bool, bool]] = {}
+        for q in (data or {}).get("predicates", []):
+            if 0 <= int(q["id"]) < len(predicates) and (q.get("canonical") or "").strip():
+                out[predicates[int(q["id"])]["key"]] = (q["canonical"].strip().lower(), bool(q["inverse"]), bool(q.get("single_valued")))
+        return out
 
     def curate(self, message: str, ontology: dict[str, Any]) -> list[dict[str, Any]]:
         cl = ontology.get("classes", [])

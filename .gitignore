@@ -5,3 +5,9 @@ __pycache__/
 .venv/
 .cache/
 runs/
+.ontosvc/llm_cache.jsonl
+.ontosvc/spend.lock
+.ontosvc*/llm_cache.jsonl
+.ontosvc*/spend.lock
+.ontosvc-h/
+.ontosvc-ins-h/

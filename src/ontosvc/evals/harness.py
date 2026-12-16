@@ -634,10 +634,12 @@ def run_stability(gold: Gold, backend_factory: Callable[[], StepBackend], cfg: E
     backend, a different seed). Also reported, not gated: discovery on 85% subsamples of the corpus."""
     train = gold.docs("train")
 
-    def one(docs: list[dict[str, Any]]) -> tuple[set, set]:
+    def one(docs: list[dict[str, Any]], salt: str = "") -> tuple[set, set]:
         store = Store()
         located = ingest_gold(store, gold, docs)
         backend = backend_factory()
+        if salt and hasattr(getattr(backend, "cfg", None), "cache_salt"):
+            backend.cfg.cache_salt = salt  # a sampling backend must answer afresh, not replay its cache
         r = Discovery(store, backend).run([located[d["id"]]["doc_id"] for d in docs])
         if r["changeset_id"]:
             Review(store, backend).decide_changeset(r["changeset_id"], [], "eval", accept_rest=True)
@@ -648,13 +650,13 @@ def run_stability(gold: Gold, backend_factory: Callable[[], StepBackend], cfg: E
         rng = random.Random(cfg.seed + i)
         docs = list(train)
         rng.shuffle(docs)
-        same.append(one(docs))
+        same.append(one(docs, f"seed{i}" if i else ""))
         sub.append(one([d for d in docs if "glossary" in d["id"] or rng.random() < 0.85]))
     return {"runs": cfg.stability_runs, "class_jaccard": M.jaccard_sets([c for c, _ in same]),
             "edge_jaccard": M.jaccard_sets([e for _, e in same]),
             "subsample_class_jaccard": M.jaccard_sets([c for c, _ in sub]),
             "subsample_edge_jaccard": M.jaccard_sets([e for _, e in sub]),
-            "method": "gate: same train corpus, shuffled order, label-level class and edge sets; subsample: 85% samples"}
+            "method": "gate: same train corpus, shuffled order, fresh model samples for runs after the first, label-level class and edge sets; subsample: 85% samples"}
 
 
 def pins(gold: Gold, cfg: EvalConfig, backend_name: str) -> dict[str, Any]:

@@ -25,9 +25,9 @@ flowchart LR
 Read this before trusting any number.
 
 - Everything in the list under "What is here" is implemented and covered by tests (32 pass, 1 Postgres test runs when a database URL is set).
-- All evaluation scores in this repository come from the **offline heuristic backend on synthetic gold data**. They prove the pipeline, the store, the review loop and the evaluation harness work end to end. They do not tell you how the service does on real calls.
-- The **Claude backend has never been run against the API**. It is unit-tested against a fake client only. Its first live run is the next step and has a hard spend cap.
-- All 21 release gates pass on the SaaS domain and 19 of 21 on insurance, including every hard gate. On insurance, competency-question coverage and calibration error after review fail. Details are in [docs/05-evaluation-report.md](docs/05-evaluation-report.md).
+- Scores exist for two backends, both on **synthetic gold data**: the offline heuristic backend and the live Claude backend (Haiku 5.5, Opus 5.5, Fable 5.2 as judge). They prove the pipeline, the store, the review loop and the evaluation harness work end to end. They do not tell you how the service does on real calls.
+- **Claude backend, live:** 19 or 20 of 21 release gates on every run (two domains, test and holdout), and every hard gate passes. End-to-end triple F1 is 0.98 to 0.99 and no hallucinated fact was found on three of four runs (0.5% on the fourth). Seed stability of schema edges fails everywhere (0.53 to 0.69 against 0.85). The first live run passed only 10 and 11 of 19 gates; the report describes what changed. All live runs together cost $26.36.
+- Heuristic backend: all 21 gates on the SaaS domain and 19 of 21 on insurance. Details for both are in [docs/05-evaluation-report.md](docs/05-evaluation-report.md).
 - Not built: see the list at the end of [docs/04-implementation.md](docs/04-implementation.md).
 
 ## Quick start
