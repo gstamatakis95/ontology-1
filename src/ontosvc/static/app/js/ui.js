@@ -14,8 +14,22 @@ export const setToken = v => sessionStorage.setItem("ontosvc.token", v);
 let seenAt = "";
 const baseHeaders = () => { const h = { "x-ontosvc-actor": encodeURIComponent(reviewer()) }; if (token()) h.authorization = "Bearer " + token(); return h; };
 
+// The point in time every screen looks at: a day in the world and a moment of our knowledge. Empty means now.
+export const timeView = {
+  get() { try { return JSON.parse(sessionStorage.getItem("ontosvc.time") || "{}"); } catch { return {}; } },
+  active() { const t = this.get(); return !!(t.valid_at || t.tx_at); },
+  set(v) { const t = {}; if (v.valid_at) t.valid_at = v.valid_at; if (v.tx_at) t.tx_at = v.tx_at;
+    sessionStorage.setItem("ontosvc.time", JSON.stringify(t)); bus.emit("time"); bus.emit("changed"); },
+};
+const PRESENT_ONLY = /^\/(ui\/team|temporal\/(diff|axes|check|history|plane)|app\/)/;
+
 export async function api(path, { method = "GET", body, params, force } = {}) {
   let url = path;
+  if (timeView.active() && !PRESENT_ONLY.test(path)) {
+    if (method !== "GET") throw new Error("You are looking at another point in time. Go back to now (the clock in the top bar) to make changes.");
+    const t = timeView.get();
+    params = { valid_at: t.valid_at, tx_at: t.tx_at, ...(params || {}) };
+  }
   if (params) {
     const q = new URLSearchParams();
     for (const [k, v] of Object.entries(params)) if (v !== "" && v != null) q.set(k, v);

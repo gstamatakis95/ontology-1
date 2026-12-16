@@ -66,7 +66,9 @@ export function FactBody({ f, properties, quotes = 2, showTriple = true, editing
       ${f.flagged && !gone && f.review === "UNREVIEWED" && html`<span class="tag flag" title="The agents were not sure about this one">needs a look</span>`}
       ${f.state === "superseded" && html`<span class="tag" title="A newer value replaced this one">replaced${f.valid_to ? " on " + f.valid_to : ""}</span>`}
       ${f.state === "pending" && html`<span class="tag flag">held back</span>`}
-      ${f.valid_from && !gone && html`<span class="faint small">since ${f.valid_from}</span>`}
+      ${(f.valid_from || f.valid_to) && !gone && html`<span class="faint small" title="When this was true in the world">${f.valid_from ? "since " + f.valid_from.slice(0, 10) : ""}${f.valid_to ? " until " + f.valid_to.slice(0, 10) : ""}</span>`}
+      ${f.state === "merged" && html`<span class="tag" title="The same fact was stated more than once; its sources were moved to the fact that was kept">merged into another fact</span>`}
+      ${f.state === "retracted" && html`<span class="tag" title="Its only source was deleted, or its property was retired">withdrawn</span>`}
       ${!gone && !isEditing && html`<button class="btn sm quiet" onClick=${e => { e.stopPropagation(); setEd(true); }}>Edit</button>`}
       <${Marks} kind="fact" id=${f.id} label=${`${f.subject ? f.subject.name : "?"}, ${f.property.label}, ${factValue(f)}`}/>
     </div>

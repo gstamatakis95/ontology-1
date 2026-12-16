@@ -204,8 +204,8 @@ def value_at(tl: list[dict[str, Any]], day: str) -> set[str]:
 # ---- running it ----------------------------------------------------------------------------------------
 
 class Run:
-    def __init__(self, backend: Any):
-        self.svc = Service(S.Store("sqlite://"), backend)
+    def __init__(self, backend: Any, svc: Service | None = None):
+        self.svc = svc or Service(S.Store("sqlite://"), backend)
         self.st = self.svc.store
         H.seed_gold_ontology(self.st, H.Gold(G.generate("saas_support")))
         self.doc_ids: dict[str, str] = {}

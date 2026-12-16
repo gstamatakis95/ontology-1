@@ -505,9 +505,10 @@ class Population:
         okey = o_id or value_norm
         if prop.kind == "data" and prop.range == "date" and self.p.temporal and literal:
             # "on Scale since 12 April 2026": the date says when another fact held, it is not this property's value
+            # ("expires on ..." for an expiry date is the value: the property's own word, by its stem, is in the sentence)
             h = T.resolve(f.quote, dx.date or None)
             words = {w for lab in [prop.label, *prop.aliases] for w in norm_label(lab).split() if len(w) > 3 and w != "date"}
-            if h and h.rule.split("+")[0] in ("since", "until", "from_to") and not any(w in f.quote.lower() for w in words) and (
+            if h and h.rule.split("+")[0] in ("since", "until", "from_to") and not any(w[:4] in f.quote.lower() for w in words) and (
                     literal.lower() in h.phrase.lower() or any(x and x in (h.valid_from, h.valid_to) for x in (value_norm,))):
                 self.stats["time_qualifier_not_value"] += 1
                 return

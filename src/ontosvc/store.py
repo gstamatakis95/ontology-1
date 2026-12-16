@@ -19,6 +19,8 @@ import contextlib
 import contextvars
 import datetime as dt
 import hashlib
+import os
+import tempfile
 import threading
 from collections import OrderedDict
 from dataclasses import asdict
@@ -198,6 +200,8 @@ class Store:
         self._onto_cache: tuple[int, Ontology] | None = None
         self._doc_dates: dict[str, str | None] = {}
         self._snaps: OrderedDict[Any, tuple[sa.Engine, set[str]]] = OrderedDict()
+        self._snap_dir: tempfile.TemporaryDirectory[str] | None = None
+        self._snap_n = 0
         with self.raw_engine.connect() as c:
             last = c.execute(sa.select(sa.func.max(versions.c.tx_from))).scalar()
         self._last_us = _us(last) if last else 0
@@ -389,11 +393,22 @@ class Store:
         with self._lock:
             key = (p.valid_at, p.tx_at) if p.tx_at else (p.valid_at, None, self._last_us)
             if key not in self._snaps:
-                eng = sa.create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=sa.pool.StaticPool)
+                # a file, not :memory:, so that every request thread gets its own connection to the snapshot
+                if self._snap_dir is None:
+                    self._snap_dir = tempfile.TemporaryDirectory(prefix="ontosvc-snap-")
+                self._snap_n += 1
+                path = os.path.join(self._snap_dir.name, f"{self._snap_n}.db")
+                eng = sa.create_engine(f"sqlite:///{path}", connect_args={"check_same_thread": False})
+                with eng.connect() as c:
+                    c.exec_driver_sql("PRAGMA journal_mode=WAL")
                 md.create_all(eng)
                 self._snaps[key] = (eng, set())
                 while len(self._snaps) > 8:
-                    self._snaps.popitem(last=False)[0]
+                    old, _ = self._snaps.popitem(last=False)[1]
+                    old.dispose()
+                    for ext in ("", "-wal", "-shm"):
+                        with contextlib.suppress(OSError):
+                            os.remove(str(old.url.database) + ext)
             self._snaps.move_to_end(key)
             eng, loaded = self._snaps[key]
             for t in ([table] if table is not None else md.sorted_tables):
