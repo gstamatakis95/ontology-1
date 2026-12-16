@@ -5,34 +5,59 @@ export { useMemo, render } from "../vendor/htm-preact.js";
 
 // ---- API ---------------------------------------------------------------------------------
 export const reviewer = () => localStorage.getItem("ontosvc.reviewer") || "reviewer";
-export const setReviewer = v => localStorage.setItem("ontosvc.reviewer", v.trim() || "reviewer");
+export const setReviewer = v => { localStorage.setItem("ontosvc.reviewer", v.trim() || "reviewer"); bus.emit("identity"); };
 const token = () => sessionStorage.getItem("ontosvc.token") || "";
 export const setToken = v => sessionStorage.setItem("ontosvc.token", v);
 
-export async function api(path, { method = "GET", body, params } = {}) {
+// What the server clock said when this tab last loaded data. Sent with every write so the service can refuse
+// to save over something another person changed in the meantime.
+let seenAt = "";
+const baseHeaders = () => { const h = { "x-ontosvc-actor": encodeURIComponent(reviewer()) }; if (token()) h.authorization = "Bearer " + token(); return h; };
+
+export async function api(path, { method = "GET", body, params, force } = {}) {
+  let url = path;
   if (params) {
     const q = new URLSearchParams();
     for (const [k, v] of Object.entries(params)) if (v !== "" && v != null) q.set(k, v);
     const s = q.toString();
-    if (s) path += (path.includes("?") ? "&" : "?") + s;
+    if (s) url += (url.includes("?") ? "&" : "?") + s;
   }
-  const headers = { "content-type": "application/json" };
-  if (token()) headers.authorization = "Bearer " + token();
+  const headers = { "content-type": "application/json", ...baseHeaders() };
+  if (method !== "GET" && seenAt) headers["x-ontosvc-seen"] = seenAt;
+  if (force) headers["x-ontosvc-force"] = "1";
   let res;
   try {
-    res = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+    res = await fetch(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
   } catch {
     throw new Error("The service did not answer. Check that it is still running.");
   }
+  if (method === "GET" && res.ok && res.headers.get("x-ontosvc-now")) seenAt = res.headers.get("x-ontosvc-now");
   const text = await res.text();
   let data;
   try { data = JSON.parse(text); } catch { data = text; }
   if (!res.ok) {
     if (res.status === 401) bus.emit("auth");
+    if (res.status === 409 && data && data.conflict && !force)   // someone else got there first: let the person decide
+      return new Promise((resolve, reject) => bus.emit("conflict", { conflict: data.conflict,
+        retry: () => api(path, { method, body, params, force: true }).then(resolve, reject),
+        cancel: () => { bus.emit("changed"); reject(new Error("")); } }));
     const d = data && data.detail;
     throw new Error(typeof d === "string" ? d : Array.isArray(d) ? d.map(x => x.msg).join("; ") : `Request failed (${res.status})`);
   }
   return data;
+}
+
+// Fetch a file with the same credentials as every other call and hand it to the browser as a download.
+export async function download(path, params) {
+  const q = new URLSearchParams(Object.entries(params || {}).filter(([, v]) => v !== "" && v != null)).toString();
+  try {
+    const res = await fetch(path + (q ? "?" + q : ""), { headers: baseHeaders() });
+    if (!res.ok) throw new Error(`The export failed (${res.status})`);
+    const name = (/filename="([^"]+)"/.exec(res.headers.get("content-disposition") || "") || [])[1] || "export";
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(await res.blob()), download: name });
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast(`Downloaded ${name}`);
+  } catch (e) { toast(e.message, true); }
 }
 
 // Run a write, say what happened, and tell every open view to reload.
@@ -43,7 +68,7 @@ export async function act(fn, done) {
     bus.emit("changed");
     return r;
   } catch (e) {
-    toast(e.message, true);
+    if (e.message) toast(e.message, true);
     return undefined;
   }
 }

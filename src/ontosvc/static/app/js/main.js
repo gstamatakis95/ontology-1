@@ -4,12 +4,19 @@ import { OverviewView } from "./overview.js";
 import { OntologyView } from "./ontology.js";
 import { EntitiesView, EntityView } from "./entities.js";
 import { FactsView, Triple } from "./facts.js";
+import { Loading } from "./ui.js";
 import { SourcesView, DocumentView, SourceDrawer } from "./sources.js";
 import { ReviewView } from "./review.js";
 import { HistoryView } from "./history.js";
 import { GuidanceView } from "./guidance.js";
+import { InboxView, DiscussionsView, TeamView } from "./work.js";
+import { ProposalsView } from "./proposals.js";
+import { QualityView, GlossaryView } from "./quality.js";
+import { loadTeam, useTeam, usePulse, Identity, Presence, Bell, ConflictDialog, TalkDrawer, Discussion, AssignControl } from "./team.js";
+import { FactBody } from "./facts.js";
 
-const NAV = [["overview", "Overview"], ["ontology", "Ontology"], ["entities", "Entities"], ["facts", "Facts"], ["sources", "Sources"], null, ["review", "Review"], ["history", "History"], ["guidance", "Guidance"]];
+const NAV = [["overview", "Overview"], ["ontology", "Ontology"], ["glossary", "Glossary"], ["entities", "Entities"], ["facts", "Facts"], ["sources", "Sources"], null,
+  ["inbox", "Inbox"], ["review", "Review"], ["proposals", "Proposals"], ["discussions", "Discussions"], null, ["quality", "Quality"], ["history", "History"], ["team", "Team"], ["guidance", "Guidance"]];
 const SECTION = { classes: ["Classes", x => href("ontology", x.id)], properties: ["Properties", x => href("ontology", x.id)], entities: ["Entities", x => href("entities", x.id)], documents: ["Sources", null], facts: ["Facts", null] };
 
 function Search() {
@@ -45,12 +52,24 @@ function Toasts() {
   return html`<div class="toasts" role="status" aria-live="polite">${list.map(t => html`<div class="toast ${t.bad ? "bad" : ""}" key=${t.id}>${t.text}</div>`)}</div>`;
 }
 
+// One fact on its own page: where a notification or a discussion about a fact lands.
+function ItemView({ id, graph }) {
+  const state = useData(() => api(`/ui/facts/${id}`), [id]);
+  return html`<${Loading} state=${state}>${f => html`<div style="max-width:820px">
+    <div class="crumbs" style="margin-bottom:8px"><a href=${href("facts")}>Facts</a><i>›</i>${f.subject && html`<a href=${href("entities", f.subject.id)}>${f.subject.name}</a>`}</div>
+    <div class="panel" style="padding:14px 16px"><${FactBody} f=${f} properties=${graph.properties} quotes=${4}/></div>
+    <h3 style="margin:18px 0 6px">Assigned to</h3><${AssignControl} kind="fact" id=${id}/>
+    <h3 style="margin:18px 0 8px">Discussion</h3><${Discussion} kind="fact" id=${id} key=${id}/></div>`}<//>`;
+}
+
 function App() {
   const route = useRoute();
+  const team = useTeam();
+  useEffect(() => { loadTeam(); }, []);
+  usePulse(location.hash.split("?")[0] || "#/overview");
   const graph = useData(() => api("/ui/graph"), []);
   const summary = useData(() => api("/ui/summary"), []);
-  const [who, setWho] = useState(reviewer());
-  const [needToken, setNeedToken] = useState(false);
+    const [needToken, setNeedToken] = useState(false);
   useEffect(() => bus.on("auth", () => setNeedToken(true)), []);
   useEffect(() => { window.scrollTo(0, 0); }, [route.view, route.id]);
   const g = graph.data, s = summary.data;
@@ -69,19 +88,27 @@ function App() {
   else if (route.view === "review") view = html`<${ReviewView} id=${route.id} query=${route.query} graph=${g}/>`;
   else if (route.view === "history") view = html`<${HistoryView} id=${route.id} query=${route.query} graph=${g}/>`;
   else if (route.view === "guidance") view = html`<${GuidanceView}/>`;
+  else if (route.view === "inbox") view = html`<${InboxView}/>`;
+  else if (route.view === "discussions") view = html`<${DiscussionsView} query=${route.query}/>`;
+  else if (route.view === "team") view = html`<${TeamView} query=${route.query}/>`;
+  else if (route.view === "proposals") view = html`<${ProposalsView} id=${route.id} query=${route.query} graph=${g} key=${route.id === "new" ? "new" : "list"}/>`;
+  else if (route.view === "quality") view = html`<${QualityView}/>`;
+  else if (route.view === "glossary") view = html`<${GlossaryView} query=${route.query}/>`;
+  else if (route.view === "item" && route.id) view = html`<${ItemView} id=${location.hash.split("/")[3].split("?")[0]} graph=${g}/>`;
   else view = html`<${OverviewView}/>`;
   return html`<div class="shell">
     <aside class="rail">
       <a class="brand" href="#/overview"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="#fff" stroke-width="2"/><path d="M10 2a8 8 0 0 1 0 16z" fill="#fff"/></svg><span>Ontology workbench</span></a>
-      <nav aria-label="Sections">${NAV.map(n => n ? html`<a href=${href(n[0])} aria-current=${route.view === n[0] ? "page" : null}>${n[1]}${n[0] === "review" && open > 0 ? html`<span class="count">${open}</span>` : null}</a>` : html`<hr/>`)}</nav>
-      <div class="foot"><label>Reviewing as<input value=${who} aria-label="Your name, recorded with every change" onInput=${e => { setWho(e.target.value); setReviewer(e.target.value); }}/></label>
-        <span>Your name is recorded with every change you make.</span><a href="/docs" target="_blank" rel="noopener" style="text-decoration:underline">API reference</a></div>
+      <nav aria-label="Sections">${NAV.map(n => n ? html`<a href=${href(n[0])} aria-current=${route.view === n[0] ? "page" : null}>${n[1]}${n[0] === "review" && open > 0 ? html`<span class="count">${open}</span>` : n[0] === "inbox" && team.unread > 0 ? html`<span class="count pill">${team.unread}</span>` : null}</a>` : html`<hr/>`)}</nav>
+      <div class="foot"><${Identity}/>
+        <span>${team.me && team.me.member ? "Every change you make is recorded under your name." : "Your name is recorded with every change you make."}</span><a href="/docs" target="_blank" rel="noopener" style="text-decoration:underline">API reference</a></div>
     </aside>
     <div class="main">
-      <div class="topbar"><${Search}/><span class="grow"></span>${g && html`<a class="version" href=${href("history")} title="Ontology version">version ${g.version}</a>`}</div>
+      <div class="topbar"><${Search}/><span class="grow"></span><${Presence}/><${Bell}/>${g && html`<a class="version" href=${href("history")} title="Ontology version">version ${g.version}</a>`}</div>
       <main class="page">${view}</main>
     </div>
     ${g && html`<${SourceDrawer} graph=${g}/>`}
+    <${TalkDrawer}/><${ConflictDialog}/>
     <${Toasts}/>
   </div>`;
 }
