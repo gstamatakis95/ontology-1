@@ -16,6 +16,7 @@ import { loadTeam, useTeam, usePulse, Identity, Presence, Bell, ConflictDialog, 
 import { FactBody } from "./facts.js";
 import { GraphView } from "./graph.js";
 import { TimeBar, TimeBanner, TimeView } from "./temporal.js";
+import { DropLayer, UploadTray, restoreUploads } from "./uploads.js";
 
 const NAV = [["overview", "Overview"], ["ontology", "Ontology"], ["glossary", "Glossary"], ["entities", "Entities"], ["graph", "Graph"], ["facts", "Facts"], ["sources", "Sources"], null,
   ["inbox", "Inbox"], ["review", "Review"], ["proposals", "Proposals"], ["discussions", "Discussions"], null, ["quality", "Quality"], ["time", "Time"], ["history", "History"], ["team", "Team"], ["guidance", "Guidance"]];
@@ -67,7 +68,7 @@ function ItemView({ id, graph }) {
 function App() {
   const route = useRoute();
   const team = useTeam();
-  useEffect(() => { loadTeam(); }, []);
+  useEffect(() => { loadTeam(); restoreUploads(); }, []);
   usePulse(location.hash.split("?")[0] || "#/overview");
   const graph = useData(() => api("/ui/graph"), []);
   const summary = useData(() => api("/ui/summary"), []);
@@ -114,6 +115,7 @@ function App() {
     </div>
     ${g && html`<${SourceDrawer} graph=${g}/>`}
     <${TalkDrawer}/><${ConflictDialog}/>
+    <${UploadTray}/><${DropLayer}/>
     <${Toasts}/>
   </div>`;
 }

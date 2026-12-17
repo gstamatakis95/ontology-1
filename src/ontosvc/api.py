@@ -150,6 +150,10 @@ def create_app(service: Service | None = None) -> FastAPI:
     from .knowledge import build_knowledge_router
 
     app.include_router(build_knowledge_router(svc, dep))
+    from .uploads import build_router as build_upload_router
+
+    upload_router, app.state.uploads = build_upload_router(svc, dep)  # files dropped on the workbench: read and extracted in the background
+    app.include_router(upload_router)
     from .team import install as install_team
 
     install_team(app, svc, dep)  # people, roles, discussion, assignment; also the gate that enforces roles

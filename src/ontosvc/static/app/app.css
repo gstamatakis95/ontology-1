@@ -486,3 +486,28 @@ svg .grid { stroke: var(--line-2); } svg .rule { stroke: var(--line-2); } svg .t
 .diff3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; } @media (max-width: 1100px) { .diff3 { grid-template-columns: 1fr; } }
 .diff3 ul { list-style: none; margin: 0; padding: 4px 14px 10px; max-height: 60vh; overflow: auto; } .diff3 li { padding: 6px 0; border-bottom: 1px solid var(--line-2); display: grid; gap: 1px; } .diff3 li:last-child { border: 0; }
 .diff3 header .count { margin-left: auto; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+/* ---- adding files: the drop layer, the tray, the strip on Sources ---- */
+.droplayer { position: fixed; inset: 0; z-index: 90; background: color-mix(in srgb, var(--paper) 86%, transparent); backdrop-filter: blur(2px); display: grid; padding: 18px; pointer-events: none; }
+.droplayer > div { border: 2px dashed var(--blue); border-radius: 14px; display: grid; place-content: center; justify-items: center; gap: 6px; text-align: center; color: var(--ink-2); background: color-mix(in srgb, var(--blue-wash) 55%, transparent); }
+.droplayer svg { color: var(--blue); margin-bottom: 6px; } .droplayer b { font-size: 26px; font-weight: 600; letter-spacing: -0.015em; color: var(--ink); } .droplayer small { margin-top: 10px; font-size: 12.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.dropzone { display: flex; gap: 12px; align-items: center; padding: 11px 14px; margin-bottom: 14px; border: 1.5px dashed var(--line); border-radius: var(--r); color: var(--ink-2); max-width: 96ch; }
+.dropzone svg { flex: none; color: var(--ink-3); } .dropzone b { color: var(--ink); font-weight: 600; }
+.tray { position: fixed; right: 18px; bottom: 18px; z-index: 45; width: min(400px, calc(100vw - 24px)); background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 18px 40px -16px rgba(10,30,36,.55); display: flex; flex-direction: column; max-height: min(62vh, 520px); }
+.tray > header { display: flex; align-items: center; gap: 4px; padding: 9px 8px 9px 14px; } .tray > header b { font-weight: 600; }
+.tray > ul { list-style: none; margin: 0; padding: 0; overflow: auto; border-top: 1px solid var(--line-2); }
+.tray > footer { padding: 7px 14px; border-top: 1px solid var(--line-2); font-size: 12.5px; color: var(--ink-3); }
+.up { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 10px 14px; border-bottom: 1px solid var(--line-2); } .up:last-child { border-bottom: 0; }
+.up .kind { font-size: 11px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; padding: 2px 6px; border-radius: 3px; background: var(--sunk); color: var(--ink-2); margin-top: 1px; min-width: 44px; text-align: center; }
+.up .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .up .name a:hover { text-decoration: underline; }
+.up .msg { font-size: 12.5px; color: var(--ink-2); } .up .size { font-size: 12.5px; color: var(--ink-3); }
+.up.ok .kind { background: var(--green-wash); color: var(--green); } .up.bad .kind { background: var(--rose-wash); color: var(--rose); } .up.bad .msg { color: var(--rose); }
+.up.wait .kind { background: var(--amber-wash); color: var(--amber); } .up.wait .msg { color: var(--amber); }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin-top: 6px; }
+.steps i { height: 4px; border-radius: 2px; background: var(--sunk); overflow: hidden; position: relative; } .steps i.done { background: var(--blue); }
+.steps i b { position: absolute; inset: 0 auto 0 0; background: var(--blue); transition: width .15s; }
+.steps i.now:empty { background: linear-gradient(90deg, var(--sunk) 0 30%, var(--blue) 50%, var(--sunk) 70% 100%); background-size: 300% 100%; animation: upflow 1.1s linear infinite; }
+@keyframes upflow { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .steps i.now:empty { animation: none; background: var(--blue-wash); } }
+.recent-uploads td { vertical-align: baseline; } .upstate.ok { color: var(--ink-2); } .upstate.bad { color: var(--rose); } .upstate.wait { color: var(--amber); } .upstate.run { color: var(--blue); }
+@media (max-width: 760px) { .tray { right: 12px; bottom: 12px; } }

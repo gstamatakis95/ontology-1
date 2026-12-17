@@ -322,19 +322,10 @@ def load_chunks(store: Store, doc_id: str) -> list[Chunk]:
 
 
 def parse_file(path: Path) -> RawDoc:
-    text = path.read_text(encoding="utf-8")
-    ref, suf = path.name, path.suffix.lower()
-    if suf == ".json":
-        d = json.loads(text)
-        if d.get("source_type") == "page" or "storage" in d:
-            return parse_confluence_storage(d.get("storage", d.get("body", "")), d.get("id", ref), d.get("title", ref),
-                                            {k: v for k, v in d.items() if k not in ("storage", "body", "title")})
-        return parse_transcript_json(d, d.get("id", ref))
-    if suf in (".vtt", ".srt"):
-        return parse_vtt_srt(text, ref)
-    if suf in (".html", ".xhtml", ".xml"):
-        return parse_confluence_storage(text, ref, path.stem)
-    return parse_transcript_text(text, ref)
+    """One file from disk. The formats are those of files.py: transcripts, pages, PDF, Word, slides, Markdown, text."""
+    from . import files as F
+
+    return F.parse_bytes(path.name, path.read_bytes())
 
 
 # ---- connectors ------------------------------------------------------------------------
@@ -349,8 +340,9 @@ class DirectoryConnector:
         self.root = Path(root)
 
     def list_changed(self, since: str | None = None) -> list[str]:
-        return sorted(str(p) for p in self.root.rglob("*") if p.is_file() and p.suffix.lower() in
-                      (".json", ".vtt", ".srt", ".txt", ".html", ".xhtml"))
+        from .files import SUPPORTED
+
+        return sorted(str(p) for p in self.root.rglob("*") if p.is_file() and p.suffix.lower() in SUPPORTED)
 
     def fetch(self, ref: str) -> RawDoc:
         return parse_file(Path(ref))

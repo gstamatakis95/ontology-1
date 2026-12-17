@@ -1,0 +1,7 @@
+[00:00:02] Luca Whitfield: Hello, thanks for making the time.
+[00:00:08] Mara Okafor: Hi, this is Mara Okafor from Halcyon Freight.
+[00:00:15] Mara Okafor: Sure, go ahead. Halcyon Freight relies on Smart Routing. Halcyon Freight has not enabled the Slackline integration.
+[00:00:31] Luca Whitfield: Give me one second. The account Halcyon Freight uses the Pagerlink connector. Halcyon Freight operates out of the APAC territory.
+[00:00:47] Luca Whitfield: Halcyon Freight's renewal date is 2027-09-12. Mara Okafor works at Halcyon Freight.
+[00:01:02] Mara Okafor: Right, we are considering enabling the feature Bulk Export. Halcyon Freight opened TCK-9400.
+[00:01:15] Luca Whitfield: Thanks, I think that covers everything.

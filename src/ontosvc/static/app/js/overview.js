@@ -19,7 +19,7 @@ function Runs({ summary }) {
       <button class="btn" disabled=${!!busy} onClick=${() => run("discovery", {}, r => r.stats.changeset_id ? `Discovery made ${plural(r.stats.applied ?? r.stats.ops, "schema change")}. They are live; see Review.` : "Discovery found nothing new to add")}>${busy === "discovery" ? "Looking for new classes" : "Look for new classes and properties"}</button>
       <button class="btn" disabled=${!!busy} onClick=${validate}>${busy === "validate" ? "Checking" : "Check consistency"}</button></div>
     <p class="help">Runs use the “${summary.backend}” backend. Results are live as soon as a run finishes${summary.review_mode === "gated" ? " (this deployment holds low-confidence items for review first)" : ""}; whatever you have reviewed or locked is left alone.</p>
-    ${summary.runs.length > 0 && html`<div class="small dim">Last run: ${summary.runs[0].kind === "discovery" ? "discovery" : "extraction"}, ${summary.runs[0].status}, ${when(summary.runs[0].finished_at || summary.runs[0].started_at)}</div>`}</div>`;
+    ${summary.runs.length > 0 && html`<div class="small dim">Last run: ${({ discovery: "discovery", upload: "a file was added" }[summary.runs[0].kind] || "extraction")}, ${summary.runs[0].status}, ${when(summary.runs[0].finished_at || summary.runs[0].started_at)}</div>`}</div>`;
 }
 
 export function OverviewView() {
@@ -31,8 +31,8 @@ export function OverviewView() {
     return html`<div>
       <div class="ov">
         <div>
-          ${empty ? html`<p class="statement">Nothing has been read yet. Ingest transcripts or wiki pages to begin.</p>
-            <p class="lede dim" style="margin-top:12px;max-width:60ch">From the command line: <code>ontosvc ingest path/to/files</code>, or load the sample data with <code>ontosvc demo</code>. Then run the agents below.</p>`
+          ${empty ? html`<p class="statement">Nothing has been read yet. Drop files on this window to begin.</p>
+            <p class="lede dim" style="margin-top:12px;max-width:60ch">PDF, Word, slides, Markdown, text, web pages and call transcripts are read and extracted as soon as they land. From the command line: <code>ontosvc ingest path/to/files</code>, or load the sample data with <code>ontosvc demo</code>. Then run the agents below.</p>`
           : html`<p class="statement"><a href=${href("facts")}>${plural(facts, "fact")}</a> about <a href=${href("entities")}>${plural(c.entities, "entity", "entities")}</a>, read from <a href=${href("sources")}>${plural(c.documents, "source")}</a>.</p>
             <p class="lede dim" style="margin-top:12px;max-width:62ch">All of it is available now, in the API and the exports. Ontology version ${s.ontology_version}. ${unrev ? `${plural(unrev, "fact")} ${unrev === 1 ? "has" : "have"} not been looked at by a person yet.` : "A person has looked at every fact."}</p>`}
           <h2 style="margin:30px 0 12px">How much has been reviewed</h2>
