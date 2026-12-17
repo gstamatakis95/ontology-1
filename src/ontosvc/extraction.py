@@ -50,7 +50,9 @@ def schema_view(onto: Ontology, store: Store | None = None, closed: bool = False
                 examples.append(r["payload"])
             elif r["kind"] in ("forbid_type", "forbid_term"):
                 forbidden.append(r["payload"]["label"])
-    return SchemaView(classes=classes, properties=props, examples=examples[-20:], forbidden=forbidden,
+    from .active import pick_examples  # spread the examples over the properties people corrected, not just the newest
+
+    return SchemaView(classes=classes, properties=props, examples=pick_examples(examples), forbidden=forbidden,
                       closed=closed, type_lexicon=lexicon or [])
 
 

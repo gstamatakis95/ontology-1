@@ -42,6 +42,8 @@ jobs:
       - run: ontosvc eval-knowledge
       # Two time axes: history is never lost, the past is reproducible, arrival order does not matter (no model call).
       - run: ontosvc eval-temporal --out /tmp/eval --strict
+      # Active review order against the fixed queue with a simulated reviewer on held-out synthetic corpora (no model call).
+      - run: ontosvc eval-active --out /tmp/eval --strict
 
   # The whole change stream on real services: Postgres WAL -> Debezium -> Kafka -> projector -> Elasticsearch.
   cdc:

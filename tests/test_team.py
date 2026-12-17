@@ -148,7 +148,8 @@ def test_the_queue_orders_by_doubt_impact_and_trouble(c):
     team(c)
     g = c.get("/ui/graph").json()
     account = next(x for x in g["classes"] if x["label"] == "account")
-    q = c.get("/ui/team/queue", params={"limit": 200}, headers=as_("Tom")).json()
+    # the fixed formula; the default order re-scores facts from verdicts and is covered in test_active.py
+    q = c.get("/ui/team/queue", params={"limit": 200, "order": "classic"}, headers=as_("Tom")).json()
     scores = [i["score"] for i in q["items"]]
     assert scores == sorted(scores, reverse=True) and q["total"] == sum(q["facets"]["kind"].values()) and set(q["facets"]["kind"]) == {"fact", "entity", "class", "property"}
     for i in q["items"]:
