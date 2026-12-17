@@ -419,7 +419,7 @@ class Population:
         holds from the day of the source.
 
         `PopParams.time_source` changes that: "rules" ignores what the backend read; "both" also asks the rules when
-        the backend found no time (more times found, more of them wrong: see docs/14)."""
+        the backend found no time (more times found, more of them wrong: see docs/15)."""
         day = dx.date or None
         if not self.p.temporal or prop.range == "date":
             return day, None, {}

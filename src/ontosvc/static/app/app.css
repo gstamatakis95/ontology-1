@@ -58,7 +58,7 @@ h3 { font-size: 13px; font-weight: 600; color: var(--ink-2); }
 @media (prefers-color-scheme: dark) { .rail { background: #091114; border-right: 1px solid var(--line-2); } }
 .brand { display: flex; align-items: center; gap: 9px; padding: 2px 8px 16px; font-weight: 600; font-size: 15px; letter-spacing: -0.01em; color: #fff; }
 .brand svg { flex: none; }
-.rail nav { display: flex; flex-direction: column; gap: 1px; }
+.rail nav { display: flex; flex-direction: column; gap: 1px; flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.25) transparent; }  /* twenty sections: on a short window the list scrolls and the name chooser below stays in view */
 .rail nav a { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: var(--r); color: #b9c7c4; }
 .rail nav a:hover { background: rgba(255,255,255,.07); color: #fff; }
 .rail nav a[aria-current="page"] { background: #f7f9f8; color: #13262c; font-weight: 600; }
@@ -318,7 +318,7 @@ table.list td.r, table.list th.r { text-align: right; }
 @media (max-width: 760px) {
   .shell { grid-template-columns: minmax(0, 1fr); }
   .rail { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 8px; }
-  .rail nav { flex-direction: row; flex-wrap: wrap; } .rail nav hr, .rail .foot, .brand span { display: none; }
+  .rail nav { flex-direction: row; flex-wrap: wrap; overflow: visible; } .rail nav hr, .rail .foot, .brand span { display: none; }
   .brand { padding: 0 6px; }
   .page, .topbar { padding-inline: 12px; }
   .onto { grid-template-columns: minmax(0, 1fr); } .outline { border-right: 0; border-bottom: 1px solid var(--line-2); max-height: 220px; }
@@ -497,12 +497,12 @@ svg .grid { stroke: var(--line-2); } svg .rule { stroke: var(--line-2); } svg .t
 .tray > header { display: flex; align-items: center; gap: 4px; padding: 9px 8px 9px 14px; } .tray > header b { font-weight: 600; }
 .tray > ul { list-style: none; margin: 0; padding: 0; overflow: auto; border-top: 1px solid var(--line-2); }
 .tray > footer { padding: 7px 14px; border-top: 1px solid var(--line-2); font-size: 12.5px; color: var(--ink-3); }
-.up { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 10px 14px; border-bottom: 1px solid var(--line-2); } .up:last-child { border-bottom: 0; }
-.up .kind { font-size: 11px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; padding: 2px 6px; border-radius: 3px; background: var(--sunk); color: var(--ink-2); margin-top: 1px; min-width: 44px; text-align: center; }
-.up .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .up .name a:hover { text-decoration: underline; }
-.up .msg { font-size: 12.5px; color: var(--ink-2); } .up .size { font-size: 12.5px; color: var(--ink-3); }
-.up.ok .kind { background: var(--green-wash); color: var(--green); } .up.bad .kind { background: var(--rose-wash); color: var(--rose); } .up.bad .msg { color: var(--rose); }
-.up.wait .kind { background: var(--amber-wash); color: var(--amber); } .up.wait .msg { color: var(--amber); }
+.tray .up { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 10px 14px; border-bottom: 1px solid var(--line-2); } .tray .up:last-child { border-bottom: 0; }
+.tray .up .kind { font-size: 11px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; padding: 2px 6px; border-radius: 3px; background: var(--sunk); color: var(--ink-2); margin-top: 1px; min-width: 44px; text-align: center; }
+.tray .up .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tray .up .name a:hover { text-decoration: underline; }
+.tray .up .msg { font-size: 12.5px; color: var(--ink-2); } .tray .up .size { font-size: 12.5px; color: var(--ink-3); }
+.tray .up.ok .kind { background: var(--green-wash); color: var(--green); } .tray .up.bad .kind { background: var(--rose-wash); color: var(--rose); } .tray .up.bad .msg { color: var(--rose); }
+.tray .up.wait .kind { background: var(--amber-wash); color: var(--amber); } .tray .up.wait .msg { color: var(--amber); }
 .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin-top: 6px; }
 .steps i { height: 4px; border-radius: 2px; background: var(--sunk); overflow: hidden; position: relative; } .steps i.done { background: var(--blue); }
 .steps i b { position: absolute; inset: 0 auto 0 0; background: var(--blue); transition: width .15s; }

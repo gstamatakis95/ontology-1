@@ -115,7 +115,7 @@ const check = (name, ok, detail = "") => { console.log(`${ok ? "ok  " : "FAIL"} 
   const doc = (await get("/ui/documents?source_type=transcript")).items[0];
   await open(`sources/${doc.id}`);
   await page.waitForSelector(".reader mark");
-  await page.locator(".reader mark").nth(2).click();
+  await page.locator(".reader mark:not(:has(a))").first().click();  // plain evidence text: an entity name inside a highlight is a link to that entity
   check("clicking a passage narrows the facts", (await page.locator(".margin .mfact.on").count()) >= 1);
   await snap("09-source");
 
