@@ -185,7 +185,7 @@ def test_model_wording_is_kept_only_when_it_cites_the_given_facts(svc, monkeypat
     a = A(svc, q, mode="claude")
     assert a["writer"] == "claude" and a["answer"].startswith("On 1 March 2026") and a["cost_usd"] == pytest.approx(0.0004)
     step, system, user = good.seen[0]
-    assert step == "answer" and "[1] Juniper Retail | seat count | 96" in user and "today" in user and "Use only the numbers given" in system
+    assert step == "answer" and "[1] Juniper Retail | seat count | 96 | held from 8 Feb 2026 until 5 Jun 2026" in user and "today" in user and "Use only the numbers given" in system
     assert writer(svc).cfg.models["answer"] == "claude-haiku-5-5"
     for bad in ({"answer": "It had 96 seats [7].", "enough": True}, {"answer": "It had 96 seats.", "enough": True}, None, RuntimeError("budget $1.00 reached")):
         monkeypatch.setattr(svc, "backend", FakeBackend(bad))
@@ -193,6 +193,10 @@ def test_model_wording_is_kept_only_when_it_cites_the_given_facts(svc, monkeypat
         assert b["writer"] == "rules" and "**96**" in b["answer"] and b["writer_note"]
     monkeypatch.setattr(svc, "backend", FakeBackend({"answer": "x [1]", "enough": True}))
     assert A(svc, "who is the ceo of acme", mode="claude")["writer"] == "rules"  # nothing retrieved: the model is not asked
+    part = FakeBackend({"answer": "x [1]", "enough": True})
+    monkeypatch.setattr(svc, "backend", part)
+    p = A(svc, "What did we believe on 1 April 2026 about what Juniper Retail uses?", mode="claude")
+    assert p["status"] == "partial" and p["writer"] == "rules" and not part.seen  # nothing fits: rules keep the answer
 
 
 # ---- over HTTP -----------------------------------------------------------------------------------------------------

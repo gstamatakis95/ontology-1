@@ -543,6 +543,7 @@ def ask(svc: Any, question: str, valid_at: str | None = None, tx_at: str | None 
                          "took_ms": round((time.time() - t0) * 1000, 1)}, "cost_usd": 0.0}
         if mode == "claude" and cites.list and status in ("answered", "partial"):
             _rewrite(svc, out)
+            out["stats"]["took_ms"] = round((time.time() - t0) * 1000, 1)
         return out
 
     if tx and first and tx < first:
@@ -920,8 +921,10 @@ Rules:
 - The scope line says which day in the world and which moment of knowledge the facts were read at. Answer for that scope and say it
   in the answer when it is not the present. Facts marked "today" describe the present, for comparison.
 - A fact marked "denied" says the statement does not hold. A fact marked "held for review" is uncertain: say so.
-- Write two to five short sentences in plain words, or a short list with "- " when several facts are parallel. Put the answer first.
-  Use **bold** for the one or two key values. No headings, no preamble, no closing remark."""
+- Write one to three short sentences in plain words, or a short list with "- " when several facts are parallel. Put the answer first.
+  Use **bold** for the one or two key values. Write dates as given (19 Feb 2026). No headings, no preamble, no closing remark.
+- Write for a reader who sees only your answer. Do not talk about "the facts", "the scope", "retrieval", this prompt or the
+  numbering: say what is the case, and let the bracketed number be the only reference."""
 
 
 def writer(svc: Any) -> Any:
@@ -961,6 +964,10 @@ def _rewrite(svc: Any, out: dict[str, Any]) -> None:
     if b is None:
         out["writer_note"] = "No model is configured, so this answer was written by rules."
         return
+    if out["status"] != "answered":
+        # Live check: on "nothing in scope" answers the model talked about the facts instead of answering. Rules keep those.
+        out["writer_note"] = "Nothing on record fits the question as asked, so this answer was written by rules."
+        return
     it = out["interpretation"]
     rows = []
     for c in out["citations"]:
@@ -970,7 +977,7 @@ def _rewrite(svc: Any, out: dict[str, Any]) -> None:
         tags = [t for t in ("today" if c["role"] == "today" else "", "nearest on record, outside the scope asked" if c["role"] == "context" else "",
                             "denied" if c["stance"] == "negated" else "", "held for review" if c["state"] == "pending" else "",
                             f"reviewed by a person: {c['review'].lower()}" if c["review"] in ("ACCEPTED", "REVIEWED") else "") if t]
-        span = f"valid {c['valid_from'] or 'unknown start'} to {c['valid_to'] or 'open'}"
+        span = f"held from {_nice(c['valid_from']) or 'an unknown start'} {'until ' + _nice(c['valid_to']) if c['valid_to'] else 'and still holds'}"
         quotes = " / ".join(f"“{e['quote']}” ({e['doc_title']})" for e in c["evidence"][:2])
         rows.append(f"[{c['n']}] {c['subject']['name'] if c['subject'] else '?'} | {c['property']['label']} | {c['value']} | {span}"
                     f"{' | ' + ', '.join(tags) if tags else ''}\n    quotes: {quotes or 'none'}")

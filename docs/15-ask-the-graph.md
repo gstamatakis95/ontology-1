@@ -2,7 +2,7 @@
 
 Built on 17 December 2026. The workbench has a new screen, **Ask**: a question in plain words, an answer made only of facts on record, and beside it those facts with the sentences they came from. It understands time on both axes: "which plan was Juniper Retail on in March?" is about the world, "what did we believe on 1 April about its plan?" is about our own knowledge.
 
-No model is called. Understanding the question, reading the graph and writing the answer are rules, so an answer costs nothing and is the same every time. A model can optionally word the answer from the same numbered facts; that path is built and tested with a stand-in, and has not been run live (see [What is not done](#what-is-not-done)).
+No model is called. Understanding the question, reading the graph and writing the answer are rules, so an answer costs nothing and is the same every time. A model can optionally word the answer from the same numbered facts; that path is built, tested with a stand-in, and was checked live on five questions (see [The model writer](#the-model-writer)).
 
 ![A question about a day in the world, answered with one cited fact and its two quotes](img/ask/02-a-day-in-the-world.png)
 
@@ -166,6 +166,38 @@ Off unless a model is configured. It is used when the service runs the Claude ba
 
 The model receives the question, the scope, and the numbered facts with their quotes. It does not search and does not see the graph. Its answer replaces the rules text only if it cites at least one number and only numbers it was given. On any failure (budget reached, no credentials, a wrong citation) the rules answer stays and a note says why.
 
+Only answers with status `answered` are sent to the model. When nothing on record fits the question, the rules answer is kept: in the live check the model answered that case by discussing the facts it was given ("Fact [3] says...") instead of answering.
+
+```mermaid
+flowchart LR
+  R["Rules answer<br/>+ numbered facts"] --> S{"status<br/>answered?"}
+  S -- no --> K["Keep rules answer"]
+  S -- yes --> M["Haiku 5.5<br/>words the answer"]
+  M --> V{"cites only<br/>given numbers,<br/>at least one?"}
+  V -- yes --> U["Show model wording"]
+  V -- no --> K
+  M -. "budget, credentials,<br/>error" .-> K
+```
+
+#### Live check (2026-12-17)
+
+Five questions on the dated demo, sent to `claude-haiku-5-5` twice (the prompt was tightened between the runs), under a hard cap of $0.05 with its own ledger.
+
+| Measure | Result |
+|---|---|
+| Calls | 10 |
+| Answers that passed the citation check | 10 of 10 |
+| Spend | $0.0010 in total, about $0.0001 per answer |
+| Time per answer | about 0.9 to 1.3 s (rules alone: about 10 ms) |
+
+| Question | Rules | Model (second run) |
+|---|---|---|
+| Which plan was Juniper Retail on in March? | In March 2026, **Juniper Retail** subscribes to **Apex** [1]. That held from 19 Feb 2026 until 29 Apr 2026. | Juniper Retail was on the **Apex** plan in March 2026, since it held that subscription from 19 Feb 2026 until 29 Apr 2026 [1]. |
+| What is the history of what Juniper Retail subscribes to? | A list of three lines, one per plan | Juniper Retail subscribed to **Apex** from 19 Feb 2026 until 29 Apr 2026 [1], then to **Launch** from 29 Apr 2026 until 2 May 2026 [2], and has subscribed to **Summit** since 2 May 2026 and still does [3]. |
+| Does Juniper Retail use Custom Roles? | No. **Juniper Retail** does not use **Custom Roles** [1]. That holds since 2 Apr 2026. | No. Juniper Retail does not use Custom Roles, a statement that has held from 2 Apr 2026 and still holds [1]. |
+
+What the first run changed: the model wrote ISO dates and phrases such as "retrieval was only partial", so the prompt now passes dates as written in the UI and forbids talk about the facts, the scope or the numbering. What the check does not show: five questions say the path works, not how often a model misstates a fact it cites correctly. The change that keeps rules answers for "nothing fits" was made after the second run and is covered by the stand-in test only.
+
 ## Where the code is
 
 ```mermaid
@@ -192,7 +224,7 @@ The feature touches four existing files, a few lines each: `api.py` (install the
 
 ## What is not done
 
-- **The model writer has not been run against a live model.** It is tested with a stand-in. About $3.30 of the $100 model budget was left when this was built, so no call was made without asking; five questions on Haiku would cost well under one cent.
+- **The model writer has only a small live check.** Five questions, run twice (see [The model writer](#the-model-writer)). That shows the path works and what the wording looks like; it is not a measure of how often a model misstates a cited fact.
 - **No accuracy figure for understanding questions.** The tests cover the phrasings listed above on synthetic data. There is no labelled set of real questions, so nothing here says how often a free-form question is read correctly.
 - **Rules have a reach.** One question, one intent: no questions that join two conditions ("which accounts on Scale use Audit Log?" answers who uses Audit Log and notes that Scale was left out), no aggregates beyond counting and a numeric comparison, no "why". Synonyms come from the schema's aliases plus a short built-in list; the default embedder does not know that "cancel" and "terminate" mean the same.
 - **English only**, dates in day-month or ISO order ("03/04/2026" is not read).
