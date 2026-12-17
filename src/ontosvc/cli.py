@@ -92,6 +92,11 @@ def demo(db: str = typer.Option("sqlite:///demo.db", help="Database to fill. Use
     seeded = seed_alerts(svc) if os.environ.get("ONTOSVC_DEMO_ALERTS", "1") != "0" else {}
     if seeded:
         typer.echo(f"alerts: {json.dumps(seeded)}")
+    from .align.service import Aligner
+
+    if Aligner(svc.store).state() is None:  # first suggestions of mappings to schema.org and FIBO, for the Standards screen
+        a = Aligner(svc.store).refresh()
+        typer.echo(f"alignment: {a['suggestions']} candidate mappings to {', '.join(a['vocabularies'])}")
     if serve_after:
         import uvicorn
 
@@ -163,11 +168,94 @@ def populate(db: Optional[str] = None, backend: Optional[str] = None, only_new: 
 
 
 @app.command()
-def export(fmt: str = typer.Argument("owl", help="owl | shacl | linkml | jsonschema | json"), db: Optional[str] = None) -> None:
-    """Print the accepted ontology in an interchange format."""
+def export(fmt: str = typer.Argument("owl", help="owl | shacl | linkml | jsonschema | json | sssom | jsonld-context | instances | instances-jsonld"),
+           db: Optional[str] = None, mappings: str = typer.Option("accepted", help="accepted | all | none: which mappings to standard vocabularies to write"),
+           review: bool = typer.Option(True, "--review/--no-review", help="write the review status of every element")) -> None:
+    """Print the accepted ontology in an interchange format. OWL carries review status and accepted mappings."""
     from .export import export as ex
 
-    typer.echo(ex(_svc(db, "heuristic").store.ontology(), fmt)[0])
+    st = _svc(db, "heuristic").store
+    typer.echo(ex(st.ontology(), fmt, st, mappings, review)[0])
+
+
+align_app = typer.Typer(help="Align the learned ontology to standard vocabularies (schema.org, FIBO, your own).", no_args_is_help=True)
+app.add_typer(align_app, name="align")
+
+
+@align_app.command("run")
+def align_run(db: Optional[str] = None, embedder: Optional[str] = typer.Option(None, help="none | auto | m2v:<model> | st:<model>")) -> None:
+    """Match every class and property against the vocabularies and store the suggestions. Decisions people made stay."""
+    from .align.service import Aligner
+
+    typer.echo(json.dumps(Aligner(_svc(db, "heuristic").store).refresh(embedder=embedder), indent=1))
+
+
+@align_app.command("show")
+def align_show(db: Optional[str] = None) -> None:
+    """Print the best suggestion or decision for every class and property."""
+    from .align.service import Aligner
+
+    v = Aligner(_svc(db, "heuristic").store).view()
+    for e in v["elements"]:
+        cells = []
+        for vid, s in e["slots"].items():
+            t = s["accepted"] or s["suggestion"]
+            cells.append(f"{vid}: " + (f"{t['term']} ({t['relation']}, {'accepted' if s['accepted'] else format(t['confidence'], '.2f')})" if t else s["state"].replace("_", " ")))
+        typer.echo(f"{e['kind']:8} {e['label']:26} " + " | ".join(cells))
+
+
+@align_app.command("accept")
+def align_accept(min_confidence: float = typer.Option(0.9, help="accept every undecided suggestion at or above this"), db: Optional[str] = None,
+                 reviewer: str = "cli") -> None:
+    """Accept confident suggestions in bulk."""
+    from .align.service import Aligner
+
+    typer.echo(json.dumps(Aligner(_svc(db, "heuristic").store).bulk_accept(min_confidence, by=reviewer)["accepted"]))
+
+
+@align_app.command("vocabularies")
+def align_vocabs() -> None:
+    """List the vocabularies the matcher knows."""
+    from .align import vocab as V
+
+    for v in V.registry().values():
+        typer.echo(json.dumps(v.meta()))
+
+
+@align_app.command("add-vocab")
+def align_add_vocab(path: Path, vid: str = typer.Option(..., "--id", help="short id, e.g. org"), name: str = typer.Option(..., help="display name"),
+                    namespace: list[str] = typer.Option(..., help="keep terms whose IRI starts with this (repeatable)"),
+                    prefix: Optional[str] = typer.Option(None, help="CURIE prefix when there is one namespace"),
+                    homepage: str = "", license: str = "", fmt: Optional[str] = typer.Option(None, "--format", help="rdflib format; guessed from the file name")) -> None:
+    """Add any OWL or RDFS vocabulary (Turtle, RDF/XML, JSON-LD) to the matcher. It is stored in the state directory."""
+    from rdflib import Graph
+
+    from .align import vocab as V
+
+    g = Graph()
+    g.parse(str(path), format=fmt)
+    v = V.from_rdf(g, vid, name, namespace, license=license, homepage=homepage, prefix=prefix)
+    if not v.terms:
+        raise typer.BadParameter("no class or property of that namespace was found in the file")
+    V.dump(v, V.user_dir() / f"{vid}.json.gz")
+    typer.echo(json.dumps(v.meta()))
+
+
+@app.command("eval-align")
+def eval_align(strict: bool = False, embedder: Optional[str] = None, rows: bool = False, fit: bool = False) -> None:
+    """Score the alignment matcher on the labelled set of the two demo domains."""
+    from .evals import alignment as A
+
+    r = A.run(embedder)
+    if fit:
+        typer.echo(f"calibration fitted on saas_support: {A.fit([x for x in r['rows'] if x['domain'] == 'saas_support'])}")
+    if rows:
+        for x in r["rows"]:
+            if x["top"] or x["ok"]:
+                typer.echo(f"{x['domain'][:5]} {x['kind'][:5]:5} {x['label']:24} {x['vocab']:6} {str(x['top']):44} {x['conf']:.2f} rank={x['rank']} {x['verdict']}")
+    typer.echo(json.dumps({k: r[k] for k in ("embedder", "missing_terms", "domains", "all", "gates")}, indent=1))
+    if strict and (r["missing_terms"] or not all(g["pass"] for g in r["gates"])):
+        raise typer.Exit(1)
 
 
 @app.command()

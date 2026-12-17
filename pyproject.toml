@@ -30,6 +30,7 @@ claude = ["anthropic>=1.0"]
 mcp = ["mcp>=1.0"]
 cdc = ["confluent-kafka>=2.4"]  # the projector that consumes the Debezium change stream
 embeddings = ["sentence-transformers>=3.0"]  # semantic vectors for hybrid search (ONTOSVC_EMBEDDER=st:<model>)
+align = ["model2vec>=0.4"]  # optional sentence embeddings for the standards matcher (ONTOSVC_ALIGN_EMBEDDER=auto)
 report = ["matplotlib>=3.8"]
 dev = ["pytest>=8.0"]
 
@@ -40,7 +41,7 @@ ontosvc = "ontosvc.cli:app"
 where = ["src"]
 
 [tool.setuptools.package-data]
-ontosvc = ["static/*.html", "static/app/*", "static/app/**/*"]
+ontosvc = ["static/*.html", "static/app/*", "static/app/**/*", "align/data/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

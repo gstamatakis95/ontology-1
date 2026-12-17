@@ -23,6 +23,7 @@ Docs 01 to 03 are Markdown snapshots of the three design docs, exported after th
 | Ask the graph: questions in plain words answered with cited facts and source quotes, how a time in the question is read on each axis, the chat screen, the optional model writer, limits | [16-ask-the-graph.md](16-ask-the-graph.md) | |
 | Change alerts: what raises one (contradicted, ended, changed), who is told and why, watches and their scope, how the scan reads the versions log, end dates, the alerts screen | [17-change-alerts.md](17-change-alerts.md) | |
 | Dropping files on the workbench: drag and drop of PDF, Word, slides, Markdown, text and HTML, how each is read, the background worker and its stages, dates, duplicates and revisions, the empty-ontology case, what is not built | [18-dropping-files.md](18-dropping-files.md) | |
+| Aligning the ontology to standards and exporting it: the offline matcher against schema.org and FIBO, how good it is on a labelled set, the Standards review screen, review status and mappings in OWL, SHACL, SSSOM and JSON-LD exports | [19-standards-alignment.md](19-standards-alignment.md) | |
 
 ```mermaid
 flowchart LR
