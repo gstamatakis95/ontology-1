@@ -66,6 +66,8 @@ A web UI for browsing and correcting everything: the ontology as a map, entities
 
 ![The ontology map](docs/img/workbench/ontology-map.png)
 
+Change alerts tell each person when something they rely on changes: a fact a newer source contradicts, a fact whose end date has come, a detail of an entity they watch. See [docs/17-change-alerts.md](docs/17-change-alerts.md).
+
 ## Review
 
 Review is a set of corrections on live data, not a gate.

@@ -156,6 +156,9 @@ def create_app(service: Service | None = None) -> FastAPI:
     from .temporal_api import install as install_temporal
 
     install_temporal(app, svc, dep)  # both time axes: time-travel reads on every route, history, ranges, diffs
+    from .alerts import install as install_alerts
+
+    install_alerts(app, svc, dep)  # watches and change alerts: contradicted, expired and changed facts, per person
     from .search.api import SyncMarker
     from .search.api import build_router as build_search_router
 

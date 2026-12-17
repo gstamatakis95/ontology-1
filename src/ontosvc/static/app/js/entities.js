@@ -5,6 +5,7 @@ import { FactBody, BulkBar, AddFact } from "./facts.js";
 import { EntityTimeline } from "./temporal.js";
 import { Marks, SavedViews, ExportMenu, Discussion, AssignControl, useTeam } from "./team.js";
 import { SummaryPanel, AgentActions } from "./knowledge.js";
+import { WatchButton, EntityAlerts } from "./alerts.js";
 
 function MergeDialog({ rows, onClose, onDone }) {
   const [keep, setKeep] = useState(rows.slice().sort((a, b) => b.facts - a.facts)[0].id);
@@ -132,11 +133,13 @@ export function EntityView({ id, graph }) {
             <span class="faint small">${e.origin === "agent" ? "Found by the agents" : "Added by a person"}${e.reviewed_by ? `, last reviewed by ${e.reviewed_by} ${when(e.reviewed_at)}` : ""}</span></div>
           <div style="margin-top:10px"><${Aliases} list=${e.aliases} onAdd=${a => patch({ aliases: [...e.aliases, a] }, `“${a}” now resolves to this entity`)} onRemove=${a => patch({ aliases: e.aliases.filter(x => x !== a) }, `Removed “${a}”`)}/></div></div>
         <span class="grow"></span>
+        <${WatchButton} kind="entity" id=${e.id} label=${e.name}/>
         <a class="btn" href=${href("graph", null, { focus: e.id })}>Show in graph</a>
         <button class="btn" onClick=${() => setDialog("fact")}>Add fact</button>
         <button class="btn" onClick=${() => setDialog("merge")}>Merge with another</button>
       </div>
       ${e.status === "rejected" && html`<p class="panel" style="padding:8px 12px;margin-bottom:12px">This entity was rejected. It is kept for the record and left out of exports. Change its status to bring it back.</p>`}
+      <${EntityAlerts} entityId=${e.id}/>
       <${SummaryPanel} entityId=${e.id}/>
       <${EntityTimeline} entityId=${e.id}/>
       <div class="two">

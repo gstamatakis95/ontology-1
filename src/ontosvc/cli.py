@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Optional
 
@@ -77,6 +78,12 @@ def demo(db: str = typer.Option("sqlite:///demo.db", help="Database to fill. Use
         from .team import seed_demo
 
         seed_demo(svc)  # five people with work in flight, so the team screens have something in them
+    from .alerts import seed_demo as seed_alerts
+
+    # watches, and a few new calls that raise alerts (only on a fresh database with a team); ONTOSVC_DEMO_ALERTS=0 leaves them out
+    seeded = seed_alerts(svc) if os.environ.get("ONTOSVC_DEMO_ALERTS", "1") != "0" else {}
+    if seeded:
+        typer.echo(f"alerts: {json.dumps(seeded)}")
     if serve_after:
         import uvicorn
 
@@ -84,6 +91,14 @@ def demo(db: str = typer.Option("sqlite:///demo.db", help="Database to fill. Use
 
         typer.echo(f"workbench: http://{host}:{port}/")
         uvicorn.run(create_app(svc), host=host, port=port)
+
+
+@app.command()
+def alerts(db: Optional[str] = None, today: str = typer.Option("", help="Pretend it is this day when checking end dates.")) -> None:
+    """Look for contradicted, expired and changed facts since the last scan and alert the people concerned."""
+    from .alerts import Alerts
+
+    typer.echo(json.dumps(Alerts(_svc(db, "heuristic")).scan(today or None)))
 
 
 @app.command()
