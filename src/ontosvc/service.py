@@ -1,7 +1,6 @@
 """Use cases shared by the HTTP API, the CLI and the MCP server."""
 from __future__ import annotations
 
-import os
 import traceback
 from collections import Counter
 from typing import Any
@@ -25,8 +24,6 @@ class Service:
         self.review = Review(self.store, self.backend)
         self.redactor = I.RegexRedactor()
         self._search: Any = None
-        if self.settings.es_url:
-            self.search  # noqa: B018  (builds the search layer now, so that time travel is served from it from the first request)
 
     @property
     def search(self) -> Any:
@@ -35,10 +32,6 @@ class Service:
             from .search.core import Search
 
             self._search = Search(self.store, es_url=self.settings.es_url or "")
-            if self._search.enabled and os.environ.get("ONTOSVC_ES_TIME_TRAVEL", "1").lower() not in ("0", "false", "no", "off"):
-                from .search.history import EsTemporal
-
-                self.store.reader = EsTemporal(self.store, self._search)  # reads of the past come from the versions index
         return self._search
 
     # ---- ingestion -----------------------------------------------------------------------

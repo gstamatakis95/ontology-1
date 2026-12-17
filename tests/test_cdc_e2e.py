@@ -137,16 +137,6 @@ def test_postgres_to_elasticsearch_through_debezium():
             # a time-travel read is answered by the write model's versions, so both services agree on the past as well
             past = {"tx_at": hist[0]["tx_from"], "limit": 500}
             assert pg.get("/ui/entities", params=past).json()["total"] == es_client.get("/ui/entities", params=past).json()["total"]
-            # Reads of the past come from the versions index that this stream filled (search/history.py): the same
-            # versions as the table at several moments and for one thing's whole history, with Elasticsearch
-            # answering every time.
-            R = st.reader
-            assert R is not st.temporal and R.stats["fallback"] == 0 and R.stats["elasticsearch"] > 0
-            for tx in (hist[0]["tx_from"], hist[len(hist) // 2]["tx_from"], None):
-                for kind in ("entities", "assertions", "evidence", "documents"):
-                    assert R.snapshot(kind, None, tx) == st.temporal.snapshot(kind, None, tx), (kind, tx)
-            assert R.history("entities", ent["id"]) == st.temporal.history("entities", ent["id"])
-            assert R.axes() == st.temporal.axes() and R.stats["fallback"] == 0
 
         # 5. a rebuild while the stream runs ends in sync
         svc.search.reindex(["entities", "facts"])

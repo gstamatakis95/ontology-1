@@ -206,9 +206,6 @@ class Store:
             last = c.execute(sa.select(sa.func.max(versions.c.tx_from))).scalar()
         self._last_us = _us(last) if last else 0
         self.temporal = bt.Temporal(self)
-        # Who answers reads of the past. The table by default; with Elasticsearch configured the service installs a
-        # reader over the versions index here (search/history.py). Writes and the invariant check always use `temporal`.
-        self.reader: Any = self.temporal
         if not last:
             self.backfill()
 
@@ -424,7 +421,7 @@ class Store:
                     rows_ = [dict(r) for r in self.raw_rows(t, *w)]
                 else:
                     world = t.name in WORLD_KINDS and p.valid_at is not None
-                    vs = self.reader.snapshot(t.name, p.valid_at, p.tx_at, valid_filter=world)
+                    vs = self.temporal.snapshot(t.name, p.valid_at, p.tx_at, valid_filter=world)
                     if not world:  # a thing with several valid-time slices shows the one that holds now, else its latest
                         at, pick = bt.today(), {}
                         for v in sorted(vs, key=lambda v: bt.lo(v["valid_from"])):
