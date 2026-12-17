@@ -446,7 +446,7 @@ class Store:
                 loaded.add(t.name)
                 t.create(eng, checkfirst=True)  # a table a module defined after this snapshot was opened
                 if not self.versioned(t):
-                    if h is not None:
+                    if h is not None and t.name == "oplog":
                         rows_ = h.log_rows(p.tx_at)
                     else:
                         w = [t.c.created_at <= p.tx_at] if p.tx_at else []
