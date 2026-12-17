@@ -154,9 +154,19 @@ class Temporal:
         return r[-1] if r else None
 
     # -- one thing over time ----------------------------------------------------------------------
+    def versions_of(self, kind: str, id_: str) -> list[dict[str, Any]]:
+        """Every version of one thing, oldest belief first."""
+        return self._q(self.V.c.kind == kind, self.V.c.id == id_)
+
+    def facts_of(self, entity_id: str, property_id: str | None = None, as_subject: bool = False) -> list[dict[str, Any]]:
+        """Every version of every fact that has the entity at one end (or only as its subject), oldest belief first."""
+        ends = ("subject_id",) if as_subject else ("subject_id", "object_id")
+        return [v for v in self.range("assertions", limit=200000)
+                if entity_id in [v["data"].get(k) for k in ends] and (property_id is None or v["data"].get("property_id") == property_id)]
+
     def history(self, kind: str, id_: str) -> list[dict[str, Any]]:
         """Every version of one thing, oldest belief first, with the fields that changed at each step."""
-        out = self._q(self.V.c.kind == kind, self.V.c.id == id_)
+        out = self.versions_of(kind, id_)
         prev: dict[str, Any] | None = None
         for v in out:
             v["changed"] = changed_fields(prev["data"] if prev else None, v["data"])
@@ -222,9 +232,9 @@ class Temporal:
             tx_min, tx_max, n = c.execute(sa.select(sa.func.min(V.c.tx_from), sa.func.max(V.c.tx_from), sa.func.count())).one()
             vmin, vmax = c.execute(sa.select(sa.func.min(V.c.valid_from), sa.func.max(sa.func.coalesce(V.c.valid_to, V.c.valid_from)))
                                    .where(V.c.kind == "assertions")).one()
+            at = sa.func.substr(V.c.tx_from, 1, 19).label("at")  # one expression object: Postgres must see the grouped column as the selected one
             marks = [dict(r._mapping) for r in c.execute(
-                sa.select(sa.func.substr(V.c.tx_from, 1, 19).label("at"), V.c.author_kind, sa.func.count().label("n"))
-                .group_by(sa.func.substr(V.c.tx_from, 1, 19), V.c.author_kind).order_by(sa.func.substr(V.c.tx_from, 1, 19)))]
+                sa.select(at, V.c.author_kind, sa.func.count().label("n")).group_by(at, V.c.author_kind).order_by(at))]
         return {"tx": {"min": tx_min, "max": tx_max}, "valid": {"min": vmin, "max": vmax}, "versions": int(n or 0),
                 "tx_marks": marks[-400:]}
 

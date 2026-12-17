@@ -19,6 +19,7 @@ import contextlib
 import contextvars
 import datetime as dt
 import hashlib
+import json
 import os
 import tempfile
 import threading
@@ -142,6 +143,7 @@ class ReadOnlyView(RuntimeError):
 
 _view: contextvars.ContextVar[bt.Point | None] = contextvars.ContextVar("ontosvc_view", default=None)
 _actor: contextvars.ContextVar[dict[str, Any] | None] = contextvars.ContextVar("ontosvc_actor", default=None)
+_memo: contextvars.ContextVar[dict[str, Any] | None] = contextvars.ContextVar("ontosvc_view_memo", default=None)
 
 
 def current_view() -> bt.Point | None:
@@ -150,14 +152,33 @@ def current_view() -> bt.Point | None:
 
 
 @contextlib.contextmanager
-def view(valid_at: str | None = None, tx_at: str | None = None) -> Iterator[bt.Point | None]:
+def view(valid_at: str | None = None, tx_at: str | None = None, history: Any = None) -> Iterator[bt.Point | None]:
+    """Look at a point of the plane. `history` is an alternative reader of the version log (the Elasticsearch one,
+    search/history.py); with it, the state at the point is read from there and the write database is left alone."""
     p = bt.Point.of(valid_at, tx_at)
     p = None if (p.valid_at is None and p.tx_at is None) else p
-    tok = _view.set(p)
+    tok, tok2 = _view.set(p), _memo.set({"history": history} if p is not None else None)
     try:
         yield p
     finally:
         _view.reset(tok)
+        _memo.reset(tok2)
+
+
+def view_memo() -> dict[str, Any] | None:
+    """Per-view scratch space (None outside a view): what was worked out once for this look at the past."""
+    return _memo.get()
+
+
+def view_history() -> Any:
+    """The alternative log reader of the current view when it can answer, else None (the versions table is read)."""
+    m = _memo.get()
+    if m is None:
+        return None
+    if "reader" not in m:
+        h = m.get("history")
+        m["reader"] = h if h is not None and h.ready() else None
+    return m["reader"]
 
 
 def holds(row: dict[str, Any], at: str | None = None) -> bool:
@@ -390,8 +411,16 @@ class Store:
     def _snapshot(self, p: bt.Point, table: sa.Table | None) -> sa.Engine:
         """An in-memory database holding the tables as they were at point p. Tables are filled on first use;
         a point in the past never changes, so its snapshot is kept."""
-        with self._lock:
+        h = view_history()
+        if h is not None:  # the log is read from Elasticsearch: the snapshot lives as long as the log has not moved under it
+            m = view_memo() or {}
+            if "stamp" not in m:
+                m["stamp"] = h.stamp(p.tx_at)
+            key: Any = (p.valid_at, p.tx_at, "es", json.dumps(m["stamp"]))
+        else:
             key = (p.valid_at, p.tx_at) if p.tx_at else (p.valid_at, None, self._last_us)
+        log = h or self.temporal
+        with self._lock:
             if key not in self._snaps:
                 # a file, not :memory:, so that every request thread gets its own connection to the snapshot
                 if self._snap_dir is None:
@@ -417,11 +446,14 @@ class Store:
                 loaded.add(t.name)
                 t.create(eng, checkfirst=True)  # a table a module defined after this snapshot was opened
                 if not self.versioned(t):
-                    w = [t.c.created_at <= p.tx_at] if p.tx_at else []
-                    rows_ = [dict(r) for r in self.raw_rows(t, *w)]
+                    if h is not None:
+                        rows_ = h.log_rows(p.tx_at)
+                    else:
+                        w = [t.c.created_at <= p.tx_at] if p.tx_at else []
+                        rows_ = [dict(r) for r in self.raw_rows(t, *w)]
                 else:
                     world = t.name in WORLD_KINDS and p.valid_at is not None
-                    vs = self.temporal.snapshot(t.name, p.valid_at, p.tx_at, valid_filter=world)
+                    vs = log.snapshot(t.name, p.valid_at, p.tx_at, valid_filter=world)
                     if not world:  # a thing with several valid-time slices shows the one that holds now, else its latest
                         at, pick = bt.today(), {}
                         for v in sorted(vs, key=lambda v: bt.lo(v["valid_from"])):
@@ -435,7 +467,8 @@ class Store:
                         shas = list({r.get(col + "_sha") for r in rows_ for col in heavy} - {None})
                         text = {}
                         for k in range(0, len(shas), 400):
-                            text.update({b["sha"]: b["text"] for b in self.raw_rows(blobs, blobs.c.sha.in_(shas[k:k + 400]))})
+                            text.update(h.blob_text(shas[k:k + 400]) if h is not None else
+                                        {b["sha"]: b["text"] for b in self.raw_rows(blobs, blobs.c.sha.in_(shas[k:k + 400]))})
                         for r in rows_:
                             for col in heavy:
                                 r[col] = text.get(r.get(col + "_sha"))

@@ -8,6 +8,7 @@ functions serve the full reindex and the change stream, so a document always has
 """
 from __future__ import annotations
 
+import datetime as dt
 import re
 import time
 from collections import defaultdict
@@ -19,7 +20,7 @@ import sqlalchemy as sa
 from .. import store as S
 from ..store import Store
 
-KINDS = ("entities", "facts", "documents", "chunks", "schema", "oplog", "versions")
+KINDS = ("entities", "facts", "documents", "chunks", "schema", "oplog", "versions", "blobs")
 LIVE = ("committed", "pending")
 _ISO = re.compile(r"^\d{4}(-\d{2}(-\d{2}([T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?)?)?$")
 MIN_T = "0001-01-01T00:00:00Z"
@@ -36,12 +37,27 @@ def iso(v: Any) -> str | None:
     return v.strip().replace(" ", "T")
 
 
+def ms(v: Any) -> int | None:
+    """Epoch milliseconds of a time as the log writes it (a day, or a UTC instant); None when it is not one."""
+    if not v:
+        return None
+    try:
+        s = str(v).strip()
+        s += {4: "-01-01", 7: "-01"}.get(len(s), "")
+        t = dt.datetime.fromisoformat(s.replace("Z", "+00:00").replace(" ", "T", 1))
+        return int((t if t.tzinfo else t.replace(tzinfo=dt.timezone.utc)).timestamp() * 1000)
+    except ValueError:
+        return None
+
+
 def span(frm: Any, to: Any) -> dict[str, str]:
-    """Half-open [from, to) as a date_range value; a missing bound is open."""
+    """Half-open [from, to) as a date_range value; a missing bound is open. Elasticsearch keeps milliseconds: an
+    interval that opens and closes inside one (a version replaced at once) is stored as that single millisecond."""
     a, b = iso(frm), iso(to)
     out = {"gte": a or MIN_T}
     if b and (a is None or b > a):
-        out["lt"] = b
+        ma, mb = ms(a), ms(b)
+        out.update({"lte": a} if a is not None and ma is not None and mb is not None and mb <= ma else {"lt": b})
     return out
 
 
@@ -85,6 +101,12 @@ class Projector:
         if kind == "schema":
             o = self.st.ontology()
             yield [*o.classes, *o.properties]
+            return
+        if kind == "blobs":
+            last = ""
+            while page := self.ids(S.blobs, last, 50, "sha"):  # whole source texts: small pages
+                yield page
+                last = page[-1]
             return
         if kind == "oplog":
             last_seq = 0
@@ -199,7 +221,8 @@ class Projector:
                       "surface": sorted(d["surface"])} for d in sorted(v.values(), key=lambda d: -d["mentions"])[:200]] for e, v in per.items()}
         summaries: dict[str, dict[str, Any]] = {}
         if "entity_summaries" in self.tables:  # written by the summaries feature when it is installed
-            t = sa.Table("entity_summaries", sa.MetaData(), autoload_with=self.st.engine)
+            from ..summaries import entity_summaries as t  # the table as the store knows it, so a view of the past has it too
+
             for r in self.by_ids(t, eids, "entity_id"):
                 if r.get("current", True):
                     summaries[r["entity_id"]] = r
@@ -300,8 +323,12 @@ class Projector:
             out.append({"id": str(r["seq"]), "seq": r["seq"], "layer": r["layer"], "changeset_id": r["changeset_id"], "op": op, "op_kind": op.get("op"),
                         "op_id": op.get("id") if isinstance(op.get("id"), str) else None, "targets": targets, "author": r["author"],
                         "author_kind": r["author_kind"], "version": r["version"] or None, "created_at": r["created_at"],
-                        **times({"created_at": r["created_at"]})})
+                        **times({"created_at": r["created_at"]}), "row": r})
         return out
+
+    # ---- source text by hash: what a version of a document or passage points at ---------------------------
+    def blobs(self, ids: list[str]) -> list[dict[str, Any]]:
+        return [{"id": b["sha"], "text": b["text"]} for b in self.by_ids(S.blobs, ids, "sha")]
 
     # ---- versions: one document per belief, both time axes -----------------------------------------------
     @staticmethod
@@ -314,7 +341,10 @@ class Projector:
                 "class_id": data.get("class_id"), "state": data.get("status"), "name": data.get("name"), "value_norm": data.get("value_norm"),
                 "target_id": data.get("target_id"), "doc_id": data.get("doc_id"), "confidence": data.get("confidence"),
                 "valid_from": iso(valid_from), "valid_to": iso(valid_to), "tx_from": iso(tx_from), "tx_to": iso(tx_to),
-                "valid": span(valid_from, valid_to), "tx": span(tx_from, tx_to), "current": tx_to is None, **extra}
+                "valid": span(valid_from, valid_to), "tx": span(tx_from, tx_to), "current": tx_to is None,
+                # the version exactly as the write model holds it: the whole row state and the four times as written
+                # (the date fields above keep milliseconds; the log is ordered by microseconds)
+                "row": data, "raw": {"valid_from": valid_from, "valid_to": valid_to, "tx_from": tx_from, "tx_to": tx_to}, **extra}
 
     def has_versions_table(self) -> bool:
         return "versions" in self.tables
@@ -375,6 +405,8 @@ class Projector:
                 add("chunks", r.get("id"))
             elif table == "entity_summaries":
                 add("entities", r.get("entity_id"))
+            elif table == "blobs":
+                add("blobs", r.get("sha"))
             elif table == "fact_links":
                 add("facts", r.get("a_id"), r.get("b_id"))
             elif table in ("class", "property"):  # schema elements as the versions table names them

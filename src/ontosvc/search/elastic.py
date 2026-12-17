@@ -55,13 +55,20 @@ def mappings(dims: int) -> dict[str, dict[str, Any]]:
                    "active": B, "locked": B, "origin": K, "review": K, "parent": K, "class_path": K, "domain": K, "range": K, "prop_kind": K,
                    "cardinality": K, "vector": vec(dims)},
         "oplog": {**TIME, "id": K, "seq": {"type": "long"}, "layer": K, "changeset_id": K, "op": OFF, "op_kind": K, "op_id": K, "targets": K,
-                  "author": K, "author_kind": K, "version": K},
+                  "author": K, "author_kind": K, "version": K, "row": OFF},
         # one document per belief: what the system held true, for which period, and from when until when it held it
         "versions": {**TIME, "id": K, "vid": K, "kind": K, "key": K, "logical_id": K, "text": PROSE, "data": {"type": "flattened"},
                      "subject_id": K, "object_id": K, "property_id": K, "class_id": K, "state": K, "name": NAME,
                      "value_norm": {**T, "analyzer": "folded"}, "target_id": K, "doc_id": K, "confidence": {"type": "double"},
-                     "author": K, "author_kind": K, "reason": K, "prev_vid": K, "lsn": {"type": "long"}, "closed_lsn": {"type": "long"}},
+                     "author": K, "author_kind": K, "reason": K, "prev_vid": K, "lsn": {"type": "long"}, "closed_lsn": {"type": "long"},
+                     "row": OFF, "raw": OFF},
+        # source text by content hash, fetched by id only: a version of a document names its text by hash
+        "blobs": {"id": K, "text": {"type": "text", "index": False}},
     }
+
+
+#: revision of a read model's document shape. An index built with an older one is rebuilt by `Search.ensure()`.
+REV = {"versions": 2, "oplog": 2}
 
 
 class EsError(RuntimeError):
@@ -104,10 +111,24 @@ class Elastic:
         r = self.req("GET", f"/_alias/{self.alias(kind)}", ok=(404,))
         return next(iter(r), None) if "error" not in r else None
 
-    def create(self, kind: str) -> str:
+    def rev(self, kind: str) -> int:
+        """Document-shape revision the serving index of `kind` was built with (0 when there is none)."""
+        name = self.serving(kind)
+        if name is None:
+            return 0
+        m = self.req("GET", f"/{name}/_mapping", ok=(404,))
+        return int((((m.get(name) or {}).get("mappings") or {}).get("_meta") or {}).get("rev") or 1)
+
+    def scoped(self, prefix: str) -> "Elastic":
+        """The same cluster under another index prefix (the read models of one past point live under their own)."""
+        other = object.__new__(type(self))
+        other.http, other.prefix, other.dims, other._targets = self.http, prefix, self.dims, {}
+        return other
+
+    def create(self, kind: str, **settings: Any) -> str:
         name = f"{self.alias(kind)}-{time.strftime('%Y%m%d%H%M%S')}-{int(time.time() * 1000) % 1000:03d}"
-        body = {"settings": {**SETTINGS, "number_of_shards": 1, "number_of_replicas": 0},
-                "mappings": {"dynamic": False, "properties": mappings(self.dims)[kind], "_meta": {"dims": self.dims}}}
+        body = {"settings": {**SETTINGS, "number_of_shards": 1, "number_of_replicas": 0, **settings},
+                "mappings": {"dynamic": False, "properties": mappings(self.dims)[kind], "_meta": {"dims": self.dims, "rev": REV.get(kind, 1)}}}
         self.req("PUT", f"/{name}", body)
         self._targets.pop(kind, None)
         return name
@@ -123,11 +144,14 @@ class Elastic:
         self._targets.pop(kind, None)
 
     def ensure(self, kinds: Iterable[str]) -> list[str]:
-        """Create any read model that does not exist yet. Returns the kinds that were created (and so are empty)."""
+        """Create any read model that does not exist yet. Returns the kinds to fill: the ones just created (empty), and
+        the ones whose index was built with an older document shape."""
         made = []
         for kind in kinds:
             if self.serving(kind) is None:
                 self.swap(kind, self.create(kind), drop_old=False)
+                made.append(kind)
+            elif self.rev(kind) < REV.get(kind, 1):
                 made.append(kind)
         if "error" in self.req("GET", f"/{self.prefix}-meta", ok=(404,)):
             self.req("PUT", f"/{self.prefix}-meta", {"settings": {"number_of_shards": 1, "number_of_replicas": 0},
@@ -203,6 +227,26 @@ class Elastic:
             r = self.search(kind, {"size": 1000, "query": {"ids": {"values": ids[i:i + 1000]}}, "_source": source})
             out.update({h["_id"]: h["_source"] for h in r["hits"]["hits"]})
         return out
+
+    def scan(self, kind: str, body: dict[str, Any], page: int = 2000) -> Iterable[dict[str, Any]]:
+        """Every hit of a query, in the order of its `sort` (default: index order), read from one point-in-time view so a
+        concurrent write neither repeats nor drops a row."""
+        pit = self.req("POST", f"/{self.alias(kind)}/_pit", ok=(404,), keep_alive="1m").get("id")
+        if not pit:
+            return
+        sort = [*(body.get("sort") or []), {"_shard_doc": "asc"}]
+        after = None
+        try:
+            while True:
+                r = self.req("POST", "/_search", {**body, "size": page, "sort": sort, "pit": {"id": pit, "keep_alive": "1m"}, "track_total_hits": False,
+                                                  **({"search_after": after} if after else {})})
+                hits = r["hits"]["hits"]
+                yield from hits
+                if len(hits) < page:
+                    return
+                after, pit = hits[-1]["sort"], r.get("pit_id", pit)
+        finally:
+            self.req("DELETE", "/_pit", {"id": pit}, ok=(404,))
 
     def count(self, kind: str, query: dict[str, Any] | None = None) -> int:
         return int(self.req("POST", f"/{self.alias(kind)}/_count", {"query": query or {"match_all": {}}}, ok=(404,)).get("count", 0))

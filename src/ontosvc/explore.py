@@ -143,12 +143,11 @@ class Explorer:
 
     def _es(self) -> Any:
         """The Elasticsearch read views when the service has them (search/views.py); None means answer from the database."""
-        search = getattr(self.svc, "search", None)
-        if search is None or not search.enabled:
+        if getattr(self.svc, "search", None) is None:
             return None
-        from .search.views import Views, time_travelling
+        from .search.views import for_request
 
-        return None if time_travelling() else Views(self.svc)
+        return for_request(self.svc)
 
     # ---- shared lookups ------------------------------------------------------------------
     def _ctx(self) -> dict[str, Any]:
@@ -788,7 +787,7 @@ class Explorer:
                 g["entries"].append({"seq": r["seq"], "text": describe_op(op, lab), "op": op.get("op"),
                                      "target": op.get("target") or op.get("id") or op.get("source"), "author_kind": r["author_kind"]})
             last_seq = r["seq"]
-        fact_ops = [e for g in groups if g["author_kind"] == "human" or g["count"] <= 4 for e in g["entries"]
+        fact_ops = [e for g in groups if g["author_kind"] == "human" or sum(g["kinds"].values()) <= 4 for e in g["entries"]
                     if e["op"] in ("assert", "approve", "retract", "supersede") and e["target"]]
         if fact_ops:
             ids = list({e["target"] for e in fact_ops})

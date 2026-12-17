@@ -223,6 +223,13 @@ class Search:
                               api_key=os.environ.get("ONTOSVC_ES_API_KEY"), user=os.environ.get("ONTOSVC_ES_USER"),
                               password=os.environ.get("ONTOSVC_ES_PASSWORD"),
                               verify=os.environ.get("ONTOSVC_ES_CA_CERTS") or True)
+        self.history: Any = None  # the version log read from Elasticsearch (history.py)
+        self.asof: Any = None     # read models of past points (asof.py)
+        if self.es is not None:
+            from .asof import AsOf
+            from .history import EsTemporal
+
+            self.history, self.asof = EsTemporal(store, self), AsOf(self)
         self.local = LocalIndex(self.projector)
         self.wait_ms = int(os.environ.get("ONTOSVC_SYNC_WAIT_MS", "1500"))
         self._seen: tuple[str, int] = ("", 0)
@@ -236,7 +243,7 @@ class Search:
         """Rebuild the named documents from the write model and write them. An id with no row any more is deleted."""
         assert self.es is not None
         stats = {}
-        for kind in ("entities", "facts", "documents", "chunks", "schema", "oplog"):
+        for kind in ("entities", "facts", "documents", "chunks", "schema", "oplog", "blobs"):
             ids = sorted(affected.get(kind) or ())
             if not ids:
                 continue
@@ -303,7 +310,7 @@ class Search:
             models[kind] = m
         cp = self.es.checkpoint()
         return {"engine": "elasticsearch", "embedder": self.embedder.name, "elasticsearch": self.es.ping().get("version", {}).get("number"),
-                "models": models, "checkpoint": cp, "history": "versions table" if P.has_versions_table() else "derived from the change stream"}
+                "models": models, "checkpoint": cp, "time_travel": {"from_elasticsearch": self.history.ready(), **self.asof.status()}, "history": "versions table" if P.has_versions_table() else "derived from the change stream"}
 
     # ---- freshness ---------------------------------------------------------------------------------------
     def fresh(self) -> bool:

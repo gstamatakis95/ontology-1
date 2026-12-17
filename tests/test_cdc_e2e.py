@@ -57,6 +57,7 @@ def test_postgres_to_elasticsearch_through_debezium():
     status = cdc.register_connector(CONNECT, cdc.connector_config(st), wait=120)
     assert status["tasks"][0]["state"] == "RUNNING"
     svc.search.ensure()
+    svc.search.asof.wait_ms = 60_000  # reads of a past point wait for its read models, so step 4b is answered from them
     es_client = TestClient(create_app(svc))
     stop, ready, errors = threading.Event(), threading.Event(), []
 
@@ -134,9 +135,52 @@ def test_postgres_to_elasticsearch_through_debezium():
                 a, b = pg.get(path, params=params).json(), es_client.get(path, params=params).json()
                 assert a["total"] == b["total"] and {i["id"] for i in a["items"]} == {i["id"] for i in b["items"]}, path
             assert pg.get("/ui/graph").json() == es_client.get("/ui/graph").json()
-            # a time-travel read is answered by the write model's versions, so both services agree on the past as well
-            past = {"tx_at": hist[0]["tx_from"], "limit": 500}
-            assert pg.get("/ui/entities", params=past).json()["total"] == es_client.get("/ui/entities", params=past).json()["total"]
+            # 4b. the past is served from Elasticsearch too: the same answers as from the versions table, with no query
+            # on Postgres at all. Before the renames the entity has its first name; before the delete the source is there.
+            assert es_client.get("/search/status").json()["time_travel"]["from_elasticsearch"] is True
+            first_name, before_delete = {"tx_at": hist[1]["tx_from"][:23] + "000+00:00"}, {"tx_at": hist[-1]["tx_from"]}
+            sql: list[str] = []
+            listen = lambda conn, cur, stmt, *a: sql.append(stmt)  # noqa: E731
+            for pt in (first_name, before_delete, {"valid_at": "2026-01-01"}, {"valid_at": "2026-01-01", "tx_at": hist[-1]["tx_from"]}):
+                for path, params in (("/ui/entities", {"limit": 500}), ("/ui/facts", {"limit": 500, "state": "all"}), ("/ui/documents", {"limit": 500})):
+                    a = pg.get(path, params={**params, **pt}).json()
+                    sa.event.listen(st.raw_engine, "before_cursor_execute", listen)
+                    try:
+                        b = es_client.get(path, params={**params, **pt}).json()
+                    finally:
+                        sa.event.remove(st.raw_engine, "before_cursor_execute", listen)
+                    assert a["total"] == b["total"] and {i["id"]: i.get("name") for i in a["items"]} == {i["id"]: i.get("name") for i in b["items"]}, (path, pt)
+                assert pg.get("/ui/graph", params=pt).json() == es_client.get("/ui/graph", params=pt).json()
+            assert sql == [], sql[:3]
+            assert svc.search.asof.built == 4
+            then = {e["id"]: e["name"] for e in es_client.get("/ui/entities", params={**first_name, "limit": 500}).json()["items"]}
+            assert then[ent["id"]] == ent["name"]
+            assert doc["id"] in {d["id"] for d in es_client.get("/ui/documents", params={**before_delete, "limit": 500}).json()["items"]}
+            assert doc["body"].split("\n")[0] in str(es_client.get(f"/ui/documents/{doc['id']}", params=before_delete).json())  # its text: the blobs index
+            T, E = st.temporal, svc.search.history
+            assert sorted(T.snapshot("assertions", None, hist[-1]["tx_from"]), key=lambda v: v["vid"]) == sorted(E.snapshot("assertions", None, hist[-1]["tx_from"]), key=lambda v: v["vid"])
+            assert T.history("entities", ent["id"]) == E.history("entities", ent["id"])
+
+            # 4c. a version whose content Postgres keeps out of line (large) is closed: the stream's record of that update
+            # carries no content, and the index must keep what it had
+            big = [f"alias {uuid.uuid4().hex}{uuid.uuid4().hex}" for _ in range(120)]
+            assert es_client.patch(f"/ui/entities/{ent['id']}", json={"aliases": big, "reviewer": "ana"}).status_code == 200
+            assert es_client.patch(f"/ui/entities/{ent['id']}", json={"name": "Renamed Co 5", "reviewer": "ana"}).status_code == 200
+            mark = cdc.bump_marker(st)
+            wait_for(lambda: caught_up(mark) or errors, 30, "the large version to be closed")
+            assert not errors, errors
+            wide = [v for v in E.history("entities", ent["id"]) if len(v["data"].get("aliases") or []) == 120]
+            assert wide and any(v["tx_to"] for v in wide) and T.history("entities", ent["id"]) == E.history("entities", ent["id"])
+
+            # 4d. a purge erases the source text: it leaves the blobs index, and no read model of a past point survives it
+            doc2 = st.rows(S.documents, limit=1)[0]
+            sha = st.temporal.get("documents", doc2["id"])["data"]["body_sha"]
+            assert es.count("blobs", {"ids": {"values": [sha]}}) == 1 and svc.search.asof.status()["sets"] > 0
+            assert es_client.delete(f"/documents/{doc2['id']}", params={"reviewer": "ana", "purge": "true"}).status_code == 200
+            mark = cdc.bump_marker(st)
+            wait_for(lambda: caught_up(mark) or errors, 30, "the purge to arrive")
+            assert not errors, errors
+            assert es.count("blobs", {"ids": {"values": [sha]}}) == 0 and svc.search.asof.status()["sets"] == 0
 
         # 5. a rebuild while the stream runs ends in sync
         svc.search.reindex(["entities", "facts"])
