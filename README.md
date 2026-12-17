@@ -77,6 +77,10 @@ A web UI for browsing and correcting everything: the ontology as a map, entities
 
 Change alerts tell each person when something they rely on changes: a fact a newer source contradicts, a fact whose end date has come, a detail of an entity they watch. See [docs/17-change-alerts.md](docs/17-change-alerts.md).
 
+The Timeline screen plays the graph, or one entity, back on both time axes (when a fact was true, and when we learned it), with corrections and contradictions marked. See [docs/20-timeline.md](docs/20-timeline.md).
+
+![The timeline](docs/img/timeline/timeline-world.png)
+
 ## Review
 
 Review is a set of corrections on live data, not a gate.

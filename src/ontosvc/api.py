@@ -166,6 +166,9 @@ def create_app(service: Service | None = None) -> FastAPI:
     from .alerts import install as install_alerts
 
     install_alerts(app, svc, dep)  # watches and change alerts: contradicted, expired and changed facts, per person
+    from .timeline_api import install as install_timeline
+
+    install_timeline(app, svc, dep)  # the film behind the timeline screen: every belief about a slice of the graph
     from .search.api import SyncMarker
     from .search.api import build_router as build_search_router
 

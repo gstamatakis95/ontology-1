@@ -237,6 +237,12 @@ It is drawn on a canvas with a small force layout written for this page (`js/gra
 
 Routes: `GET /ui/instances/graph` (parameters `focus`, `depth`, `class_id`, `property_id`, `review`, `min_conf`, `flagged`, `hide`, `limit`) and `GET /ui/instances/facts?ids=`. Both are read-only and live in `src/ontosvc/graphview.py`.
 
+## Timeline
+
+The Timeline screen plays the graph, or one entity, back on both time axes: one slider for the day in the world, one for what we knew, with corrections, denials and contradictions marked as they happen. It is described in [20-timeline.md](20-timeline.md).
+
+![The timeline](img/timeline/timeline-world.png)
+
 ## More screens
 
 ![Overview](img/workbench/overview.png)

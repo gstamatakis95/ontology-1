@@ -74,6 +74,9 @@ def demo(db: str = typer.Option("sqlite:///demo.db", help="Database to fill. Use
         for i, d in enumerate(docs[5:] + docs[:5]):  # the five oldest calls turn up last
             run_.read(d)
         seed_demo(svc)
+        from .timeline_api import seed_story
+
+        seed_story(svc)  # two corrections by people, so the knowledge axis shows more than the agents
         typer.echo(f"{len(docs)} dated calls read one at a time; {svc.store.temporal.axes()['versions']} versions on record")
     else:
         g = H.Gold(G.generate(domain))

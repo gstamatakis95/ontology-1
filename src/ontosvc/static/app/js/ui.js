@@ -21,7 +21,7 @@ export const timeView = {
   set(v) { const t = {}; if (v.valid_at) t.valid_at = v.valid_at; if (v.tx_at) t.tx_at = v.tx_at;
     sessionStorage.setItem("ontosvc.time", JSON.stringify(t)); bus.emit("time"); bus.emit("changed"); },
 };
-const PRESENT_ONLY = /^\/(ui\/team|ui\/uploads|temporal\/(diff|axes|check|history|plane)|app\/)/;
+const PRESENT_ONLY = /^\/(ui\/team|ui\/uploads|temporal\/(diff|axes|check|history|plane|film)|app\/)/;
 
 export async function api(path, { method = "GET", body, params, force } = {}) {
   let url = path;

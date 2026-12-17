@@ -20,8 +20,9 @@ import { AlertsView, AlertCount, WatchButton } from "./alerts.js";
 import { AskView } from "./ask.js";
 import { DropLayer, UploadTray, restoreUploads } from "./uploads.js";
 import { StandardsView } from "./align.js";
+import { TimelineView } from "./timeline.js";
 
-const NAV = [["overview", "Overview"], ["ask", "Ask"], ["ontology", "Ontology"], ["standards", "Standards"], ["glossary", "Glossary"], ["entities", "Entities"], ["graph", "Graph"], ["facts", "Facts"], ["sources", "Sources"], null,
+const NAV = [["overview", "Overview"], ["ask", "Ask"], ["ontology", "Ontology"], ["standards", "Standards"], ["glossary", "Glossary"], ["entities", "Entities"], ["graph", "Graph"], ["timeline", "Timeline"], ["facts", "Facts"], ["sources", "Sources"], null,
   ["inbox", "Inbox"], ["review", "Review"], ["proposals", "Proposals"], ["discussions", "Discussions"], null, ["quality", "Quality"], ["time", "Time"], ["history", "History"], ["team", "Team"], ["guidance", "Guidance"]];
 const SECTION = { classes: ["Classes", x => href("ontology", x.id)], properties: ["Properties", x => href("ontology", x.id)], entities: ["Entities", x => href("entities", x.id)], documents: ["Sources", null], facts: ["Facts", null] };
 NAV.splice(NAV.findIndex(n => n && n[0] === "inbox") + 1, 0, ["alerts", "Alerts"]);   // change alerts sit next to the inbox
@@ -103,6 +104,7 @@ function App() {
   else if (route.view === "proposals") view = html`<${ProposalsView} id=${route.id} query=${route.query} graph=${g} key=${route.id === "new" ? "new" : "list"}/>`;
   else if (route.view === "quality") view = html`<${QualityView}/>`;
   else if (route.view === "ask") view = html`<${AskView} query=${route.query}/>`;
+  else if (route.view === "timeline") view = html`<${TimelineView} id=${route.id} query=${route.query} graph=${g} key=${route.id || "all"}/>`;
   else if (route.view === "time") view = html`<${TimeView} query=${route.query}/>`;
   else if (route.view === "standards") view = html`<${StandardsView} id=${route.id} query=${route.query} graph=${g}/>`;
   else if (route.view === "glossary") view = html`<${GlossaryView} query=${route.query}/>`;
