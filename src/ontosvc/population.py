@@ -9,8 +9,9 @@ from __future__ import annotations
 
 import hashlib
 import math
+import os
 from collections import Counter, defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
@@ -37,6 +38,7 @@ class PopParams:
     use_rules: bool = True
     use_grounding: bool = True
     temporal: bool = True  # read valid time from the wording of the supporting sentence
+    time_source: str = field(default_factory=lambda: os.environ.get("ONTOSVC_TIME_SOURCE", "backend"))  # backend | rules | both
     hold_low_confidence: bool = False  # True restores the gated flow: facts under the threshold wait for a reviewer
 
 
@@ -408,24 +410,45 @@ class Population:
                          type_inferred=sk in self._inferred_keys or (ok in self._inferred_keys if ok else False))
 
     def _valid_time(self, dx: DocExtraction, f: RawFact, prop: Any, literal: str | None) -> tuple[str | None, str | None, dict[str, Any]]:
-        """Valid interval of a fact: what the backend read, else what the wording of the quote says, else from the
-        day of the source. A date that is the fact's own value is never taken as its valid time."""
+        """Valid interval of a fact, and who read it. A date that is the fact's own value is never its valid time.
+
+        A backend that reads time (the Claude one) is believed both ways: when it gives an interval, and when it says
+        the text gives this fact none. The second matters as much as the first, because the rules date a fact by any
+        cued date in its sentence ("with us since 2021 and is on Scale"). The rules read the quote when the backend
+        does not read time at all (the heuristic one) or when its interval failed the checks. Without either the fact
+        holds from the day of the source.
+
+        `PopParams.time_source` changes that: "rules" ignores what the backend read; "both" also asks the rules when
+        the backend found no time (more times found, more of them wrong: see docs/14)."""
         day = dx.date or None
-        if f.valid_from or f.valid_to:
-            return f.valid_from or (None if f.valid_to else day), f.valid_to, {"rule": "backend"}
         if not self.p.temporal or prop.range == "date":
+            return day, None, {}
+        src = self.p.time_source
+        read = f.time_read if src != "rules" else None
+        if read == "read" or (read is None and src != "rules" and (f.valid_from or f.valid_to)):
+            self.stats["time_from_backend"] += 1
+            info: dict[str, Any] = {"rule": "backend+until" if f.valid_to and f.status == "asserted" else "backend",
+                                    **({"phrase": f.time_phrase} if f.time_phrase else {})}
+            if f.status != "asserted":
+                # a denial starts on the stated day and has no end of its own: "no longer uses X" read as
+                # (nothing, day) is the same statement as "does not use X from day"
+                return f.valid_from or f.valid_to or day, None, info
+            return f.valid_from or (None if f.valid_to else day), f.valid_to, info
+        if read == "none" and src != "both":
+            self.stats["time_none_by_backend"] += 1
             return day, None, {}
         h = T.resolve(f.quote, day, exclude=tuple(x for x in (literal, f.value, f.object) if x))
         if not h:
             return day, None, {}
+        self.stats["time_from_rules"] += 1
+        info = {"rule": h.rule, "phrase": h.phrase}
         if f.status != "asserted":
             # "no longer uses X" is a denial that starts on the stated day; it is not a fact that ended
-            return (h.valid_to if h.ended else h.valid_from) or h.valid_from or day, None if h.ended else h.valid_to, \
-                {"rule": h.rule, "phrase": h.phrase}
+            return (h.valid_to if h.ended else h.valid_from) or h.valid_from or day, None if h.ended else h.valid_to, info
         vf = h.valid_from or (None if h.ended else day)
         if vf and h.valid_to and vf >= h.valid_to:
             vf = None
-        return vf, h.valid_to, {"rule": h.rule, "phrase": h.phrase}
+        return vf, h.valid_to, info
 
     def _timeline(self, s_id: str, pid: str, self_id: str | None) -> list[dict[str, Any]]:
         return [a for a in self.store.rows(S.assertions, S.assertions.c.subject_id == s_id, S.assertions.c.property_id == pid,

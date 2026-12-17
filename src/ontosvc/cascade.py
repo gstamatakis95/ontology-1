@@ -18,7 +18,7 @@ import sqlalchemy as sa
 
 from . import store as S
 
-_EXPLICIT_END = ("until", "from_to", "ended", "backend")
+_EXPLICIT_END = ("until", "from_to", "ended")  # a backend that read an end names its rule "backend+until"
 
 
 def retime(store: S.Store, subject_id: str, property_id: str) -> int:

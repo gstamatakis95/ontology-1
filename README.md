@@ -45,7 +45,7 @@ ontosvc discover                      # finds schema changes and applies them
 ontosvc populate                      # extracts facts, available at once
 ontosvc serve                         # API and the workbench UI on http://127.0.0.1:8000
 ontosvc demo                          # or: load sample data, run both agents, open the workbench
-                                      # then drag files (data/samples/drop) onto the window: docs/16-dropping-files.md
+                                      # then drag files (data/samples/drop) onto the window: docs/18-dropping-files.md
 ontosvc export owl                    # owl | shacl | linkml | jsonschema | json
 ontosvc validate                      # tier 3 validity checks, exit 1 on violation
 ontosvc mcp                           # MCP server on stdio
@@ -54,6 +54,13 @@ ontosvc mcp                           # MCP server on stdio
 SQLite is the default store. Set `ONTOSVC_DATABASE_URL=postgresql+psycopg://...` for Postgres.
 
 `docker compose up -d` starts the full stack: Postgres 16 for the writes, Elasticsearch for the reads and search, and Debezium with Kafka carrying every committed change from one to the other. With `ONTOSVC_ES_URL` unset the service reads from the database and searches in process, so SQLite and Postgres-only installs keep working. See [docs/12-elasticsearch-and-cdc.md](docs/12-elasticsearch-and-cdc.md).
+
+The workbench has an **Ask** screen: a question in plain words, an answer made only of facts on record, each with the sentence it came from. It reads time on both axes ("which plan was Acme on in March?", "what did we believe on 1 April?"). No model is called. See [docs/16-ask-the-graph.md](docs/16-ask-the-graph.md).
+
+```bash
+ontosvc demo --domain temporal --backdate --db sqlite:///ask.db   # then open http://127.0.0.1:8000/#/ask
+ontosvc ask "Which plan was Juniper Retail on in March?" --db sqlite:///ask.db
+```
 
 ```bash
 ontosvc search query "acme renewal" --trace   # hybrid search: BM25 and vectors, fused by reciprocal rank
@@ -66,6 +73,8 @@ ontosvc cdc status                            # connector state, replication lag
 A web UI for browsing and correcting everything: the ontology as a map, entities and facts with links back to the source text, inline edit, merge and resolve, status filters and bulk actions, version history with undo. See [docs/06-workbench.md](docs/06-workbench.md).
 
 ![The ontology map](docs/img/workbench/ontology-map.png)
+
+Change alerts tell each person when something they rely on changes: a fact a newer source contradicts, a fact whose end date has come, a detail of an entity they watch. See [docs/17-change-alerts.md](docs/17-change-alerts.md).
 
 ## Review
 
