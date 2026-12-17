@@ -169,7 +169,8 @@ const check = (name, ok, detail = "") => { console.log(`${ok ? "ok  " : "FAIL"} 
   await page.waitForSelector(".modal >> text=Someone else changed this");
   check("a stale edit is caught", (await page.textContent(".modal")).includes("Priya Nair") && (await get(`/ui/entities/${ent.id}`)).name === ent.name + " Group");
   await snap("11-stale-edit");
-  await page.click("text=Show me the latest"); await settle();
+  await page.click("text=Show me the latest");
+  await page.waitForFunction(n => document.querySelector("h1").textContent.includes(n), ent.name + " Group", { timeout: 5000 }).catch(() => {});  // the page reloads the entity; a fixed wait was a coin toss
   check("the latest is shown", (await page.textContent("h1")).includes(ent.name + " Group"));
   check("the assignee or owner hears about the change", (await get("/ui/team/inbox", "Tomás Ortiz")).notifications.some(n => n.kind === "change") || !(await get("/ui/team/marks"))[ent.id]);
 
@@ -180,13 +181,14 @@ const check = (name, ok, detail = "") => { console.log(`${ok ? "ok  " : "FAIL"} 
   await snap("12-entity-discussion");
   // two curators work through part of the queue, so the quality screen has something to measure
   const todo = (await get("/ui/facts?review=UNREVIEWED&sort=confidence&limit=500")).items.filter((_, i) => i % 3 === 0);
+  const already = (await get("/ui/team/quality")).headline.checked;  // the demo team has reviewed a few facts already (active.seed_demo)
   const half = Math.ceil(todo.length / 2);
   for (const [who, part] of [["Tomás Ortiz", todo.slice(0, half)], ["Priya Nair", todo.slice(half)]])   // the less sure the agents were, the more often a person rejects
     await post("/review/tags/bulk", { items: part.map((f, i) => ({ kind: "fact", id: f.id, review: ((i * 37) % 100) / 100 > f.confidence + 0.04 ? "REJECTED" : "ACCEPTED" })) }, who);
   await open("quality");
   await page.waitForSelector(".tiles");
   const q = await get("/ui/team/quality");
-  check("quality dashboard", (await page.locator(".tile").count()) === 8 && (await page.locator("table.cov tbody tr").count()) === Math.min(10, q.classes.length) && q.headline.entities_looked_at >= 1 && q.headline.checked === todo.length && q.headline.precision > 0.5);
+  check("quality dashboard", (await page.locator(".tile").count()) === 8 && (await page.locator("table.cov tbody tr").count()) === Math.min(10, q.classes.length) && q.headline.entities_looked_at >= 1 && q.headline.checked === already + todo.length && q.headline.precision > 0.5);
   await snap("13-quality");
   await page.evaluate(() => document.querySelector(".grid2").scrollIntoView());
   await snap("14-quality-calibration");

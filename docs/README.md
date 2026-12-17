@@ -25,6 +25,7 @@ Docs 01 to 03 are Markdown snapshots of the three design docs, exported after th
 | Dropping files on the workbench: drag and drop of PDF, Word, slides, Markdown, text and HTML, how each is read, the background worker and its stages, dates, duplicates and revisions, the empty-ontology case, what is not built | [18-dropping-files.md](18-dropping-files.md) | |
 | Aligning the ontology to standards and exporting it: the offline matcher against schema.org and FIBO, how good it is on a labelled set, the Standards review screen, review status and mappings in OWL, SHACL, SSSOM and JSON-LD exports | [19-standards-alignment.md](19-standards-alignment.md) | |
 | The timeline screen: the graph and one entity on both time axes, two sliders, what is highlighted (corrections, denials, contradictions), the film route behind it, how to demo it | [20-timeline.md](20-timeline.md) | |
+| Active learning for review: the learner, the review order with spot checks, what a verdict changes, the Learning screen, the offline benchmark and its gates | [21-active-learning.md](21-active-learning.md) | |
 
 ```mermaid
 flowchart LR

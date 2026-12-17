@@ -12,6 +12,7 @@ import { GuidanceView } from "./guidance.js";
 import { InboxView, DiscussionsView, TeamView } from "./work.js";
 import { ProposalsView } from "./proposals.js";
 import { QualityView, GlossaryView } from "./quality.js";
+import { LearningView } from "./learn.js";
 import { loadTeam, useTeam, usePulse, Identity, Presence, Bell, ConflictDialog, TalkDrawer, Discussion, AssignControl } from "./team.js";
 import { FactBody } from "./facts.js";
 import { GraphView } from "./graph.js";
@@ -23,7 +24,7 @@ import { StandardsView } from "./align.js";
 import { TimelineView } from "./timeline.js";
 
 const NAV = [["overview", "Overview"], ["ask", "Ask"], ["ontology", "Ontology"], ["standards", "Standards"], ["glossary", "Glossary"], ["entities", "Entities"], ["graph", "Graph"], ["timeline", "Timeline"], ["facts", "Facts"], ["sources", "Sources"], null,
-  ["inbox", "Inbox"], ["review", "Review"], ["proposals", "Proposals"], ["discussions", "Discussions"], null, ["quality", "Quality"], ["time", "Time"], ["history", "History"], ["team", "Team"], ["guidance", "Guidance"]];
+  ["inbox", "Inbox"], ["review", "Review"], ["proposals", "Proposals"], ["discussions", "Discussions"], null, ["quality", "Quality"], ["learning", "Learning"], ["time", "Time"], ["history", "History"], ["team", "Team"], ["guidance", "Guidance"]];
 const SECTION = { classes: ["Classes", x => href("ontology", x.id)], properties: ["Properties", x => href("ontology", x.id)], entities: ["Entities", x => href("entities", x.id)], documents: ["Sources", null], facts: ["Facts", null] };
 NAV.splice(NAV.findIndex(n => n && n[0] === "inbox") + 1, 0, ["alerts", "Alerts"]);   // change alerts sit next to the inbox
 
@@ -105,6 +106,7 @@ function App() {
   else if (route.view === "quality") view = html`<${QualityView}/>`;
   else if (route.view === "ask") view = html`<${AskView} query=${route.query}/>`;
   else if (route.view === "timeline") view = html`<${TimelineView} id=${route.id} query=${route.query} graph=${g} key=${route.id || "all"}/>`;
+  else if (route.view === "learning") view = html`<${LearningView}/>`;
   else if (route.view === "time") view = html`<${TimeView} query=${route.query}/>`;
   else if (route.view === "standards") view = html`<${StandardsView} id=${route.id} query=${route.query} graph=${g}/>`;
   else if (route.view === "glossary") view = html`<${GlossaryView} query=${route.query}/>`;

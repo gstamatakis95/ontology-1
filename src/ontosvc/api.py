@@ -160,6 +160,9 @@ def create_app(service: Service | None = None) -> FastAPI:
     from .team import install as install_team
 
     install_team(app, svc, dep)  # people, roles, discussion, assignment; also the gate that enforces roles
+    from .active import install as install_active
+
+    install_active(app, svc, dep)  # the review order learns from every verdict; the Learning screen
     from .temporal_api import install as install_temporal
 
     install_temporal(app, svc, dep)  # both time axes: time-travel reads on every route, history, ranges, diffs

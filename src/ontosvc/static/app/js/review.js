@@ -4,6 +4,7 @@ import { html, useState, api, act, reviewer, useData, Loading, Pager, Status, Co
 import { FactBody, Triple } from "./facts.js";
 import { DuplicateItem, ContradictionItem } from "./knowledge.js";
 import { useTeam, Avatar, Marks } from "./team.js";
+import { ActiveScore, LearnChip, LearnStrip } from "./learn.js";
 
 const KIND = { assertion: "Low confidence", audit: "Spot checks", conflict: "Conflicting values", violation: "Breaks a rule", retype: "Class in doubt", lock_conflict: "Clashes with your edits",
   duplicate: "Possible duplicates", contradiction: "Possibly out of date" };
@@ -108,12 +109,15 @@ function Score({ it }) {
 function NextItem({ it, graph, me }) {
   const label = it.fact ? `${(it.fact.subject || {}).name || ""}, ${it.fact.property.label}` : it.entity ? it.entity.name : it.element.label;
   const take = () => act(() => api("/ui/team/assign", { method: "POST", body: { items: [{ kind: it.kind, id: it.id }], assignee: me } }), "It is yours");
-  return html`<div class="panel next"><${Score} it=${it}/>
+  return html`<div class="panel next">${it.learn ? html`<${ActiveScore} it=${it}/>` : html`<${Score} it=${it}/>`}
     <div style="min-width:0">
-      <div class="row" style="gap:5px;margin-bottom:5px"><span class="tag class">${it.kind}</span>${it.reasons.map(r => html`<span class="tag why">${r}</span>`)}<span class="grow"></span>
+      <div class="row" style="gap:5px;margin-bottom:5px"><span class="tag class">${it.kind}</span><${LearnChip} it=${it}/>${it.spot && html`<span class="tag spot" title="Drawn at random. Spot checks tell the service how right the facts it does not suspect are.">spot check</span>`}${it.reasons.map(r => html`<span class="tag why">${r}</span>`)}<span class="grow"></span>
         ${it.owner && html`<span class="faint small">owner ${it.owner}</span>`}${!it.fact && html`<${Marks} kind=${it.kind} id=${it.id} label=${label}/>`}
         ${me && it.assignee !== me && html`<button class="btn sm quiet" onClick=${take}>Take it</button>`}</div>
-      ${it.fact && html`<${FactBody} f=${it.fact} properties=${graph.properties}/>`}
+      ${it.fact && html`<${FactBody} f=${it.fact} properties=${graph.properties}/>
+        <div class="row" style="margin-top:9px"><button class="btn primary sm" onClick=${() => tagIt("fact", it.id, "ACCEPTED", "Accepted")}>Accept</button>
+          <button class="btn sm danger" onClick=${() => tagIt("fact", it.id, "REJECTED", "Rejected. The agents will not extract it again.")}>Reject</button>
+          <span class="help">or use Edit to correct it. Either way the queue re-scores the rest.</span></div>`}
       ${it.entity && html`<div><a class="name" href=${href("entities", it.entity.id)}>${it.entity.name}</a> <a class="tag class" href=${href("ontology", it.entity.class_id)}>${it.entity.class}</a>
         <span class="dim small"> ${plural(it.entity.facts, "fact")}${it.entity.aliases.length ? `, also called ${it.entity.aliases.slice(0, 3).join(", ")}` : ""}</span></div>`}
       ${it.element && html`<div><a class="name" href=${href("ontology", it.element.id)}>${it.element.label}</a> <span class="dim small">${it.element.hint}</span>
@@ -126,16 +130,18 @@ function NextItem({ it, graph, me }) {
 
 function Next({ query, graph }) {
   const t = useTeam();
-  const scope = query.scope || "all", kind = query.kind || "", offset = +(query.offset || 0), limit = 15;
-  const state = useData(() => api("/ui/team/queue", { params: { scope, kind, offset, limit } }), [scope, kind, offset, t.me && t.me.name]);
-  const set = patch => go("review", null, { scope, kind, ...patch });
+  const scope = query.scope || "all", kind = query.kind || "", offset = +(query.offset || 0), limit = 15, order = query.order || "";
+  const state = useData(() => api("/ui/team/queue", { params: { scope, kind, offset, limit, order: order || "active" } }), [scope, kind, offset, order, t.me && t.me.name]);
+  const set = patch => go("review", null, { scope, kind, order, ...patch });
   const me = t.me && t.me.member ? t.me.name : "";
   return html`<${Loading} state=${state}>${d => { const kinds = d.facets.kind, total = Object.values(kinds).reduce((a, b) => a + b, 0);
     return html`<div>
       <div class="toolbar"><div class="seg">${[["all", "Everyone's"], ["mine", "Mine"], ["unassigned", "Not assigned"]].map(([k, l]) => html`<button aria-pressed=${scope === k} onClick=${() => set({ scope: k })}>${l}</button>`)}</div>
         <div class="seg"><button aria-pressed=${!kind} onClick=${() => set({ kind: "" })}>All<span class="n">${total}</span></button>
           ${Object.keys(NKIND).filter(k => kinds[k]).map(k => html`<button aria-pressed=${kind === k} onClick=${() => set({ kind: k })}>${NKIND[k]}<span class="n">${kinds[k]}</span></button>`)}</div></div>
-      <p class="help" style="margin-bottom:10px;max-width:92ch">Ordered so that a minute of your time removes the most doubt. The score adds how unsure the agents were <i class="sw s-u"></i>, how much depends on the item <i class="sw s-i"></i>, and known trouble such as a conflict or a single source <i class="sw s-r"></i>.
+      <${LearnStrip} learned=${d.learned} order=${d.order} onOrder=${o => set({ order: o, offset: 0 })}/>
+      <p class="help" style="margin-bottom:10px;max-width:92ch">${d.order === "active" ? html`Ordered so that a minute of your time removes the most doubt. For a fact the score adds the chance it is wrong, weighed by what depends on it <i class="sw s-u"></i>, what your answer would teach about similar facts <i class="sw s-l"></i>, and known trouble such as a conflict or a single source <i class="sw s-r"></i>.`
+        : html`The score adds how unsure the agents were <i class="sw s-u"></i>, how much depends on the item <i class="sw s-i"></i>, and known trouble such as a conflict or a single source <i class="sw s-r"></i>.`}
         ${scope === "mine" ? " Mine means assigned to you, or in a class you own." : ""}</p>
       ${d.items.length ? html`<div class="stack" style="max-width:940px">${d.items.map(it => html`<${NextItem} key=${it.id} it=${it} graph=${graph} me=${me}/>`)}</div>`
         : html`<div class="panel empty"><b>${scope === "mine" ? "Nothing of yours is waiting" : "Everything has been reviewed"}</b>${scope === "mine" ? "Nothing unreviewed is assigned to you or sits in a class you own. Look at everyone's queue to help out." : "New sources will add to this list."}</div>`}

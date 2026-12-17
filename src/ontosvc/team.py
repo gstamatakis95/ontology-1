@@ -742,13 +742,20 @@ class Team:
         return out
 
     # ---- the work queue ----------------------------------------------------------------------------
-    def work_queue(self, actor: str, scope: str = "all", kind: str = "", offset: int = 0, limit: int = 25) -> dict[str, Any]:
+    def work_queue(self, actor: str, scope: str = "all", kind: str = "", offset: int = 0, limit: int = 25, order: str = "active") -> dict[str, Any]:
         """Everything nobody has reviewed yet, most worth a person's minute first.
 
         score = 100 x (0.45 x uncertainty + 0.25 x impact + 0.30 x risk). Uncertainty is one minus the agents'
         confidence. Impact is how much hangs on the item (facts about the entity, instances of the class), on a
         log scale. Risk adds up known trouble: a conflict, a broken rule, a single source, a likely duplicate.
+
+        With order="active" (the default) facts are then re-scored by what reviewers have taught the service so
+        far (active.py): the chance the fact is wrong, what one verdict on it would teach about the rest, and
+        the same risk. order="classic" keeps the fixed formula above.
         """
+        learner = getattr(self.svc, "active", None) if order != "classic" and S.current_view() is None else None
+        if learner is not None:
+            learner.sync()  # take in verdicts given since the last look, before reading the confidences they moved
         st, ctx = self.st, self.ex._ctx()
         o, tags, ents = ctx["o"], ctx["tags"], ctx["ents"]
         own = self.owner_map(o)
@@ -810,7 +817,8 @@ class Team:
                 why.append("held back by the agents")
             if s and deg >= 6:
                 why.append(f"{s['name']} carries {deg} facts")
-            add("fact", a["id"], s["class_id"] if s else "", 1 - conf, math.log1p(deg) / top if top else 0, risk, why or ["not reviewed yet"], {"_a": a})
+            add("fact", a["id"], s["class_id"] if s else "", 1 - conf, math.log1p(deg) / top if top else 0, risk, why or ["not reviewed yet"],
+                {"_a": a, "_row": {"clash": a["id"] in clash, "class_id": s["class_id"] if s else None}})
         for e in ents.values():
             if e["status"] != "active" or st.tag_of(e, tags) != "UNREVIEWED":
                 continue
@@ -856,6 +864,7 @@ class Team:
                 {"element": {"id": el.id, "label": el.label, "definition": el.definition, "uses": n,
                              "hint": "" if is_class else f"{o.classes[el.domain].label if el.domain in o.classes else ''} to "  # type: ignore[union-attr]
                              f"{o.classes[el.range].label if el.range in o.classes else el.range}"}})  # type: ignore[union-attr]
+        learned = learner.rerank(items, o) if learner is not None else None
         kinds = Counter(i["kind"] for i in items)
         if kind:
             items = [i for i in items if i["kind"] == kind]
@@ -864,9 +873,10 @@ class Team:
         ev = self.ex._evidence_index([i["id"] for i in page if i["kind"] == "fact"])
         for i in items:
             a = i.pop("_a", None)
+            i.pop("_row", None)
             if a is not None and i in page:
                 i["fact"] = self.ex._fact(a, ctx, ev[a["id"]])
-        return {"total": len(items), "items": page, "facets": {"kind": dict(kinds)}}
+        return {"total": len(items), "items": page, "facets": {"kind": dict(kinds)}, "order": "active" if learner is not None else "classic", "learned": learned}
 
     # ---- versions ----------------------------------------------------------------------------------
     def _impact(self, ctx: dict[str, Any]) -> Any:
@@ -1509,8 +1519,8 @@ def build_router(team: Team, dep: list[Any]) -> APIRouter:
         return team.activity(member, kind, min(limit, 300))
 
     @r.get("/queue")
-    def queue(request: Request, scope: str = "all", kind: str = "", offset: int = 0, limit: int = 25) -> dict[str, Any]:
-        return team.work_queue(who(request), scope, kind, offset, min(limit, 200))
+    def queue(request: Request, scope: str = "all", kind: str = "", offset: int = 0, limit: int = 25, order: str = "active") -> dict[str, Any]:
+        return team.work_queue(who(request), scope, kind, offset, min(limit, 200), order)
 
     @r.get("/conflicts")
     def conflicts() -> dict[str, Any]:

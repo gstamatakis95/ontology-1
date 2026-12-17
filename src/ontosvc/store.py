@@ -443,10 +443,15 @@ class Store:
             for t in ([table] if table is not None else md.sorted_tables):
                 if t.name in loaded or t.name in ("versions", "blobs"):
                     continue
+                if h is not None and table is None and not self.versioned(t) and t.name != "oplog":
+                    # Not in the log that Elasticsearch holds (the learner's tables): only the database has it. It is
+                    # read when a reader asks for that table by name, so a past read that never does stays off Postgres.
+                    t.create(eng, checkfirst=True)
+                    continue
                 loaded.add(t.name)
                 t.create(eng, checkfirst=True)  # a table a module defined after this snapshot was opened
                 if not self.versioned(t):
-                    if h is not None:
+                    if h is not None and t.name == "oplog":
                         rows_ = h.log_rows(p.tx_at)
                     else:
                         w = [t.c.created_at <= p.tx_at] if p.tx_at else []

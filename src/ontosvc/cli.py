@@ -80,7 +80,7 @@ def demo(db: str = typer.Option("sqlite:///demo.db", help="Database to fill. Use
         typer.echo(f"{len(docs)} dated calls read one at a time; {svc.store.temporal.axes()['versions']} versions on record")
     else:
         g = H.Gold(G.generate(domain))
-        H.ingest_gold(svc.store, g, g.data["documents"])
+        located = H.ingest_gold(svc.store, g, g.data["documents"])
         for kind in ("discovery", "population"):
             run = svc.run(kind)
             typer.echo(f"{kind}: {run['status']} {run['error'] or ''}")
@@ -89,6 +89,11 @@ def demo(db: str = typer.Option("sqlite:///demo.db", help="Database to fill. Use
         from .team import seed_demo
 
         seed_demo(svc)  # five people with work in flight, so the team screens have something in them
+        from .active import seed_demo as seed_learning
+        from .evals.active import oracle
+
+        n = seed_learning(svc, oracle(svc.store, g, located))  # two of them have reviewed a little already
+        typer.echo(f"{n} facts reviewed by the demo team, so the Learning screen has a history")
     from .alerts import seed_demo as seed_alerts
 
     # watches, and a few new calls that raise alerts (only on a fresh database with a team); ONTOSVC_DEMO_ALERTS=0 leaves them out
@@ -376,6 +381,24 @@ def eval_valid_time(backend: str = "claude", out: Path = Path("eval_results"),
     path.write_text(json.dumps({"backend": getattr(be, "name", backend), "results": res}, indent=1))
     typer.echo(VT.markdown(res))
     typer.echo(f"results: {path}")
+
+
+@app.command("eval-active")
+def eval_active(out: Path = Path("eval_results"), split: str = typer.Option("test", help="test (seeds 11 to 15) or dev (seeds 7 to 9, used for tuning)"),
+                cache: Optional[Path] = typer.Option(None, help="Keep the extracted worlds here between runs."),
+                strict: bool = typer.Option(False, help="Exit 1 unless every gate passes.")) -> None:
+    """Active review order against the fixed queue, least-confident-first and random, with a simulated reviewer
+    on synthetic gold. No model calls."""
+    from .evals import active as EA
+
+    res = EA.run(EA.TEST_SEEDS if split == "test" else EA.DEV_SEEDS, cache)
+    res["split"] = split
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / f"active-{split}.json"
+    path.write_text(json.dumps(res, indent=1))
+    typer.echo(EA.markdown(res))
+    typer.echo(f"results: {path}")
+    raise typer.Exit(1 if strict and any(not g["passed"] for g in res["gates"]) else 0)
 
 
 @app.command()
