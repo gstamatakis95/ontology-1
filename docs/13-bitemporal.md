@@ -87,7 +87,7 @@ Everything else can be answered from the version documents. The mapping and the 
   {"range": {"valid": {"gte": "2026-04-15", "lte": "2026-04-15", "relation": "contains"}}}]}}}
 ```
 
-Until the Elasticsearch read path is switched on (the parallel work, [see the limits](#limits)), time-travel reads are served by the store itself: it materialises the requested point from `versions` into a temporary SQLite database, keeps the last eight points, and every existing query runs against it unchanged. That is why all existing endpoints gained time travel without being rewritten.
+Time-travel reads on the ordinary routes are served by the store itself ([see the limits](#limits)): it materialises the requested point from `versions` into a temporary SQLite database, keeps the last eight points, and every existing query runs against it unchanged. That is why all existing endpoints gained time travel without being rewritten.
 
 ## Correction or change in the world
 
@@ -240,7 +240,7 @@ Also run on the final code: `pytest` (all pass, Postgres test skipped locally an
 
 ## Limits
 
-- **Elasticsearch is not wired in this change.** This change makes Postgres the minimal core and defines the document shape and queries. Shipping `versions` through Debezium and reading time travel from Elasticsearch belongs to the parallel Elasticsearch work. Until then a time-travel read rebuilds the point from `versions`, which costs time proportional to the table size on first use of each point.
+- **Elasticsearch serves only part of time travel.** The change stream of [12-elasticsearch-and-cdc.md](12-elasticsearch-and-cdc.md) indexes `versions` one document per version and answers transaction-time questions at `GET /search/asof/{kind}`. A request with `valid_at` or `tx_at` on the ordinary routes is still served by the store, which rebuilds the point from `versions`; that costs time proportional to the table size on first use of each point. The two were run together in the test suite, not under load.
 - `versions`, `oplog` and `blobs` are logs and are not versioned themselves. Team presence pings and token hashes are deliberately left out of versions.
 - An effective date for a row cannot be in the future.
 - Which of two same-day values wins is not decided by the service; it asks. Those conflicts depend on arrival order, the committed timeline does not.

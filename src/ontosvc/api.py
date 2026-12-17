@@ -156,6 +156,11 @@ def create_app(service: Service | None = None) -> FastAPI:
     from .temporal_api import install as install_temporal
 
     install_temporal(app, svc, dep)  # both time axes: time-travel reads on every route, history, ranges, diffs
+    from .search.api import SyncMarker
+    from .search.api import build_router as build_search_router
+
+    app.include_router(build_search_router(svc, dep))  # hybrid search, time travel, index status
+    app.add_middleware(SyncMarker, svc=svc)  # read-your-own-writes when the reads come from Elasticsearch
 
     # ---- sources -----------------------------------------------------------------------
     @app.post("/documents", dependencies=dep, status_code=201)

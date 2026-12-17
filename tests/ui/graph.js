@@ -10,7 +10,9 @@ const fs = require("fs");
 
 const base = process.argv[2] || "http://127.0.0.1:8766";
 const shots = process.argv[3];
-const get = async p => (await fetch(base + p)).json();
+// "x-onto-sync: now" asks for a read that has caught up with every write so far. It only matters when the reads
+// come from Elasticsearch (eventually consistent); the browser itself gets the same through a cookie.
+const get = async p => (await fetch(base + p, { headers: { "x-onto-sync": "now" } })).json();
 let failed = 0;
 const check = (name, ok, detail = "") => { console.log(`${ok ? "ok  " : "FAIL"} ${name}${ok ? "" : " " + detail}`); if (!ok) failed++; };
 

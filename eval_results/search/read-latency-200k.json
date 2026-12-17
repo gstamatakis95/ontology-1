@@ -1,0 +1,97 @@
+{
+ "facts": 200000,
+ "entities": 20000,
+ "load_seconds": 21.4,
+ "index_seconds": 318.3,
+ "documents_indexed": {
+  "entities": 20000,
+  "facts": 200000,
+  "documents": 1000,
+  "chunks": 0,
+  "schema": 13,
+  "oplog": 13,
+  "versions": 440018
+ },
+ "docs_per_second": 2077,
+ "hybrid_search_ms": 159.3,
+ "requests": [
+  {
+   "request": "entities, first page",
+   "postgres": 3644.9,
+   "elasticsearch": 40.3,
+   "speedup": 90.4
+  },
+  {
+   "request": "entities, by fact count",
+   "postgres": 4507.0,
+   "elasticsearch": 32.2,
+   "speedup": 140.0
+  },
+  {
+   "request": "entities, name contains",
+   "postgres": 3397.6,
+   "elasticsearch": 40.1,
+   "speedup": 84.7
+  },
+  {
+   "request": "facts, newest",
+   "postgres": 6717.3,
+   "elasticsearch": 52.8,
+   "speedup": 127.2
+  },
+  {
+   "request": "facts, text and status filter",
+   "postgres": 5085.7,
+   "elasticsearch": 91.3,
+   "speedup": 55.7
+  },
+  {
+   "request": "facts of one entity",
+   "postgres": 385.0,
+   "elasticsearch": 30.9,
+   "speedup": 12.5
+  },
+  {
+   "request": "facts, low confidence",
+   "postgres": 4721.1,
+   "elasticsearch": 32.4,
+   "speedup": 145.7
+  },
+  {
+   "request": "entity page",
+   "postgres": 1129.1,
+   "elasticsearch": 108.1,
+   "speedup": 10.4
+  },
+  {
+   "request": "graph, top 150",
+   "postgres": 5440.7,
+   "elasticsearch": 93.8,
+   "speedup": 58.0
+  },
+  {
+   "request": "graph around one entity",
+   "postgres": 6431.3,
+   "elasticsearch": 152.4,
+   "speedup": 42.2
+  },
+  {
+   "request": "ontology map with counts",
+   "postgres": 3151.1,
+   "elasticsearch": 107.5,
+   "speedup": 29.3
+  },
+  {
+   "request": "quality page",
+   "postgres": 9875.7,
+   "elasticsearch": 3725.0,
+   "speedup": 2.7
+  },
+  {
+   "request": "search box",
+   "postgres": 5608.4,
+   "elasticsearch": 54.0,
+   "speedup": 103.9
+  }
+ ]
+}
