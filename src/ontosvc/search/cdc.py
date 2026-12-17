@@ -69,7 +69,7 @@ def wal_lsn(store: Any) -> int:
 def captured_tables(store: Any) -> list[str]:
     have = set(sa.inspect(store.engine).get_table_names())
     if "versions" in have:  # the versions table already carries every change of every versioned kind
-        return [t for t in ("versions", "mentions", "review_items", "chunks", "oplog", "entity_summaries", "fact_links", "cdc_marks") if t in have]
+        return [t for t in ("versions", "blobs", "mentions", "review_items", "chunks", "oplog", "entity_summaries", "fact_links", "cdc_marks") if t in have]
     return [t for t in CAPTURED if t in have]
 
 
@@ -198,6 +198,7 @@ class Syncer:
         gone_docs: set[str] = set()
         seq = lsn = n = 0
         epoch = last_ts = None
+        purged = False
         floor = int(self.es.checkpoint().get("history_floor_lsn") or 0)
         for ev in events:
             if not ev or "source" not in ev:
@@ -215,6 +216,13 @@ class Syncer:
             if table == "versions":
                 if not after:
                     continue  # history is never deleted; a prune of old rows in Postgres must not remove it here
+                if "data" not in after:
+                    # A version is updated once, to close it. Postgres then leaves a large unchanged `data` out of the
+                    # log record, so the row is read instead; the document is never rebuilt from half an event.
+                    full = self.p.by_ids(S.versions, [after["vid"]], "vid")
+                    if not full:
+                        continue
+                    after = {**full[0], **after}
                 data = after.get("data") if isinstance(after.get("data"), dict) else {}
                 kind, id_ = after["kind"], after["id"]
                 vdocs[after["vid"]] = self.p.version_doc(kind, id_, after["vid"], data, after.get("valid_from"), after.get("valid_to"),
@@ -228,6 +236,8 @@ class Syncer:
                 affected[kind] |= ids
             if op == "d" and table == "documents" and row.get("id"):
                 gone_docs.add(row["id"])
+            if op == "d" and table == "blobs":
+                purged = True  # source text was erased: no read model of a past point may keep a copy
             if not self.native_versions and table in VERSIONED:
                 pk = row.get("target_id") if table == "review_tags" else row.get("id")
                 if pk and int(src.get("lsn") or 0) > floor:  # older than the rows the history was last rebuilt from: already in it
@@ -239,6 +249,8 @@ class Syncer:
         for doc_id in gone_docs:  # a deleted source takes its passages with it; its facts follow as their own rows change
             self.es.delete_by("chunks", {"term": {"doc_id": doc_id}})
         stats = self.search.apply(affected, version)
+        if purged:
+            self.search.asof.drop_all()
         if derived:
             vdocs.update(self._derive(derived))
         if vdocs:

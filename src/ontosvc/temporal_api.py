@@ -29,8 +29,13 @@ NO_VIEW = ("/ui/team/pulse", "/ui/team/me", "/ui/team/notifications", "/temporal
 
 
 class TimeTravel:
-    def __init__(self, app: Any):
-        self.app = app
+    def __init__(self, app: Any, svc: Any = None):
+        self.app, self.svc = app, svc
+
+    def history(self) -> Any:
+        """With Elasticsearch configured, the past is read from its version index and the write database is left alone."""
+        search = getattr(self.svc, "search", None)
+        return search.history if search is not None and search.enabled else None
 
     async def __call__(self, scope: dict[str, Any], receive: Any, send: Any) -> None:
         if scope["type"] != "http":
@@ -47,7 +52,7 @@ class TimeTravel:
             return await _reply(send, 400, {"detail": f"valid_at and tx_at must be ISO-8601 dates or instants: {e}"})
         if scope["method"] not in ("GET", "HEAD", "OPTIONS") and not path.startswith("/temporal/sparql"):
             return await _reply(send, 409, {"detail": "this request names a point in time (valid_at / tx_at); the past is read-only"})
-        with S.view(point.valid_at, point.tx_at):
+        with S.view(point.valid_at, point.tx_at, history=self.history()):
             await self.app(scope, receive, send)
 
 
@@ -121,9 +126,9 @@ def _version(v: dict[str, Any], lab: Labels, data: bool = True) -> dict[str, Any
     return out
 
 
-def timeline(store: S.Store, entity_id: str, tx_at: str | None = None) -> dict[str, Any]:
+def timeline(store: S.Store, entity_id: str, tx_at: str | None = None, T: Any = None) -> dict[str, Any]:
     """An entity along valid time, as believed at `tx_at`: one lane per property, one bar per fact."""
-    T, lab = store.temporal, Labels(store)
+    T, lab = T or store.temporal, Labels(store)
     tx_at = bt.norm_time(tx_at)
     slices = [v for v in T.snapshot("entities", None, tx_at) if v["id"] == entity_id]
     if not slices:
@@ -132,10 +137,8 @@ def timeline(store: S.Store, entity_id: str, tx_at: str | None = None) -> dict[s
             raise KeyError(entity_id)
     lanes: dict[str, dict[str, Any]] = {}
     marks: set[str] = set()
-    for v in T.range("assertions", limit=200000):
+    for v in T.facts_of(entity_id):
         d = v["data"]
-        if entity_id not in (d.get("subject_id"), d.get("object_id")):
-            continue
         marks.add(v["tx_from"])
         if v["tx_to"]:
             marks.add(v["tx_to"])
@@ -163,14 +166,12 @@ def timeline(store: S.Store, entity_id: str, tx_at: str | None = None) -> dict[s
             "tx_marks": sorted(marks)}
 
 
-def plane(store: S.Store, entity_id: str, property_id: str) -> dict[str, Any]:
+def plane(store: S.Store, entity_id: str, property_id: str, T: Any = None) -> dict[str, Any]:
     """Every version of every fact of one subject and property, as rectangles of the valid-by-transaction plane."""
     lab = Labels(store)
     rects = []
-    for v in store.temporal.range("assertions", limit=200000):
+    for v in (T or store.temporal).facts_of(entity_id, property_id, as_subject=True):
         d = v["data"]
-        if d.get("subject_id") != entity_id or d.get("property_id") != property_id:
-            continue
         f = lab.fact(d)
         rects.append({"id": v["id"], "vid": v["vid"], "value": f["value"], "state": f["state"], "assertion_status": f["assertion_status"],
                       "valid_from": v["valid_from"], "valid_to": v["valid_to"], "tx_from": v["tx_from"], "tx_to": v["tx_to"],
@@ -203,7 +204,14 @@ def set_fact_validity(svc: Service, fid: str, body: ValidityIn) -> dict[str, Any
 
 
 def install(app: FastAPI, svc: Service, dep: list[Any]) -> None:
-    st, T = svc.store, svc.store.temporal
+    st = svc.store
+
+    class _Log:
+        """The version log as the read routes see it: from Elasticsearch when it serves it, else from the table."""
+        def __getattr__(self, name: str) -> Any:
+            return getattr(st.temporal if name == "check" else svc.history(), name)
+
+    T: Any = _Log()
     r = APIRouter(prefix="/temporal", dependencies=dep, tags=["temporal"])
 
     def guard(fn: Any, *a: Any, **kw: Any) -> Any:
@@ -273,11 +281,11 @@ def install(app: FastAPI, svc: Service, dep: list[Any]) -> None:
 
     @r.get("/timeline/{entity_id}")
     def timeline_(entity_id: str) -> dict[str, Any]:
-        return guard(timeline, st, entity_id, point().tx_at)
+        return guard(timeline, st, entity_id, point().tx_at, svc.history())
 
     @r.get("/plane/{entity_id}/{property_id}")
     def plane_(entity_id: str, property_id: str) -> dict[str, Any]:
-        return plane(st, entity_id, property_id)
+        return plane(st, entity_id, property_id, svc.history())
 
     @r.get("/check")
     def check() -> dict[str, Any]:
@@ -353,4 +361,4 @@ def install(app: FastAPI, svc: Service, dep: list[Any]) -> None:
         are retracted, cut timelines are rejoined. History stays unless `purge` erases the stored text."""
         return guard(delete_document, st, doc_id, reviewer, "human", purge)
 
-    app.add_middleware(TimeTravel)
+    app.add_middleware(TimeTravel, svc=svc)

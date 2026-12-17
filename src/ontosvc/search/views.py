@@ -35,23 +35,34 @@ def _buckets(agg: dict[str, Any]) -> dict[str, int]:
 
 def time_travelling() -> bool:
     """True when the current request looks at a past (or future) point on either axis (store.view of the bitemporal
-    write model). Those reads are answered from the versions the write model keeps, not from the current indices."""
-    cur = getattr(S, "current_view", None)
-    return bool(callable(cur) and cur() is not None)
+    write model). Those reads are not answered from the live indices but from the read models of that point (asof.py)."""
+    return S.current_view() is not None
+
+
+def for_request(svc: Any) -> "Views | None":
+    """The views that answer the current request: the live read models, those of the point it looks at, or None when
+    Elasticsearch does not serve it (not configured, or a past point the version index cannot answer yet)."""
+    search = getattr(svc, "search", None)
+    if search is None or not search.enabled:
+        return None
+    if not time_travelling():
+        return Views(svc)
+    es = search.asof.client()
+    return Views(svc, es) if es is not None else None
 
 
 class Views:
-    def __init__(self, svc: Any):
+    def __init__(self, svc: Any, es: Any = None):
+        """`es` is the set of read models to answer from: the live one by default, or that of a past point (asof.py)."""
         self.svc = svc
         self.st = svc.store
         self.search: Search = svc.search
-        self.es = self.search.es
+        self.es = es or self.search.es
 
     # ---- helpers -------------------------------------------------------------------------------------
     @staticmethod
     def when() -> When:
-        """The current indices hold the present. A request that looks at another point in time is not answered here at
-        all (see `time_travelling`): the write model serves it from its versions."""
+        """No time filter: the indices this instance reads already are those of the moment asked for (`for_request`)."""
         return When()
 
     def _hits(self, kind: str, body: dict[str, Any], offset: int, limit: int) -> tuple[list[dict[str, Any]], dict[str, Any]]:

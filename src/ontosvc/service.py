@@ -34,6 +34,11 @@ class Service:
             self._search = Search(self.store, es_url=self.settings.es_url or "")
         return self._search
 
+    def history(self) -> Any:
+        """The reader of the version log: Elasticsearch when it is configured and its index can answer, else the table."""
+        h = self.search.history if self.search.enabled else None
+        return h if h is not None and h.ready() else self.store.temporal
+
     # ---- ingestion -----------------------------------------------------------------------
     def ingest_content(self, content: Any, fmt: str, ref: str, title: str = "", meta: dict[str, Any] | None = None) -> str:
         meta = meta or {}
@@ -124,11 +129,10 @@ class Service:
         return d
 
     def review_counts(self) -> dict[str, dict[str, int]]:
-        from .search.views import Views, time_travelling
+        from .search.views import for_request
 
-        if self.search.enabled and not time_travelling():  # four aggregations instead of loading every fact and entity
-
-            n, o = Views(self).counts(), self.ontology_view()
+        if (v := for_request(self)) is not None:  # four aggregations instead of loading every fact and entity
+            n, o = v.counts(), self.ontology_view()
             return {"facts": n["fact_review_kept"], "entities": n["entity_review"], "classes": dict(Counter(c["review"] for c in o["classes"])),
                     "properties": dict(Counter(p["review"] for p in o["properties"]))}
         tags, o = self.store.tags(), self.ontology_view()
@@ -189,10 +193,10 @@ class Service:
                  and i["kind"] in ("assertion", "audit", "conflict", "violation")]
         icost = sum({"accepted": 0, "rejected": WEIGHTS["delete"], "edited": WEIGHTS["rename"]}[i["status"]] for i in items)
         n = None
-        from .search.views import Views, time_travelling
+        from .search.views import for_request
 
-        if self.search.enabled and not time_travelling():
-            n = Views(self).counts()
+        if (v := for_request(self)) is not None:
+            n = v.counts()
         by = Counter(n["fact_states"]) if n else Counter(a["status"] for a in st.rows(S.assertions))
         return {"ontology_version": st.ontology().version_str,
                 "counts": {"documents": n["documents"] if n else st.count(S.documents), "entities": n["entities"] if n else len(st.active_entities()),

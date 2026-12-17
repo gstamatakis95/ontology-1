@@ -117,6 +117,7 @@ flowchart LR
   T9["entity_summaries row"] --> E
   T10["versions row"] --> V["version document, as it is"]
   T10 --> F & E & D
+  T11["blobs row"] --> BL["source text by hash"]
 ```
 
 The map is `Projector.affected()` in `src/ontosvc/search/project.py`. When a fact is pointed at another entity the stream does not carry the old row, so the projector reads the old ends from the fact document that is still in the index before it overwrites it.
@@ -127,7 +128,7 @@ George asked that deleting an original document cascades to everything derived f
 
 ## Read models
 
-Seven aliases, each over one physical index. Every document carries both time axes.
+Eight aliases, each over one physical index. Every document except a source text carries both time axes.
 
 | Index | One document per | Used for | Notable fields |
 | --- | --- | --- | --- |
@@ -137,7 +138,9 @@ Seven aliases, each over one physical index. Every document carries both time ax
 | `onto-chunks` | passage | passage retrieval for agents | text, vector, source id and offsets |
 | `onto-schema` | class or property | search box, schema search | label, aliases, definition, vector |
 | `onto-oplog` | op log entry | entity history | targets, author, op |
-| `onto-versions` | belief (one version of one row) | time travel | kind, logical id, data, valid and transaction periods |
+| `onto-versions` | belief (one version of one row) | time travel | kind, logical id, data, valid and transaction periods; the whole row state and the four times exactly as written (not indexed) |
+| `onto-blobs` | source text, by content hash | the text of a source or passage as a version names it, so a deleted source can be read at a point before its deletion | text (stored, not searched). A purge removes it |
+| `onto-asof-<key>-*` | fact, entity, source, schema element, op log entry, as of one past point | the workbench reads at that point | the same documents as the live models. Built on demand, a few kept, see doc 14 |
 
 Fact and entity documents also store the row exactly as a screen shows it (`view`, not indexed). A list request is therefore one Elasticsearch query and no database query. Class and property labels are filled in from the ontology at read time, so a rename shows at once.
 
@@ -184,7 +187,9 @@ flowchart TB
 
 **Where the history comes from.** The bitemporal thread adds a `versions` table to Postgres: one row per belief with both periods and the full row state. When that table exists, Debezium captures it and its rows are indexed as they are (document id = `vid`), and a closed version arrives as an update of the same document. This was agreed with that thread and is covered by `test_a_versions_table_is_indexed_as_it_is` against the contract; it was then run against their code (PR 12) in a local merge of both branches: the whole suite passes there, including the change-stream test on the real stack, where the source deletion goes through their `DELETE /documents/{id}` cascade and Elasticsearch ends with the same lists and graph as Postgres. The merged result itself is not on `main` until both pull requests are.
 
-**Requests that look at another point in time.** With the bitemporal write model, any GET can carry `valid_at` / `tx_at` and is then answered as of that point. The current indices hold only the present, so such a request is not served from them: it falls back to the write model, which reads its `versions` table in Postgres. `/search/asof/{kind}` and the `facts_as_of` tool answer the same kind of question from the `versions` index. Serving every workbench page as of a past point from Elasticsearch is not built. Until then the projector derives transaction-time history from the stream itself: each committed row state of a fact, entity, evidence row or review status becomes a version opened at its commit time and closed by the next. That derived history starts when the stream is switched on and lives only in Elasticsearch, so a routine `ontosvc search reindex` leaves the `versions` index alone.
+**Requests that look at another point in time.** With the bitemporal write model, any GET can carry `valid_at` / `tx_at` and is then answered as of that point. Since 17 December 2026 these requests are served from Elasticsearch as well: the state at the point is read from the `versions` index, and the workbench reads get read models of that point built from it. Postgres is not queried. [14-past-reads-from-elasticsearch.md](14-past-reads-from-elasticsearch.md) describes how. `/search/asof/{kind}` and the `facts_as_of` tool keep answering version questions directly from the `versions` index.
+
+Without a `versions` table (a database from before the bitemporal write model) the projector derives transaction-time history from the stream itself: each committed row state of a fact, entity, evidence row or review status becomes a version opened at its commit time and closed by the next. That derived history starts when the stream is switched on and lives only in Elasticsearch, so a routine `ontosvc search reindex` leaves the `versions` index alone.
 
 ## Reading your own write
 
@@ -293,7 +298,7 @@ These still read Postgres and load tables. They were left out to keep this chang
 | Test file | Needs | Covers |
 | --- | --- | --- |
 | `tests/test_search.py` | nothing | embedder, rank fusion, time filters, in-process hybrid search through the API, the dependency map, Debezium event decoding, connector configuration, MCP tools |
-| `tests/test_elasticsearch.py` | Elasticsearch | every moved read compared with the database, the stream fed with hand-made Debezium events, cascade on source deletion, derived history and time travel on both axes, the `versions` table contract, rebuild and stale-write protection |
+| `tests/test_elasticsearch.py` | Elasticsearch | every moved read compared with the database, the stream fed with hand-made Debezium events, cascade on source deletion, derived history and time travel on both axes, the `versions` table contract, rebuild and stale-write protection, and the reads at past points (doc 14) |
 | `tests/test_cdc_e2e.py` | Postgres, Kafka, Debezium Connect, Elasticsearch | agents write to Postgres only and everything appears in Elasticsearch; read-your-own-write through the API; history from the stream; source deletion; rebuild while the stream runs |
 | `tests/ui/*.js` | the compose stack and a browser | the four browser suites on the Elasticsearch path |
 | `scripts/bench_reads.py` | Postgres, Elasticsearch | read latency on a synthetic knowledge base |

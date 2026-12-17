@@ -240,7 +240,7 @@ Also run on the final code: `pytest` (all pass, Postgres test skipped locally an
 
 ## Limits
 
-- **Elasticsearch serves only part of time travel.** The change stream of [12-elasticsearch-and-cdc.md](12-elasticsearch-and-cdc.md) indexes `versions` one document per version and answers transaction-time questions at `GET /search/asof/{kind}`. A request with `valid_at` or `tx_at` on the ordinary routes is still served by the store, which rebuilds the point from `versions`; that costs time proportional to the table size on first use of each point. The two were run together in the test suite, not under load.
+- **Time travel on the ordinary routes is served from Elasticsearch** when it is configured (since 17 December 2026, [14-past-reads-from-elasticsearch.md](14-past-reads-from-elasticsearch.md)). Without Elasticsearch the store rebuilds the point from the `versions` table as described here; that costs time proportional to the table size on first use of each point.
 - `versions`, `oplog` and `blobs` are logs and are not versioned themselves. Team presence pings and token hashes are deliberately left out of versions.
 - An effective date for a row cannot be in the future.
 - Which of two same-day values wins is not decided by the service; it asks. Those conflicts depend on arrival order, the committed timeline does not.
