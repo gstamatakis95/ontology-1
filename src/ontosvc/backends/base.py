@@ -37,6 +37,8 @@ class RawFact(BaseModel):
     speaker: str | None = None
     confidence: float = 0.8
     context: str = ""  # text just before the quote (and the table header), for resolving pronouns when verifying
+    valid_from: str | None = None  # when the fact started to hold, if the backend read it from the wording (YYYY-MM-DD)
+    valid_to: str | None = None  # when it stopped holding
     cited_context: str = ""  # verbatim source lines stored with the evidence so that it reads on its own (see extraction.cite_context)
 
 

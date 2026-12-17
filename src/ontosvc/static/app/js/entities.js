@@ -2,6 +2,7 @@
 import { html, useState, useEffect, api, act, reviewer, useData, Loading, Pager, StatusFilter, StatusPicker, Lock, Quote, EntityPicker, ClassSelect, Modal,
   Editable, Aliases, href, go, plural, when, toast, af } from "./ui.js";
 import { FactBody, BulkBar, AddFact } from "./facts.js";
+import { EntityTimeline } from "./temporal.js";
 import { Marks, SavedViews, ExportMenu, Discussion, AssignControl, useTeam } from "./team.js";
 import { SummaryPanel, AgentActions } from "./knowledge.js";
 
@@ -137,6 +138,7 @@ export function EntityView({ id, graph }) {
       </div>
       ${e.status === "rejected" && html`<p class="panel" style="padding:8px 12px;margin-bottom:12px">This entity was rejected. It is kept for the record and left out of exports. Change its status to bring it back.</p>`}
       <${SummaryPanel} entityId=${e.id}/>
+      <${EntityTimeline} entityId=${e.id}/>
       <div class="two">
         <div>
           ${groups.size === 0 && html`<div class="empty" style="padding-left:0"><b>No facts yet</b>Nothing has been extracted about this entity. Add a fact, or wait for the next run.</div>`}

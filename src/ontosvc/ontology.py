@@ -18,7 +18,7 @@ MINOR_OPS = {"add_class", "add_property", "set_parent", "set_cardinality", "set_
 # ops an agent may not apply to a locked element (keyed by the field naming that element)
 GUARDED = {"rename": "target", "set_definition": "target", "set_parent": "target", "merge": "source",
            "split": "source", "deprecate": "target", "set_domain_range": "target",
-           "set_cardinality": "target", "remove_alias": "target", "unlock": "target"}
+           "set_cardinality": "target", "remove_alias": "target", "unlock": "target", "set_validity": "target"}
 
 
 class OpError(ValueError):
@@ -41,6 +41,8 @@ class ClassDef:
     key: str | None = None  # data property id whose value identifies an instance
     examples: list[str] = field(default_factory=list)
     merged_into: str | None = None
+    valid_from: str | None = None  # when the concept starts to apply in the world (None = always has)
+    valid_to: str | None = None  # when it stops applying (None = still does)
 
 
 @dataclass
@@ -60,6 +62,8 @@ class PropertyDef:
     origin: str = "agent"
     locked: bool = False
     merged_into: str | None = None
+    valid_from: str | None = None
+    valid_to: str | None = None
 
 
 class Ontology:
@@ -244,7 +248,8 @@ def apply_op(o: Ontology, op: dict[str, Any], author: str = "agent") -> dict[str
             _need(o, op["parent"], "class")
         o.classes[op["id"]] = ClassDef(id=op["id"], label=op["label"], definition=op.get("definition", ""),
                                        aliases=list(op.get("aliases", [])), parent=op.get("parent"),
-                                       origin=author, locked=human, examples=list(op.get("examples", [])))
+                                       origin=author, locked=human, examples=list(op.get("examples", [])),
+                                       valid_from=op.get("valid_from"), valid_to=op.get("valid_to"))
         added.append(op["id"])
     elif kind == "add_property":
         if op["id"] in o.classes or op["id"] in o.properties:
@@ -262,7 +267,8 @@ def apply_op(o: Ontology, op: dict[str, Any], author: str = "agent") -> dict[str
             id=op["id"], kind=pk, label=op["label"], domain=op["domain"], range=op["range"],
             definition=op.get("definition", ""), aliases=list(op.get("aliases", [])),
             cardinality=op.get("cardinality", "many"), inverse=op.get("inverse"),
-            enum_values=list(op.get("enum_values", [])), unit=op.get("unit"), origin=author, locked=human)
+            enum_values=list(op.get("enum_values", [])), unit=op.get("unit"), origin=author, locked=human,
+            valid_from=op.get("valid_from"), valid_to=op.get("valid_to"))
         added.append(op["id"])
     elif kind == "rename":
         el = _need(o, op["target"])
@@ -351,6 +357,14 @@ def apply_op(o: Ontology, op: dict[str, Any], author: str = "agent") -> dict[str
                 if c.parent == el.id:
                     c.parent = el.parent
         el.status = "deprecated"
+        if op.get("effective"):  # retired in the world from this date; without it the element is a mistake taken back
+            el.valid_to = op["effective"]
+    elif kind == "set_validity":
+        el = _need(o, op["target"], active=False)
+        vf, vt = op.get("valid_from", el.valid_from), op.get("valid_to", el.valid_to)
+        if vf and vt and vf > vt:
+            raise OpError("invalid", "valid_from is after valid_to")
+        el.valid_from, el.valid_to = vf or None, vt or None
     elif kind == "set_domain_range":
         p = _need(o, op["target"], "property")
         if op.get("domain"):

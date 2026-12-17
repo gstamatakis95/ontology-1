@@ -153,6 +153,9 @@ def create_app(service: Service | None = None) -> FastAPI:
     from .team import install as install_team
 
     install_team(app, svc, dep)  # people, roles, discussion, assignment; also the gate that enforces roles
+    from .temporal_api import install as install_temporal
+
+    install_temporal(app, svc, dep)  # both time axes: time-travel reads on every route, history, ranges, diffs
     from .search.api import SyncMarker
     from .search.api import build_router as build_search_router
 

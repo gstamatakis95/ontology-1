@@ -40,6 +40,8 @@ jobs:
       - run: ontosvc eval --domain insurance_claims --split test --out /tmp/eval --baseline eval_results/insurance_claims-test-heuristic.json
       # Entity resolution, contradiction handling and summaries on the planted scenario (no model call).
       - run: ontosvc eval-knowledge
+      # Two time axes: history is never lost, the past is reproducible, arrival order does not matter (no model call).
+      - run: ontosvc eval-temporal --out /tmp/eval --strict
 
   # The whole change stream on real services: Postgres WAL -> Debezium -> Kafka -> projector -> Elasticsearch.
   cdc:

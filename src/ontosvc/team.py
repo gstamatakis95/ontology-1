@@ -376,10 +376,10 @@ class Team:
             raise KeyError(body.target_id)
         if body.owner and not self.member(body.owner):
             raise ValueError(f"“{body.owner}” is not on the team")
-        with st.engine.begin() as c:
-            c.execute(owners.delete().where(owners.c.target_id == body.target_id))
+        with st.acting("human", actor, "set owner"):
+            st.delete(owners, owners.c.target_id == body.target_id)
             if body.owner:
-                c.execute(owners.insert().values(target_id=body.target_id, owner=body.owner, set_by=actor, at=S.now()))
+                st.insert(owners, target_id=body.target_id, owner=body.owner, set_by=actor, at=S.now())
         link = f"#/ontology/{body.target_id}"
         self.event("owner", actor, f"made {body.owner} the owner of “{el.label}”" if body.owner else f"removed the owner of “{el.label}”", link, body.target_id)
         self.notify(body.owner, "owner", f"{actor} made you the owner of “{el.label}”", link, actor)
@@ -696,7 +696,7 @@ class Team:
         one: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
         same: dict[tuple[str, str, str], list[dict[str, Any]]] = defaultdict(list)
         for a in rows:
-            if a["status"] not in LIVE_FACT_STATES or a["valid_to"]:
+            if a["status"] not in LIVE_FACT_STATES or not S.holds(a):
                 continue
             p = o.properties.get(a["property_id"])
             val = a["object_id"] or a["value_norm"] or json.dumps(a["value"], sort_keys=True, default=str)
@@ -1061,8 +1061,8 @@ class Team:
             raise KeyError(vid)
         if v["owner"] != actor and not self.me(actor)["can"]["steward"]:
             raise PermissionError("only its owner or a steward can delete a shared view")
-        with self.st.engine.begin() as c:
-            c.execute(saved_views.delete().where(saved_views.c.id == vid))
+        with self.st.acting("human", actor, "delete saved view"):
+            self.st.delete(saved_views, saved_views.c.id == vid)
         return {"deleted": vid}
 
     # ---- proposals ---------------------------------------------------------------------------------

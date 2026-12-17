@@ -15,7 +15,9 @@ from typing import Any
 
 import numpy as np
 
+from . import bitemporal as bt
 from . import store as S
+from . import temporal as T
 from .backends.base import RawFact, StepBackend
 from .backends.heuristic import pred_key
 from .extraction import DocExtraction, evidence_of, extract_document, name_key, prefetch, schema_view
@@ -34,6 +36,7 @@ class PopParams:
     fuzzy_names: bool = True
     use_rules: bool = True
     use_grounding: bool = True
+    temporal: bool = True  # read valid time from the wording of the supporting sentence
     hold_low_confidence: bool = False  # True restores the gated flow: facts under the threshold wait for a reviewer
 
 
@@ -291,11 +294,15 @@ class Population:
         self.cal = Calibrator.load(self.store)
         view = schema_view(onto, self.store if self.p.use_rules else None, closed=True)
         prefetch(self.store, self.backend, doc_ids, view, verify=True)
-        for doc_id in doc_ids:
-            dx = extract_document(self.store, self.backend, doc_id, view)
-            self.stats["dropped_ungrounded"] += dx.dropped_ungrounded
-            self._document(dx, onto, run_id)
-            self.store.update(S.documents, S.documents.c.id == doc_id, status="extracted")
+        with self.store.acting("agent", "population", f"run {run_id}" if run_id else "population"):
+            for doc_id in doc_ids:
+                dx = extract_document(self.store, self.backend, doc_id, view)
+                self.stats["dropped_ungrounded"] += dx.dropped_ungrounded
+                self._document(dx, onto, run_id)
+                self.store.update(S.documents, S.documents.c.id == doc_id, status="extracted")
+            from .dedupe import merge_duplicates
+
+            self.stats["duplicates_merged"] = merge_duplicates(self.store, reason="near-duplicate facts")["merged"]
         return {**self.stats, "ontology_version": onto.version_str, "backend": self.backend.name}
 
     def _document(self, dx: DocExtraction, onto: Ontology, run_id: str | None) -> None:
@@ -400,24 +407,64 @@ class Population:
             self._assert(dx, f, s_id, pid, o_id, literal, how, run_id, onto,
                          type_inferred=sk in self._inferred_keys or (ok in self._inferred_keys if ok else False))
 
-    def _reconcile(self, s_id: str, pid: str, date: str | None, self_id: str | None) -> tuple[str, str | None, str | None]:
-        """A functional property keeps one current value: the newest statement wins, older ones are
-        closed with valid_to, and two values with the same date become a conflict for review."""
+    def _valid_time(self, dx: DocExtraction, f: RawFact, prop: Any, literal: str | None) -> tuple[str | None, str | None, dict[str, Any]]:
+        """Valid interval of a fact: what the backend read, else what the wording of the quote says, else from the
+        day of the source. A date that is the fact's own value is never taken as its valid time."""
+        day = dx.date or None
+        if f.valid_from or f.valid_to:
+            return f.valid_from or (None if f.valid_to else day), f.valid_to, {"rule": "backend"}
+        if not self.p.temporal or prop.range == "date":
+            return day, None, {}
+        h = T.resolve(f.quote, day, exclude=tuple(x for x in (literal, f.value, f.object) if x))
+        if not h:
+            return day, None, {}
+        if f.status != "asserted":
+            # "no longer uses X" is a denial that starts on the stated day; it is not a fact that ended
+            return (h.valid_to if h.ended else h.valid_from) or h.valid_from or day, None if h.ended else h.valid_to, \
+                {"rule": h.rule, "phrase": h.phrase}
+        vf = h.valid_from or (None if h.ended else day)
+        if vf and h.valid_to and vf >= h.valid_to:
+            vf = None
+        return vf, h.valid_to, {"rule": h.rule, "phrase": h.phrase}
+
+    def _timeline(self, s_id: str, pid: str, self_id: str | None) -> list[dict[str, Any]]:
+        return [a for a in self.store.rows(S.assertions, S.assertions.c.subject_id == s_id, S.assertions.c.property_id == pid,
+                                           S.assertions.c.status.in_(["committed", "superseded"]))
+                if a["assertion_status"] == "asserted" and a["id"] != self_id]
+
+    def _reconcile(self, s_id: str, pid: str, date: str | None, self_id: str | None,
+                   valid_to: str | None = None) -> tuple[str, str | None, str | None]:
+        """A functional property has one value at any moment of valid time. A new statement takes its place on
+        the timeline: it ends the value that held when it starts, and it ends itself where the next known value
+        starts, so sources can arrive in any order. Two values with the same start are a conflict for review.
+        A value a person locked is never ended by an agent: the new statement waits as a conflict instead."""
         st = self.store
-        status, valid_to, reason = "committed", None, None
-        cur = [a for a in st.rows(S.assertions, S.assertions.c.subject_id == s_id, S.assertions.c.property_id == pid,
-                                  S.assertions.c.status == "committed")
-               if a["assertion_status"] == "asserted" and a["valid_to"] is None and a["id"] != self_id]
-        for a in cur:
-            if date and a["valid_from"] and date > a["valid_from"] and not a["locked"]:
-                st.update(S.assertions, S.assertions.c.id == a["id"], status="superseded", valid_to=date)
-                st.log_abox({"op": "supersede", "id": a["id"], "valid_to": date}, "agent", "population")
-                self.stats["superseded"] += 1
-            elif date and a["valid_from"] and date < a["valid_from"]:
-                status, valid_to = "superseded", a["valid_from"]  # an older statement arriving late
-            else:
+        status, reason = "committed", None
+        for a in self._timeline(s_id, pid, self_id):
+            af, at = a["valid_from"], a["valid_to"]
+            if not date:  # the new statement has no known start: it covers everything before its end
+                if valid_to is None or not af or af < valid_to:
+                    status, reason = "pending", "conflict"
+                    self.stats["conflicts"] += 1
+            elif not af:  # the existing value has no known start
+                if at is None or at > date:
+                    status, reason = "pending", "conflict"
+                    self.stats["conflicts"] += 1
+            elif af > date:
+                if valid_to is None or af < valid_to:
+                    valid_to = af  # an older statement arriving late: it held until the next known value began
+            elif af == date:
                 status, reason = "pending", "conflict"
                 self.stats["conflicts"] += 1
+            elif at is None or at > date:
+                if a["locked"]:
+                    status, reason = "pending", "conflict"
+                    self.stats["conflicts"] += 1
+                else:
+                    st.close_valid(S.assertions, a["id"], date, reason="a later statement replaced it", by_id=self_id)
+                    self.stats["superseded"] += 1
+        if status == "committed" and valid_to is not None and valid_to <= bt.today():
+            status = "superseded"
         return status, valid_to, reason
 
     def _assert(self, dx: DocExtraction, f: RawFact, s_id: str, pid: str, o_id: str | None, literal: str | None,
@@ -456,13 +503,29 @@ class Population:
             if not onto.is_a(o_cls, prop.range):
                 violations.append(f"range: {onto.classes[o_cls].label} is not a {onto.classes[prop.range].label}")
         okey = o_id or value_norm
+        if prop.kind == "data" and prop.range == "date" and self.p.temporal and literal:
+            # "on Scale since 12 April 2026": the date says when another fact held, it is not this property's value
+            # ("expires on ..." for an expiry date is the value: the property's own word, by its stem, is in the sentence)
+            h = T.resolve(f.quote, dx.date or None)
+            words = {w for lab in [prop.label, *prop.aliases] for w in norm_label(lab).split() if len(w) > 3 and w != "date"}
+            if h and h.rule.split("+")[0] in ("since", "until", "from_to") and not any(w[:4] in f.quote.lower() for w in words) and (
+                    literal.lower() in h.phrase.lower() or any(x and x in (h.valid_from, h.valid_to) for x in (value_norm,))):
+                self.stats["time_qualifier_not_value"] += 1
+                return
         if (s_id, pid, okey) in self.blocked:
             self.stats["rule_blocked"] += 1
             return
         ev = evidence_of(dx, f)
+        valid_from, valid_to, tinfo = self._valid_time(dx, f, prop, literal)
+        functional = f.status == "asserted" and prop.cardinality == "one"
         same = [a for a in st.rows(S.assertions, S.assertions.c.subject_id == s_id, S.assertions.c.property_id == pid)
                 if (a["object_id"] or a["value_norm"]) == okey and a["assertion_status"] == f.status
-                and a["status"] != "retracted"]
+                and a["status"] not in ("retracted", "merged")
+                # the same value coming back after it ended is a new period, not more support for the old one
+                and not (functional and valid_from and a["valid_to"] and a["valid_to"] <= valid_from and a["status"] == "superseded"
+                         and any(o["valid_from"] and a["valid_to"] <= o["valid_from"] <= valid_from
+                                 for o in self._timeline(s_id, pid, a["id"])))]
+        same.sort(key=lambda a: (a["status"] == "rejected", a["valid_to"] is not None, a["created_at"]))
         if same:
             a = same[0]
             if a["status"] == "rejected":
@@ -474,8 +537,19 @@ class Population:
                 conf = self.cal.score(feats)
                 upd: dict[str, Any] = {"features": feats, "confidence": conf}
                 vf = a["valid_from"]
-                if dx.date and vf and dx.date < vf and a["status"] != "superseded":
-                    upd["valid_from"] = vf = dx.date
+                if valid_from and not vf and not a["locked"] and a["valid_to"] and valid_from < a["valid_to"]:
+                    upd["valid_from"] = vf = valid_from  # we only knew when it ended; now we know a day it already held
+                elif valid_from and vf and valid_from < vf and not a["locked"]:
+                    upd["valid_from"] = vf = valid_from  # it already held on an earlier day than we knew
+                    if functional and a["status"] in ("committed", "superseded"):
+                        for o in self._timeline(s_id, pid, a["id"]):
+                            if o["valid_from"] and o["valid_from"] < vf and (o["valid_to"] is None or o["valid_to"] > vf) and not o["locked"]:
+                                st.close_valid(S.assertions, o["id"], vf, reason="the next value started earlier than known", by_id=a["id"])
+                if valid_to and not a["locked"] and (a["valid_to"] is None or valid_to < a["valid_to"]) and (not vf or valid_to > vf) \
+                        and tinfo.get("rule"):
+                    upd["valid_to"] = valid_to  # the wording gives an end we did not have
+                    if a["status"] == "committed" and valid_to <= bt.today():
+                        upd["status"] = "superseded"
                 if a["status"] == "committed" and feats.get("flagged") and conf >= self.p.commit_threshold:
                     feats["flagged"] = False  # more evidence arrived: no longer worth a reviewer's time
                     st.update(S.review_items, (S.review_items.c.target_id == a["id"]) & (S.review_items.c.status == "open") &
@@ -485,7 +559,9 @@ class Population:
                         and not feats.get("violations")):
                     new_status, valid_to = "committed", None
                     if f.status == "asserted" and prop.cardinality == "one":
-                        new_status, valid_to, _ = self._reconcile(s_id, pid, vf, a["id"])
+                        new_status, valid_to, _ = self._reconcile(s_id, pid, vf, a["id"], upd.get("valid_to", a["valid_to"]))
+                    else:
+                        valid_to = upd.get("valid_to", a["valid_to"])
                     if new_status != "pending":
                         upd.update(status=new_status, valid_to=valid_to)
                         st.update(S.review_items, (S.review_items.c.target_id == a["id"]) & (S.review_items.c.status == "open"),
@@ -500,15 +576,33 @@ class Population:
                  "verify_conf": round(float(vconf), 3) if getattr(self.backend, "independent_verifier", False) else 0.0, "support": 1, "mapped_by": how,
                  "pronoun": f.confidence < 0.75, "type_inferred": type_inferred, "table": f.quote.startswith("|"),
                  "predicate": pred_key(f.predicate),
-                 "violations": violations}
+                 "violations": violations, **({"temporal": tinfo} if tinfo else {})}
         conf = self.cal.score(feats)
         # Non-blocking: every fact that fits the schema is available at once. A low score only flags it for a look.
         low = conf < self.p.commit_threshold
         feats["flagged"] = bool(low and not violations and not self.p.hold_low_confidence)
         status = "pending" if (violations or (low and self.p.hold_low_confidence)) else "committed"
-        valid_from, valid_to, reason = dx.date or None, None, None
-        if status == "committed" and f.status == "asserted" and prop.cardinality == "one":
-            status, valid_to, reason = self._reconcile(s_id, pid, valid_from, None)
+        reason = None
+        if status == "committed" and functional:
+            status, valid_to, reason = self._reconcile(s_id, pid, valid_from, None, valid_to)
+        elif status == "committed" and valid_to is not None and valid_to <= bt.today():
+            status = "superseded"  # the wording itself says it has ended
+        if status == "committed" and f.status == "asserted" and not functional and valid_from and valid_to is None:
+            # the denial may have been read before the statement it ends
+            later = [a["valid_from"] for a in st.rows(S.assertions, S.assertions.c.subject_id == s_id, S.assertions.c.property_id == pid,
+                                                      S.assertions.c.status == "committed")
+                     if (a["object_id"] or a["value_norm"]) == okey and a["assertion_status"] == "negated" and (a["valid_from"] or "") > valid_from]
+            if later:
+                valid_to = min(later)
+                status = "superseded" if valid_to <= bt.today() else status
+        if status == "committed" and f.status == "negated" and valid_from:
+            # a denial ends the matching statement on the day it starts (never one a person locked)
+            for a in st.rows(S.assertions, S.assertions.c.subject_id == s_id, S.assertions.c.property_id == pid,
+                             S.assertions.c.status == "committed"):
+                if (a["object_id"] or a["value_norm"]) == okey and a["assertion_status"] == "asserted" and not a["locked"] \
+                        and (a["valid_from"] or "") < valid_from and (a["valid_to"] is None or a["valid_to"] > valid_from):
+                    st.close_valid(S.assertions, a["id"], valid_from, reason="later denied")
+                    self.stats["superseded"] += 1
         aid = st.insert(S.assertions, subject_id=s_id, property_id=pid, object_id=o_id, value=literal,
                         value_norm=value_norm, assertion_status=f.status, confidence=conf, status=status,
                         speaker=f.speaker, valid_from=valid_from, valid_to=valid_to, ontology_version=onto.version_str,

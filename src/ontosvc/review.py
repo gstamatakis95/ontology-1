@@ -685,3 +685,27 @@ def _undo_ops(op: dict[str, Any], inverse: dict[str, Any], o: Ontology, merge_in
     if k == "set_definition":
         return [{"op": "set_definition", "target": t, "definition": was.get("definition", "")}]
     return []
+
+
+def _as_reviewer(fn: Any) -> Any:
+    """Every version written while a person's action runs carries that person and the action as its author and reason."""
+    import functools
+    import inspect
+
+    pos = list(inspect.signature(fn).parameters).index("reviewer") - 1
+
+    @functools.wraps(fn)
+    def wrapped(self: "Review", *a: Any, **kw: Any) -> Any:
+        who = kw.get("reviewer", a[pos] if len(a) > pos else "reviewer")
+        kind = "agent" if str(who).startswith("mcp:") else "human"
+        with self.store.acting(kind, str(who), fn.__name__.lstrip("_").replace("_", " ")):
+            return fn(self, *a, **kw)
+    return wrapped
+
+
+for _n, _f in list(vars(Review).items()):
+    if callable(_f) and not isinstance(_f, (staticmethod, classmethod)):
+        import inspect as _i
+
+        if "reviewer" in _i.signature(_f).parameters:
+            setattr(Review, _n, _as_reviewer(_f))

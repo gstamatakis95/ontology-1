@@ -40,7 +40,7 @@ def serve(host: str = "127.0.0.1", port: int = 8000, db: Optional[str] = None, b
 
 @app.command()
 def demo(db: str = typer.Option("sqlite:///demo.db", help="Database to fill. Use a fresh one."),
-         domain: str = typer.Option("saas_support", help="saas_support | insurance_claims | knowledge"), serve_after: bool = typer.Option(True, "--serve/--no-serve"),
+         domain: str = typer.Option("saas_support", help="saas_support | insurance_claims | knowledge | temporal"), serve_after: bool = typer.Option(True, "--serve/--no-serve"),
          host: str = "127.0.0.1", port: int = 8000) -> None:
     """Load the synthetic sample corpus, run both agents on it, and open the workbench on the result."""
     from . import store as S
@@ -56,6 +56,16 @@ def demo(db: str = typer.Option("sqlite:///demo.db", help="Database to fill. Use
 
         K.build(svc.store)
         typer.echo(json.dumps(after_population(svc.store, svc.backend)))
+    elif domain == "temporal":  # the dated calls of docs/13, read one at a time so that our knowledge has a history too
+        from .evals import temporal as TE
+        from .team import seed_demo
+
+        run_ = TE.Run(svc.backend, svc)
+        docs = sorted(TE.build_world()["docs"], key=lambda d: (d["date"], d["ref"]))
+        for i, d in enumerate(docs[5:] + docs[:5]):  # the five oldest calls turn up last
+            run_.read(d)
+        seed_demo(svc)
+        typer.echo(f"{len(docs)} dated calls read one at a time; {svc.store.temporal.axes()['versions']} versions on record")
     else:
         g = H.Gold(G.generate(domain))
         H.ingest_gold(svc.store, g, g.data["documents"])
@@ -190,6 +200,24 @@ def eval_cmd(domain: str = typer.Option("saas_support", help="saas_support | ins
         typer.echo(json.dumps(reg, indent=1))
         bad = bad or reg["regressed"]
     raise typer.Exit(1 if bad else 0)
+
+
+@app.command("eval-temporal")
+def eval_temporal(backend: str = "heuristic", out: Path = Path("eval_results"), seed: int = 11,
+                  orders: int = typer.Option(4, help="How many other arrival orders to replay."),
+                  strict: bool = typer.Option(False, help="Exit 1 unless every gate passes.")) -> None:
+    """Temporal correctness gates for the two time axes: nothing lost, the past reproducible, arrival order
+    irrelevant, people's edits kept, as-of accuracy on both axes. Exit code 1 if a hard gate fails."""
+    from .config import make_backend
+    from .evals import temporal as T
+
+    res = T.run_temporal(lambda: make_backend(backend), seed=seed, orders=orders, log=lambda s: typer.echo(s, err=True))
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / f"temporal-{backend}.json"
+    path.write_text(json.dumps(res, indent=1))
+    typer.echo(T.markdown(res))
+    typer.echo(f"results: {path}")
+    raise typer.Exit(1 if not res["summary"]["hard_gates_passed"] or (strict and res["summary"]["failed"]) else 0)
 
 
 @app.command()

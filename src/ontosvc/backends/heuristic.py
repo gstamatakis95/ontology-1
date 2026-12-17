@@ -29,7 +29,9 @@ MODAL = set("might may could would should can".split())
 ADV = set("currently now also just really still already actually recently probably definitely".split())
 HYP_PHRASES = ["thinking about", "considering", "planning to", "looking to", "interested in"]
 NEG_RX = re.compile(r"\b(not|never|no longer|n't)\b", re.I)
-HYP_RX = re.compile(r"\b(might|may|if|thinking about|considering|would|planning to)\b", re.I)
+# "may" the verb, not the month: "since 1 May 2026", "in May" and "May 3" are dates
+_MAY = r"(?<!\d )(?<!\bin )(?<!\bof )(?<!\bsince )(?<!\buntil )(?<!\bfrom )(?<!\bto )(?<!\bearly )(?<!\blate )may(?! \d)"
+HYP_RX = re.compile(rf"\b(might|{_MAY}|if|thinking about|considering|would|planning to)\b", re.I)
 HEDGE_RX = re.compile(r",?\s*\b(if I remember correctly|if I(?: am|'m) not mistaken|if memory serves|as far as I know|as far as I can tell|I think|I believe|I guess)\b", re.I)
 REQ_RX = re.compile(r"^(?:[\w ]+, |[A-Za-z]+ ){0,2}(could you|can you|please|would you)\b", re.I)
 NAME_RX = re.compile(r"\b[A-Z][A-Za-z0-9]*(?:-\d+)?(?: (?:of |& )?[A-Z][A-Za-z0-9]*(?:-\d+)?)*")

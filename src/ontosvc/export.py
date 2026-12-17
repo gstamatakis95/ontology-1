@@ -14,6 +14,8 @@ from .store import Store
 ONT = Namespace("https://ontosvc.example/ont/")
 RES = Namespace("https://ontosvc.example/id/")
 SH = Namespace("http://www.w3.org/ns/shacl#")
+BT = Namespace("https://ontosvc.example/bitemporal#")
+PROV = Namespace("http://www.w3.org/ns/prov#")
 XSD_OF = {"string": XSD.string, "enum": XSD.string, "number": XSD.decimal, "integer": XSD.integer, "date": XSD.date,
           "money": XSD.string, "boolean": XSD.boolean}
 
@@ -23,15 +25,32 @@ def iri(eid: str) -> URIRef:
 
 
 def _bind(g: Graph) -> Graph:
-    for pfx, ns in (("ont", ONT), ("id", RES), ("sh", SH), ("skos", SKOS), ("owl", OWL)):
+    for pfx, ns in (("ont", ONT), ("id", RES), ("sh", SH), ("skos", SKOS), ("owl", OWL), ("bt", BT), ("prov", PROV)):
         g.bind(pfx, ns)
     return g
+
+
+def time_literal(v: str) -> Literal:
+    return Literal(v, datatype=XSD.date if len(v) == 10 else XSD.dateTime)
+
+
+def _validity(g: Graph, u: URIRef, el: Any) -> None:
+    """Valid time of a schema element, as annotations (OWL has no native notion of it)."""
+    for attr, pred in (("valid_from", BT.validFrom), ("valid_to", BT.validTo)):
+        if getattr(el, attr, None):
+            g.add((pred, RDF.type, OWL.AnnotationProperty))
+            g.add((u, pred, time_literal(getattr(el, attr))))
 
 
 def to_owl(o: Ontology) -> Graph:
     g = _bind(Graph())
     g.add((ONT[""], RDF.type, OWL.Ontology))
     g.add((ONT[""], OWL.versionInfo, Literal(o.version_str)))
+    v = S.current_view()
+    if v is not None:  # the point of the plane this export describes
+        for at, pred in ((v.valid_at, BT.validAt), (v.tx_at, BT.txAt)):
+            if at:
+                g.add((ONT[""], pred, time_literal(at)))
     for c in o.active_classes():
         u = iri(c.id)
         g.add((u, RDF.type, OWL.Class))
@@ -48,6 +67,7 @@ def to_owl(o: Ontology) -> Graph:
             lst = BNode()
             Collection(g, lst, [iri(c.key)])
             g.add((u, OWL.hasKey, lst))
+        _validity(g, u, c)
     for p in o.active_properties():
         u = iri(p.id)
         g.add((u, RDF.type, OWL.ObjectProperty if p.kind == "object" else OWL.DatatypeProperty))
@@ -62,6 +82,7 @@ def to_owl(o: Ontology) -> Graph:
             g.add((u, RDF.type, OWL.FunctionalProperty))
         if p.inverse:
             g.add((u, OWL.inverseOf, iri(p.inverse)))
+        _validity(g, u, p)
     return g
 
 
@@ -101,8 +122,9 @@ def to_shacl(o: Ontology) -> Graph:
 
 
 def kb_graph(store: Store, o: Ontology, current_only: bool = True) -> Graph:
-    """Instance graph of committed, asserted facts. Entities carry their class and all ancestors,
-    so SHACL class checks need no reasoner."""
+    """Instance graph of committed, asserted facts that hold at the viewed valid time (now by default), as
+    believed at the viewed transaction time. Entities carry their class and all ancestors, so SHACL class
+    checks need no reasoner."""
     g = _bind(Graph())
     ents = {e["id"]: e for e in store.active_entities()}
     for e in ents.values():
@@ -115,7 +137,7 @@ def kb_graph(store: Store, o: Ontology, current_only: bool = True) -> Graph:
         g.add((u, RDFS.label, Literal(e["name"])))
     for a in store.rows(S.assertions, S.assertions.c.status == "committed", S.assertions.c.assertion_status == "asserted"):
         p = o.properties.get(o.resolve(a["property_id"]) or "")
-        if p is None or p.status != "accepted" or a["subject_id"] not in ents or (current_only and a["valid_to"]):
+        if p is None or p.status != "accepted" or a["subject_id"] not in ents or (current_only and not S.holds(a)):
             continue
         if p.kind == "object":
             if a["object_id"] in ents:
@@ -128,6 +150,87 @@ def kb_graph(store: Store, o: Ontology, current_only: bool = True) -> Graph:
             except (TypeError, ValueError):
                 lit = Literal(v)
             g.add((RES[a["subject_id"]], iri(p.id), lit))
+    return g
+
+
+def _fact_object(o: Ontology, d: dict[str, Any]) -> Any:
+    p = o.properties.get(o.resolve(d.get("property_id")) or "")
+    if d.get("object_id"):
+        return RES[d["object_id"]]
+    v = d.get("value_norm")
+    if v is None:
+        return None
+    try:
+        if p is not None and p.kind == "data":
+            return Literal(int(v)) if p.range == "integer" else Literal(v) if XSD_OF[p.range] == XSD.string else Literal(v, datatype=XSD_OF[p.range])
+    except (TypeError, ValueError):
+        pass
+    return Literal(v)
+
+
+def kb_history_graph(store: Store) -> Graph:
+    """Every version of every fact as a reified statement with both intervals.
+
+        id:<vid> a rdf:Statement, bt:FactVersion ;
+            rdf:subject id:<entity> ; rdf:predicate ont:<property> ; rdf:object <entity or literal> ;
+            bt:versionOf id:<fact> ; bt:validFrom / bt:validTo ; bt:txFrom / bt:txTo ;
+            bt:state "committed" ; bt:assertionStatus "asserted" ; bt:confidence 0.9 ;
+            prov:wasAttributedTo "human:dana" ; bt:reason "..." ; bt:previousVersion id:<vid> .
+
+    A missing bt:validTo or bt:txTo means the interval is open. "True on day D as believed at T" is then
+    FILTER(validFrom <= D && (!bound(validTo) || validTo > D) && txFrom <= T && (!bound(txTo) || txTo > T))."""
+    with S.view():
+        o = store.ontology()
+    g = _bind(Graph())
+    for pred in (BT.validFrom, BT.validTo, BT.txFrom, BT.txTo):
+        g.add((pred, RDF.type, OWL.DatatypeProperty))
+    for v in store.temporal.range("assertions", limit=10_000_000):
+        d, u = v["data"], RES[v["vid"]]
+        obj = _fact_object(o, d)
+        if obj is None or not d.get("subject_id"):
+            continue
+        g.add((u, RDF.type, RDF.Statement))
+        g.add((u, RDF.type, BT.FactVersion))
+        g.add((u, RDF.subject, RES[d["subject_id"]]))
+        g.add((u, RDF.predicate, iri(o.resolve(d["property_id"]) or d["property_id"])))
+        g.add((u, RDF.object, obj))
+        g.add((u, BT.versionOf, RES[v["id"]]))
+        for key, pred in (("valid_from", BT.validFrom), ("valid_to", BT.validTo), ("tx_from", BT.txFrom), ("tx_to", BT.txTo)):
+            if v[key]:
+                g.add((u, pred, time_literal(v[key])))
+        g.add((u, BT.state, Literal(d.get("status"))))
+        g.add((u, BT.assertionStatus, Literal(d.get("assertion_status"))))
+        if d.get("confidence") is not None:
+            g.add((u, BT.confidence, Literal(float(d["confidence"]))))
+        g.add((u, PROV.wasAttributedTo, Literal(f"{v['author_kind']}:{v['author']}")))
+        if v["reason"]:
+            g.add((u, BT.reason, Literal(v["reason"])))
+        if v["prev_vid"]:
+            g.add((u, BT.previousVersion, RES[v["prev_vid"]]))
+    return g
+
+
+def schema_history_graph(store: Store) -> Graph:
+    """Every version of every class and property, each a bt:ElementVersion with both intervals."""
+    g = _bind(Graph())
+    for kind in ("class", "property"):
+        for v in store.temporal.range(kind, limit=1_000_000):
+            d, u = v["data"], ONT[f"{v['id']}/v/{v['vid']}"]
+            g.add((u, RDF.type, BT.ElementVersion))
+            g.add((u, BT.versionOf, iri(v["id"])))
+            g.add((u, RDFS.label, Literal(d.get("label", ""))))
+            g.add((u, BT.state, Literal(d.get("status"))))
+            if d.get("definition"):
+                g.add((u, SKOS.definition, Literal(d["definition"])))
+            if kind == "class" and d.get("parent"):
+                g.add((u, RDFS.subClassOf, iri(d["parent"])))
+            if kind == "property":
+                g.add((u, RDFS.domain, iri(d["domain"])))
+                g.add((u, RDFS.range, iri(d["range"]) if d.get("kind") == "object" else XSD_OF.get(d["range"], XSD.string)))
+            for key, pred in (("valid_from", BT.validFrom), ("valid_to", BT.validTo), ("tx_from", BT.txFrom), ("tx_to", BT.txTo)):
+                if v[key]:
+                    g.add((u, pred, time_literal(v[key])))
+            g.add((u, PROV.wasAttributedTo, Literal(f"{v['author_kind']}:{v['author']}")))
     return g
 
 

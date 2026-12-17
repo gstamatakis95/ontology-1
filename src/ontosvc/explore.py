@@ -16,6 +16,7 @@ from typing import Any, Callable
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
+from . import bitemporal as bt
 from . import store as S
 from .ontology import Ontology, OpError
 from .service import Service
@@ -29,6 +30,8 @@ LIVE_FACT_STATES = ("committed", "pending")
 class EntityPatch(BaseModel):
     name: str | None = None
     aliases: list[str] | None = None
+    effective: str | None = Field(default=None, description="The day the change happened in the world. Leave empty when "
+                                  "correcting what was wrong all along.")
     reviewer: str = "reviewer"
 
 
@@ -45,6 +48,8 @@ class FactNew(BaseModel):
     value: Any = None
     assertion_status: str = "asserted"
     note: str = ""
+    valid_from: str | None = Field(default=None, description="When the fact started to hold (default: today)")
+    valid_to: str | None = None
     reviewer: str = "reviewer"
 
 
@@ -52,6 +57,8 @@ class EntityNew(BaseModel):
     name: str
     class_id: str
     aliases: list[str] = Field(default_factory=list)
+    valid_from: str | None = None
+    valid_to: str | None = None
     reviewer: str = "reviewer"
 
 
@@ -421,7 +428,8 @@ class Explorer:
                 st.add_rule("must_link", {"name": a, "entity_id": e["id"]}, body.reviewer, "review")
         if not vals:
             return {"id": e["id"], "changed": False}
-        st.update(S.entities, S.entities.c.id == e["id"], locked=True, **vals)
+        with st.acting("human", body.reviewer, "rename entity" if "name" in vals else "set aliases"):
+            st.update(S.entities, S.entities.c.id == e["id"], _effective=body.effective, locked=True, **vals)
         st.set_tag("entity", e["id"], "REVIEWED", body.reviewer)
         return {"id": e["id"], "changed": True}
 
@@ -433,7 +441,8 @@ class Explorer:
         for e in st.active_entities():
             if e["norm"] == norm_name(body.name) and e["class_id"] == body.class_id:
                 raise ValueError(f"“{e['name']}” already exists in this class")
-        eid = st.add_entity(body.class_id, body.name.strip(), "human", body.aliases, o.version_str, body.reviewer)
+        eid = st.add_entity(body.class_id, body.name.strip(), "human", body.aliases, o.version_str, body.reviewer,
+                            valid_from=bt.norm_time(body.valid_from), valid_to=bt.norm_time(body.valid_to))
         st.add_rule("type_example", {"name": body.name.strip(), "class": body.class_id}, body.reviewer, "review")
         return {"id": eid}
 
@@ -564,17 +573,27 @@ class Explorer:
         elif body.value in (None, ""):
             raise ValueError("a value is required")
         vnorm = normalize(body.value, p.range if p.range != "string" else None)[1] if p.kind == "data" else None
-        if p.cardinality == "one" and body.assertion_status == "asserted":
-            for other in st.rows(S.assertions, S.assertions.c.subject_id == s["id"], S.assertions.c.property_id == p.id,
-                                 S.assertions.c.status == "committed"):
-                if other["assertion_status"] == "asserted" and other["valid_to"] is None:
-                    st.update(S.assertions, S.assertions.c.id == other["id"], status="superseded", valid_to=S.now()[:10])
-                    st.log_abox({"op": "supersede", "id": other["id"]}, "human", body.reviewer)
-        fid = st.insert(S.assertions, subject_id=s["id"], property_id=p.id, object_id=ob["id"] if ob else None,
-                        value=body.value if p.kind == "data" else None, value_norm=vnorm, assertion_status=body.assertion_status,
-                        confidence=1.0, status="committed", speaker=None, valid_from=S.now()[:10], valid_to=None,
-                        ontology_version=o.version_str, origin="human", locked=True, features={"note": body.note} if body.note else {},
-                        run_id=None)
+        vf, vt = bt.norm_time(body.valid_from) or S.now()[:10], bt.norm_time(body.valid_to)
+        if vt and vf >= vt:
+            raise ValueError("valid_from must be before valid_to")
+        with st.acting("human", body.reviewer, "add fact", atomic=True):
+            if p.cardinality == "one" and body.assertion_status == "asserted":
+                # a person's statement takes its place on the timeline: it ends the value that held when it starts
+                # and it ends where the next known value starts
+                for other in st.rows(S.assertions, S.assertions.c.subject_id == s["id"], S.assertions.c.property_id == p.id,
+                                     S.assertions.c.status.in_(["committed", "superseded"])):
+                    if other["assertion_status"] != "asserted":
+                        continue
+                    of, ot = other["valid_from"] or "", other["valid_to"]
+                    if of < vf and (ot is None or ot > vf):
+                        st.close_valid(S.assertions, other["id"], vf, reason="replaced by a person's statement")
+                    elif of >= vf and (vt is None or of < vt):
+                        vt = of if of > vf else vt
+            fid = st.insert(S.assertions, subject_id=s["id"], property_id=p.id, object_id=ob["id"] if ob else None,
+                            value=body.value if p.kind == "data" else None, value_norm=vnorm, assertion_status=body.assertion_status,
+                            confidence=1.0, status="superseded" if vt and vt <= bt.today() else "committed", speaker=None,
+                            valid_from=vf, valid_to=vt, ontology_version=o.version_str, origin="human", locked=True,
+                            features={"note": body.note} if body.note else {}, run_id=None)
         st.set_tag("fact", fid, "REVIEWED", body.reviewer)
         st.log_abox({"op": "assert", "id": fid, "manual": True}, "human", body.reviewer)
         return {"assertion_id": fid}
