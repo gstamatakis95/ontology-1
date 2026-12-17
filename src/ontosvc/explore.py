@@ -134,6 +134,15 @@ class Explorer:
         self.svc = svc
         self.st = svc.store
 
+    def _es(self) -> Any:
+        """The Elasticsearch read views when the service has them (search/views.py); None means answer from the database."""
+        search = getattr(self.svc, "search", None)
+        if search is None or not search.enabled:
+            return None
+        from .search.views import Views, time_travelling
+
+        return None if time_travelling() else Views(self.svc)
+
     # ---- shared lookups ------------------------------------------------------------------
     def _ctx(self) -> dict[str, Any]:
         st = self.st
@@ -212,8 +221,11 @@ class Explorer:
                 for c in st.rows(S.change_sets, S.change_sets.c.status.in_(["applied", "partially_reviewed", "proposed"]),
                                  order=S.change_sets.c.created_at.desc(), limit=5)]
         review = dict(m["review_status"])  # count only what is live, so the numbers match the lists
-        review["facts"] = dict(Counter(st.tag_of(a, ctx["tags"]) for a in st.rows(S.assertions)
-                                       if a["status"] in LIVE_FACT_STATES or a["status"] == "rejected"))
+        if (v := self._es()) is not None:
+            review["facts"] = v.counts()["fact_review_shown"]
+        else:
+            review["facts"] = dict(Counter(st.tag_of(a, ctx["tags"]) for a in st.rows(S.assertions)
+                                           if a["status"] in LIVE_FACT_STATES or a["status"] == "rejected"))
         return {"ontology_version": m["ontology_version"], "backend": self.svc.backend.name, "counts": m["counts"],
                 "review": review, "open_items": dict(open_items), "changesets_to_review": sets,
                 "review_mode": self.svc.settings.review_mode,
@@ -225,8 +237,12 @@ class Explorer:
     def graph(self, version: str | None = None) -> dict[str, Any]:
         st = self.st
         d = self.svc.ontology_view(version)
-        inst = Counter(e["class_id"] for e in st.rows(S.entities, S.entities.c.status == "active"))
-        facts = Counter(a["property_id"] for a in st.rows(S.assertions, S.assertions.c.status.in_(LIVE_FACT_STATES)))
+        if (v := self._es()) is not None:
+            n = v.counts()
+            inst, facts = Counter(n["instances"]), Counter(n["facts_by_property"])
+        else:
+            inst = Counter(e["class_id"] for e in st.rows(S.entities, S.entities.c.status == "active"))
+            facts = Counter(a["property_id"] for a in st.rows(S.assertions, S.assertions.c.status.in_(LIVE_FACT_STATES)))
         for c in d["classes"]:
             c["instances"] = inst.get(c["id"], 0)
         labels = {c["id"]: c["label"] for c in d["classes"]}
@@ -290,6 +306,8 @@ class Explorer:
     # ---- entities ------------------------------------------------------------------------
     def entities(self, q: str = "", class_id: str = "", review: str = "", sort: str = "name", offset: int = 0,
                  limit: int = 50) -> dict[str, Any]:
+        if (v := self._es()) is not None:
+            return v.entities(q, class_id, review, sort, offset, limit)
         st, ctx = self.st, self._ctx()
         o, tags = ctx["o"], ctx["tags"]
         nfacts: Counter[str] = Counter()
@@ -331,6 +349,8 @@ class Explorer:
                                                                for k, n in by_class.most_common()]}}
 
     def entity(self, eid: str) -> dict[str, Any]:
+        if (v := self._es()) is not None:
+            return v.entity(eid)
         st, ctx = self.st, self._ctx()
         e = self._resolve(ctx["ents"], eid)
         if e is None:
@@ -442,6 +462,8 @@ class Explorer:
     def facts(self, q: str = "", review: str = "", state: str = "live", property_id: str = "", class_id: str = "",
               entity_id: str = "", doc_id: str = "", flagged: bool | None = None, min_conf: float | None = None,
               max_conf: float | None = None, sort: str = "recent", offset: int = 0, limit: int = 50) -> dict[str, Any]:
+        if (v := self._es()) is not None:
+            return v.facts(q, review, state, property_id, class_id, entity_id, doc_id, flagged, min_conf, max_conf, sort, offset, limit)
         st, ctx = self.st, self._ctx()
         o = ctx["o"]
         where: list[Any] = []
@@ -630,6 +652,8 @@ class Explorer:
 
     # ---- sources -------------------------------------------------------------------------
     def documents(self, q: str = "", source_type: str = "", offset: int = 0, limit: int = 50) -> dict[str, Any]:
+        if (v := self._es()) is not None:
+            return v.documents(q, source_type, offset, limit)
         st = self.st
         nfacts: dict[str, set[str]] = defaultdict(set)
         for ev in st.rows(S.evidence, S.evidence.c.target_kind == "assertion"):
@@ -680,6 +704,8 @@ class Explorer:
 
     # ---- search --------------------------------------------------------------------------
     def search(self, q: str, limit: int = 6) -> dict[str, Any]:
+        if (v := self._es()) is not None:
+            return v.box(q, limit)
         ql = q.strip().lower()
         if not ql:
             return {"classes": [], "properties": [], "entities": [], "facts": [], "documents": []}

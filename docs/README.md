@@ -16,6 +16,7 @@ Docs 01 to 03 are Markdown snapshots of the three design docs, exported after th
 | Consensus discovery: why the schema changed between runs, the vote over three readings that fixed it, the less noisy stability measurement | [09-consensus-discovery.md](09-consensus-discovery.md) | |
 | Features to adopt from Hindsight and Graphiti: comparison with what is built, our storage layer against theirs, prioritized list with value and effort | [10-hindsight-graphiti-features.md](10-hindsight-graphiti-features.md) | |
 | Knowledge passes as built: entity resolution beyond the name, contradiction handling for any fact, entity summaries backed by quotes; the scenario evaluation and its gates | [11-knowledge-passes.md](11-knowledge-passes.md) | |
+| Elasticsearch read side and the Debezium change stream: what lives where and why, the read models, hybrid search, both time axes, freshness, operations, what was not moved | [12-elasticsearch-and-cdc.md](12-elasticsearch-and-cdc.md) | |
 
 ```mermaid
 flowchart LR

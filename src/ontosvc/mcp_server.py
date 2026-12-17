@@ -91,6 +91,9 @@ def build_server(service: Service | None = None) -> Any:
         """Counts and review-effort numbers."""
         return svc.metrics()
 
+    from .search.api import register_tools
+
+    register_tools(server, svc)  # hybrid search, fact search with a token budget and a trace, neighbours, time travel
     return server
 
 

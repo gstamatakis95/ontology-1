@@ -1,14 +1,77 @@
+# Postgres is the write model, Elasticsearch serves the reads, Debezium carries every committed change across.
+#
+#   docker compose up -d                 # everything
+#   docker compose up -d db api          # Postgres only: the service falls back to in-process reads and search
+#
+# See docs/12-elasticsearch-and-cdc.md for the data flow and the operations (reindex, lag, replay).
 services:
   db:
     image: postgres:16
+    # Debezium reads the write-ahead log through a logical replication slot.
+    command: ["postgres", "-c", "wal_level=logical", "-c", "max_replication_slots=4", "-c", "max_wal_senders=4"]
     environment: {POSTGRES_USER: onto, POSTGRES_PASSWORD: onto, POSTGRES_DB: onto}
+    ports: ["${ONTO_PG_PORT:-5432}:5432"]
     volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U onto -d onto"], interval: 5s, timeout: 5s, retries: 20}
+
+  es:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.5.8
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"   # local development only; in production use TLS and an API key (ONTOSVC_ES_API_KEY)
+      ES_JAVA_OPTS: ${ES_JAVA_OPTS:--Xms1g -Xmx1g}
+    ports: ["${ONTO_ES_PORT:-9200}:9200"]
+    volumes: [esdata:/usr/share/elasticsearch/data]
+    healthcheck: {test: ["CMD-SHELL", "curl -fs localhost:9200/_cluster/health || exit 1"], interval: 5s, timeout: 5s, retries: 40}
+
+  kafka:
+    image: apache/kafka:4.3.2
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: INTERNAL://:9092,HOST://:29092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,HOST://localhost:${ONTO_KAFKA_PORT:-29092}
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,HOST:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+    ports: ["${ONTO_KAFKA_PORT:-29092}:29092"]
+    volumes: [kafkadata:/var/lib/kafka/data]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+
+  connect:   # Kafka Connect with the Debezium Postgres connector; `ontosvc cdc setup` registers the connector
+    image: quay.io/debezium/connect:3.7.1.Final
+    depends_on: {kafka: {condition: service_healthy}, db: {condition: service_healthy}}
+    environment:
+      BOOTSTRAP_SERVERS: kafka:9092
+      GROUP_ID: onto-connect
+      CONFIG_STORAGE_TOPIC: onto.connect.configs
+      OFFSET_STORAGE_TOPIC: onto.connect.offsets
+      STATUS_STORAGE_TOPIC: onto.connect.status
+      KEY_CONVERTER: org.apache.kafka.connect.json.JsonConverter
+      VALUE_CONVERTER: org.apache.kafka.connect.json.JsonConverter
+      CONNECT_KEY_CONVERTER_SCHEMAS_ENABLE: "false"
+      CONNECT_VALUE_CONVERTER_SCHEMAS_ENABLE: "false"
+    ports: ["${ONTO_CONNECT_PORT:-8083}:8083"]
+    healthcheck: {test: ["CMD-SHELL", "curl -fs localhost:8083/connectors || exit 1"], interval: 5s, timeout: 5s, retries: 40}
+
   api:
     build: .
-    depends_on: [db]
+    depends_on: {db: {condition: service_healthy}}
     ports: ["8000:8000"]
-    environment:
+    environment: &svc_env
       ONTOSVC_DATABASE_URL: postgresql+psycopg://onto:onto@db:5432/onto
+      ONTOSVC_ES_URL: ${ONTOSVC_ES_URL-http://es:9200}          # set to empty to run without Elasticsearch
+      ONTOSVC_KAFKA_BOOTSTRAP: kafka:9092
+      ONTOSVC_CONNECT_URL: http://connect:8083
       ONTOSVC_BACKEND: ${ONTOSVC_BACKEND:-heuristic}
       ONTOSVC_BUDGET_USD: ${ONTOSVC_BUDGET_USD:-10}
       # Model credentials come from the environment the SDK already reads; pass through whichever you use.
@@ -17,5 +80,22 @@ services:
       ANTHROPIC_ORGANIZATION_ID: ${ANTHROPIC_ORGANIZATION_ID:-}
       ANTHROPIC_SERVICE_ACCOUNT_ID: ${ANTHROPIC_SERVICE_ACCOUNT_ID:-}
       ANTHROPIC_IDENTITY_TOKEN_FILE: ${ANTHROPIC_IDENTITY_TOKEN_FILE:-}
+
+  cdc-setup:   # one-shot: publication and marker table in Postgres, indices in Elasticsearch, connector in Kafka Connect
+    build: .
+    command: ["ontosvc", "cdc", "setup", "--wait", "180"]
+    depends_on: {db: {condition: service_healthy}, es: {condition: service_healthy}, connect: {condition: service_healthy}}
+    environment: *svc_env
+    restart: "no"
+
+  projector:   # consumes the change stream and keeps the Elasticsearch read models current; safe to run several
+    build: .
+    command: ["ontosvc", "cdc", "run"]
+    depends_on: {cdc-setup: {condition: service_completed_successfully}}
+    environment: *svc_env
+    restart: unless-stopped
+
 volumes:
   pgdata:
+  esdata:
+  kafkadata:

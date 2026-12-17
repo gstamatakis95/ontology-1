@@ -10,7 +10,9 @@ const fs = require("fs");
 
 const base = process.argv[2] || "http://127.0.0.1:8765";
 const shots = process.argv[3];
-const get = async p => (await fetch(base + p)).json();
+// "x-onto-sync: now" asks for a read that has caught up with every write so far. It only matters when the reads
+// come from Elasticsearch (eventually consistent); the browser itself gets the same through a cookie.
+const get = async p => (await fetch(base + p, { headers: { "x-onto-sync": "now" } })).json();
 let failed = 0;
 const check = (name, ok, detail = "") => { console.log(`${ok ? "ok  " : "FAIL"} ${name}${ok ? "" : " " + detail}`); if (!ok) failed++; };
 
@@ -23,7 +25,8 @@ const check = (name, ok, detail = "") => { console.log(`${ok ? "ok  " : "FAIL"} 
   page.on("dialog", d => d.accept());
   const open = async hash => { await page.goto(`${base}/#/${hash}`); await page.waitForTimeout(700); };
   const snap = async name => { if (shots) { fs.mkdirSync(shots, { recursive: true }); await page.waitForTimeout(250); await page.screenshot({ path: `${shots}/${name}.png` }); } };
-  const settle = () => page.waitForTimeout(600);
+  // On the Elasticsearch path a list reloads about half a second after a write (it waits for the change stream), so allow more time there.
+  const settle = () => page.waitForTimeout(+process.env.SETTLE_MS || 600);
 
   await page.goto(base + "/");
   await page.waitForSelector(".statement");
