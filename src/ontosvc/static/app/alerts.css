@@ -1,0 +1,100 @@
+/* Change alerts. Loaded by js/alerts.js. Uses the workbench's tokens (app.css) and adds nothing global.
+   One colour per kind, the same three everywhere an alert shows: rose = a source contradicts it,
+   amber = time is running out, blue = something you watch changed. */
+
+.k-contradiction { --k: var(--rose); --k-wash: var(--rose-wash); }
+.k-expiry { --k: var(--amber); --k-wash: var(--amber-wash); }
+.k-change { --k: var(--blue); --k-wash: var(--blue-wash); }
+.kdot { display: inline-flex; align-items: center; justify-content: center; color: var(--k); flex: none; }
+.seg button[aria-pressed="true"] .kdot { color: inherit; }
+
+/* ---- the screen ---- */
+.alerts-grid { grid-template-columns: minmax(0, 1fr) 320px; gap: 28px 36px; }
+.alerts-page .toolbar { margin-bottom: 4px; }
+.alert-stream { display: grid; gap: 8px; max-width: 860px; }
+.daysep { display: flex; align-items: center; gap: 10px; margin: 14px 0 0; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); }
+.daysep::after { content: ""; flex: 1; border-top: 1px solid var(--line-2); }
+
+.alert { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 0 12px; padding: 12px 14px 10px 12px; background: var(--sheet);
+  border: 1px solid var(--line); border-radius: 7px; position: relative; cursor: default; transition: border-color .12s, box-shadow .12s; }
+.alert::before { content: ""; position: absolute; left: -1px; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: transparent; }
+.alert.unread::before { background: var(--k); }
+.alert:hover { border-color: var(--ink-3); }
+.alert.current { border-color: var(--k); box-shadow: 0 0 0 3px var(--k-wash); }
+.alert:focus-visible { outline: none; border-color: var(--k); box-shadow: 0 0 0 3px var(--k-wash); }
+.alert.done { opacity: .72; }
+.alert .mark { width: 34px; height: 34px; border-radius: 50%; background: var(--k-wash); color: var(--k); display: flex; align-items: center; justify-content: center; }
+.alert .body { min-width: 0; }
+.alert header { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; min-height: 22px; }
+.alert .ev { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--k); }
+.alert .due { font-size: 12px; font-weight: 600; padding: 0 7px; border-radius: 99px; background: var(--k-wash); color: var(--k); line-height: 1.6; }
+.alert .why { font-size: 12px; padding: 0 7px; border-radius: 99px; background: var(--sunk); color: var(--ink-2); line-height: 1.6; white-space: nowrap; }
+.alert .why.reviewed { background: var(--green-wash); color: var(--green); }
+.alert time { font-size: 12.5px; color: var(--ink-3); white-space: nowrap; }
+.alert .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--k); flex: none; }
+.alert .say { font-size: 17px; line-height: 1.35; letter-spacing: -0.005em; margin-top: 4px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 7px; }
+.alert.unread .say .who { font-weight: 700; }
+.alert .say .who { font-weight: 600; }
+.alert .say .who:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 2px; }
+.alert .say .prop { color: var(--ink-2); }
+.alert .val { padding: 0 6px; border-radius: 4px; background: var(--sunk); font-weight: 600; }
+.alert .val.was { background: var(--rose-wash); color: var(--rose); text-decoration: line-through; text-decoration-thickness: 1.5px; font-weight: 500; }
+.alert .val.now { background: var(--green-wash); color: var(--green); }
+.alert .arrow { color: var(--ink-3); }
+.alert .note { color: var(--ink-2); margin-top: 3px; max-width: 70ch; }
+.alert .quote { margin-top: 8px; width: 100%; }
+.alert footer { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.alert .done-btn { color: var(--green); border-color: transparent; background: var(--green-wash); font-weight: 600; }
+.alert .done-btn:hover { border-color: var(--green); }
+.extend { display: grid; gap: 6px; margin-top: 10px; padding: 10px 12px; background: var(--sunk); border-radius: 6px; max-width: 420px; }
+.extend label { display: flex; align-items: center; gap: 7px; }
+.extend .field { padding: 2px 8px; }
+.keys { color: var(--ink-3); font-size: 12.5px; margin-top: 8px; display: flex; gap: 16px; flex-wrap: wrap; }
+.alerts-empty { display: grid; gap: 2px; padding: 26px 22px; margin-top: 10px; max-width: 620px; }
+.alerts-empty svg { color: var(--ink-3); margin-bottom: 6px; }
+
+/* ---- right column ---- */
+.alerts-side { display: grid; gap: 26px; position: sticky; top: 64px; }
+.alerts-side h2 { font-size: 15px; margin-bottom: 8px; }
+.watch-list { list-style: none; margin: 0 0 10px; padding: 0; border-top: 1px solid var(--line-2); }
+.watch-list li { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--line-2); color: var(--blue); }
+.watch-list li > .grow { min-width: 0; color: var(--ink); }
+.watch-list .name { font-weight: 600; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.watch-list .name:hover { color: var(--blue); }
+.watch-list small { display: block; color: var(--ink-3); font-size: 12px; }
+.watch-list .scope { padding: 1px 4px; font-size: 12.5px; color: var(--ink); max-width: 116px; }
+.watch-list .x { border: 0; background: none; cursor: pointer; color: var(--ink-3); font-size: 17px; line-height: 1; padding: 2px 5px; border-radius: 4px; }
+.watch-list .x:hover { color: var(--rose); background: var(--rose-wash); }
+.watch-add { margin-bottom: 6px; }
+.prefs label { display: flex; gap: 8px; align-items: flex-start; padding: 4px 0; }
+.prefs label input { margin-top: 3px; }
+.prefs .soon { align-items: center; justify-content: space-between; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--line-2); }
+.prefs .soon .field { padding: 2px 6px; }
+
+/* ---- the watch control ---- */
+.btn.watch.on { border-color: var(--blue); color: var(--blue); background: var(--blue-wash); font-weight: 600; }
+.watch-pop { width: 300px; padding: 12px 12px 8px; cursor: default; }
+.watch-pop h4 { margin: 0 0 8px; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.watch-scope { display: grid; gap: 2px; }
+.watch-scope > label { display: grid; grid-template-columns: 18px 1fr; gap: 6px; padding: 5px 6px; border-radius: 4px; cursor: pointer; }
+.watch-scope > label:hover { background: var(--sunk); }
+.watch-scope > label input { margin-top: 3px; }
+.watch-scope b { font-weight: 600; display: block; }
+.watch-scope small { color: var(--ink-2); font-size: 12px; }
+.watch-props { display: grid; gap: 1px; margin: 2px 0 4px 30px; max-height: 190px; overflow: auto; }
+.watch-props label { display: flex; align-items: center; gap: 7px; padding: 1px 0; cursor: pointer; }
+.watch-props .faint { margin-left: auto; font-size: 12px; padding-right: 4px; }
+.watch-others { display: flex; align-items: center; gap: 3px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line-2); }
+.watch-others .help { margin-left: 5px; }
+.watch-foot { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line-2); }
+.menu.watch-pop button { display: inline-flex; width: auto; }
+
+/* ---- on an entity page ---- */
+.alert-strip { border: 1px solid var(--line); border-left: 3px solid var(--amber); background: var(--sheet); border-radius: var(--r); padding: 8px 12px 6px; margin-bottom: 14px; max-width: 980px; }
+.alert-strip h3 { display: flex; justify-content: space-between; align-items: baseline; color: var(--ink); margin-bottom: 2px; }
+.alert-strip > div { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-top: 1px solid var(--line-2); }
+.alert-strip > div a:hover { color: var(--blue); }
+.alert-strip time { color: var(--ink-3); font-size: 12.5px; white-space: nowrap; }
+
+@media (max-width: 1100px) { .alerts-grid { grid-template-columns: minmax(0, 1fr); } .alerts-side { position: static; } }
+@media (prefers-reduced-motion: reduce) { .alert { transition: none; } }

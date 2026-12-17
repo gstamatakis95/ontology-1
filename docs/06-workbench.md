@@ -239,7 +239,7 @@ Routes: `GET /ui/instances/graph` (parameters `focus`, `depth`, `class_id`, `pro
 
 ## Timeline
 
-The Timeline screen plays the graph, or one entity, back on both time axes: one slider for the day in the world, one for what we knew, with corrections, denials and contradictions marked as they happen. It is described in [16-timeline.md](16-timeline.md).
+The Timeline screen plays the graph, or one entity, back on both time axes: one slider for the day in the world, one for what we knew, with corrections, denials and contradictions marked as they happen. It is described in [20-timeline.md](20-timeline.md).
 
 ![The timeline](img/timeline/timeline-world.png)
 

@@ -185,6 +185,9 @@ def build_server(service: Service | None = None) -> Any:
     from .search.api import register_tools
 
     register_tools(server, svc)  # hybrid search, fact search with a token budget and a trace, neighbours, time travel
+    from .ask import register_tools as register_ask
+
+    register_ask(server, svc)  # a question in plain words, answered with numbered facts and their quotes
     return server
 
 

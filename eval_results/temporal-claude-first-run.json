@@ -1,0 +1,300 @@
+{
+ "seed": 11,
+ "documents": 80,
+ "resolver": {
+  "n": 51,
+  "accuracy": 1.0,
+  "errors": []
+ },
+ "intervals": {
+  "gold": 54,
+  "predicted": 54,
+  "exact": 50,
+  "precision": 0.9259,
+  "recall": 0.9259,
+  "missed": [
+   [
+    "Juniper Retail",
+    "seatCount",
+    "96",
+    "2026-02-08",
+    "2026-06-05"
+   ],
+   [
+    "Lumen Freight",
+    "seatCount",
+    "614",
+    "2026-04-30",
+    "2026-09-05"
+   ],
+   [
+    "Lumen Freight",
+    "seatCount",
+    "730",
+    "2026-04-15",
+    "2026-04-30"
+   ],
+   [
+    "Saffron Labs",
+    "seatCount",
+    "126",
+    "2026-02-02",
+    "2026-02-10"
+   ]
+  ],
+  "spurious": [
+   [
+    "Juniper Retail",
+    "seatCount",
+    "96",
+    "2026-03-12",
+    "2026-06-05"
+   ],
+   [
+    "Lumen Freight",
+    "seatCount",
+    "614",
+    "2026-05-29",
+    "2026-09-05"
+   ],
+   [
+    "Lumen Freight",
+    "seatCount",
+    "730",
+    "2026-04-23",
+    "2026-05-29"
+   ],
+   [
+    "Saffron Labs",
+    "seatCount",
+    "126",
+    "2026-02-05",
+    "2026-02-10"
+   ]
+  ]
+ },
+ "closure": {
+  "precision": 1.0,
+  "recall": 1.0,
+  "gold_closed": 30
+ },
+ "as_of_valid": {
+  "probes": 169,
+  "accuracy": 0.9527
+ },
+ "one_value_at_a_time": {
+  "violations": 0
+ },
+ "as_of_both_axes": {
+  "probes": 1140,
+  "accuracy": 0.9596
+ },
+ "past_reproducible": {
+  "steps": 80,
+  "mismatches": 0
+ },
+ "append_only": {
+  "violations": 0
+ },
+ "diff_consistent": {
+  "pairs": 25,
+  "mismatches": 0
+ },
+ "order_invariance": {
+  "orders": 4,
+  "different": 0
+ },
+ "human_edits_kept": {
+  "facts_edited": 13,
+  "overwritten_by_agent": 0
+ },
+ "effective_dated_change": {
+  "ok": true
+ },
+ "duplicates": {
+  "left_after_merge": 0,
+  "evidence_before": 78,
+  "evidence_after": 78,
+  "merged_facts": 1
+ },
+ "source_deletion": {
+  "cascade": {
+   "evidence": 1,
+   "mentions": 2,
+   "facts_retracted": 1,
+   "facts_kept": 0,
+   "facts_flagged": 0,
+   "entities_orphaned": 0,
+   "timelines_rejoined": 1
+  },
+  "derived_rows_left": 0,
+  "facts_without_source": 0,
+  "belief_before_deletion_intact": true,
+  "append_only_violations": 0
+ },
+ "invariants": {
+  "date_order": {
+   "well_formed": 0,
+   "tx_chain": 0,
+   "projection": 0
+  },
+  "with_people": {
+   "well_formed": 0,
+   "tx_chain": 0,
+   "projection": 0
+  }
+ },
+ "versions": {
+  "date_order": 1296,
+  "per_fact": 1.77
+ },
+ "gates": [
+  {
+   "gate": "B1 Nothing is lost: versions are only ever appended or closed",
+   "kind": "hard",
+   "value": 0,
+   "op": "<=",
+   "threshold": 0,
+   "passed": true
+  },
+  {
+   "gate": "B2 No point of the plane has two states (and tables equal open versions)",
+   "kind": "hard",
+   "value": 0,
+   "op": "<=",
+   "threshold": 0,
+   "passed": true
+  },
+  {
+   "gate": "B3 The past is reproducible: as-of at each step equals what was recorded then",
+   "kind": "hard",
+   "value": 0,
+   "op": "<=",
+   "threshold": 0,
+   "passed": true
+  },
+  {
+   "gate": "B4 Arrival order does not change the valid-time result",
+   "kind": "hard",
+   "value": 0,
+   "op": "<=",
+   "threshold": 0,
+   "passed": true
+  },
+  {
+   "gate": "B5 A person's edit is never overwritten by an agent",
+   "kind": "hard",
+   "value": 0,
+   "op": "<=",
+   "threshold": 0,
+   "passed": true
+  },
+  {
+   "gate": "B6 One value at a time for single-valued properties",
+   "kind": "hard",
+   "value": 0,
+   "op": "<=",
+   "threshold": 0,
+   "passed": true
+  },
+  {
+   "gate": "B7 Diff between two points turns one snapshot into the other",
+   "kind": "hard",
+   "value": 0,
+   "op": "<=",
+   "threshold": 0,
+   "passed": true
+  },
+  {
+   "gate": "B8 Source deletion cascades and keeps the earlier belief",
+   "kind": "hard",
+   "value": 0,
+   "op": "<=",
+   "threshold": 0,
+   "passed": true
+  },
+  {
+   "gate": "B9 Duplicate facts are merged with all evidence kept",
+   "kind": "hard",
+   "value": 0,
+   "op": "<=",
+   "threshold": 0,
+   "passed": true
+  },
+  {
+   "gate": "B10 An effective-dated change shows the old state before its day",
+   "kind": "hard",
+   "value": 0,
+   "op": "<=",
+   "threshold": 0,
+   "passed": true
+  },
+  {
+   "gate": "B11 Valid intervals exactly right, precision",
+   "kind": "soft",
+   "value": 0.9259,
+   "op": ">=",
+   "threshold": 0.95,
+   "passed": false
+  },
+  {
+   "gate": "B12 Valid intervals exactly right, recall",
+   "kind": "soft",
+   "value": 0.9259,
+   "op": ">=",
+   "threshold": 0.95,
+   "passed": false
+  },
+  {
+   "gate": "B13 As-of accuracy along valid time",
+   "kind": "soft",
+   "value": 0.9527,
+   "op": ">=",
+   "threshold": 0.97,
+   "passed": false
+  },
+  {
+   "gate": "B14 As-of accuracy on both axes",
+   "kind": "soft",
+   "value": 0.9596,
+   "op": ">=",
+   "threshold": 0.97,
+   "passed": false
+  },
+  {
+   "gate": "B15 Ended facts are closed, precision",
+   "kind": "soft",
+   "value": 1.0,
+   "op": ">=",
+   "threshold": 0.95,
+   "passed": true
+  },
+  {
+   "gate": "B16 Ended facts are closed, recall",
+   "kind": "soft",
+   "value": 1.0,
+   "op": ">=",
+   "threshold": 0.95,
+   "passed": true
+  },
+  {
+   "gate": "B17 Time expressions resolved",
+   "kind": "soft",
+   "value": 1.0,
+   "op": ">=",
+   "threshold": 0.9,
+   "passed": true
+  }
+ ],
+ "summary": {
+  "passed": 13,
+  "total": 17,
+  "hard_gates_passed": true,
+  "failed": [
+   "B11 Valid intervals exactly right, precision",
+   "B12 Valid intervals exactly right, recall",
+   "B13 As-of accuracy along valid time",
+   "B14 As-of accuracy on both axes"
+  ]
+ }
+}

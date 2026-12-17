@@ -3,6 +3,7 @@
 import { html, useState, useEffect, useRef, useMemo, api, act, reviewer, useData, Loading, StatusPicker, Status, Glyph, Lock, Conf, Quote, Menu,
   ClassSelect, Modal, Editable, Aliases, href, go, plural, when, toast, af } from "./ui.js";
 import { Marks, OwnerControl, Discussion } from "./team.js";
+import { WatchButton } from "./alerts.js";
 import { Triple } from "./facts.js";
 
 const DATATYPES = ["string", "number", "integer", "date", "money", "enum", "boolean"];
@@ -215,6 +216,7 @@ function Inspector({ g, id, readonly }) {
       ${d.evidence.length > 0 && html`<section><h3>Why the agents proposed it</h3>${d.element.proposal && html`<p class="help">Seen ${plural(d.element.proposal.support || 0, "time")} in the sources. For example:</p>`}
         ${d.evidence.slice(0, 3).map(ev => html`<${Quote} ev=${ev}/>`)}</section>`}
       ${!retired && html`<section class="row">
+        <${WatchButton} kind=${kind} id=${id} label=${isClass ? `every ${el.label}` : el.label} sm=${true}/>
         ${isClass && html`<button class="btn sm" onClick=${() => setDialog("sub")}>Add a kind of ${el.label}</button>`}
         <button class="btn sm" onClick=${() => setDialog("merge")}>Merge into another</button>
         ${el.locked ? html`<button class="btn sm" onClick=${() => ops([{ op: "unlock", target: id }], "Unlocked. Agents may change it again.")}>Unlock</button>`

@@ -1,9 +1,12 @@
 // Sources: the documents the agents read. Evidence is highlighted in place, so a fact can always be
 // checked against the words around it.
-import { html, useState, useEffect, useRef, useMemo, useCallback, api, useData, Loading, Pager, bus, href, go, plural, StatusPicker } from "./ui.js";
+import { html, useState, useEffect, useRef, useMemo, useCallback, api, act, useData, Loading, Pager, Modal, bus, href, go, plural, reviewer, StatusPicker } from "./ui.js";
+import { AddFiles, RecentUploads, fileKind } from "./uploads.js";
 import { Triple, FactBody } from "./facts.js";
 
 const TYPE = { transcript: "Call transcript", page: "Wiki page" };
+// A source that was added by hand says what kind of file it was.
+const typeOf = x => { const up = /^upload:/.test(x.source_ref || ""); return up && x.source_type === "page" ? fileKind(x.source_ref) : (TYPE[x.source_type] || x.source_type) + (up ? ` (${fileKind(x.source_ref)})` : ""); };
 
 export function SourcesView({ query }) {
   const q = { q: "", source_type: "", offset: 0, ...query };
@@ -13,7 +16,11 @@ export function SourcesView({ query }) {
   const [text, setText] = useState(q.q);
   useEffect(() => setText(q.q), [q.q]);
   return html`<div>
-    <div class="page-head"><div><h1>Sources</h1><p class="lede">The transcripts and pages the agents read. Open one to see exactly which words each fact came from.</p></div></div>
+    <div class="page-head"><div class="grow"><h1>Sources</h1><p class="lede">The transcripts, pages and files the agents read. Open one to see exactly which words each fact came from.</p></div>
+      <${AddFiles}/></div>
+    <div class="dropzone"><svg width="22" height="22" viewBox="0 0 44 44" aria-hidden="true"><path d="M12 5h14l8 8v26H12z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M23 34V20m-6 6 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span><b>Drop files anywhere on this window to add them.</b> PDF, Word, slides, Markdown, text, web pages and call transcripts are read and extracted right away; you correct the result afterwards.</span></div>
+    <${RecentUploads}/>
     <div class="toolbar">
       <form onSubmit=${e => { e.preventDefault(); set({ q: text }); }}><input class="field" style="width:280px" placeholder="Search the text of every source" value=${text} onInput=${e => setText(e.target.value)}/></form>
       <div class="seg">${[["", "All"], ["transcript", "Calls"], ["page", "Pages"]].map(([k, l]) => html`<button aria-pressed=${q.source_type === k} onClick=${() => set({ source_type: k })}>${l}</button>`)}</div>
@@ -22,8 +29,8 @@ export function SourcesView({ query }) {
       <thead><tr><th>Title</th><th>Type</th><th>Date</th><th class="r">Facts</th><th class="r">Entities</th></tr></thead>
       <tbody>${d.items.map(x => html`<tr key=${x.id}><td><a class="name" href=${href("sources", x.id, q.q ? { find: q.q } : null)}>${x.title}</a>
           ${x.snippet && html`<div class="dim" style="font:15px/1.4 var(--read)">…${x.snippet}…</div>`}</td>
-        <td class="dim">${TYPE[x.source_type] || x.source_type}</td><td class="dim num">${x.date || ""}</td><td class="r num">${x.facts}</td><td class="r num">${x.entities}</td></tr>`)}</tbody></table>`
-      : html`<div class="empty"><b>${q.q ? `No source contains “${q.q}”` : "No sources yet"}</b>${q.q ? "Try a shorter phrase." : "Ingest transcripts or wiki pages with the command line or the API, then run the agents."}</div>`}<//></div>
+        <td class="dim">${typeOf(x)}</td><td class="dim num">${x.date || ""}</td><td class="r num">${x.facts}</td><td class="r num">${x.entities}</td></tr>`)}</tbody></table>`
+      : html`<div class="empty"><b>${q.q ? `No source contains “${q.q}”` : "No sources yet"}</b>${q.q ? "Try a shorter phrase." : "Drop files on this window, or choose them with Add files. They are read and extracted right away."}</div>`}<//></div>
     ${state.data && html`<${Pager} total=${state.data.total} offset=${+q.offset} limit=${limit} noun="source" onChange=${o => go("sources", null, { ...q, offset: o })}/>`}
   </div>`;
 }
@@ -107,15 +114,22 @@ export function DocumentView({ id, query, graph }) {
   const [opts, setOpts] = useState({ facts: true, entities: true });
   const [active, setActive] = useState(new Set(query.fact ? [query.fact] : []));
   const ref = useRef();
+  const [removing, setRemoving] = useState(false);
+  const remove = () => act(() => api(`/documents/${id}`, { method: "DELETE", params: { reviewer: reviewer() } }), "Source removed. Facts that had no other source were retracted.").then(r => { setRemoving(false); if (r) go("sources"); });
   useEffect(() => { if (state.data && query.fact) setTimeout(() => scrollToSpan(ref.current, null, query.fact), 30); }, [state.data && state.data.id, query.fact]);
   return html`<${Loading} state=${state}>${doc => {
     const order = [...new Set(doc.evidence.flatMap(e => e.facts))];
     const used = new Set(doc.mentions.map(m => m.class_id));
     const shown = active.size ? order.filter(f => active.has(f)) : order;
     return html`<div>
-      <div class="crumbs" style="margin-bottom:6px"><a href=${href("sources")}>Sources</a><i>›</i><span>${TYPE[doc.source_type] || doc.source_type}</span></div>
-      <div class="page-head"><div><h1>${doc.title}</h1>
-        <p class="lede">${doc.meta.date || ""}${doc.meta.participants ? " with " + doc.meta.participants.map(p => p.name).join(" and ") : ""}. ${plural(order.length, "fact")} and ${plural(new Set(doc.mentions.map(m => m.entity_id)).size, "entity", "entities")} came from this source.</p></div></div>
+      <div class="crumbs" style="margin-bottom:6px"><a href=${href("sources")}>Sources</a><i>›</i><span>${typeOf(doc)}</span></div>
+      <div class="page-head"><div class="grow"><h1>${doc.title}</h1>
+        <p class="lede">${doc.meta.date || ""}${doc.meta.participants ? " with " + doc.meta.participants.map(p => p.name).join(" and ") : ""}. ${plural(order.length, "fact")} and ${plural(new Set(doc.mentions.map(m => m.entity_id)).size, "entity", "entities")} came from this source.</p>
+        ${doc.meta.upload && html`<p class="small dim" style="margin-top:4px">Added by ${doc.meta.upload.by} as ${doc.meta.upload.name}${doc.meta.pages ? `, ${plural(doc.meta.pages, "page")}` : ""}${doc.revision > 1 ? `, revision ${doc.revision}` : ""}.${" "}${doc.meta.date_source === "document" ? "Dated by the file itself." : doc.meta.date_source === "file" ? "Dated by when the file was last changed." : "Dated by the day it was added."}</p>`}</div>
+        <button class="btn danger" onClick=${() => setRemoving(true)}>Remove this source</button></div>
+      ${removing && html`<${Modal} title="Remove this source?" onClose=${() => setRemoving(false)}>
+        <p>“${doc.title}” leaves the knowledge base. Facts that rest only on it are retracted; facts that other sources also support stay. The history keeps what was known before, so earlier points in time still read the same.</p>
+        <div class="row"><button class="btn danger" onClick=${remove}>Remove the source</button><button class="btn quiet" onClick=${() => setRemoving(false)}>Keep it</button></div><//>`}
       <div class="toolbar">
         <label class="btn sm"><input type="checkbox" checked=${opts.facts} onChange=${e => setOpts({ ...opts, facts: e.target.checked })}/><mark style="background:var(--mark);padding:0 4px;border-radius:2px">Evidence for facts</mark></label>
         <label class="btn sm"><input type="checkbox" checked=${opts.entities} onChange=${e => setOpts({ ...opts, entities: e.target.checked })}/>Entities</label>

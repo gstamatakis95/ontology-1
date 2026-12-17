@@ -16,6 +16,9 @@ RES = Namespace("https://ontosvc.example/id/")
 SH = Namespace("http://www.w3.org/ns/shacl#")
 BT = Namespace("https://ontosvc.example/bitemporal#")
 PROV = Namespace("http://www.w3.org/ns/prov#")
+REV = Namespace("https://ontosvc.example/review#")
+REVIEW_HELP = {"UNREVIEWED": "made by an agent; nobody has looked at it", "REVIEWED": "created or changed by a person",
+               "ACCEPTED": "confirmed unchanged by a person", "REJECTED": "rejected by a person; kept for audit"}
 XSD_OF = {"string": XSD.string, "enum": XSD.string, "number": XSD.decimal, "integer": XSD.integer, "date": XSD.date,
           "money": XSD.string, "boolean": XSD.boolean}
 
@@ -25,7 +28,7 @@ def iri(eid: str) -> URIRef:
 
 
 def _bind(g: Graph) -> Graph:
-    for pfx, ns in (("ont", ONT), ("id", RES), ("sh", SH), ("skos", SKOS), ("owl", OWL), ("bt", BT), ("prov", PROV)):
+    for pfx, ns in (("ont", ONT), ("id", RES), ("sh", SH), ("skos", SKOS), ("owl", OWL), ("bt", BT), ("prov", PROV), ("rev", REV)):
         g.bind(pfx, ns)
     return g
 
@@ -40,6 +43,59 @@ def _validity(g: Graph, u: URIRef, el: Any) -> None:
         if getattr(el, attr, None):
             g.add((pred, RDF.type, OWL.AnnotationProperty))
             g.add((u, pred, time_literal(getattr(el, attr))))
+
+
+def review_annotations(g: Graph, store: Store, targets: dict[Any, dict[str, Any]]) -> int:
+    """Say on each subject what review state it is in, who put it there and when.
+
+        ont:<class> rev:status rev:ACCEPTED ; rev:reviewedBy "dana" ; rev:reviewedAt "2026-12-17T10:02:11+00:00"^^xsd:dateTime .
+
+    `targets` maps a subject node to the row (id, origin, status) it stands for. The four states are individuals of
+    rev:ReviewStatus, and the three properties are annotation properties, so the ontology stays in OWL 2 DL and a
+    reasoner ignores them. Something no person has looked at is written out as rev:UNREVIEWED rather than left bare,
+    so that "not reviewed" can be told from "exported without review data"."""
+    if not targets:
+        return 0
+    g.add((REV.ReviewStatus, RDF.type, OWL.Class))
+    g.add((REV.ReviewStatus, RDFS.label, Literal("review status")))
+    for p, lab in ((REV.status, "review status"), (REV.reviewedBy, "reviewed by"), (REV.reviewedAt, "reviewed at")):
+        g.add((p, RDF.type, OWL.AnnotationProperty))
+        g.add((p, RDFS.label, Literal(lab)))
+    for tag, text in REVIEW_HELP.items():
+        g.add((REV[tag], RDF.type, REV.ReviewStatus))
+        g.add((REV[tag], RDF.type, OWL.NamedIndividual))
+        g.add((REV[tag], RDFS.label, Literal(tag.capitalize())))
+        g.add((REV[tag], SKOS.definition, Literal(text)))
+    rows = {r["target_id"]: r for r in store.rows(S.review_tags)}
+    tags = {k: r["tag"] for k, r in rows.items()}
+    for u, row in targets.items():
+        g.add((u, REV.status, REV[store.tag_of(row, tags)]))
+        r = rows.get(row["id"])
+        if r is not None:
+            if r["by"]:
+                g.add((u, REV.reviewedBy, Literal(r["by"])))
+            if r["at"]:
+                g.add((u, REV.reviewedAt, Literal(r["at"], datatype=XSD.dateTime)))
+    return len(targets)
+
+
+def schema_review(g: Graph, store: Store, o: Ontology) -> int:
+    return review_annotations(g, store, {iri(e.id): {"id": e.id, "origin": e.origin, "status": e.status}
+                                          for e in [*o.active_classes(), *o.active_properties()]})
+
+
+def instance_review(g: Graph, store: Store) -> int:
+    """Review state of every entity in an instance graph, and of every fact version in a history graph."""
+    targets: dict[Any, dict[str, Any]] = {}
+    for e in store.active_entities():
+        if (RES[e["id"]], RDF.type, None) in g:
+            targets[RES[e["id"]]] = e
+    facts = {a["id"]: a for a in store.rows(S.assertions)}
+    for u, _, fact in g.triples((None, BT.versionOf, None)):
+        fid = str(fact).rsplit("/", 1)[-1]
+        if fid in facts and (u, BT.txTo, None) not in g:  # the open version is the one a review tag speaks of
+            targets[u] = facts[fid]
+    return review_annotations(g, store, targets)
 
 
 def to_owl(o: Ontology) -> Graph:
@@ -93,12 +149,16 @@ def to_shacl(o: Ontology) -> Graph:
         shape = ONT[c.id + "Shape"]
         g.add((shape, RDF.type, SH.NodeShape))
         g.add((shape, SH.targetClass, iri(c.id)))
+        g.add((shape, SH.name, Literal(c.label)))
+        if c.definition:
+            g.add((shape, SH.description, Literal(c.definition)))
         for p in o.active_properties():
             if p.domain != c.id:
                 continue
             ps = BNode()
             g.add((shape, SH.property, ps))
             g.add((ps, SH.path, iri(p.id)))
+            g.add((ps, SH.name, Literal(p.label)))
             if p.kind == "object":
                 g.add((ps, SH["class"], iri(p.range)))
             else:
@@ -275,9 +335,50 @@ def to_linkml(o: Ontology) -> dict[str, Any]:
             "classes": classes, "slots": slots_}
 
 
-def export(o: Ontology, fmt: str) -> tuple[str, str]:
+FORMATS = {"owl": ("ontology.ttl", "text/turtle"), "shacl": ("shapes.ttl", "text/turtle"), "jsonschema": ("extraction.schema.json", "application/json"),
+           "linkml": ("ontology.linkml.yaml", "application/yaml"), "json": ("ontology.json", "application/json"),
+           "sssom": ("mappings.sssom.tsv", "text/tab-separated-values"), "jsonld-context": ("context.jsonld", "application/ld+json"),
+           "instances": ("instances.ttl", "text/turtle"), "instances-jsonld": ("instances.jsonld", "application/ld+json")}
+
+
+def export(o: Ontology, fmt: str, store: Store | None = None, mappings: str = "accepted", review: bool = True) -> tuple[str, str]:
+    """Serialise the ontology. With a store, the OWL export also says what people decided: the review status of every
+    class and property, and the mappings to standard vocabularies (`mappings`: accepted | all | none; `all` adds the
+    suggestions nobody decided yet, as annotated axioms only). Formats that exist only with a store: sssom,
+    jsonld-context, instances, instances-jsonld (the facts, also restated in the mapped standard terms)."""
     import json
 
+    def rows() -> list[dict[str, Any]]:
+        if store is None or mappings == "none":
+            return []
+        from .align.service import Aligner
+
+        return Aligner(store).mappings(("accepted", "suggested") if mappings == "all" else ("accepted",))
+
+    if fmt == "owl":
+        g = to_owl(o)
+        if store is not None:
+            if review:
+                schema_review(g, store, o)
+            from .align.rdf import add_mappings
+
+            add_mappings(g, o, rows(), iri)
+        return g.serialize(format="turtle"), "text/turtle"
+    if fmt in ("sssom", "jsonld-context", "instances", "instances-jsonld"):
+        if store is None:
+            raise ValueError(f"format {fmt} needs the database, not only an ontology version")
+        from .align import rdf as AR
+
+        if fmt == "sssom":
+            return AR.sssom(o, rows(), str(ONT)), "text/tab-separated-values"
+        if fmt == "jsonld-context":
+            return AR.jsonld_context(o, rows(), str(ONT)), "application/ld+json"
+        g = AR.restate(kb_graph(store, o), o, rows(), iri)
+        if review:
+            instance_review(g, store)
+        if fmt == "instances":
+            return g.serialize(format="turtle"), "text/turtle"
+        return g.serialize(format="json-ld", auto_compact=True, indent=1), "application/ld+json"
     if fmt == "owl":
         return to_owl(o).serialize(format="turtle"), "text/turtle"
     if fmt == "shacl":

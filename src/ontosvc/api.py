@@ -150,12 +150,22 @@ def create_app(service: Service | None = None) -> FastAPI:
     from .knowledge import build_knowledge_router
 
     app.include_router(build_knowledge_router(svc, dep))
+    from .uploads import build_router as build_upload_router
+
+    upload_router, app.state.uploads = build_upload_router(svc, dep)  # files dropped on the workbench: read and extracted in the background
+    app.include_router(upload_router)
+    from .align.api import build_router as build_align_router
+
+    app.include_router(build_align_router(svc, dep))  # mappings to schema.org, FIBO and other standard vocabularies
     from .team import install as install_team
 
     install_team(app, svc, dep)  # people, roles, discussion, assignment; also the gate that enforces roles
     from .temporal_api import install as install_temporal
 
     install_temporal(app, svc, dep)  # both time axes: time-travel reads on every route, history, ranges, diffs
+    from .alerts import install as install_alerts
+
+    install_alerts(app, svc, dep)  # watches and change alerts: contradicted, expired and changed facts, per person
     from .timeline_api import install as install_timeline
 
     install_timeline(app, svc, dep)  # the film behind the timeline screen: every belief about a slice of the graph
@@ -163,6 +173,9 @@ def create_app(service: Service | None = None) -> FastAPI:
     from .search.api import build_router as build_search_router
 
     app.include_router(build_search_router(svc, dep))  # hybrid search, time travel, index status
+    from .ask import install as install_ask
+
+    install_ask(app, svc, dep)  # ask the graph: answers with cited facts and quotes, on both time axes
     app.add_middleware(SyncMarker, svc=svc)  # read-your-own-writes when the reads come from Elasticsearch
 
     # ---- sources -----------------------------------------------------------------------
@@ -207,8 +220,10 @@ def create_app(service: Service | None = None) -> FastAPI:
         return diff(guard(st.ontology, frm), guard(st.ontology, to))
 
     @app.get("/ontology/export", dependencies=dep)
-    def ontology_export(format: str = "owl", version: str | None = None) -> Response:
-        text, mime = guard(export, guard(st.ontology, version), format)
+    def ontology_export(format: str = "owl", version: str | None = None, mappings: str = "accepted", review: bool = True) -> Response:
+        """owl | shacl | linkml | jsonschema | json | sssom | jsonld-context | instances | instances-jsonld. The OWL export carries
+        the review status of every class and property and the accepted mappings to standard vocabularies."""
+        text, mime = guard(export, guard(st.ontology, version), format, st, mappings, review)
         return Response(text, media_type=mime)
 
     @app.post("/ontology/ops", dependencies=dep)
