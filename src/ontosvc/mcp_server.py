@@ -117,7 +117,7 @@ def build_server(service: Service | None = None) -> Any:
         from .temporal_api import Labels, _version
 
         lab = Labels(st)
-        vs = st.temporal.history("assertions", fact_id)
+        vs = st.reader.history("assertions", fact_id)
         return {"id": fact_id, "versions": [_version(v, lab, data=False) for v in vs]} if vs else {"error": "no such fact"}
 
     @server.tool()
@@ -139,7 +139,7 @@ def build_server(service: Service | None = None) -> Any:
 
         lab = Labels(st)
         try:
-            d = st.temporal.diff(kind, S.bt.Point.of(from_valid, from_tx), S.bt.Point.of(to_valid, to_tx))
+            d = st.reader.diff(kind, S.bt.Point.of(from_valid, from_tx), S.bt.Point.of(to_valid, to_tx))
         except ValueError as e:
             return {"error": str(e)}
         return {"added": [_version(v, lab, data=False) for v in d["added"][:200]],
@@ -153,7 +153,7 @@ def build_server(service: Service | None = None) -> Any:
         from .temporal_api import Labels, _version
 
         lab = Labels(st)
-        return [_version(v, lab, data=False) for v in st.temporal.learned(S.bt.norm_time(tx_from), S.bt.norm_time(tx_to), kind, limit)]
+        return [_version(v, lab, data=False) for v in st.reader.learned(S.bt.norm_time(tx_from), S.bt.norm_time(tx_to), kind, limit)]
 
     @server.tool()
     def facts_in_range(valid_from: str | None = None, valid_to: str | None = None, tx_from: str | None = None,
@@ -163,7 +163,7 @@ def build_server(service: Service | None = None) -> Any:
 
         lab = Labels(st)
         n = S.bt.norm_time
-        return [_version(v, lab, data=False) for v in st.temporal.range("assertions", n(valid_from), n(valid_to), n(tx_from), n(tx_to), limit)]
+        return [_version(v, lab, data=False) for v in st.reader.range("assertions", n(valid_from), n(valid_to), n(tx_from), n(tx_to), limit)]
 
     @server.tool()
     def propose_edit(request: str, author: str = "agent") -> dict[str, Any]:

@@ -134,7 +134,10 @@ class Temporal:
         q = sa.select(self.V)
         for w in where:
             q = q.where(w)
-        q = q.order_by(*(order if isinstance(order, (list, tuple)) else [order if order is not None else self.V.c.tx_from]))
+        # Two versions of one thing can begin at the same instant (an effective-dated change writes two valid-time
+        # slices at once). Ties are broken by valid time and then by vid, so every reader returns the same order.
+        tie = [sa.func.coalesce(self.V.c.valid_from, ""), self.V.c.vid]
+        q = q.order_by(*(order if isinstance(order, (list, tuple)) else [order if order is not None else self.V.c.tx_from]), *tie)
         if limit:
             q = q.limit(limit)
         with self.store.raw_engine.connect() as c:
@@ -156,14 +159,7 @@ class Temporal:
     # -- one thing over time ----------------------------------------------------------------------
     def history(self, kind: str, id_: str) -> list[dict[str, Any]]:
         """Every version of one thing, oldest belief first, with the fields that changed at each step."""
-        out = self._q(self.V.c.kind == kind, self.V.c.id == id_)
-        prev: dict[str, Any] | None = None
-        for v in out:
-            v["changed"] = changed_fields(prev["data"] if prev else None, v["data"])
-            if prev and (prev["valid_from"], prev["valid_to"]) != (v["valid_from"], v["valid_to"]):
-                v["changed"]["valid"] = {"from": [prev["valid_from"], prev["valid_to"]], "to": [v["valid_from"], v["valid_to"]]}
-            prev = v
-        return out
+        return with_changes(self._q(self.V.c.kind == kind, self.V.c.id == id_))
 
     # -- ranges -----------------------------------------------------------------------------------
     def range(self, kind: str | None = None, valid_from: str | None = None, valid_to: str | None = None,
@@ -222,9 +218,12 @@ class Temporal:
             tx_min, tx_max, n = c.execute(sa.select(sa.func.min(V.c.tx_from), sa.func.max(V.c.tx_from), sa.func.count())).one()
             vmin, vmax = c.execute(sa.select(sa.func.min(V.c.valid_from), sa.func.max(sa.func.coalesce(V.c.valid_to, V.c.valid_from)))
                                    .where(V.c.kind == "assertions")).one()
-            marks = [dict(r._mapping) for r in c.execute(
-                sa.select(sa.func.substr(V.c.tx_from, 1, 19).label("at"), V.c.author_kind, sa.func.count().label("n"))
-                .group_by(sa.func.substr(V.c.tx_from, 1, 19), V.c.author_kind).order_by(sa.func.substr(V.c.tx_from, 1, 19)))]
+            # grouped by the output column: Postgres does not see two renderings of substr(...) with separate bind
+            # parameters as the same expression and refused the query
+            sec = sa.literal_column("sec")
+            marks = [{"at": r.sec, "author_kind": r.author_kind, "n": r.n} for r in c.execute(
+                sa.select(sa.func.substr(V.c.tx_from, 1, 19).label("sec"), V.c.author_kind, sa.func.count().label("n"))
+                .group_by(sec, V.c.author_kind).order_by(sec, V.c.author_kind))]
         return {"tx": {"min": tx_min, "max": tx_max}, "valid": {"min": vmin, "max": vmax}, "versions": int(n or 0),
                 "tx_marks": marks[-400:]}
 
@@ -264,6 +263,17 @@ class Temporal:
                 if cur.get(i) != base.get(i):
                     bad["projection"].append(f"{t.name}/{i}")
         return bad
+
+
+def with_changes(versions: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Versions of one thing in belief order, each with the fields that differ from the one before it."""
+    prev: dict[str, Any] | None = None
+    for v in versions:
+        v["changed"] = changed_fields(prev["data"] if prev else None, v["data"])
+        if prev and (prev["valid_from"], prev["valid_to"]) != (v["valid_from"], v["valid_to"]):
+            v["changed"]["valid"] = {"from": [prev["valid_from"], prev["valid_to"]], "to": [v["valid_from"], v["valid_to"]]}
+        prev = v
+    return versions
 
 
 def changed_fields(a: dict[str, Any] | None, b: dict[str, Any] | None) -> dict[str, Any]:

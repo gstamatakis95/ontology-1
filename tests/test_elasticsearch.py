@@ -305,3 +305,127 @@ def test_rebuild_switches_over_and_never_loses_or_reverts_a_write(world):
     n = search.reindex(["entities", "facts"])
     assert es.serving("entities") != old and es.physical("entities") == [es.serving("entities")]
     assert n["entities"] == st.count(S.entities) and es.mget("entities", [e["id"]], ["name"])[e["id"]]["name"] == "Midstream Rename"
+
+
+# ---- time travel on the normal routes, answered from the versions index -------------------------------------
+
+@pytest.fixture(scope="module")
+def past(tmp_path_factory):
+    """A store with a real history (dated calls read one at a time, a person's edits, a merge, a source deletion),
+    behind two services on the same database file: one reads the past from the versions table, one from Elasticsearch."""
+    from ontosvc.cascade import delete_document
+    from ontosvc.evals import temporal as TE
+    from ontosvc.temporal_api import ValidityIn, set_fact_validity
+
+    os.environ["ONTOSVC_ES_PREFIX"] = prefix = f"t{uuid.uuid4().hex[:8]}"
+    url = f"sqlite:///{tmp_path_factory.mktemp('past')}/past.db"
+    st = Store(url)
+    svc = Service(st, HeuristicBackend(), Settings(database_url=url))
+    run = TE.Run(svc.backend, svc)
+    docs = sorted(TE.build_world(n_accounts=4)["docs"], key=lambda d: (d["date"], d["ref"]))
+    marks = []
+    for i, d in enumerate(docs[3:] + docs[:3]):  # the three oldest calls arrive last
+        run.read(d)
+        if i % 9 == 4:
+            marks.append(S.bt.micros(S.bt.dt.datetime.fromtimestamp(st._last_us / 1e6, S.bt.dt.timezone.utc)))
+    live = [a for a in st.rows(S.assertions) if a["status"] == "committed" and a["assertion_status"] == "asserted"]
+    set_fact_validity(svc, live[0]["id"], ValidityIn(valid_from="2025-12-01", valid_to=None, reviewer="dana", reason="test"))
+    st.set_tag("assertion", live[1]["id"], "REJECTED", "dana")
+    e = st.active_entities()[0]
+    with st.acting("human", "dana", "renamed in the world"):
+        st.update(S.entities, S.entities.c.id == e["id"], _effective="2026-05-01", name=e["name"] + " Group")
+    marks.append(S.bt.micros(S.bt.dt.datetime.fromtimestamp(st._last_us / 1e6, S.bt.dt.timezone.utc)))
+    delete_document(st, run.doc_ids[docs[5]["ref"]], "dana")
+    st2 = Store(url)
+    es = Service(st2, HeuristicBackend(), Settings(database_url=url, es_url=ES))
+    es.search.ensure()
+    assert es.store.reader is not es.store.temporal and st.reader is st.temporal
+    yield {"st": st, "st2": st2, "svc": es, "pg": TestClient(create_app(svc)), "es": TestClient(create_app(es)), "marks": marks,
+           "entity": e["id"], "fact": live[0]["id"], "reader": es.store.reader}
+    es.search.es.drop_all()
+
+
+def test_version_reads_from_elasticsearch_equal_the_table(past):
+    """Every read of bitemporal.Temporal, at points chosen to sit exactly on version boundaries (to the microsecond,
+    which is finer than Elasticsearch stores) and around valid-time days."""
+    T, R = past["st2"].temporal, past["reader"]
+    with past["st"].raw_engine.connect() as c:
+        bounds = sorted({x for r in c.execute(S.versions.select()) for x in (r.tx_from, r.tx_to) if x})
+    us = lambda t, d: S.bt.micros(S.bt.dt.datetime.fromisoformat(t) + S.bt.dt.timedelta(microseconds=d))  # noqa: E731
+    txs = [None, *past["marks"], *[us(b, d) for b in bounds[:: max(1, len(bounds) // 12)] for d in (-1, 0, 1)], "2026-01-01", "2030-01-01"]
+    valids = [None, "2026-02-01", "2026-05-01", "2026-04-30", "2026-07-15", "2026-05-01T00:00:00.000000+00:00", "2025-12-01"]
+    n = 0
+    for kind in ("assertions", "entities", "evidence", "documents", "review_tags", "mentions"):
+        for tx in txs:
+            for va in valids:
+                for world in ((True, False) if va else (True,)):
+                    assert R.snapshot(kind, va, tx, valid_filter=world) == T.snapshot(kind, va, tx, valid_filter=world), (kind, va, tx, world)
+                    n += 1
+    assert n > 500
+    for fid in [past["fact"], *[v["id"] for v in T.snapshot("assertions")[:15]]]:
+        assert R.history("assertions", fid) == T.history("assertions", fid)
+        for tx in txs[:8]:
+            assert R.get("assertions", fid, tx) == T.get("assertions", fid, tx)
+    assert R.history("entities", past["entity"]) == T.history("entities", past["entity"]) and len(R.history("entities", past["entity"])) > 1
+    mid = past["marks"][len(past["marks"]) // 2]
+    for kw in ({}, {"kind": "assertions"}, {"kind": "assertions", "valid_from": "2026-03-01", "valid_to": "2026-06-01"},
+               {"tx_from": past["marks"][0], "tx_to": mid}, {"kind": "entities", "tx_to": mid}, {"kind": "assertions", "limit": 7},
+               {"tx_from": mid, "limit": 3}, {"valid_to": "2026-03-01", "tx_from": bounds[40], "tx_to": bounds[90]}):
+        assert R.range(**kw) == T.range(**kw), kw
+    for a in ((None, None), (past["marks"][0], mid), (mid, None), (bounds[10], bounds[11]), (None, bounds[30])):
+        for kw in ({}, {"kind": "assertions"}, {"limit": 5}):
+            assert R.learned(*a, **kw) == T.learned(*a, **kw), (a, kw)
+    assert R.axes() == T.axes()
+    assert R.diff("assertions", S.bt.Point("2026-04-01", past["marks"][0]), S.bt.Point(None, mid)) == \
+        T.diff("assertions", S.bt.Point("2026-04-01", past["marks"][0]), S.bt.Point(None, mid))
+    assert R.stats["fallback"] == 0 and R.stats["elasticsearch"] > 600
+
+
+def test_every_route_answers_the_same_about_the_past_from_elasticsearch(past):
+    """The routes of the workbench and the API with valid_at / tx_at: same answer whether the past is rebuilt from the
+    versions table or from Elasticsearch, and Elasticsearch is the one that answered."""
+    pg, es, R = past["pg"], past["es"], past["reader"]
+    before = dict(R.stats)
+    points = [{"valid_at": "2026-04-01"}, {"valid_at": "2026-07-15"}, {"tx_at": past["marks"][0]}, {"tx_at": past["marks"][-1]},
+              {"valid_at": "2026-03-10", "tx_at": past["marks"][1]}, {"valid_at": "2026-06-01", "tx_at": past["marks"][-1]}]
+    routes = [("/ui/facts", {"limit": 500}), ("/ui/facts", {"state": "all", "limit": 500}), ("/ui/entities", {"limit": 500}),
+              (f"/ui/entities/{past['entity']}", {}), ("/ui/summary", {}), ("/ui/documents", {"limit": 500}), ("/ui/graph", {}),
+              ("/assertions", {"limit": 1000}), ("/entities", {"limit": 1000}), ("/ontology", {}),
+              ("/temporal/snapshot/assertions", {}), (f"/temporal/timeline/{past['entity']}", {})]
+    n = 0
+    for p in points:
+        for path, params in routes:
+            a, b = pg.get(path, params={**params, **p}), es.get(path, params={**params, **p})
+            assert a.status_code == b.status_code == 200, (path, p, a.text[:200], b.text[:200])
+            assert scrub(a.json()) == scrub(b.json()), (path, p)
+            n += 1
+    # the past differs from the present, so the comparison above is not between two copies of today
+    assert es.get("/ui/facts", params={"limit": 500, **points[2]}).json()["total"] != es.get("/ui/facts", params={"limit": 500}).json()["total"]
+    for path, params in [(f"/temporal/history/fact/{past['fact']}", {}), ("/temporal/axes", {}), ("/temporal/learned", {"tx_from": past["marks"][0], "limit": 50}),
+                         ("/temporal/range", {"kind": "assertions", "valid_from": "2026-03-01", "valid_to": "2026-06-01"}),
+                         (f"/temporal/plane/{past['entity']}/subscribesTo", {})]:
+        a, b = pg.get(path, params=params).json(), es.get(path, params=params).json()
+        a.pop("now", None), b.pop("now", None)
+        assert a == b, path
+    assert R.stats["fallback"] == before["fallback"] == 0 and R.stats["elasticsearch"] > before["elasticsearch"] + 20
+
+
+def test_an_index_that_is_behind_does_not_answer_for_the_latest_belief(past, monkeypatch):
+    """A write the index has not seen yet: the latest belief comes from the table (a snapshot is kept once built, so
+    a stale one must never be built), while a past moment the index covers is still answered from it."""
+    st2, R = past["st2"], past["reader"]
+    monkeypatch.setattr(past["svc"].search, "wait_ms", 60)
+    e = st2.active_entities()[1]
+    st2.update(S.entities, S.entities.c.id == e["id"], name=e["name"] + " Renamed")  # no change stream in this test: the index is now behind
+    before = dict(R.stats)
+    with S.view(valid_at="2026-07-15"):
+        assert st2.get(S.entities, e["id"])["name"] == e["name"] + " Renamed"
+    assert R.stats["fallback"] > before["fallback"]
+    served = R.stats["elasticsearch"]
+    # the same versions with the same content; only the end of belief of the version closed a moment ago is not in the index yet
+    open_end = lambda vs: [{**v, "tx_to": None} for v in vs]  # noqa: E731
+    assert open_end(R.snapshot("entities", None, past["marks"][0])) == open_end(st2.temporal.snapshot("entities", None, past["marks"][0]))
+    assert R.stats["elasticsearch"] == served + 1
+    past["svc"].search.reindex(["versions"])  # caught up again
+    falls = R.stats["fallback"]
+    assert R.snapshot("entities") == st2.temporal.snapshot("entities") and R.stats["fallback"] == falls

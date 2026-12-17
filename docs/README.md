@@ -18,6 +18,7 @@ Docs 01 to 03 are Markdown snapshots of the three design docs, exported after th
 | Knowledge passes as built: entity resolution beyond the name, contradiction handling for any fact, entity summaries backed by quotes; the scenario evaluation and its gates | [11-knowledge-passes.md](11-knowledge-passes.md) | |
 | Elasticsearch read side and the Debezium change stream: what lives where and why, the read models, hybrid search, both time axes, freshness, operations, what was not moved | [12-elasticsearch-and-cdc.md](12-elasticsearch-and-cdc.md) | |
 | The bitemporal graph: valid time and transaction time on every row, the versions log, corrections against changes in the world, timelines, time read from text, source deletion, duplicate merging, time-travel reads, the temporal gates | [13-bitemporal.md](13-bitemporal.md) | |
+| Valid time read by Claude during extraction (prompt, checks, who is believed, live results against the rule reader) and time-travel reads served from the Elasticsearch versions index | [14-valid-time-from-claude-and-es-time-travel.md](14-valid-time-from-claude-and-es-time-travel.md) | |
 
 ```mermaid
 flowchart LR

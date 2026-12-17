@@ -8,6 +8,7 @@ functions serve the full reindex and the change stream, so a document always has
 """
 from __future__ import annotations
 
+import datetime as dt
 import re
 import time
 from collections import defaultdict
@@ -36,12 +37,26 @@ def iso(v: Any) -> str | None:
     return v.strip().replace(" ", "T")
 
 
+def _ms(v: str) -> int | None:
+    try:
+        t = dt.datetime.fromisoformat(v.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return int((t if t.tzinfo else t.replace(tzinfo=dt.timezone.utc)).timestamp() * 1000)
+
+
 def span(frm: Any, to: Any) -> dict[str, str]:
-    """Half-open [from, to) as a date_range value; a missing bound is open."""
+    """Half-open [from, to) as a date_range value; a missing bound is open. Elasticsearch keeps milliseconds, so a
+    version that began and ended within one millisecond would be an empty range, which it refuses: such a version
+    is given that one millisecond (the exact test on the original strings is made by the reader, search/history.py)."""
     a, b = iso(frm), iso(to)
     out = {"gte": a or MIN_T}
     if b and (a is None or b > a):
-        out["lt"] = b
+        ma, mb = (_ms(a) if a else None), _ms(b)
+        if ma is not None and mb is not None and mb <= ma:
+            out["lte"] = a
+        else:
+            out["lt"] = b
     return out
 
 
@@ -314,7 +329,12 @@ class Projector:
                 "class_id": data.get("class_id"), "state": data.get("status"), "name": data.get("name"), "value_norm": data.get("value_norm"),
                 "target_id": data.get("target_id"), "doc_id": data.get("doc_id"), "confidence": data.get("confidence"),
                 "valid_from": iso(valid_from), "valid_to": iso(valid_to), "tx_from": iso(tx_from), "tx_to": iso(tx_to),
-                "valid": span(valid_from, valid_to), "tx": span(tx_from, tx_to), "current": tx_to is None, **extra}
+                "valid": span(valid_from, valid_to), "tx": span(tx_from, tx_to), "current": tx_to is None, **extra,
+                # the version exactly as the write model holds it (returned, never indexed): time travel rebuilds any
+                # past state from this alone, with the bounds as the original strings (search/history.py)
+                "row": {"vid": vid, "kind": kind, "id": id_, "valid_from": valid_from, "valid_to": valid_to, "tx_from": tx_from,
+                        "tx_to": tx_to, "author_kind": extra.get("author_kind"), "author": extra.get("author"),
+                        "reason": extra.get("reason"), "prev_vid": extra.get("prev_vid"), "data": data}}
 
     def has_versions_table(self) -> bool:
         return "versions" in self.tables

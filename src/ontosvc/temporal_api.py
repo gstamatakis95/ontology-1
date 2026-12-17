@@ -123,7 +123,7 @@ def _version(v: dict[str, Any], lab: Labels, data: bool = True) -> dict[str, Any
 
 def timeline(store: S.Store, entity_id: str, tx_at: str | None = None) -> dict[str, Any]:
     """An entity along valid time, as believed at `tx_at`: one lane per property, one bar per fact."""
-    T, lab = store.temporal, Labels(store)
+    T, lab = store.reader, Labels(store)
     tx_at = bt.norm_time(tx_at)
     slices = [v for v in T.snapshot("entities", None, tx_at) if v["id"] == entity_id]
     if not slices:
@@ -167,7 +167,7 @@ def plane(store: S.Store, entity_id: str, property_id: str) -> dict[str, Any]:
     """Every version of every fact of one subject and property, as rectangles of the valid-by-transaction plane."""
     lab = Labels(store)
     rects = []
-    for v in store.temporal.range("assertions", limit=200000):
+    for v in store.reader.range("assertions", limit=200000):
         d = v["data"]
         if d.get("subject_id") != entity_id or d.get("property_id") != property_id:
             continue
@@ -203,7 +203,7 @@ def set_fact_validity(svc: Service, fid: str, body: ValidityIn) -> dict[str, Any
 
 
 def install(app: FastAPI, svc: Service, dep: list[Any]) -> None:
-    st, T = svc.store, svc.store.temporal
+    st, T = svc.store, svc.store.reader  # reads of the past: Elasticsearch when configured, else the versions table
     r = APIRouter(prefix="/temporal", dependencies=dep, tags=["temporal"])
 
     def guard(fn: Any, *a: Any, **kw: Any) -> Any:
@@ -282,7 +282,7 @@ def install(app: FastAPI, svc: Service, dep: list[Any]) -> None:
     @r.get("/check")
     def check() -> dict[str, Any]:
         """The structural invariants of the version log. Empty lists mean they hold."""
-        bad = T.check([t for t in S.md.sorted_tables if st.versioned(t)])
+        bad = st.temporal.check([t for t in S.md.sorted_tables if st.versioned(t)])  # the write model checks itself: always the table
         return {"ok": not any(bad.values()), "violations": {k: v[:50] for k, v in bad.items()}}
 
     @r.post("/facts/{fid}/validity")
@@ -340,9 +340,13 @@ def install(app: FastAPI, svc: Service, dep: list[Any]) -> None:
 
     @r.get("/es")
     def es() -> dict[str, Any]:
-        """Mapping and query shape for serving these reads from Elasticsearch (one document per version)."""
-        sample = T.range("assertions", limit=1)
-        return {"mapping": bt.ES_MAPPING, "example_document": bt.es_doc(sample[0]) if sample else None,
+        """Who answers reads of the past (Elasticsearch or the versions table) and how often each did since start, with
+        the shape of one version document and of the query that reproduces a snapshot."""
+        served = getattr(T, "stats", None)
+        sample = st.temporal.range("assertions", limit=1)
+        return {"served_by": "elasticsearch" if served is not None else "versions table",
+                **({"answers": served} if served is not None else {}),
+                "mapping": bt.ES_MAPPING, "example_document": bt.es_doc(sample[0]) if sample else None,
                 "example_query": bt.es_query("assertions", "2026-05-01", "2026-06-05T00:00:00+00:00")}
 
     app.include_router(r)

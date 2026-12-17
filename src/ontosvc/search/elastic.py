@@ -60,7 +60,8 @@ def mappings(dims: int) -> dict[str, dict[str, Any]]:
         "versions": {**TIME, "id": K, "vid": K, "kind": K, "key": K, "logical_id": K, "text": PROSE, "data": {"type": "flattened"},
                      "subject_id": K, "object_id": K, "property_id": K, "class_id": K, "state": K, "name": NAME,
                      "value_norm": {**T, "analyzer": "folded"}, "target_id": K, "doc_id": K, "confidence": {"type": "double"},
-                     "author": K, "author_kind": K, "reason": K, "prev_vid": K, "lsn": {"type": "long"}, "closed_lsn": {"type": "long"}},
+                     "author": K, "author_kind": K, "reason": K, "prev_vid": K, "lsn": {"type": "long"}, "closed_lsn": {"type": "long"},
+                     "row": OFF},
     }
 
 

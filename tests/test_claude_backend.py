@@ -114,3 +114,57 @@ def test_targeted_extraction_lists_the_pairs_of_interest(tmp_path):
     be, client = backend(tmp_path)
     be.extract(chunk(), SchemaView(), {"focus_pairs": [["Acme Corp", "Summit"]]})
     assert '"Acme Corp" -> "Summit"' in client.messages.calls[0]["messages"][0]["content"]
+
+
+# ---- valid time read by the model -------------------------------------------------------------------
+
+def _timed(**kw):
+    base = {"subject": "Acme Corp", "subject_type": "account", "predicate": "subscribes to", "object": "Summit", "object_type": "plan",
+            "value": "", "datatype": "", "status": "asserted", "quote": "We moved to the Summit plan.", "speaker": "Dana", "confidence": 0.9,
+            "valid_from": "", "valid_to": "", "time_phrase": ""}
+    return {**base, **kw}
+
+
+TIMED_TEXT = "Sam: When did you move? Dana: We moved to the Summit plan. That was on the 14th of April. Renewal is 3 March 2027."
+
+
+def _extract_timed(tmp_path, fact, **cfg):
+    client = FakeClient({"You extract knowledge": {"mentions": [], "facts": [fact], "hints": []}})
+    be = ClaudeBackend(ClaudeConfig(budget_usd=1.0, state_dir=str(tmp_path), gleanings=0, **cfg), client=client)
+    ex = be.extract(Chunk(id="c1", doc_id="d1", idx=0, start=0, end=len(TIMED_TEXT), text=TIMED_TEXT), SchemaView(), {"date": "2026-06-09"})
+    return be, client, ex.facts[0]
+
+
+def test_extraction_asks_for_valid_time_and_keeps_a_grounded_one(tmp_path):
+    be, client, f = _extract_timed(tmp_path, _timed(valid_from="2026-04-14", time_phrase="on the 14th of April"))
+    call = client.messages.calls[0]
+    assert "Valid time." in call["system"][0]["text"] and "dated 2026-06-09" in call["messages"][0]["content"]
+    props = call["output_config"]["format"]["schema"]["properties"]["facts"]["items"]["properties"]
+    assert {"valid_from", "valid_to", "time_phrase"} <= set(props)
+    assert (f.valid_from, f.valid_to, f.time_phrase) == ("2026-04-14", None, "on the 14th of April")  # said in the next sentence
+    assert be.time_stats == {"kept": 1}
+
+
+@pytest.mark.parametrize("fields, why", [
+    ({"valid_from": "2026-04-14", "time_phrase": "in mid April"}, "no_phrase"),  # the phrase is not in the text
+    ({"valid_from": "2026-04-14"}, "no_phrase"),  # no phrase at all
+    ({"valid_from": "April 14", "time_phrase": "on the 14th of April"}, "bad_date"),
+    ({"valid_from": "2026-04-14", "valid_to": "2026-04-01", "time_phrase": "on the 14th of April"}, "empty_interval"),
+])
+def test_a_valid_time_that_is_not_grounded_or_not_well_formed_is_dropped(tmp_path, fields, why):
+    be, _, f = _extract_timed(tmp_path, _timed(**fields))
+    assert (f.valid_from, f.valid_to, f.time_phrase) == (None, None, None) and be.time_stats == {why: 1}
+
+
+def test_a_date_that_is_the_facts_own_value_is_not_its_valid_time(tmp_path):
+    be, _, f = _extract_timed(tmp_path, _timed(predicate="renewal date", object="", value="3 March 2027", datatype="date",
+                                               quote="Renewal is 3 March 2027.", valid_from="2027-03-03", time_phrase="3 March 2027"))
+    assert f.valid_from is None and be.time_stats == {"phrase_is_value": 1}
+
+
+def test_with_valid_time_off_the_request_is_what_it_was_before(tmp_path):
+    _, client, f = _extract_timed(tmp_path, _timed(valid_from="2026-04-14", time_phrase="on the 14th of April"), valid_time=False)
+    call = client.messages.calls[0]
+    assert "Valid time." not in call["system"][0]["text"] and "{time}" not in call["system"][0]["text"]
+    assert "valid_from" not in call["output_config"]["format"]["schema"]["properties"]["facts"]["items"]["properties"]
+    assert f.valid_from is None
