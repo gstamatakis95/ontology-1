@@ -76,7 +76,7 @@ export function EntityTimeline({ entityId }) {
   const box = useRef(), [w, setW] = useState(760);
   useEffect(() => { const f = () => box.current && setW(Math.max(420, box.current.clientWidth - 30)); f(); addEventListener("resize", f); return () => removeEventListener("resize", f); }, []);
   return html`<section class="timeline panel" ref=${box}>
-    <header><h2>Timeline</h2><span class="faint small">When each fact was true. Bars are drawn along the days of the world, not the days we read about them.</span></header>
+    <header><h2>Timeline</h2><span class="faint small">When each fact was true. Bars are drawn along the days of the world, not the days we read about them.</span><span class="grow"></span><a class="btn sm" href=${href("timeline", entityId)}>Play it back on both time axes</a></header>
     <${Loading} state=${state}>${d => {
       const lanes = d.lanes.filter(l => l.bars.some(b => b.valid_from || b.valid_to));
       if (!lanes.length) return html`<div class="empty"><b>Nothing dated yet</b>No fact about this entity has a known start or end.</div>`;

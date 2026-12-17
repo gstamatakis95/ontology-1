@@ -446,6 +446,19 @@ def test_the_version_log_reads_the_same_from_the_index_to_the_microsecond(past):
     assert pg.get(f"/temporal/plane/{eid}/{prop}").json() == es.get(f"/temporal/plane/{eid}/{prop}").json()
 
 
+def test_the_timeline_film_is_the_same_from_the_index(past, monkeypatch):
+    """The film behind the timeline screen reads the version log through `svc.history()`: same answer from either reader."""
+    from ontosvc.timeline_api import film
+
+    st, svc = past["st"], past["svc"]
+    assert svc.history() is svc.search.history
+    from_index = [film(svc), film(svc, focus=past["entity"]["id"])]
+    monkeypatch.setattr(svc, "history", lambda: st.temporal)
+    from_table = [film(svc), film(svc, focus=past["entity"]["id"])]
+    for a, b in zip(from_index, from_table):
+        assert a["steps"] and a["facts"] and {**a, "now": None} == {**b, "now": None}
+
+
 def test_past_read_models_follow_the_log_and_are_kept_few(past, monkeypatch):
     from ontosvc.search import history as Hs
 

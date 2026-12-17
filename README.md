@@ -66,6 +66,10 @@ A web UI for browsing and correcting everything: the ontology as a map, entities
 
 ![The ontology map](docs/img/workbench/ontology-map.png)
 
+The Timeline screen plays the graph, or one entity, back on both time axes (when a fact was true, and when we learned it), with corrections and contradictions marked. See [docs/16-timeline.md](docs/16-timeline.md).
+
+![The timeline](docs/img/timeline/timeline-world.png)
+
 ## Review
 
 Review is a set of corrections on live data, not a gate.
