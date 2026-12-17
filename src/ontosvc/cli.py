@@ -220,6 +220,23 @@ def eval_temporal(backend: str = "heuristic", out: Path = Path("eval_results"), 
     raise typer.Exit(1 if not res["summary"]["hard_gates_passed"] or (strict and res["summary"]["failed"]) else 0)
 
 
+@app.command("eval-valid-time")
+def eval_valid_time(backend: str = "claude", out: Path = Path("eval_results"),
+                    sets: str = typer.Option("natural,plain", help="natural: calls as people talk; plain: the rule reader's own sentences.")) -> None:
+    """How well valid time is read from wording: the rules, the model, and the model with the rules as fallback,
+    on the same extracted facts. With the claude backend this makes model calls (about 200 small ones for both sets)."""
+    from .config import make_backend
+    from .evals import valid_time as VT
+
+    be = make_backend(backend)
+    res = [VT.run(be, s, log=lambda m: typer.echo(m, err=True)) for s in sets.split(",") if s]
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / f"valid-time-{backend}.json"
+    path.write_text(json.dumps({"backend": getattr(be, "name", backend), "results": res}, indent=1))
+    typer.echo(VT.markdown(res))
+    typer.echo(f"results: {path}")
+
+
 @app.command()
 def report(results: Path = Path("eval_results"), out: Path = Path("docs/05-evaluation-report.md")) -> None:
     """Write the evaluation report (Markdown with charts) from every results file in a directory."""

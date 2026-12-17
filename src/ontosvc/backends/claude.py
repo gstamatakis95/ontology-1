@@ -12,6 +12,7 @@ output) would take the ledger past the budget. The ledger is a file, so the cap 
 """
 from __future__ import annotations
 
+import datetime as dt
 import hashlib
 import json
 import os
@@ -21,6 +22,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from ..text import norm_text
 from .base import BudgetExceeded, ConceptCard, Extraction, Mention, RawFact, SchemaView, TypeHint, Usage
 
 PROMPT_VERSION = "ccl-prompts-3"  # bump only for steps whose prompt text is not part of the cache key
@@ -60,6 +62,7 @@ class ClaudeConfig:
     gleanings: int = 1  # extra extraction passes that ask only for what the previous pass missed
     views: int = 3  # independent readings of the corpus that discovery merges by majority vote
     workers: int = 8  # parallel requests when the pipeline prefetches a batch of extractions
+    valid_time: bool = True  # ask the extractor when each fact holds (valid_from / valid_to, with the words that say so)
     region: str | None = None
     project_id: str | None = None
     prices: dict[str, tuple[float, float]] = field(default_factory=lambda: dict(PRICES))
@@ -71,6 +74,7 @@ class ClaudeConfig:
                 state_dir=os.environ.get("ONTOSVC_STATE_DIR", ".ontosvc"),
                 workers=int(os.environ.get("ONTOSVC_LLM_WORKERS", "8")), gleanings=int(os.environ.get("ONTOSVC_GLEANINGS", "1")),
                 views=int(os.environ.get("ONTOSVC_DISCOVERY_VIEWS", "3")),
+                valid_time=os.environ.get("ONTOSVC_EXTRACT_VALID_TIME", "1").lower() not in ("0", "false", "no", "off"),
                 region=os.environ.get("ONTOSVC_LLM_REGION"), project_id=os.environ.get("ONTOSVC_GCP_PROJECT"))
         for step in DEFAULT_MODELS:  # platform model ids differ on Vertex and Bedrock: set them per step
             if v := os.environ.get(f"ONTOSVC_MODEL_{step.upper()}"):
@@ -158,6 +162,45 @@ SCHEMAS: dict[str, dict[str, Any]] = {
         "into": {"type": "array", "items": _S}})}}),
 }
 
+def _with_time(schema: dict[str, Any]) -> dict[str, Any]:
+    """The extraction schema with the three valid-time fields on every fact."""
+    out = json.loads(json.dumps(schema))
+    fact = out["properties"]["facts"]["items"]
+    fact["properties"].update(valid_from=_S, valid_to=_S, time_phrase=_S)
+    fact["required"] = list(fact["properties"])
+    return out
+
+
+SCHEMAS["extract_time"] = _with_time(SCHEMAS["extract"])
+
+# Valid time, read by the model. The conventions are the ones the rule-based reader (temporal.py) follows, so that the
+# two can be compared and can stand in for each other: half-open [from, to), a period named by its first day.
+TIME_RULE = """- Valid time. "valid_from" and "valid_to" say when the fact holds in the world, when the text says so. The date of
+  the document is given with the text: resolve "two weeks ago", "last month", "since March", "next quarter", "the 3rd"
+  against it. Write a day as YYYY-MM-DD. "valid_from" is the first day the fact held: "since 12 April", "as of
+  12 April", "as of 2026-04-12", "effective 12 April" and "from 12 April" all give valid_from 12 April, for a
+  relation and for an attribute value alike ("has 80 seats as of 2026-04-12"). "valid_to" is the first day it
+  no longer held, so "until 30 June" and "ended on 30 June" give valid_to 30 June, while "through 30 June", "up to and
+  including 30 June" and "expires on 30 June" give valid_to 1 July. A week, month, quarter, season or year stands for
+  its first day ("last week" is its Monday, "since March" is 1 March, "in Q3 2025" is 1 July 2025, "since 2021" is
+  1 January 2021, "until March" gives valid_to 1 March) and
+  "until the end of June" gives valid_to 1 July. "early", "mid" and "late" do not move the day: "in early May" is
+  1 May. A month with no year is the nearest one that fits the tense: the latest past one for something that already
+  happened, the next one for a plan. "for three months" counts back from the document date.
+  The time can be said in another sentence or by another speaker than the fact ("When did they move to Scale?" "Mid
+  April."): it still dates that fact, and "quote" stays the sentence that names the fact's subject and object (here
+  the question), not the one that only gives the time. A change dates both sides: "moved from Launch to Scale on 2 May" ends the
+  Launch fact (valid_to 2 May) and starts the Scale fact (valid_from 2 May).
+  When the text only says that the fact stopped being true ("no longer", "used to", "stopped", "cancelled") and gives
+  no day, valid_to is the document date and valid_from stays empty. For a negated fact, valid_from is the day from
+  which it is not so. For something planned, valid_from is the day it is due to start.
+  Leave both empty when the text gives no time for the fact: never fill in the document date as a default, and never
+  guess. A date that is the fact's own value ("the renewal date is 3 March 2027") is the value, not a valid time, and
+  so is a date that belongs to something else in the sentence (a meeting, a ticket, another fact).
+  "time_phrase" is the words of the text that give the time ("since March", "two weeks ago", "Mid April"), copied
+  character for character; empty when both dates are empty. A valid time without its phrase is discarded downstream.
+"""
+
 EXTRACT_SYSTEM = """You extract knowledge from business documents: customer call transcripts and wiki pages.
 Return every entity mention and every fact the text states, as JSON.
 
@@ -194,7 +237,7 @@ Rules
   first column, with the column header as the predicate and the whole row as the quote. Skip no column.
 - "hints" record schema knowledge stated in the text: "X is a kind of Y" (subclass a=X b=Y), "X, also called Y"
   (synonym), "An X is ..." (definition a=X b=the definition).
-{mode}
+{time}{mode}
 {schema}"""
 
 CANON_TYPES_SYSTEM = """You are consolidating the raw vocabulary that an open information extraction pass produced
@@ -278,6 +321,7 @@ class ClaudeBackend:
                     self.cache[rec["k"]] = rec["v"]
         self.failures: list[dict[str, Any]] = []
         self.step_cost: dict[str, float] = {}  # spend of this backend object per pipeline step
+        self.time_stats: dict[str, int] = {}  # valid times the model gave: kept, or dropped and why
         self.workers = self.cfg.workers
         self._lock = threading.Lock()  # guards the cache, the usage counters and in-flight keys
         self._inflight: dict[str, threading.Event] = {}
@@ -289,8 +333,8 @@ class ClaudeBackend:
                 return v
         return max(self.cfg.prices.values())  # unknown model id: assume the most expensive
 
-    def _call(self, step: str, system: str, user: str, sample: int = 0) -> dict[str, Any] | None:
-        model, schema = self.cfg.models[step], SCHEMAS[step]
+    def _call(self, step: str, system: str, user: str, sample: int = 0, schema_key: str | None = None) -> dict[str, Any] | None:
+        model, schema = self.cfg.models[step], SCHEMAS[schema_key or step]
         key = hashlib.sha256(json.dumps([PROMPT_VERSION + (self.cfg.cache_salt if not self.cfg.cache_salt_steps or step in self.cfg.cache_salt_steps else "") + self.cfg.sample_salts.get(step, "") + (f"#v{self.view}" if self.view and step == "extract" else "") + (f"#s{sample}" if sample else ""), step, model, self.cfg.effort[step], system, user],
                                         sort_keys=True).encode()).hexdigest()
         while True:  # one request per distinct prompt, even when threads ask for it at the same time
@@ -394,7 +438,12 @@ class ClaudeBackend:
         return "\n".join(lines)
 
     def extract(self, chunk: Any, schema: SchemaView, context: dict[str, Any]) -> Extraction:
-        system = EXTRACT_SYSTEM.format(mode=CLOSED_MODE if schema.closed else OPEN_MODE, schema=self._render_schema(schema))
+        # With valid time off the prompt and the answer schema are byte for byte what they were before it existed,
+        # so earlier cached answers (and the evaluations recorded from them) still replay.
+        timed = self.cfg.valid_time
+        sk = "extract_time" if timed else None
+        system = EXTRACT_SYSTEM.format(mode=CLOSED_MODE if schema.closed else OPEN_MODE, schema=self._render_schema(schema),
+                                       time=TIME_RULE if timed else "")
         user = (f"Document: {context.get('title', '')} ({chunk.source_type}, dated {context.get('date', '') or 'unknown'})\n"
                 f"Text:\n<<<\n{chunk.text}\n>>>")
         if context.get("focus_pairs"):
@@ -413,14 +462,14 @@ class ClaudeBackend:
                      "\nGo through these entities pair by pair and report every relation from the schema that the text "
                      "states or makes plain between two of them, in both directions where both hold. Name them exactly "
                      "as listed. A fact about an entity that is not listed is not needed.")
-        data = self._call("extract", system, user)
+        data = self._call("extract", system, user, schema_key=sk)
         for _ in range(self.cfg.gleanings if data else 0):
             # Gleaning: show the first answer and ask only for what it missed. One long list in one pass loses recall.
             found = "\n".join(f"- ({f.get('subject')}) -[{f.get('predicate')}]-> ({f.get('object') or f.get('value')})" for f in data.get("facts", []))
             more = self._call("extract", system, user + "\n\nA first pass over this text already reported these facts:\n" + (found or "(none)") +
                               "\nRead the text again and report only what is missing from that list: facts and relations the text "
                               "states or makes plain that are not in it. Do not repeat or reword a fact from the list. Return empty "
-                              "lists when nothing is missing.")
+                              "lists when nothing is missing.", schema_key=sk)
             key = lambda f: (str(f.get("subject")).lower(), str(f.get("predicate")).lower(), str(f.get("object") or f.get("value")).lower())  # noqa: E731
             have = {key(f) for f in data.get("facts", [])}
             new_facts = [f for f in (more or {}).get("facts", []) if key(f) not in have]
@@ -453,13 +502,43 @@ class ClaudeBackend:
                 predicate=f["predicate"].strip().lower(), object=obj, object_type=(f.get("object_type") or "").lower() or None,
                 value=None if obj else val, datatype=(f.get("datatype") or None) if not obj else None,
                 status=f.get("status") or "asserted", quote=quote, start=pos, end=pos + len(quote),
-                speaker=f.get("speaker") or None, confidence=max(0.0, min(1.0, float(f.get("confidence", 0.8))))))
+                speaker=f.get("speaker") or None, confidence=max(0.0, min(1.0, float(f.get("confidence", 0.8)))),
+                **(self._valid_time(f, chunk.text, val) if timed else {})))
         for h in data.get("hints", []):
             quote = (h.get("quote") or "").strip()
             pos = max(0, chunk.text.find(quote)) if quote else 0
             if h.get("a") and h.get("b"):
                 out.hints.append(TypeHint(kind=h["kind"], a=h["a"], b=h["b"], quote=quote, start=pos, end=pos + len(quote)))
         return out
+
+    def _valid_time(self, f: dict[str, Any], text: str, value: str | None) -> dict[str, Any]:
+        """The valid interval the model read for one fact, kept only when it is well formed and grounded: both days
+        parse, from is before to, and the phrase it cites is in the text and is not the fact's own value. Anything
+        else is dropped here (and counted), and the rule-based reader gets its turn downstream."""
+        vf, vt, phrase = ((f.get(k) or "").strip() for k in ("valid_from", "valid_to", "time_phrase"))
+        if not vf and not vt:
+            return {"time_read": "none"}
+
+        def drop(why: str) -> dict[str, Any]:
+            with self._lock:
+                self.time_stats[why] = self.time_stats.get(why, 0) + 1
+            return {"time_read": "dropped"}
+
+        days = []
+        for v in (vf, vt):
+            try:
+                days.append(dt.date.fromisoformat(v).isoformat() if v else None)
+            except ValueError:
+                return drop("bad_date")
+        if days[0] and days[1] and days[0] >= days[1]:
+            return drop("empty_interval")
+        if not phrase or norm_text(phrase) not in norm_text(text):
+            return drop("no_phrase")
+        if value and norm_text(phrase) in norm_text(value):
+            return drop("phrase_is_value")
+        with self._lock:
+            self.time_stats["kept"] = self.time_stats.get("kept", 0) + 1
+        return {"valid_from": days[0], "valid_to": days[1], "time_phrase": phrase, "time_read": "read"}
 
     def define(self, card: ConceptCard, usages: list[str]) -> str:
         if card.definition:
