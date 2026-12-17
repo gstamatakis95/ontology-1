@@ -16,11 +16,15 @@ import { loadTeam, useTeam, usePulse, Identity, Presence, Bell, ConflictDialog, 
 import { FactBody } from "./facts.js";
 import { GraphView } from "./graph.js";
 import { TimeBar, TimeBanner, TimeView } from "./temporal.js";
+import { AlertsView, AlertCount, WatchButton } from "./alerts.js";
+import { AskView } from "./ask.js";
+import { DropLayer, UploadTray, restoreUploads } from "./uploads.js";
 import { StandardsView } from "./align.js";
 
-const NAV = [["overview", "Overview"], ["ontology", "Ontology"], ["standards", "Standards"], ["glossary", "Glossary"], ["entities", "Entities"], ["graph", "Graph"], ["facts", "Facts"], ["sources", "Sources"], null,
+const NAV = [["overview", "Overview"], ["ask", "Ask"], ["ontology", "Ontology"], ["standards", "Standards"], ["glossary", "Glossary"], ["entities", "Entities"], ["graph", "Graph"], ["facts", "Facts"], ["sources", "Sources"], null,
   ["inbox", "Inbox"], ["review", "Review"], ["proposals", "Proposals"], ["discussions", "Discussions"], null, ["quality", "Quality"], ["time", "Time"], ["history", "History"], ["team", "Team"], ["guidance", "Guidance"]];
 const SECTION = { classes: ["Classes", x => href("ontology", x.id)], properties: ["Properties", x => href("ontology", x.id)], entities: ["Entities", x => href("entities", x.id)], documents: ["Sources", null], facts: ["Facts", null] };
+NAV.splice(NAV.findIndex(n => n && n[0] === "inbox") + 1, 0, ["alerts", "Alerts"]);   // change alerts sit next to the inbox
 
 function Search() {
   const [q, setQ] = useState(""), [res, setRes] = useState(null), [cur, setCur] = useState(0);
@@ -59,7 +63,7 @@ function Toasts() {
 function ItemView({ id, graph }) {
   const state = useData(() => api(`/ui/facts/${id}`), [id]);
   return html`<${Loading} state=${state}>${f => html`<div style="max-width:820px">
-    <div class="crumbs" style="margin-bottom:8px"><a href=${href("facts")}>Facts</a><i>›</i>${f.subject && html`<a href=${href("entities", f.subject.id)}>${f.subject.name}</a>`}</div>
+    <div class="crumbs" style="margin-bottom:8px"><a href=${href("facts")}>Facts</a><i>›</i>${f.subject && html`<a href=${href("entities", f.subject.id)}>${f.subject.name}</a>`}<span class="grow"></span><${WatchButton} kind="fact" id=${id} label="this fact" sm=${true}/></div>
     <div class="panel" style="padding:14px 16px"><${FactBody} f=${f} properties=${graph.properties} quotes=${4}/></div>
     <h3 style="margin:18px 0 6px">Assigned to</h3><${AssignControl} kind="fact" id=${id}/>
     <h3 style="margin:18px 0 8px">Discussion</h3><${Discussion} kind="fact" id=${id} key=${id}/></div>`}<//>`;
@@ -68,7 +72,7 @@ function ItemView({ id, graph }) {
 function App() {
   const route = useRoute();
   const team = useTeam();
-  useEffect(() => { loadTeam(); }, []);
+  useEffect(() => { loadTeam(); restoreUploads(); }, []);
   usePulse(location.hash.split("?")[0] || "#/overview");
   const graph = useData(() => api("/ui/graph"), []);
   const summary = useData(() => api("/ui/summary"), []);
@@ -93,10 +97,12 @@ function App() {
   else if (route.view === "history") view = html`<${HistoryView} id=${route.id} query=${route.query} graph=${g}/>`;
   else if (route.view === "guidance") view = html`<${GuidanceView}/>`;
   else if (route.view === "inbox") view = html`<${InboxView}/>`;
+  else if (route.view === "alerts") view = html`<${AlertsView} id=${route.id} query=${route.query}/>`;
   else if (route.view === "discussions") view = html`<${DiscussionsView} query=${route.query}/>`;
   else if (route.view === "team") view = html`<${TeamView} query=${route.query}/>`;
   else if (route.view === "proposals") view = html`<${ProposalsView} id=${route.id} query=${route.query} graph=${g} key=${route.id === "new" ? "new" : "list"}/>`;
   else if (route.view === "quality") view = html`<${QualityView}/>`;
+  else if (route.view === "ask") view = html`<${AskView} query=${route.query}/>`;
   else if (route.view === "time") view = html`<${TimeView} query=${route.query}/>`;
   else if (route.view === "standards") view = html`<${StandardsView} id=${route.id} query=${route.query} graph=${g}/>`;
   else if (route.view === "glossary") view = html`<${GlossaryView} query=${route.query}/>`;
@@ -105,7 +111,7 @@ function App() {
   return html`<div class="shell">
     <aside class="rail">
       <a class="brand" href="#/overview"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="#fff" stroke-width="2"/><path d="M10 2a8 8 0 0 1 0 16z" fill="#fff"/></svg><span>Ontology workbench</span></a>
-      <nav aria-label="Sections">${NAV.map(n => n ? html`<a href=${href(n[0])} aria-current=${route.view === n[0] ? "page" : null}>${n[1]}${n[0] === "review" && open > 0 ? html`<span class="count">${open}</span>` : n[0] === "inbox" && team.unread > 0 ? html`<span class="count pill">${team.unread}</span>` : null}</a>` : html`<hr/>`)}</nav>
+      <nav aria-label="Sections">${NAV.map(n => n ? html`<a href=${href(n[0])} aria-current=${route.view === n[0] ? "page" : null}>${n[1]}${n[0] === "review" && open > 0 ? html`<span class="count">${open}</span>` : n[0] === "inbox" && team.unread > 0 ? html`<span class="count pill">${team.unread}</span>` : n[0] === "alerts" ? html`<${AlertCount}/>` : null}</a>` : html`<hr/>`)}</nav>
       <div class="foot"><${Identity}/>
         <span>${team.me && team.me.member ? "Every change you make is recorded under your name." : "Your name is recorded with every change you make."}</span><a href="/docs" target="_blank" rel="noopener" style="text-decoration:underline">API reference</a></div>
     </aside>
@@ -116,6 +122,7 @@ function App() {
     </div>
     ${g && html`<${SourceDrawer} graph=${g}/>`}
     <${TalkDrawer}/><${ConflictDialog}/>
+    <${UploadTray}/><${DropLayer}/>
     <${Toasts}/>
   </div>`;
 }

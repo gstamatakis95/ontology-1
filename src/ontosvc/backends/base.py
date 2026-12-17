@@ -39,6 +39,11 @@ class RawFact(BaseModel):
     context: str = ""  # text just before the quote (and the table header), for resolving pronouns when verifying
     valid_from: str | None = None  # when the fact started to hold, if the backend read it from the wording (YYYY-MM-DD)
     valid_to: str | None = None  # when it stopped holding
+    time_phrase: str | None = None  # the words of the source that give that time, verbatim
+    # How the backend dealt with valid time for this fact: None = it does not read time (the rules decide);
+    # "read" = it gave the interval above; "none" = it looked and the text gives this fact no time (the rules are
+    # not asked: they would date it by any date in the sentence); "dropped" = it gave one that failed the checks.
+    time_read: str | None = None
     cited_context: str = ""  # verbatim source lines stored with the evidence so that it reads on its own (see extraction.cite_context)
 
 

@@ -150,6 +150,10 @@ def create_app(service: Service | None = None) -> FastAPI:
     from .knowledge import build_knowledge_router
 
     app.include_router(build_knowledge_router(svc, dep))
+    from .uploads import build_router as build_upload_router
+
+    upload_router, app.state.uploads = build_upload_router(svc, dep)  # files dropped on the workbench: read and extracted in the background
+    app.include_router(upload_router)
     from .align.api import build_router as build_align_router
 
     app.include_router(build_align_router(svc, dep))  # mappings to schema.org, FIBO and other standard vocabularies
@@ -159,10 +163,16 @@ def create_app(service: Service | None = None) -> FastAPI:
     from .temporal_api import install as install_temporal
 
     install_temporal(app, svc, dep)  # both time axes: time-travel reads on every route, history, ranges, diffs
+    from .alerts import install as install_alerts
+
+    install_alerts(app, svc, dep)  # watches and change alerts: contradicted, expired and changed facts, per person
     from .search.api import SyncMarker
     from .search.api import build_router as build_search_router
 
     app.include_router(build_search_router(svc, dep))  # hybrid search, time travel, index status
+    from .ask import install as install_ask
+
+    install_ask(app, svc, dep)  # ask the graph: answers with cited facts and quotes, on both time axes
     app.add_middleware(SyncMarker, svc=svc)  # read-your-own-writes when the reads come from Elasticsearch
 
     # ---- sources -----------------------------------------------------------------------
