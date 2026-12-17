@@ -54,7 +54,7 @@ SQLite is the default store. Set `ONTOSVC_DATABASE_URL=postgresql+psycopg://...`
 
 `docker compose up -d` starts the full stack: Postgres 16 for the writes, Elasticsearch for the reads and search, and Debezium with Kafka carrying every committed change from one to the other. With `ONTOSVC_ES_URL` unset the service reads from the database and searches in process, so SQLite and Postgres-only installs keep working. See [docs/12-elasticsearch-and-cdc.md](docs/12-elasticsearch-and-cdc.md).
 
-The workbench has an **Ask** screen: a question in plain words, an answer made only of facts on record, each with the sentence it came from. It reads time on both axes ("which plan was Acme on in March?", "what did we believe on 1 April?"). No model is called. See [docs/15-ask-the-graph.md](docs/15-ask-the-graph.md).
+The workbench has an **Ask** screen: a question in plain words, an answer made only of facts on record, each with the sentence it came from. It reads time on both axes ("which plan was Acme on in March?", "what did we believe on 1 April?"). No model is called. See [docs/16-ask-the-graph.md](docs/16-ask-the-graph.md).
 
 ```bash
 ontosvc demo --domain temporal --backdate --db sqlite:///ask.db   # then open http://127.0.0.1:8000/#/ask
@@ -72,6 +72,8 @@ ontosvc cdc status                            # connector state, replication lag
 A web UI for browsing and correcting everything: the ontology as a map, entities and facts with links back to the source text, inline edit, merge and resolve, status filters and bulk actions, version history with undo. See [docs/06-workbench.md](docs/06-workbench.md).
 
 ![The ontology map](docs/img/workbench/ontology-map.png)
+
+Change alerts tell each person when something they rely on changes: a fact a newer source contradicts, a fact whose end date has come, a detail of an entity they watch. See [docs/17-change-alerts.md](docs/17-change-alerts.md).
 
 ## Review
 

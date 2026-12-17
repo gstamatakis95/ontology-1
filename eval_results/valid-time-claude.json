@@ -1,0 +1,2955 @@
+{
+ "backend": "claude:anthropic:claude-haiku-5-5+claude-opus-5-5",
+ "results": [
+  {
+   "set": "natural",
+   "cases": 42,
+   "statements": 43,
+   "scored": 43,
+   "missing": 0,
+   "readers": {
+    "rules": {
+     "accuracy": 0.5814,
+     "right": 25,
+     "wrong": 18,
+     "timed_accuracy": 0.6389,
+     "timed": 36,
+     "untimed_accuracy": 0.2857,
+     "untimed": 7
+    },
+    "model": {
+     "accuracy": 0.9767,
+     "right": 42,
+     "wrong": 1,
+     "timed_accuracy": 1.0,
+     "timed": 36,
+     "untimed_accuracy": 0.8571,
+     "untimed": 7
+    },
+    "model_then_rules": {
+     "accuracy": 0.8837,
+     "right": 38,
+     "wrong": 5,
+     "timed_accuracy": 1.0,
+     "timed": 36,
+     "untimed_accuracy": 0.2857,
+     "untimed": 7
+    },
+    "pipeline_default": {
+     "accuracy": 0.9767,
+     "right": 42,
+     "wrong": 1,
+     "timed_accuracy": 1.0,
+     "timed": 36,
+     "untimed_accuracy": 0.8571,
+     "untimed": 7
+    }
+   },
+   "rows": [
+    {
+     "id": "n01",
+     "text": "When did Brightwater Energy move to Scale? / On the 14th of April.",
+     "term": "scale",
+     "want": [
+      "start",
+      "2026-04-14"
+     ],
+     "rules": {
+      "ok": false,
+      "got": [
+       "none"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2026-04-14"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2026-04-14"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2026-04-14"
+      ]
+     },
+     "phrases": [
+      "On the 14th of April."
+     ]
+    },
+    {
+     "id": "n02",
+     "text": "Juniper Labs has been on Summit for about three months now.",
+     "term": "summit",
+     "want": [
+      "start",
+      "2026-03-09"
+     ],
+     "rules": {
+      "ok": false,
+      "got": [
+       "none"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2026-03-09"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2026-03-09"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2026-03-09"
+      ]
+     },
+     "phrases": [
+      "for about three months"
+     ]
+    },
+    {
+     "id": "n03",
+     "text": "Saffron Labs switched from Launch to Scale on 2 May.",
+     "term": "launch",
+     "want": [
+      "end",
+      "2026-05-02"
+     ],
+     "rules": {
+      "ok": false,
+      "got": [
+       "start|2026-05-02"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "end|2026-05-02"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "end|2026-05-02"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "end|2026-05-02"
+      ]
+     },
+     "phrases": [
+      "on 2 May"
+     ]
+    },
+    {
+     "id": "n03",
+     "text": "Saffron Labs switched from Launch to Scale on 2 May.",
+     "term": "scale",
+     "want": [
+      "start",
+      "2026-05-02"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "start|2026-05-02"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2026-05-02"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2026-05-02"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2026-05-02"
+      ]
+     },
+     "phrases": [
+      "on 2 May"
+     ]
+    },
+    {
+     "id": "n04",
+     "text": "We switched on Audit Log for Pinecrest Media a fortnight ago, so Pinecrest Media uses Audit Log now.",
+     "term": "audit log",
+     "want": [
+      "start",
+      "2026-05-26"
+     ],
+     "rules": {
+      "ok": false,
+      "got": [
+       "none"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2026-05-26"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2026-05-26"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2026-05-26"
+      ]
+     },
+     "phrases": [
+      "a fortnight ago"
+     ]
+    },
+    {
+     "id": "n05",
+     "text": "Lumen Freight stopped using Smart Routing on 1 April.",
+     "term": "smart routing",
+     "want": [
+      "end",
+      "2026-04-01"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "end|2026-04-01"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "end|2026-04-01"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "end|2026-04-01"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "end|2026-04-01"
+      ]
+     },
+     "phrases": [
+      "on 1 April"
+     ]
+    },
+    {
+     "id": "n06",
+     "text": "Vantage Foods' contract was signed in 2024 and they have 120 seats.",
+     "term": "120",
+     "want": [
+      "none"
+     ],
+     "rules": {
+      "ok": false,
+      "got": [
+       "start|2024-01-01"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "none"
+      ]
+     },
+     "model_then_rules": {
+      "ok": false,
+      "got": [
+       "start|2024-01-01"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "none"
+      ]
+     },
+     "phrases": []
+    },
+    {
+     "id": "n07",
+     "text": "Oakhaven Analytics is on Apex. Their renewal date is 3 March 2027.",
+     "term": "apex",
+     "want": [
+      "none"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "none"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "none"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "none"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "none"
+      ]
+     },
+     "phrases": []
+    },
+    {
+     "id": "n08",
+     "text": "Brightwater Energy went up to 250 seats at the start of the year.",
+     "term": "250",
+     "want": [
+      "start",
+      "2026-01-01"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "start|2026-01-01"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2026-01-01"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2026-01-01"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2026-01-01"
+      ]
+     },
+     "phrases": [
+      "at the start of the year"
+     ]
+    },
+    {
+     "id": "n09",
+     "text": "As of last Friday Juniper Labs has 80 seats.",
+     "term": "80",
+     "want": [
+      "start",
+      "2026-06-05"
+     ],
+     "rules": {
+      "ok": false,
+      "got": [
+       "none"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2026-06-05"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2026-06-05"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2026-06-05"
+      ]
+     },
+     "phrases": [
+      "As of last Friday"
+     ]
+    },
+    {
+     "id": "n10",
+     "text": "Saffron Labs moved to Summit. That was back in February.",
+     "term": "summit",
+     "want": [
+      "start",
+      "2026-02-01"
+     ],
+     "rules": {
+      "ok": false,
+      "got": [
+       "none"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2026-02-01"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2026-02-01"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2026-02-01"
+      ]
+     },
+     "phrases": [
+      "back in February"
+     ]
+    },
+    {
+     "id": "n11",
+     "text": "Pinecrest Media has been based in EMEA since they relocated in November.",
+     "term": "emea",
+     "want": [
+      "start",
+      "2025-11-01"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "start|2025-11-01"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2025-11-01"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2025-11-01"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2025-11-01"
+      ]
+     },
+     "phrases": [
+      "since they relocated in November"
+     ]
+    },
+    {
+     "id": "n12",
+     "text": "TCK-7649 has been assigned to Luca Whitfield since yesterday.",
+     "term": "luca whitfield",
+     "want": [
+      "start",
+      "2026-06-08"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "start|2026-06-08"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2026-06-08"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2026-06-08"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2026-06-08"
+      ]
+     },
+     "phrases": [
+      "since yesterday"
+     ]
+    },
+    {
+     "id": "n13",
+     "text": "TCK-4638 was assigned to Bruno Petrov until Monday, now it is assigned to Anika Ishikawa.",
+     "term": "bruno petrov",
+     "want": [
+      "end",
+      "2026-06-08"
+     ],
+     "rules": {
+      "ok": false,
+      "got": [
+       "none"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "end|2026-06-08"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "end|2026-06-08"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "end|2026-06-08"
+      ]
+     },
+     "phrases": [
+      "until Monday"
+     ]
+    },
+    {
+     "id": "n14",
+     "text": "Lumen Freight will be on Apex from the first of July.",
+     "term": "apex",
+     "want": [
+      "start",
+      "2026-07-01"
+     ],
+     "rules": {
+      "ok": false,
+      "got": [
+       "none"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2026-07-01"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2026-07-01"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2026-07-01"
+      ]
+     },
+     "phrases": [
+      "from the first of July"
+     ]
+    },
+    {
+     "id": "n15",
+     "text": "Vantage Foods is on Launch through the end of September.",
+     "term": "launch",
+     "want": [
+      "end",
+      "2026-10-01"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "end|2026-10-01"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "end|2026-10-01"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "end|2026-10-01"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "end|2026-10-01"
+      ]
+     },
+     "phrases": [
+      "through the end of September"
+     ]
+    },
+    {
+     "id": "n16",
+     "text": "Oakhaven Analytics used Bulk Export from 10 January to 20 March this year.",
+     "term": "bulk export",
+     "want": [
+      "span",
+      "2026-01-10",
+      "2026-03-20"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "span|2026-01-10|2026-03-20"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "span|2026-01-10|2026-03-20"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "span|2026-01-10|2026-03-20"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "span|2026-01-10|2026-03-20"
+      ]
+     },
+     "phrases": [
+      "from 10 January to 20 March this year"
+     ]
+    },
+    {
+     "id": "n17",
+     "text": "The outage INC-1831 on 2 June affected Live Dashboards, and Brightwater Energy uses Live Dashboards.",
+     "term": "live dashboards",
+     "want": [
+      "none"
+     ],
+     "rules": {
+      "ok": false,
+      "got": [
+       "start|2026-06-02"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "none"
+      ]
+     },
+     "model_then_rules": {
+      "ok": false,
+      "got": [
+       "start|2026-06-02"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "none"
+      ]
+     },
+     "phrases": []
+    },
+    {
+     "id": "n18",
+     "text": "Juniper Labs has been with us since 2021 and is on Scale.",
+     "term": "scale",
+     "want": [
+      "none"
+     ],
+     "rules": {
+      "ok": false,
+      "got": [
+       "start|2021-01-01"
+      ]
+     },
+     "model": {
+      "ok": false,
+      "got": [
+       "start|2021-01-01"
+      ]
+     },
+     "model_then_rules": {
+      "ok": false,
+      "got": [
+       "start|2021-01-01"
+      ]
+     },
+     "pipeline_default": {
+      "ok": false,
+      "got": [
+       "start|2021-01-01"
+      ]
+     },
+     "phrases": [
+      "since 2021"
+     ]
+    },
+    {
+     "id": "n19",
+     "text": "Saffron Labs no longer uses Sandbox Mode.",
+     "term": "sandbox mode",
+     "want": [
+      "end",
+      "2026-06-09"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "end|2026-06-09"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "end|2026-06-09"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "end|2026-06-09"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "end|2026-06-09"
+      ]
+     },
+     "phrases": [
+      "no longer"
+     ]
+    },
+    {
+     "id": "n20",
+     "text": "Pinecrest Media stopped using Auto Triage three weeks ago.",
+     "term": "auto triage",
+     "want": [
+      "end",
+      "2026-05-19"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "end|2026-05-19"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "end|2026-05-19"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "end|2026-05-19"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "end|2026-05-19"
+      ]
+     },
+     "phrases": [
+      "three weeks ago"
+     ]
+    },
+    {
+     "id": "n21",
+     "text": "Is Lumen Freight still on Launch? / No, Lumen Freight came off Launch on 31 March.",
+     "term": "launch",
+     "want": [
+      "end",
+      "2026-03-31"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "end|2026-03-31"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "end|2026-03-31"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "end|2026-03-31"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "end|2026-03-31"
+      ]
+     },
+     "phrases": [
+      "on 31 March"
+     ]
+    },
+    {
+     "id": "n22",
+     "text": "Vantage Foods' seat count has been 300 since the true-up on 15 April.",
+     "term": "300",
+     "want": [
+      "start",
+      "2026-04-15"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "start|2026-04-15"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2026-04-15"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2026-04-15"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2026-04-15"
+      ]
+     },
+     "phrases": [
+      "since the true-up on 15 April"
+     ]
+    },
+    {
+     "id": "n23",
+     "text": "Oakhaven Analytics is located in APAC.",
+     "term": "apac",
+     "want": [
+      "none"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "none"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "none"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "none"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "none"
+      ]
+     },
+     "phrases": []
+    },
+    {
+     "id": "n24",
+     "text": "Brightwater Energy started evaluating Zendo last month.",
+     "term": "zendo",
+     "want": [
+      "start",
+      "2026-05-01"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "start|2026-05-01"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2026-05-01"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2026-05-01"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2026-05-01"
+      ]
+     },
+     "phrases": [
+      "last month"
+     ]
+    },
+    {
+     "id": "n25",
+     "text": "Juniper Labs was evaluating HelpHive until we matched the price in May.",
+     "term": "helphive",
+     "want": [
+      "end",
+      "2026-05-01"
+     ],
+     "rules": {
+      "ok": false,
+      "got": [
+       "start|2026-05-01"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "end|2026-05-01"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "end|2026-05-01"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "end|2026-05-01"
+      ]
+     },
+     "phrases": [
+      "in May"
+     ]
+    },
+    {
+     "id": "n26",
+     "text": "Rafael Fischer has been a member of the Billing team since 3 February 2025.",
+     "term": "billing",
+     "want": [
+      "start",
+      "2025-02-03"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "start|2025-02-03"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2025-02-03"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2025-02-03"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2025-02-03"
+      ]
+     },
+     "phrases": [
+      "since 3 February 2025"
+     ]
+    },
+    {
+     "id": "n27",
+     "text": "Tomas Ishikawa became a member of the Platform team at the beginning of last quarter.",
+     "term": "platform",
+     "want": [
+      "start",
+      "2026-01-01"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "start|2026-01-01"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2026-01-01"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2026-01-01"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2026-01-01"
+      ]
+     },
+     "phrases": [
+      "at the beginning of last quarter"
+     ]
+    },
+    {
+     "id": "n28",
+     "text": "Farah Rahimi works for Saffron Labs; she joined them in autumn 2024.",
+     "term": "saffron labs",
+     "want": [
+      "start",
+      "2024-09-01"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "start|2024-09-01"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2024-09-01"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2024-09-01"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2024-09-01"
+      ]
+     },
+     "phrases": [
+      "autumn 2024"
+     ]
+    },
+    {
+     "id": "n29",
+     "text": "Dana Mensah stopped working for Pinecrest Media in March and now works for Lumen Freight.",
+     "term": "pinecrest media",
+     "want": [
+      "end",
+      "2026-03-01"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "end|2026-03-01"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "end|2026-03-01"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "end|2026-03-01"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "end|2026-03-01"
+      ]
+     },
+     "phrases": [
+      "in March"
+     ]
+    },
+    {
+     "id": "n30",
+     "text": "Ticket TCK-7060 was opened on 12 May and its priority is high.",
+     "term": "high",
+     "want": [
+      "none"
+     ],
+     "rules": {
+      "ok": false,
+      "got": [
+       "start|2026-05-12"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "none"
+      ]
+     },
+     "model_then_rules": {
+      "ok": false,
+      "got": [
+       "start|2026-05-12"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "none"
+      ]
+     },
+     "phrases": []
+    },
+    {
+     "id": "n31",
+     "text": "Vantage Foods moved up to 450 seats two days ago.",
+     "term": "450",
+     "want": [
+      "start",
+      "2026-06-07"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "start|2026-06-07"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2026-06-07"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2026-06-07"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2026-06-07"
+      ]
+     },
+     "phrases": [
+      "two days ago"
+     ]
+    },
+    {
+     "id": "n32",
+     "text": "Since the migration on 2026-03-18 Oakhaven Analytics uses Smart Routing.",
+     "term": "smart routing",
+     "want": [
+      "start",
+      "2026-03-18"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "start|2026-03-18"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2026-03-18"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2026-03-18"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2026-03-18"
+      ]
+     },
+     "phrases": [
+      "Since the migration on 2026-03-18"
+     ]
+    },
+    {
+     "id": "n33",
+     "text": "Juniper Labs is on Scale until their renewal on 1 September 2026.",
+     "term": "scale",
+     "want": [
+      "end",
+      "2026-09-01"
+     ],
+     "rules": {
+      "ok": false,
+      "got": [
+       "start|2026-09-01"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "end|2026-09-01"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "end|2026-09-01"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "end|2026-09-01"
+      ]
+     },
+     "phrases": [
+      "until their renewal on 1 September 2026"
+     ]
+    },
+    {
+     "id": "n34",
+     "text": "The Reliability team has owned Live Dashboards since the reorg in January.",
+     "term": "live dashboards",
+     "want": [
+      "start",
+      "2026-01-01"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "start|2026-01-01"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2026-01-01"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2026-01-01"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2026-01-01"
+      ]
+     },
+     "phrases": [
+      "since the reorg in January"
+     ]
+    },
+    {
+     "id": "n35",
+     "text": "Pinecrest Media signed up for Summit the week before last.",
+     "term": "summit",
+     "want": [
+      "start",
+      "2026-05-25"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "start|2026-05-25"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2026-05-25"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2026-05-25"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2026-05-25"
+      ]
+     },
+     "phrases": [
+      "the week before last"
+     ]
+    },
+    {
+     "id": "n36",
+     "text": "And Audit Log, is Lumen Freight using that? / Yes, Lumen Freight uses it since 4 May.",
+     "term": "audit log",
+     "want": [
+      "start",
+      "2026-05-04"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "start|2026-05-04"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2026-05-04"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2026-05-04"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2026-05-04"
+      ]
+     },
+     "phrases": [
+      "since 4 May"
+     ]
+    },
+    {
+     "id": "n37",
+     "text": "Vantage Foods has been based in LATAM for two years.",
+     "term": "latam",
+     "want": [
+      "start",
+      "2024-06-09"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "start|2024-06-09"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2024-06-09"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2024-06-09"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2024-06-09"
+      ]
+     },
+     "phrases": [
+      "for two years"
+     ]
+    },
+    {
+     "id": "n38",
+     "text": "Oakhaven Analytics is on Summit effective next Monday.",
+     "term": "summit",
+     "want": [
+      "start",
+      "2026-06-15"
+     ],
+     "rules": {
+      "ok": false,
+      "got": [
+       "none"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2026-06-15"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2026-06-15"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2026-06-15"
+      ]
+     },
+     "phrases": [
+      "effective next Monday"
+     ]
+    },
+    {
+     "id": "n39",
+     "text": "Brightwater Energy uses Bulk Export, which we shipped in 2023.",
+     "term": "bulk export",
+     "want": [
+      "none"
+     ],
+     "rules": {
+      "ok": false,
+      "got": [
+       "start|2023-01-01"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "none"
+      ]
+     },
+     "model_then_rules": {
+      "ok": false,
+      "got": [
+       "start|2023-01-01"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "none"
+      ]
+     },
+     "phrases": []
+    },
+    {
+     "id": "n40",
+     "text": "Before March Juniper Labs was on Launch.",
+     "term": "launch",
+     "want": [
+      "end",
+      "2026-03-01"
+     ],
+     "rules": {
+      "ok": false,
+      "got": [
+       "end|2026-06-09"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "end|2026-03-01"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "end|2026-03-01"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "end|2026-03-01"
+      ]
+     },
+     "phrases": [
+      "Before March"
+     ]
+    },
+    {
+     "id": "n41",
+     "text": "Saffron Labs has had 60 seats ever since they signed in Q4 2025.",
+     "term": "60",
+     "want": [
+      "start",
+      "2025-10-01"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "start|2025-10-01"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2025-10-01"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2025-10-01"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2025-10-01"
+      ]
+     },
+     "phrases": [
+      "ever since they signed in Q4 2025"
+     ]
+    },
+    {
+     "id": "n42",
+     "text": "Lumen Freight's plan changed to Scale the day before yesterday.",
+     "term": "scale",
+     "want": [
+      "start",
+      "2026-06-07"
+     ],
+     "rules": {
+      "ok": false,
+      "got": [
+       "start|2026-06-08"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2026-06-07"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2026-06-07"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2026-06-07"
+      ]
+     },
+     "phrases": [
+      "the day before yesterday"
+     ]
+    }
+   ],
+   "time_stats": {
+    "kept": 38
+   },
+   "usage": {
+    "calls": 84,
+    "input_tokens": 369727,
+    "output_tokens": 59772,
+    "cost_usd": 0.035071,
+    "cache_hits": 0
+   }
+  },
+  {
+   "set": "plain",
+   "cases": 51,
+   "statements": 51,
+   "scored": 32,
+   "missing": 19,
+   "readers": {
+    "rules": {
+     "accuracy": 1.0,
+     "right": 32,
+     "wrong": 0,
+     "timed_accuracy": 1.0,
+     "timed": 27,
+     "untimed_accuracy": 1.0,
+     "untimed": 5
+    },
+    "model": {
+     "accuracy": 0.9688,
+     "right": 31,
+     "wrong": 1,
+     "timed_accuracy": 0.963,
+     "timed": 27,
+     "untimed_accuracy": 1.0,
+     "untimed": 5
+    },
+    "model_then_rules": {
+     "accuracy": 1.0,
+     "right": 32,
+     "wrong": 0,
+     "timed_accuracy": 1.0,
+     "timed": 27,
+     "untimed_accuracy": 1.0,
+     "untimed": 5
+    },
+    "pipeline_default": {
+     "accuracy": 0.9688,
+     "right": 31,
+     "wrong": 1,
+     "timed_accuracy": 0.963,
+     "timed": 27,
+     "untimed_accuracy": 1.0,
+     "untimed": 5
+    }
+   },
+   "rows": [
+    {
+     "id": "p01",
+     "text": "Acme has been on Scale since March.",
+     "term": "",
+     "want": [
+      "start",
+      "2026-03-01"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "start|2026-03-01"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2026-03-01"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2026-03-01"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2026-03-01"
+      ]
+     },
+     "phrases": [
+      "since March"
+     ]
+    },
+    {
+     "id": "p02",
+     "text": "Acme has been on Scale since 12 April 2026.",
+     "term": "",
+     "want": [
+      "start",
+      "2026-04-12"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "start|2026-04-12"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2026-04-12"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2026-04-12"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2026-04-12"
+      ]
+     },
+     "phrases": [
+      "since 12 April 2026"
+     ]
+    },
+    {
+     "id": "p03",
+     "text": "Since 2026-04-12 Acme is on Scale.",
+     "term": "",
+     "want": [
+      "start",
+      "2026-04-12"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "start|2026-04-12"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2026-04-12"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2026-04-12"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2026-04-12"
+      ]
+     },
+     "phrases": [
+      "Since 2026-04-12"
+     ]
+    },
+    {
+     "id": "p04",
+     "text": "Acme moved to Scale two weeks ago.",
+     "term": "",
+     "want": [
+      "start",
+      "2026-05-26"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "start|2026-05-26"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2026-05-26"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2026-05-26"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2026-05-26"
+      ]
+     },
+     "phrases": [
+      "two weeks ago"
+     ]
+    },
+    {
+     "id": "p05",
+     "term": "",
+     "want": [
+      "start",
+      "2026-03-09"
+     ],
+     "missing": true
+    },
+    {
+     "id": "p06",
+     "text": "Last month Acme signed up for Scale.",
+     "term": "",
+     "want": [
+      "start",
+      "2026-05-01"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "start|2026-05-01"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2026-05-01"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2026-05-01"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2026-05-01"
+      ]
+     },
+     "phrases": [
+      "Last month"
+     ]
+    },
+    {
+     "id": "p07",
+     "text": "Acme signed up for Scale last quarter.",
+     "term": "",
+     "want": [
+      "start",
+      "2026-01-01"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "start|2026-01-01"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2026-01-01"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2026-01-01"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2026-01-01"
+      ]
+     },
+     "phrases": [
+      "last quarter"
+     ]
+    },
+    {
+     "id": "p08",
+     "term": "",
+     "want": [
+      "start",
+      "2026-06-08"
+     ],
+     "missing": true
+    },
+    {
+     "id": "p09",
+     "term": "",
+     "want": [
+      "start",
+      "2026-06-08"
+     ],
+     "missing": true
+    },
+    {
+     "id": "p10",
+     "text": "As of 1 May 2026 Acme is on Scale.",
+     "term": "",
+     "want": [
+      "start",
+      "2026-05-01"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "start|2026-05-01"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2026-05-01"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2026-05-01"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2026-05-01"
+      ]
+     },
+     "phrases": [
+      "As of 1 May 2026"
+     ]
+    },
+    {
+     "id": "p11",
+     "text": "Effective 2026-07-01 Acme is on Summit.",
+     "term": "",
+     "want": [
+      "start",
+      "2026-07-01"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "start|2026-07-01"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2026-07-01"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2026-07-01"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2026-07-01"
+      ]
+     },
+     "phrases": [
+      "Effective 2026-07-01"
+     ]
+    },
+    {
+     "id": "p12",
+     "text": "Acme will be on Summit starting next month.",
+     "term": "",
+     "want": [
+      "start",
+      "2026-07-01"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "start|2026-07-01"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2026-07-01"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2026-07-01"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2026-07-01"
+      ]
+     },
+     "phrases": [
+      "starting next month"
+     ]
+    },
+    {
+     "id": "p13",
+     "text": "Acme moves to Summit next quarter.",
+     "term": "",
+     "want": [
+      "start",
+      "2026-07-01"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "start|2026-07-01"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2026-07-01"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2026-07-01"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2026-07-01"
+      ]
+     },
+     "phrases": [
+      "next quarter"
+     ]
+    },
+    {
+     "id": "p14",
+     "term": "",
+     "want": [
+      "start",
+      "2026-06-23"
+     ],
+     "missing": true
+    },
+    {
+     "id": "p15",
+     "term": "",
+     "want": [
+      "start",
+      "2021-01-01"
+     ],
+     "missing": true
+    },
+    {
+     "id": "p16",
+     "term": "",
+     "want": [
+      "start",
+      "2025-07-01"
+     ],
+     "missing": true
+    },
+    {
+     "id": "p17",
+     "term": "",
+     "want": [
+      "start",
+      "2025-03-01"
+     ],
+     "missing": true
+    },
+    {
+     "id": "p18",
+     "term": "",
+     "want": [
+      "start",
+      "2025-03-03"
+     ],
+     "missing": true
+    },
+    {
+     "id": "p19",
+     "term": "",
+     "want": [
+      "start",
+      "2025-03-03"
+     ],
+     "missing": true
+    },
+    {
+     "id": "p20",
+     "text": "Since November Acme uses Audit Log.",
+     "term": "",
+     "want": [
+      "start",
+      "2025-11-01"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "start|2025-11-01"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2025-11-01"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2025-11-01"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2025-11-01"
+      ]
+     },
+     "phrases": [
+      "Since November"
+     ]
+    },
+    {
+     "id": "p21",
+     "text": "Acme is on Launch until 30 June 2026.",
+     "term": "",
+     "want": [
+      "end",
+      "2026-06-30"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "end|2026-06-30"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "end|2026-06-30"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "end|2026-06-30"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "end|2026-06-30"
+      ]
+     },
+     "phrases": [
+      "until 30 June 2026"
+     ]
+    },
+    {
+     "id": "p22",
+     "term": "",
+     "want": [
+      "end",
+      "2026-07-01"
+     ],
+     "missing": true
+    },
+    {
+     "id": "p23",
+     "text": "Acme stays on Launch through the end of 2026.",
+     "term": "",
+     "want": [
+      "end",
+      "2027-01-01"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "end|2027-01-01"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "end|2027-01-01"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "end|2027-01-01"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "end|2027-01-01"
+      ]
+     },
+     "phrases": [
+      "through the end of 2026"
+     ]
+    },
+    {
+     "id": "p24",
+     "text": "Acme was on Launch until March 2026.",
+     "term": "",
+     "want": [
+      "end",
+      "2026-03-01"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "end|2026-03-01"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "end|2026-03-01"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "end|2026-03-01"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "end|2026-03-01"
+      ]
+     },
+     "phrases": [
+      "until March 2026"
+     ]
+    },
+    {
+     "id": "p25",
+     "text": "Acme was on Launch from January 2025 to March 2026.",
+     "term": "",
+     "want": [
+      "span",
+      "2025-01-01",
+      "2026-03-01"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "span|2025-01-01|2026-03-01"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "span|2025-01-01|2026-03-01"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "span|2025-01-01|2026-03-01"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "span|2025-01-01|2026-03-01"
+      ]
+     },
+     "phrases": [
+      "from January 2025 to March 2026"
+     ]
+    },
+    {
+     "id": "p26",
+     "text": "Acme was on Launch from 2025-01-15 until 2026-03-02.",
+     "term": "",
+     "want": [
+      "span",
+      "2025-01-15",
+      "2026-03-02"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "span|2025-01-15|2026-03-02"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "span|2025-01-15|2026-03-02"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "span|2025-01-15|2026-03-02"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "span|2025-01-15|2026-03-02"
+      ]
+     },
+     "phrases": [
+      "from 2025-01-15 until 2026-03-02"
+     ]
+    },
+    {
+     "id": "p27",
+     "term": "",
+     "want": [
+      "span",
+      "2025-03-01",
+      "2025-05-01"
+     ],
+     "missing": true
+    },
+    {
+     "id": "p28",
+     "text": "Acme no longer uses Audit Log.",
+     "term": "",
+     "want": [
+      "end",
+      "2026-06-09"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "end|2026-06-09"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "end|2026-06-09"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "end|2026-06-09"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "end|2026-06-09"
+      ]
+     },
+     "phrases": [
+      "no longer"
+     ]
+    },
+    {
+     "id": "p29",
+     "text": "Acme used to be on Launch.",
+     "term": "",
+     "want": [
+      "end",
+      "2026-06-09"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "end|2026-06-09"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "end|2026-06-09"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "end|2026-06-09"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "end|2026-06-09"
+      ]
+     },
+     "phrases": [
+      "used to"
+     ]
+    },
+    {
+     "id": "p30",
+     "text": "Acme stopped using Audit Log in May.",
+     "term": "",
+     "want": [
+      "end",
+      "2026-05-01"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "end|2026-05-01"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "end|2026-05-01"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "end|2026-05-01"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "end|2026-05-01"
+      ]
+     },
+     "phrases": [
+      "in May"
+     ]
+    },
+    {
+     "id": "p31",
+     "term": "",
+     "want": [
+      "end",
+      "2026-05-26"
+     ],
+     "missing": true
+    },
+    {
+     "id": "p32",
+     "text": "Acme is on Scale.",
+     "term": "",
+     "want": [
+      "none"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "none"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "none"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "none"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "none"
+      ]
+     },
+     "phrases": []
+    },
+    {
+     "id": "p33",
+     "text": "Acme has 2024 seats.",
+     "term": "",
+     "want": [
+      "none"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "none"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "none"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "none"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "none"
+      ]
+     },
+     "phrases": []
+    },
+    {
+     "id": "p34",
+     "term": "",
+     "want": [
+      "none"
+     ],
+     "missing": true
+    },
+    {
+     "id": "p35",
+     "text": "Acme may move to Scale.",
+     "term": "",
+     "want": [
+      "none"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "none"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "none"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "none"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "none"
+      ]
+     },
+     "phrases": []
+    },
+    {
+     "id": "p36",
+     "term": "",
+     "want": [
+      "none"
+     ],
+     "missing": true
+    },
+    {
+     "id": "p37",
+     "text": "We met Acme and they are on Scale.",
+     "term": "",
+     "want": [
+      "none"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "none"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "none"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "none"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "none"
+      ]
+     },
+     "phrases": []
+    },
+    {
+     "id": "p38",
+     "text": "Ticket TCK-2026 is assigned to Dana.",
+     "term": "",
+     "want": [
+      "none"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "none"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "none"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "none"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "none"
+      ]
+     },
+     "phrases": []
+    },
+    {
+     "id": "p39",
+     "text": "Acme has been on Scale for three months.",
+     "term": "",
+     "want": [
+      "start",
+      "2026-03-09"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "start|2026-03-09"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2026-03-09"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2026-03-09"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2026-03-09"
+      ]
+     },
+     "phrases": [
+      "for three months"
+     ]
+    },
+    {
+     "id": "p40",
+     "text": "Acme switched to Scale at the beginning of the year.",
+     "term": "",
+     "want": [
+      "start",
+      "2026-01-01"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "start|2026-01-01"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2026-01-01"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2026-01-01"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2026-01-01"
+      ]
+     },
+     "phrases": [
+      "at the beginning of the year"
+     ]
+    },
+    {
+     "id": "p41",
+     "term": "",
+     "want": [
+      "start",
+      "2026-06-03"
+     ],
+     "missing": true
+    },
+    {
+     "id": "p42",
+     "term": "",
+     "want": [
+      "end",
+      "2026-05-01"
+     ],
+     "missing": true
+    },
+    {
+     "id": "p43",
+     "text": "Acme moved to Scale the week before last.",
+     "term": "",
+     "want": [
+      "start",
+      "2026-05-25"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "start|2026-05-25"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2026-05-25"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2026-05-25"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2026-05-25"
+      ]
+     },
+     "phrases": [
+      "the week before last"
+     ]
+    },
+    {
+     "id": "p44",
+     "term": "",
+     "want": [
+      "start",
+      "2024-12-09"
+     ],
+     "missing": true
+    },
+    {
+     "id": "p45",
+     "term": "",
+     "want": [
+      "start",
+      "2024-06-01"
+     ],
+     "missing": true
+    },
+    {
+     "id": "p46",
+     "text": "Acme is on Scale until the end of June.",
+     "term": "",
+     "want": [
+      "end",
+      "2026-07-01"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "end|2026-07-01"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "end|2026-07-01"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "end|2026-07-01"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "end|2026-07-01"
+      ]
+     },
+     "phrases": [
+      "until the end of June"
+     ]
+    },
+    {
+     "id": "p47",
+     "text": "Acme stays on Launch through the end of Q2.",
+     "term": "",
+     "want": [
+      "end",
+      "2026-07-01"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "end|2026-07-01"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "end|2026-07-01"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "end|2026-07-01"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "end|2026-07-01"
+      ]
+     },
+     "phrases": [
+      "through the end of Q2"
+     ]
+    },
+    {
+     "id": "p48",
+     "text": "Acme has used Smart Routing for the last two months.",
+     "term": "",
+     "want": [
+      "start",
+      "2026-04-09"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "start|2026-04-09"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "start|2026-04-09"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2026-04-09"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "start|2026-04-09"
+      ]
+     },
+     "phrases": [
+      "for the last two months"
+     ]
+    },
+    {
+     "id": "p49",
+     "text": "Acme is on Launch until the start of July.",
+     "term": "",
+     "want": [
+      "end",
+      "2026-07-01"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "end|2026-07-01"
+      ]
+     },
+     "model": {
+      "ok": true,
+      "got": [
+       "end|2026-07-01"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "end|2026-07-01"
+      ]
+     },
+     "pipeline_default": {
+      "ok": true,
+      "got": [
+       "end|2026-07-01"
+      ]
+     },
+     "phrases": [
+      "until the start of July"
+     ]
+    },
+    {
+     "id": "p50",
+     "term": "",
+     "want": [
+      "none"
+     ],
+     "missing": true
+    },
+    {
+     "id": "p51",
+     "text": "Acme will be on Summit by the end of June.",
+     "term": "",
+     "want": [
+      "start",
+      "2026-07-01"
+     ],
+     "rules": {
+      "ok": true,
+      "got": [
+       "start|2026-07-01"
+      ]
+     },
+     "model": {
+      "ok": false,
+      "got": [
+       "none"
+      ]
+     },
+     "model_then_rules": {
+      "ok": true,
+      "got": [
+       "start|2026-07-01"
+      ]
+     },
+     "pipeline_default": {
+      "ok": false,
+      "got": [
+       "none"
+      ]
+     },
+     "phrases": []
+    }
+   ],
+   "time_stats": {
+    "kept": 64
+   },
+   "usage": {
+    "calls": 186,
+    "input_tokens": 816503,
+    "output_tokens": 119379,
+    "cost_usd": 0.070352,
+    "cache_hits": 0
+   }
+  }
+ ]
+}
