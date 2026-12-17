@@ -1,4 +1,4 @@
-"""Chart for docs/14: exact valid-time accuracy per reader, from eval_results/valid-time-claude.json."""
+"""Chart for docs/15: exact valid-time accuracy per reader, from eval_results/valid-time-claude.json."""
 import json
 import sys
 from pathlib import Path
