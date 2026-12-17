@@ -305,3 +305,245 @@ def test_rebuild_switches_over_and_never_loses_or_reverts_a_write(world):
     n = search.reindex(["entities", "facts"])
     assert es.serving("entities") != old and es.physical("entities") == [es.serving("entities")]
     assert n["entities"] == st.count(S.entities) and es.mget("entities", [e["id"]], ["name"])[e["id"]]["name"] == "Midstream Rename"
+
+
+# ---- the past, served from Elasticsearch -------------------------------------------------------------------------
+
+@pytest.fixture(scope="module")
+def past():
+    """Dated calls read one at a time, then a correction, a rename and a deleted source: a log with history on both axes.
+    Two services over the one store: `pg` reads the past from the versions table, `es` from the versions index."""
+    import sqlalchemy as sa
+
+    from ontosvc.cascade import delete_document
+    from ontosvc.evals import temporal as TE
+
+    os.environ["ONTOSVC_ES_PREFIX"] = f"t{uuid.uuid4().hex[:8]}"
+    run = TE.Run(HeuristicBackend())
+    st, plain, marks = run.st, run.svc, []
+    docs = sorted(TE.build_world()["docs"], key=lambda d: (d["date"], d["ref"]))[:36]
+    for d in docs[4:] + docs[:4]:  # the four oldest calls turn up last
+        run.read(d)
+        marks.append(S.bt.today())
+    e = max(st.active_entities(), key=lambda e: st.count(S.assertions, S.assertions.c.subject_id == e["id"]))
+    with st.acting("human", "ana", "renamed"):
+        st.update(S.entities, S.entities.c.id == e["id"], name="Brightwater Renamed", norm="brightwater renamed")
+    a = st.rows(S.assertions, S.assertions.c.subject_id == e["id"], S.assertions.c.status == "committed", limit=2)
+    st.set_tag("assertion", a[0]["id"], "ACCEPTED", "ana")
+    st.update(S.assertions, S.assertions.c.id == a[1]["id"], valid_to="2026-05-01", _effective="2026-05-01")  # a change in the world
+    marks.append(S.bt.today())
+    gone = st.rows(S.documents, limit=1)[0]
+    delete_document(st, gone["id"], "ana")
+    marks.append(S.bt.today())
+    svc = Service(st, HeuristicBackend(), Settings(database_url="sqlite://", es_url=ES))
+    svc.search.ensure()
+    svc.search.asof.wait_ms = 60_000  # a read waits for the read models of its point, so every answer below comes from them
+    sql: list[str] = []
+    sa.event.listen(st.raw_engine, "before_cursor_execute", lambda conn, cur, stmt, *a: sql.append(stmt))
+    yield {"st": st, "pg": TestClient(create_app(plain)), "es": TestClient(create_app(svc)), "svc": svc, "marks": marks, "entity": e, "gone": gone,
+           "sql": sql, "points": [{"tx_at": marks[10]}, {"valid_at": "2026-04-01"}, {"valid_at": "2026-03-10", "tx_at": marks[-3]}, {"tx_at": marks[-2]}]}
+    svc.search.es.drop_all()
+
+
+def test_every_read_at_a_past_point_answers_the_same_from_elasticsearch(past):
+    pg, es = past["pg"], past["es"]
+    for pt in past["points"]:
+        n0 = past["svc"].search.asof.built
+        ents = same_list(past, "/ui/entities", {**pt, "sort": "facts"}, lambda i: i["facts"])
+        assert past["svc"].search.asof.built == n0 + 1  # the read models of this point were built, once
+        top = ents["items"][0]
+        g = pg.get("/ui/graph", params=pt).json()
+        assert g == es.get("/ui/graph", params=pt).json()
+        cls = max(g["classes"], key=lambda c: c["instances"])["id"]
+        prop = max(g["properties"], key=lambda p: p["facts"])["id"]
+        for params in ({}, {"class_id": cls}, {"q": top["name"][:4].lower()}, {"review": "UNREVIEWED"}, {"sort": "recent"}):
+            same_list(past, "/ui/entities", {**pt, **params})
+        for params in ({}, {"state": "all"}, {"property_id": prop}, {"class_id": cls}, {"entity_id": top["id"]}, {"q": top["name"].lower()},
+                       {"review": "ACCEPTED,UNREVIEWED"}, {"min_conf": 0.8}, {"sort": "subject"}, {"flagged": "false"}):
+            same_list(past, "/ui/facts", {**pt, **params})
+        same_list(past, "/ui/documents", pt, lambda d: (d["date"] or "", d["title"]))
+        ma, mb = pg.get("/metrics", params=pt).json(), es.get("/metrics", params=pt).json()
+        assert {k: v for k, v in ma.items() if k != "usage"} == {k: v for k, v in mb.items() if k != "usage"}
+        assert pg.get("/ui/summary", params=pt).json()["review"] == es.get("/ui/summary", params=pt).json()["review"]
+        a, b = scrub(pg.get(f"/ui/entities/{top['id']}", params=pt).json()), scrub(es.get(f"/ui/entities/{top['id']}", params=pt).json())
+        for k in ("facts", "documents", "history", "possible_duplicates", "merged_from"):
+            assert sorted(a.pop(k), key=str) == sorted(b.pop(k), key=str), (pt, k)
+        assert a == b
+        for params in ({}, {"focus": top["id"], "depth": 2}, {"class_id": cls}):
+            x, y = pg.get("/ui/instances/graph", params={**pt, **params}).json(), es.get("/ui/instances/graph", params={**pt, **params}).json()
+            assert {n["id"]: n for n in x["nodes"]} == {n["id"]: n for n in y["nodes"]} and x["total"] == y["total"], (pt, params)
+            assert [{**e, "facts": sorted(e["facts"]), "stance": None} for e in x["edges"]] == [{**e, "facts": sorted(e["facts"]), "stance": None} for e in y["edges"]]
+        qa, qb = pg.get("/ui/team/quality", params=pt).json(), es.get("/ui/team/quality", params=pt).json()
+        med = lambda q: {k: v for k, v in q["headline"].items() if k != "median_confidence"}  # noqa: E731  (the two engines pick the median of an even count differently)
+        assert med(qa) == med(qb) and qa["bands"] == qb["bands"]
+        assert past["svc"].search.asof.built == n0 + 1  # and every later read of the point used them
+    # the points differ from each other and from now: the comparison above was not of one state with itself
+    totals = {es.get("/ui/facts", params={**pt, "state": "all"}).json()["total"] for pt in [*past["points"], {}]}
+    assert len(totals) >= 4
+    # the renamed entity carries its old name before the rename, and the deleted source is still there before its deletion
+    old = es.get(f"/ui/entities/{past["entity"]["id"]}", params={"tx_at": past["marks"][-3]}).json()
+    assert old["name"] == past["entity"]["name"] != "Brightwater Renamed"
+    assert past["gone"]["id"] in {d["id"] for d in es.get("/ui/documents", params={"tx_at": past["marks"][-2], "limit": 500}).json()["items"]}
+    assert past["gone"]["id"] not in {d["id"] for d in es.get("/ui/documents", params={"limit": 500}).json()["items"]}
+    src = es.get(f"/ui/documents/{past['gone']['id']}", params={"tx_at": past["marks"][-2]})
+    assert src.status_code == 200 and past["gone"]["body"][:40] in str(src.json())  # its text comes from the blobs index
+
+
+def test_a_past_read_does_not_touch_the_write_database(past):
+    es, sql = past["es"], past["sql"]
+    for pt in past["points"]:
+        top = es.get("/ui/entities", params={**pt, "sort": "facts"}).json()["items"][0]["id"]  # builds the point if it is not there
+        del sql[:]
+        for path in ("/ui/facts", "/ui/entities", "/ui/documents", "/ui/graph", "/metrics", "/ui/summary", "/ui/instances/graph",
+                     f"/ui/entities/{top}", "/ui/team/quality", "/ui/history", "/ui/search?q=bright", "/ontology", "/assertions"):
+            r = es.get(path, params=pt)
+            assert r.status_code == 200, (path, r.text[:200])
+        assert sql == [], sql[:5]
+    past["pg"].get("/ui/facts", params=past["points"][0])
+    assert sql  # the same read without Elasticsearch does read the database (the listener works)
+
+
+def test_the_version_log_reads_the_same_from_the_index_to_the_microsecond(past):
+    st, svc = past["st"], past["svc"]
+    T, E = st.temporal, svc.search.history
+    assert svc.history() is E and E.ready()
+    log = T.range(limit=10**7)
+    txs = sorted({v["tx_from"] for v in log})
+    close = [(a, b) for a, b in zip(txs, txs[1:]) if a[:23] == b[:23]]
+    assert close, "the fixture has versions written within one millisecond of each other"
+    snap = lambda vs: sorted(vs, key=lambda v: (v["id"], v["tx_from"], v["vid"]))  # noqa: E731  (the table leaves the slices of one thing unordered)
+    probes = [*txs[::max(1, len(txs) // 25)], *[t for pair in close[:10] for t in pair], "2026-03-01", "2031-01-01"]
+    for tx in probes:
+        for kind, valid in (("assertions", None), ("assertions", "2026-04-01"), ("entities", "2026-06-15T12:00:00.000000+00:00"), ("evidence", None), ("class", None)):
+            assert snap(T.snapshot(kind, valid, tx)) == E.snapshot(kind, valid, tx), (kind, valid, tx)
+    assert snap(T.snapshot("assertions")) == E.snapshot("assertions")
+    assert snap(T.snapshot("assertions", "2026-04-01", valid_filter=False)) == E.snapshot("assertions", "2026-04-01", valid_filter=False)
+    fid = max((v for v in log if v["kind"] == "assertions"), key=lambda v: sum(1 for x in log if x["id"] == v["id"]))["id"]
+    assert T.history("assertions", fid) == E.history("assertions", fid) and len(E.history("assertions", fid)) > 1
+    assert T.get("assertions", fid, txs[len(txs) // 2]) == E.get("assertions", fid, txs[len(txs) // 2]) and T.get("assertions", fid) == E.get("assertions", fid)
+    order = lambda vs: sorted(vs, key=lambda v: (v["tx_from"], v["vid"]))  # noqa: E731  (the table leaves ties in tx_from unordered)
+    for kw in ({}, {"kind": "assertions", "valid_from": "2026-03-01", "valid_to": "2026-05-01"}, {"tx_from": close[0][0], "tx_to": close[0][1]},
+               {"kind": "entities", "tx_from": txs[len(txs) // 3]}, {"kind": "assertions", "valid_from": "2026-05-01", "tx_to": txs[len(txs) // 2]}):
+        assert order(T.range(**kw, limit=10**6)) == E.range(**kw, limit=10**6), kw
+    assert [v["vid"] for v in E.range("assertions", limit=7)] == [v["vid"] for v in order(T.range("assertions", limit=10**6))[:7]]
+    for a, b, kind in ((txs[5], txs[40], None), (close[0][1], None, "assertions"), (None, close[0][1], "evidence")):
+        assert order(T.learned(a, b, kind, 10**6)) == E.learned(a, b, kind, 10**6), (a, b, kind)
+    eid = past["entity"]["id"]
+    assert order(T.facts_of(eid)) == E.facts_of(eid) and E.facts_of(eid)
+    d1, d2 = S.bt.Point.of("2026-03-01", txs[len(txs) // 2]), S.bt.Point.of("2026-06-01", None)
+    assert T.diff("assertions", d1, d2) == E.diff("assertions", d1, d2)
+    xa, xb = T.axes(), E.axes()
+    key = lambda m: (m["at"], m["author_kind"] or "")  # noqa: E731
+    assert {**xa, "tx_marks": sorted(xa["tx_marks"], key=key)} == {**xb, "tx_marks": sorted(xb["tx_marks"], key=key)}
+    # and over HTTP: the /temporal routes of the two services agree
+    pg, es = past["pg"], past["es"]
+    for path, params in ((f"/temporal/history/fact/{fid}", {}), (f"/temporal/timeline/{eid}", {}), (f"/temporal/timeline/{eid}", {"tx_at": txs[len(txs) // 2]}),
+                         ("/temporal/snapshot/assertions", {"valid_at": "2026-04-01", "tx_at": txs[len(txs) // 2]}),
+                         ("/temporal/diff", {"from_valid": "2026-03-01", "to_valid": "2026-06-01"}), ("/temporal/learned", {"tx_from": txs[-30], "kind": "assertions"})):
+        ra, rb = pg.get(path, params=params), es.get(path, params=params)
+        assert ra.status_code == rb.status_code == 200 and ra.json() == rb.json(), path
+    prop = next(v["data"]["property_id"] for v in E.facts_of(eid) if v["data"]["subject_id"] == eid)
+    assert pg.get(f"/temporal/plane/{eid}/{prop}").json() == es.get(f"/temporal/plane/{eid}/{prop}").json()
+
+
+def test_past_read_models_follow_the_log_and_are_kept_few(past, monkeypatch):
+    from ontosvc.search import history as Hs
+
+    st, svc, es = past["st"], past["svc"], past["es"]
+    asof, sync = svc.search.asof, Syncer(svc.search)
+    V = S.versions
+    feed = lambda since: sync.handle([event("versions", r, op="c") for r in st.raw_rows(V, (V.c.tx_from > since) | (V.c.tx_to > since))])  # noqa: E731
+    # "what was true in April, as believed today" moves when today's belief moves
+    open_pt, was = {"valid_at": "2026-04-01"}, S.bt.today()
+    before = es.get("/ui/entities", params={**open_pt, "limit": 500}).json()
+    n = asof.built
+    assert es.get("/ui/entities", params={**open_pt, "limit": 500}).json() == before and asof.built == n
+    eid = st.add_entity(st.active_entities()[0]["class_id"], "Kestrel Works")
+    st.update(S.entities, S.entities.c.id == eid, valid_from="2026-01-01")
+    feed(was)
+    after = es.get("/ui/entities", params={**open_pt, "limit": 500}).json()
+    assert after["total"] == before["total"] + 1 and asof.built == n + 1
+    assert same_list(past, "/ui/entities", open_pt)["total"] == after["total"]
+    # a settled point in the past is built once and not again, whatever is written afterwards
+    monkeypatch.setattr(Hs, "SETTLE_S", 0)
+    old_pt = {"tx_at": past["marks"][10]}
+    es.get("/ui/facts", params=old_pt)
+    n, was = asof.built, S.bt.today()
+    st.add_entity(st.active_entities()[0]["class_id"], "Osprey Mills")
+    feed(was)
+    es.get("/ui/facts", params=old_pt)
+    assert asof.built == n
+    # a set removed under a running service (another process evicted it) is rebuilt by the read that misses it
+    sets = asof._sets()
+    asof._drop([i for v in sets.values() for i in v])
+    assert asof.status()["sets"] == 0
+    assert same_list(past, "/ui/facts", old_pt)["total"] > 0 and asof.built == n + 1
+    # only the newest few points are kept
+    monkeypatch.setattr(asof, "keep", 2)
+    for m in past["marks"][3:8]:
+        assert es.get("/ui/graph", params={"tx_at": m}).status_code == 200
+    assert asof.status()["sets"] == 2 and asof.status()["indices"] == 10
+    # erasing source text (a purge) leaves no copy of it in any read model of a past point
+    sync.handle([event("blobs", None, {"sha": "0" * 64}, "d")])
+    assert asof.status()["sets"] == 0
+
+
+def test_closing_a_large_version_keeps_its_content(past):
+    """Postgres leaves an unchanged large `data` out of the log record of the update that closes a version."""
+    st, svc = past["st"], past["svc"]
+    sync, V = Syncer(svc.search), S.versions
+    v = st.raw_rows(V, V.c.kind == "entities", V.c.tx_to.is_(None))[0]
+    closed = {k: x for k, x in v.items() if k != "data"} | {"tx_to": S.bt.today()}
+    with st.raw_engine.begin() as c:
+        c.execute(V.update().where(V.c.vid == v["vid"]).values(tx_to=closed["tx_to"]))
+    try:
+        sync.handle([event("versions", closed)])
+        doc = svc.search.es.mget("versions", [v["vid"]])[v["vid"]]
+        assert doc["row"] == v["data"] and doc["name"] == v["data"]["name"] and doc["raw"]["tx_to"] == closed["tx_to"] and not doc["current"]
+    finally:
+        with st.raw_engine.begin() as c:
+            c.execute(V.update().where(V.c.vid == v["vid"]).values(tx_to=None))
+        sync.handle([event("versions", v)])
+
+
+def test_an_index_from_an_older_release_falls_back_until_it_is_rebuilt(past):
+    svc, es = past["svc"], past["es"]
+    E, raw = svc.search.history, svc.search.es
+    old = raw.serving("versions")
+    raw.req("PUT", f"/{old}/_mapping", {"_meta": {"dims": raw.dims, "rev": 1}})  # as an index built before whole rows were stored
+    E._ready = (False, 0.0)
+    try:
+        assert not E.ready() and svc.history() is svc.store.temporal
+        n = svc.search.asof.built
+        pt = past["points"][0]
+        assert same_list(past, "/ui/facts", pt)["total"] > 0 and svc.search.asof.built == n  # answered from the table, as before
+        assert es.get("/search/status").json()["time_travel"]["from_elasticsearch"] is False
+        assert "versions" in svc.search.ensure()  # what `ontosvc cdc run` does at start
+        E._ready = (False, 0.0)
+        assert E.ready() and raw.serving("versions") != old
+        assert same_list(past, "/ui/facts", pt)["total"] > 0 and svc.search.asof.built == n + 1
+    finally:
+        E._ready = (False, 0.0)
+
+
+def test_the_first_read_of_a_point_does_not_wait_for_its_read_models(past, monkeypatch):
+    svc, es, sql = past["svc"], past["es"], past["sql"]
+    asof = svc.search.asof
+    asof.wait()
+    asof.drop_all()
+    monkeypatch.setattr(asof, "wait_ms", 0)
+    hold = asof._slot
+    hold.acquire()  # the build cannot start: every read below is answered while the point has no read models
+    try:
+        pt, n = {"tx_at": past["marks"][20], "valid_at": "2026-03-20"}, asof.built
+        del sql[:]
+        during = [same_list(past, "/ui/facts", {**pt, "state": "all"}), same_list(past, "/ui/entities", pt)]
+        assert asof.built == n and asof.status()["sets"] == 0 and during[0]["total"] > 0
+        del sql[:]
+        assert es.get("/ui/facts", params={**pt, "state": "all", "limit": 500}).json()["total"] == during[0]["total"] and sql == []  # still not Postgres
+    finally:
+        hold.release()
+    asof.wait()
+    assert asof.built == n + 1 and asof.status()["sets"] == 1
+    now = [same_list(past, "/ui/facts", {**pt, "state": "all"}), same_list(past, "/ui/entities", pt)]  # rows and facets compared inside
+    assert [x["total"] for x in now] == [x["total"] for x in during] and asof.built == n + 1

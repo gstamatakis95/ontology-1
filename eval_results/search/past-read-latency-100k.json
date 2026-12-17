@@ -1,0 +1,108 @@
+{
+ "facts": 100000,
+ "point": {
+  "tx_at": "2026-12-17T09:21:13.423627+00:00"
+ },
+ "versions_indexed": 212563,
+ "index_seconds": 101.3,
+ "first_read_ms": {
+  "postgres": 5988,
+  "elasticsearch": 7696
+ },
+ "point_build": {
+  "documents": {
+   "entities": 10000,
+   "facts": 100000,
+   "documents": 500,
+   "schema": 13,
+   "oplog": 13
+  },
+  "took_ms": 33625
+ },
+ "requests": [
+  {
+   "request": "entities, first page",
+   "postgres": 1052.1,
+   "elasticsearch_while_building": 1129.1,
+   "elasticsearch": 19.0,
+   "speedup": 55.4
+  },
+  {
+   "request": "entities, by fact count",
+   "postgres": 1066.1,
+   "elasticsearch_while_building": 1059.1,
+   "elasticsearch": 18.4,
+   "speedup": 57.9
+  },
+  {
+   "request": "entities, name contains",
+   "postgres": 988.5,
+   "elasticsearch_while_building": 979.6,
+   "elasticsearch": 18.6,
+   "speedup": 53.1
+  },
+  {
+   "request": "facts, newest",
+   "postgres": 3443.3,
+   "elasticsearch_while_building": 4418.9,
+   "elasticsearch": 26.3,
+   "speedup": 130.9
+  },
+  {
+   "request": "facts, text and status filter",
+   "postgres": 1568.3,
+   "elasticsearch_while_building": 1572.8,
+   "elasticsearch": 24.4,
+   "speedup": 64.3
+  },
+  {
+   "request": "facts of one entity",
+   "postgres": 134.6,
+   "elasticsearch_while_building": 95.4,
+   "elasticsearch": 20.7,
+   "speedup": 6.5
+  },
+  {
+   "request": "facts, low confidence",
+   "postgres": 1528.2,
+   "elasticsearch_while_building": 1549.9,
+   "elasticsearch": 20.1,
+   "speedup": 76.0
+  },
+  {
+   "request": "entity page",
+   "postgres": 318.8,
+   "elasticsearch_while_building": 343.7,
+   "elasticsearch": 39.1,
+   "speedup": 8.2
+  },
+  {
+   "request": "graph, top 150",
+   "postgres": 1766.4,
+   "elasticsearch_while_building": 1645.1,
+   "elasticsearch": 54.2,
+   "speedup": 32.6
+  },
+  {
+   "request": "graph around one entity",
+   "postgres": 1638.4,
+   "elasticsearch_while_building": 1742.4,
+   "elasticsearch": 91.0,
+   "speedup": 18.0
+  },
+  {
+   "request": "ontology map with counts",
+   "postgres": 984.4,
+   "elasticsearch_while_building": 1007.4,
+   "elasticsearch": 18.0,
+   "speedup": 54.7
+  },
+  {
+   "request": "quality page",
+   "postgres": 2931.2,
+   "elasticsearch_while_building": 2971.8,
+   "elasticsearch": 1323.9,
+   "speedup": 2.2
+  }
+ ]
+}
