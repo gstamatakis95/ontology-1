@@ -42,7 +42,8 @@ def serve(host: str = "127.0.0.1", port: int = 8000, db: Optional[str] = None, b
 @app.command()
 def demo(db: str = typer.Option("sqlite:///demo.db", help="Database to fill. Use a fresh one."),
          domain: str = typer.Option("saas_support", help="saas_support | insurance_claims | knowledge | temporal"), serve_after: bool = typer.Option(True, "--serve/--no-serve"),
-         host: str = "127.0.0.1", port: int = 8000) -> None:
+         host: str = "127.0.0.1", port: int = 8000,
+         backdate: bool = typer.Option(False, help="temporal only: learn each call the day after it took place, so questions about past belief have an answer")) -> None:
     """Load the synthetic sample corpus, run both agents on it, and open the workbench on the result."""
     from . import store as S
     from .evals import gold as G
@@ -57,6 +58,13 @@ def demo(db: str = typer.Option("sqlite:///demo.db", help="Database to fill. Use
 
         K.build(svc.store)
         typer.echo(json.dumps(after_population(svc.store, svc.backend)))
+    elif domain == "temporal" and backdate:  # the same calls, each learned the day after it took place (docs/16)
+        from .evals.replay import read_dated
+        from .team import seed_demo
+
+        r = read_dated(svc)
+        seed_demo(svc)
+        typer.echo(f"{r['calls']} dated calls, learned between {r['learned_from'][:10]} and {r['learned_to'][:10]}; {r['versions']} versions on record")
     elif domain == "temporal":  # the dated calls of docs/13, read one at a time so that our knowledge has a history too
         from .evals import temporal as TE
         from .team import seed_demo
@@ -99,6 +107,33 @@ def alerts(db: Optional[str] = None, today: str = typer.Option("", help="Pretend
     from .alerts import Alerts
 
     typer.echo(json.dumps(Alerts(_svc(db, "heuristic")).scan(today or None)))
+
+
+@app.command()
+def ask(question: str, db: Optional[str] = None, valid_at: Optional[str] = typer.Option(None, help="the day in the world to answer for, when the question names none"),
+        tx_at: Optional[str] = typer.Option(None, help="the moment of knowledge to answer from, when the question names none"),
+        claude: bool = typer.Option(False, help="have Claude word the answer from the retrieved facts (costs money; the default costs nothing)"),
+        as_json: bool = typer.Option(False, "--json")) -> None:
+    """Answer a question from the graph, with the facts and source quotes it rests on."""
+    import re
+
+    from .ask import ask as ask_
+
+    a = ask_(_svc(db, "claude" if claude else None), question, valid_at, tx_at, mode="claude" if claude else "rules")
+    if as_json:
+        typer.echo(json.dumps(a, indent=1, default=str))
+        return
+    i = a["interpretation"]
+    typer.echo(f"world: {i['valid']['label']}   knowledge: {i['known']['label']}   written by: {a['writer']}\n")
+    typer.echo(re.sub(r"\*\*", "", a["answer"]))
+    if a["compare"]:
+        typer.echo("\nToday: " + re.sub(r"\*\*", "", a["compare"]["text"]))
+    for n in a["notes"]:
+        typer.echo(f"\nNote: {n}")
+    for c in a["citations"]:
+        typer.echo(f"\n[{c['n']}] {c['text']}" + (f"  ({c.get('valid_from') or '?'} to {c.get('valid_to') or 'open'}, {str(c.get('review')).lower()})" if c["kind"] == "fact" else ""))
+        for e in c["evidence"]:
+            typer.echo(f"      “{e['quote']}”  ({e['doc_title']})")
 
 
 @app.command()

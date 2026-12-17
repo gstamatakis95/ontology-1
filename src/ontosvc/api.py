@@ -163,6 +163,9 @@ def create_app(service: Service | None = None) -> FastAPI:
     from .search.api import build_router as build_search_router
 
     app.include_router(build_search_router(svc, dep))  # hybrid search, time travel, index status
+    from .ask import install as install_ask
+
+    install_ask(app, svc, dep)  # ask the graph: answers with cited facts and quotes, on both time axes
     app.add_middleware(SyncMarker, svc=svc)  # read-your-own-writes when the reads come from Elasticsearch
 
     # ---- sources -----------------------------------------------------------------------
