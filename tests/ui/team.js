@@ -2,7 +2,8 @@
 // prioritised queue, conflicts, proposals, quality, glossary, saved views, export, stale-edit protection.
 // Drives the real UI and checks the result of every write through the API.
 //
-//   ontosvc demo --db sqlite:///team.db --port 8766 &       (a throwaway database: this test edits it)
+//   ONTOSVC_DEMO_ALERTS=0 ontosvc demo --db sqlite:///team.db --port 8766 &     (a throwaway database: this test edits it;
+//                                           without the alert demo calls, which would change the order of the review queue)
 //   node tests/ui/team.js http://127.0.0.1:8766 [screenshot-dir]
 //
 // Needs Node 18+ and Playwright. It is not part of the pytest run.

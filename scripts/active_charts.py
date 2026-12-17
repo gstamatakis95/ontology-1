@@ -1,4 +1,4 @@
-"""Charts for docs/15-active-learning.md from eval_results/active-test.json.  python scripts/active_charts.py"""
+"""Charts for docs/21-active-learning.md from eval_results/active-test.json.  python scripts/active_charts.py"""
 import json
 from pathlib import Path
 

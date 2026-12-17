@@ -165,7 +165,7 @@ def required_role(path: str, data: Any) -> str:
     if path.startswith("/review/tags"):
         items = (data or {}).get("items") or [data or {}]
         return "steward" if any(i.get("kind") in ("class", "property") for i in items if isinstance(i, dict)) else "curator"
-    if path.startswith(("/ui/entities", "/ui/facts", "/review/items", "/entities")):
+    if path.startswith(("/ui/entities", "/ui/facts", "/review/items", "/entities", "/ui/uploads")):
         return "curator"
     return "steward"
 

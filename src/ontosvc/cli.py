@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Optional
 
@@ -41,7 +42,8 @@ def serve(host: str = "127.0.0.1", port: int = 8000, db: Optional[str] = None, b
 @app.command()
 def demo(db: str = typer.Option("sqlite:///demo.db", help="Database to fill. Use a fresh one."),
          domain: str = typer.Option("saas_support", help="saas_support | insurance_claims | knowledge | temporal"), serve_after: bool = typer.Option(True, "--serve/--no-serve"),
-         host: str = "127.0.0.1", port: int = 8000) -> None:
+         host: str = "127.0.0.1", port: int = 8000,
+         backdate: bool = typer.Option(False, help="temporal only: learn each call the day after it took place, so questions about past belief have an answer")) -> None:
     """Load the synthetic sample corpus, run both agents on it, and open the workbench on the result."""
     from . import store as S
     from .evals import gold as G
@@ -56,6 +58,13 @@ def demo(db: str = typer.Option("sqlite:///demo.db", help="Database to fill. Use
 
         K.build(svc.store)
         typer.echo(json.dumps(after_population(svc.store, svc.backend)))
+    elif domain == "temporal" and backdate:  # the same calls, each learned the day after it took place (docs/16)
+        from .evals.replay import read_dated
+        from .team import seed_demo
+
+        r = read_dated(svc)
+        seed_demo(svc)
+        typer.echo(f"{r['calls']} dated calls, learned between {r['learned_from'][:10]} and {r['learned_to'][:10]}; {r['versions']} versions on record")
     elif domain == "temporal":  # the dated calls of docs/13, read one at a time so that our knowledge has a history too
         from .evals import temporal as TE
         from .team import seed_demo
@@ -65,6 +74,9 @@ def demo(db: str = typer.Option("sqlite:///demo.db", help="Database to fill. Use
         for i, d in enumerate(docs[5:] + docs[:5]):  # the five oldest calls turn up last
             run_.read(d)
         seed_demo(svc)
+        from .timeline_api import seed_story
+
+        seed_story(svc)  # two corrections by people, so the knowledge axis shows more than the agents
         typer.echo(f"{len(docs)} dated calls read one at a time; {svc.store.temporal.axes()['versions']} versions on record")
     else:
         g = H.Gold(G.generate(domain))
@@ -82,6 +94,17 @@ def demo(db: str = typer.Option("sqlite:///demo.db", help="Database to fill. Use
 
         n = seed_learning(svc, oracle(svc.store, g, located))  # two of them have reviewed a little already
         typer.echo(f"{n} facts reviewed by the demo team, so the Learning screen has a history")
+    from .alerts import seed_demo as seed_alerts
+
+    # watches, and a few new calls that raise alerts (only on a fresh database with a team); ONTOSVC_DEMO_ALERTS=0 leaves them out
+    seeded = seed_alerts(svc) if os.environ.get("ONTOSVC_DEMO_ALERTS", "1") != "0" else {}
+    if seeded:
+        typer.echo(f"alerts: {json.dumps(seeded)}")
+    from .align.service import Aligner
+
+    if Aligner(svc.store).state() is None:  # first suggestions of mappings to schema.org and FIBO, for the Standards screen
+        a = Aligner(svc.store).refresh()
+        typer.echo(f"alignment: {a['suggestions']} candidate mappings to {', '.join(a['vocabularies'])}")
     if serve_after:
         import uvicorn
 
@@ -92,8 +115,43 @@ def demo(db: str = typer.Option("sqlite:///demo.db", help="Database to fill. Use
 
 
 @app.command()
+def alerts(db: Optional[str] = None, today: str = typer.Option("", help="Pretend it is this day when checking end dates.")) -> None:
+    """Look for contradicted, expired and changed facts since the last scan and alert the people concerned."""
+    from .alerts import Alerts
+
+    typer.echo(json.dumps(Alerts(_svc(db, "heuristic")).scan(today or None)))
+
+
+@app.command()
+def ask(question: str, db: Optional[str] = None, valid_at: Optional[str] = typer.Option(None, help="the day in the world to answer for, when the question names none"),
+        tx_at: Optional[str] = typer.Option(None, help="the moment of knowledge to answer from, when the question names none"),
+        claude: bool = typer.Option(False, help="have Claude word the answer from the retrieved facts (costs money; the default costs nothing)"),
+        as_json: bool = typer.Option(False, "--json")) -> None:
+    """Answer a question from the graph, with the facts and source quotes it rests on."""
+    import re
+
+    from .ask import ask as ask_
+
+    a = ask_(_svc(db, "claude" if claude else None), question, valid_at, tx_at, mode="claude" if claude else "rules")
+    if as_json:
+        typer.echo(json.dumps(a, indent=1, default=str))
+        return
+    i = a["interpretation"]
+    typer.echo(f"world: {i['valid']['label']}   knowledge: {i['known']['label']}   written by: {a['writer']}\n")
+    typer.echo(re.sub(r"\*\*", "", a["answer"]))
+    if a["compare"]:
+        typer.echo("\nToday: " + re.sub(r"\*\*", "", a["compare"]["text"]))
+    for n in a["notes"]:
+        typer.echo(f"\nNote: {n}")
+    for c in a["citations"]:
+        typer.echo(f"\n[{c['n']}] {c['text']}" + (f"  ({c.get('valid_from') or '?'} to {c.get('valid_to') or 'open'}, {str(c.get('review')).lower()})" if c["kind"] == "fact" else ""))
+        for e in c["evidence"]:
+            typer.echo(f"      “{e['quote']}”  ({e['doc_title']})")
+
+
+@app.command()
 def ingest(path: Path, db: Optional[str] = None) -> None:
-    """Ingest a file or a directory of transcripts (.json, .vtt, .srt, .txt) and pages (.html, .json)."""
+    """Ingest a file or a directory: transcripts (.json, .vtt, .srt, .txt), pages (.html, .md, .json) and documents (.pdf, .docx, .pptx)."""
     from . import ingest as I
 
     svc = _svc(db, "heuristic")
@@ -118,11 +176,94 @@ def populate(db: Optional[str] = None, backend: Optional[str] = None, only_new: 
 
 
 @app.command()
-def export(fmt: str = typer.Argument("owl", help="owl | shacl | linkml | jsonschema | json"), db: Optional[str] = None) -> None:
-    """Print the accepted ontology in an interchange format."""
+def export(fmt: str = typer.Argument("owl", help="owl | shacl | linkml | jsonschema | json | sssom | jsonld-context | instances | instances-jsonld"),
+           db: Optional[str] = None, mappings: str = typer.Option("accepted", help="accepted | all | none: which mappings to standard vocabularies to write"),
+           review: bool = typer.Option(True, "--review/--no-review", help="write the review status of every element")) -> None:
+    """Print the accepted ontology in an interchange format. OWL carries review status and accepted mappings."""
     from .export import export as ex
 
-    typer.echo(ex(_svc(db, "heuristic").store.ontology(), fmt)[0])
+    st = _svc(db, "heuristic").store
+    typer.echo(ex(st.ontology(), fmt, st, mappings, review)[0])
+
+
+align_app = typer.Typer(help="Align the learned ontology to standard vocabularies (schema.org, FIBO, your own).", no_args_is_help=True)
+app.add_typer(align_app, name="align")
+
+
+@align_app.command("run")
+def align_run(db: Optional[str] = None, embedder: Optional[str] = typer.Option(None, help="none | auto | m2v:<model> | st:<model>")) -> None:
+    """Match every class and property against the vocabularies and store the suggestions. Decisions people made stay."""
+    from .align.service import Aligner
+
+    typer.echo(json.dumps(Aligner(_svc(db, "heuristic").store).refresh(embedder=embedder), indent=1))
+
+
+@align_app.command("show")
+def align_show(db: Optional[str] = None) -> None:
+    """Print the best suggestion or decision for every class and property."""
+    from .align.service import Aligner
+
+    v = Aligner(_svc(db, "heuristic").store).view()
+    for e in v["elements"]:
+        cells = []
+        for vid, s in e["slots"].items():
+            t = s["accepted"] or s["suggestion"]
+            cells.append(f"{vid}: " + (f"{t['term']} ({t['relation']}, {'accepted' if s['accepted'] else format(t['confidence'], '.2f')})" if t else s["state"].replace("_", " ")))
+        typer.echo(f"{e['kind']:8} {e['label']:26} " + " | ".join(cells))
+
+
+@align_app.command("accept")
+def align_accept(min_confidence: float = typer.Option(0.9, help="accept every undecided suggestion at or above this"), db: Optional[str] = None,
+                 reviewer: str = "cli") -> None:
+    """Accept confident suggestions in bulk."""
+    from .align.service import Aligner
+
+    typer.echo(json.dumps(Aligner(_svc(db, "heuristic").store).bulk_accept(min_confidence, by=reviewer)["accepted"]))
+
+
+@align_app.command("vocabularies")
+def align_vocabs() -> None:
+    """List the vocabularies the matcher knows."""
+    from .align import vocab as V
+
+    for v in V.registry().values():
+        typer.echo(json.dumps(v.meta()))
+
+
+@align_app.command("add-vocab")
+def align_add_vocab(path: Path, vid: str = typer.Option(..., "--id", help="short id, e.g. org"), name: str = typer.Option(..., help="display name"),
+                    namespace: list[str] = typer.Option(..., help="keep terms whose IRI starts with this (repeatable)"),
+                    prefix: Optional[str] = typer.Option(None, help="CURIE prefix when there is one namespace"),
+                    homepage: str = "", license: str = "", fmt: Optional[str] = typer.Option(None, "--format", help="rdflib format; guessed from the file name")) -> None:
+    """Add any OWL or RDFS vocabulary (Turtle, RDF/XML, JSON-LD) to the matcher. It is stored in the state directory."""
+    from rdflib import Graph
+
+    from .align import vocab as V
+
+    g = Graph()
+    g.parse(str(path), format=fmt)
+    v = V.from_rdf(g, vid, name, namespace, license=license, homepage=homepage, prefix=prefix)
+    if not v.terms:
+        raise typer.BadParameter("no class or property of that namespace was found in the file")
+    V.dump(v, V.user_dir() / f"{vid}.json.gz")
+    typer.echo(json.dumps(v.meta()))
+
+
+@app.command("eval-align")
+def eval_align(strict: bool = False, embedder: Optional[str] = None, rows: bool = False, fit: bool = False) -> None:
+    """Score the alignment matcher on the labelled set of the two demo domains."""
+    from .evals import alignment as A
+
+    r = A.run(embedder)
+    if fit:
+        typer.echo(f"calibration fitted on saas_support: {A.fit([x for x in r['rows'] if x['domain'] == 'saas_support'])}")
+    if rows:
+        for x in r["rows"]:
+            if x["top"] or x["ok"]:
+                typer.echo(f"{x['domain'][:5]} {x['kind'][:5]:5} {x['label']:24} {x['vocab']:6} {str(x['top']):44} {x['conf']:.2f} rank={x['rank']} {x['verdict']}")
+    typer.echo(json.dumps({k: r[k] for k in ("embedder", "missing_terms", "domains", "all", "gates")}, indent=1))
+    if strict and (r["missing_terms"] or not all(g["pass"] for g in r["gates"])):
+        raise typer.Exit(1)
 
 
 @app.command()
@@ -223,6 +364,23 @@ def eval_temporal(backend: str = "heuristic", out: Path = Path("eval_results"), 
     typer.echo(T.markdown(res))
     typer.echo(f"results: {path}")
     raise typer.Exit(1 if not res["summary"]["hard_gates_passed"] or (strict and res["summary"]["failed"]) else 0)
+
+
+@app.command("eval-valid-time")
+def eval_valid_time(backend: str = "claude", out: Path = Path("eval_results"),
+                    sets: str = typer.Option("natural,plain", help="natural: calls as people talk; plain: the rule reader's own sentences.")) -> None:
+    """How well valid time is read from wording: the rules, the model, and the model with the rules as fallback,
+    on the same extracted facts. With the claude backend this makes model calls (about 200 small ones for both sets)."""
+    from .config import make_backend
+    from .evals import valid_time as VT
+
+    be = make_backend(backend)
+    res = [VT.run(be, s, log=lambda m: typer.echo(m, err=True)) for s in sets.split(",") if s]
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / f"valid-time-{backend}.json"
+    path.write_text(json.dumps({"backend": getattr(be, "name", backend), "results": res}, indent=1))
+    typer.echo(VT.markdown(res))
+    typer.echo(f"results: {path}")
 
 
 @app.command("eval-active")

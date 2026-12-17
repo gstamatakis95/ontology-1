@@ -279,3 +279,38 @@ def test_temporal_gates_pass_on_the_offline_backend():
     r = E.run_temporal(HeuristicBackend, orders=1, log=lambda s: None)
     assert r["summary"]["hard_gates_passed"], r["summary"]["failed"]
     assert not r["summary"]["failed"], r["summary"]["failed"]
+
+
+# ---- who reads valid time: the backend or the rules ---------------------------------------------------
+
+def _vt(fact, time_source="backend", status="asserted", date="2026-06-09"):
+    from collections import Counter
+    from types import SimpleNamespace
+
+    from ontosvc.backends.base import RawFact
+    from ontosvc.population import PopParams, Population
+
+    pop = Population.__new__(Population)
+    pop.p, pop.stats = PopParams(time_source=time_source), Counter()
+    f = RawFact(subject="Juniper Labs", predicate="subscribes to", object="Scale", status=status, **fact)
+    vf, vt, info = pop._valid_time(SimpleNamespace(date=date), f, SimpleNamespace(range="Plan"), None)
+    return vf, vt, info.get("rule")
+
+
+def test_a_backend_that_reads_time_is_believed_when_it_gives_one_and_when_it_gives_none():
+    quote = "Juniper Labs has been with us since 2021 and is on Scale."
+    # the rules date the plan by the date of something else in the sentence
+    assert _vt({"quote": quote}) == ("2021-01-01", None, "since")
+    # a backend that looked and found no time for this fact: it holds from the day of the source, the rules are not asked
+    assert _vt({"quote": quote, "time_read": "none"}) == ("2026-06-09", None, None)
+    assert _vt({"quote": quote, "time_read": "none"}, time_source="both") == ("2021-01-01", None, "since")
+    # the backend's own reading, from words the rules cannot read
+    said = {"quote": "When did Juniper Labs move to Scale?", "valid_from": "2026-04-14", "time_phrase": "On the 14th of April", "time_read": "read"}
+    assert _vt(said) == ("2026-04-14", None, "backend")
+    assert _vt(said, time_source="rules") == ("2026-06-09", None, None)
+    # an end read by the backend is an explicit end (cascade.retime leaves it alone); a denial starts on the stated day
+    ended = {"quote": "Juniper Labs came off Scale.", "valid_to": "2026-03-31", "time_phrase": "on 31 March", "time_read": "read"}
+    assert _vt(ended) == (None, "2026-03-31", "backend+until")
+    assert _vt(ended, status="negated") == ("2026-03-31", None, "backend")
+    # a reading that failed the backend's checks: the rules get their turn
+    assert _vt({"quote": "Juniper Labs has been on Scale since March.", "time_read": "dropped"}) == ("2026-03-01", None, "since")

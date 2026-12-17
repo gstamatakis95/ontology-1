@@ -182,6 +182,28 @@ def test_postgres_to_elasticsearch_through_debezium():
             assert not errors, errors
             assert es.count("blobs", {"ids": {"values": [sha]}}) == 0 and svc.search.asof.status()["sets"] == 0
 
+        # 4e. a file dropped on the workbench: stored and extracted in Postgres by the upload worker, which knows nothing
+        # about Elasticsearch either; the source, its facts and the upload's own record arrive with the stream
+        from test_uploads import note_pdf
+
+        r = es_client.post("/ui/uploads", params={"name": "northwind-review.pdf"}, content=note_pdf(), headers={"x-ontosvc-actor": "ana"})
+        assert r.status_code == 202, r.text
+        assert es_client.app.state.uploads.wait(120)
+        up = es_client.get(f"/ui/uploads/{r.json()['id']}").json()
+        assert up["status"] == "done" and up["facts"] >= 5, up
+        mark = cdc.bump_marker(st)
+        wait_for(lambda: caught_up(mark) or errors, 30, "the dropped file to arrive")
+        assert not errors, errors
+        hit = es_client.get("/ui/documents", params={"q": "Northwind Robotics"}).json()["items"]
+        assert [d["id"] for d in hit] == [up["doc_id"]] and hit[0]["facts"] == up["facts"] and hit[0]["source_ref"] == "upload:northwind-review.pdf"
+        assert es.count("facts", {"term": {"doc_ids": up["doc_id"]}}) == up["facts"]
+        if native:  # the upload's own steps are on the transaction axis, and Elasticsearch has them too
+            steps = svc.search.history.history("runs", r.json()["id"])
+            assert len(steps) >= 3 and steps == st.temporal.history("runs", r.json()["id"]) and steps[0]["author"] == "ana"
+        for path, params in (("/ui/entities", {"limit": 500}), ("/ui/facts", {"limit": 500, "state": "all"}), ("/ui/documents", {"limit": 500})):
+            a, b = pg.get(path, params=params).json(), es_client.get(path, params=params).json()
+            assert a["total"] == b["total"] and {i["id"] for i in a["items"]} == {i["id"] for i in b["items"]}, path
+
         # 5. a rebuild while the stream runs ends in sync
         svc.search.reindex(["entities", "facts"])
         assert all(m["in_sync"] for k, m in svc.search.status()["models"].items() if k in ("entities", "facts"))
