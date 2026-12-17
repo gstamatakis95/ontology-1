@@ -150,6 +150,9 @@ def create_app(service: Service | None = None) -> FastAPI:
     from .knowledge import build_knowledge_router
 
     app.include_router(build_knowledge_router(svc, dep))
+    from .align.api import build_router as build_align_router
+
+    app.include_router(build_align_router(svc, dep))  # mappings to schema.org, FIBO and other standard vocabularies
     from .team import install as install_team
 
     install_team(app, svc, dep)  # people, roles, discussion, assignment; also the gate that enforces roles
@@ -204,8 +207,10 @@ def create_app(service: Service | None = None) -> FastAPI:
         return diff(guard(st.ontology, frm), guard(st.ontology, to))
 
     @app.get("/ontology/export", dependencies=dep)
-    def ontology_export(format: str = "owl", version: str | None = None) -> Response:
-        text, mime = guard(export, guard(st.ontology, version), format)
+    def ontology_export(format: str = "owl", version: str | None = None, mappings: str = "accepted", review: bool = True) -> Response:
+        """owl | shacl | linkml | jsonschema | json | sssom | jsonld-context | instances | instances-jsonld. The OWL export carries
+        the review status of every class and property and the accepted mappings to standard vocabularies."""
+        text, mime = guard(export, guard(st.ontology, version), format, st, mappings, review)
         return Response(text, media_type=mime)
 
     @app.post("/ontology/ops", dependencies=dep)

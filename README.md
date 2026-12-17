@@ -45,7 +45,8 @@ ontosvc discover                      # finds schema changes and applies them
 ontosvc populate                      # extracts facts, available at once
 ontosvc serve                         # API and the workbench UI on http://127.0.0.1:8000
 ontosvc demo                          # or: load sample data, run both agents, open the workbench
-ontosvc export owl                    # owl | shacl | linkml | jsonschema | json
+ontosvc export owl                    # owl | shacl | linkml | jsonschema | json | sssom | jsonld-context | instances
+ontosvc align run                     # suggest mappings to schema.org and FIBO; review them at #/standards (docs/16)
 ontosvc validate                      # tier 3 validity checks, exit 1 on violation
 ontosvc mcp                           # MCP server on stdio
 ```

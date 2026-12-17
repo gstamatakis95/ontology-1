@@ -344,6 +344,9 @@ def install(app: FastAPI, svc: Service, dep: list[Any]) -> None:
         from .export import kb_history_graph, schema_history_graph
 
         g = schema_history_graph(st) + kb_history_graph(st)
+        from .export import instance_review
+
+        instance_review(g, st)  # the review status of each fact, on its current version
         return Response(g.serialize(format="trig" if format == "trig" else "turtle"), media_type="text/turtle")
 
     @r.get("/es")

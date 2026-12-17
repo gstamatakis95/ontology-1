@@ -19,6 +19,7 @@ Docs 01 to 03 are Markdown snapshots of the three design docs, exported after th
 | Elasticsearch read side and the Debezium change stream: what lives where and why, the read models, hybrid search, both time axes, freshness, operations, what was not moved | [12-elasticsearch-and-cdc.md](12-elasticsearch-and-cdc.md) | |
 | The bitemporal graph: valid time and transaction time on every row, the versions log, corrections against changes in the world, timelines, time read from text, source deletion, duplicate merging, time-travel reads, the temporal gates | [13-bitemporal.md](13-bitemporal.md) | |
 | Past reads from Elasticsearch: how a request with `valid_at` / `tx_at` is answered without Postgres, exactness to the microsecond, read models per point, what it costs, what still reads Postgres | [14-past-reads-from-elasticsearch.md](14-past-reads-from-elasticsearch.md) | |
+| Aligning the ontology to standards and exporting it: the offline matcher against schema.org and FIBO, how good it is on a labelled set, the Standards review screen, review status and mappings in OWL, SHACL, SSSOM and JSON-LD exports | [16-standards-alignment.md](16-standards-alignment.md) | |
 
 ```mermaid
 flowchart LR

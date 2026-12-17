@@ -16,8 +16,9 @@ import { loadTeam, useTeam, usePulse, Identity, Presence, Bell, ConflictDialog, 
 import { FactBody } from "./facts.js";
 import { GraphView } from "./graph.js";
 import { TimeBar, TimeBanner, TimeView } from "./temporal.js";
+import { StandardsView } from "./align.js";
 
-const NAV = [["overview", "Overview"], ["ontology", "Ontology"], ["glossary", "Glossary"], ["entities", "Entities"], ["graph", "Graph"], ["facts", "Facts"], ["sources", "Sources"], null,
+const NAV = [["overview", "Overview"], ["ontology", "Ontology"], ["standards", "Standards"], ["glossary", "Glossary"], ["entities", "Entities"], ["graph", "Graph"], ["facts", "Facts"], ["sources", "Sources"], null,
   ["inbox", "Inbox"], ["review", "Review"], ["proposals", "Proposals"], ["discussions", "Discussions"], null, ["quality", "Quality"], ["time", "Time"], ["history", "History"], ["team", "Team"], ["guidance", "Guidance"]];
 const SECTION = { classes: ["Classes", x => href("ontology", x.id)], properties: ["Properties", x => href("ontology", x.id)], entities: ["Entities", x => href("entities", x.id)], documents: ["Sources", null], facts: ["Facts", null] };
 
@@ -97,6 +98,7 @@ function App() {
   else if (route.view === "proposals") view = html`<${ProposalsView} id=${route.id} query=${route.query} graph=${g} key=${route.id === "new" ? "new" : "list"}/>`;
   else if (route.view === "quality") view = html`<${QualityView}/>`;
   else if (route.view === "time") view = html`<${TimeView} query=${route.query}/>`;
+  else if (route.view === "standards") view = html`<${StandardsView} id=${route.id} query=${route.query} graph=${g}/>`;
   else if (route.view === "glossary") view = html`<${GlossaryView} query=${route.query}/>`;
   else if (route.view === "item" && route.id) view = html`<${ItemView} id=${location.hash.split("/")[3].split("?")[0]} graph=${g}/>`;
   else view = html`<${OverviewView}/>`;
