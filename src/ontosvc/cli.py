@@ -138,7 +138,7 @@ def ask(question: str, db: Optional[str] = None, valid_at: Optional[str] = typer
 
 @app.command()
 def ingest(path: Path, db: Optional[str] = None) -> None:
-    """Ingest a file or a directory of transcripts (.json, .vtt, .srt, .txt) and pages (.html, .json)."""
+    """Ingest a file or a directory: transcripts (.json, .vtt, .srt, .txt), pages (.html, .md, .json) and documents (.pdf, .docx, .pptx)."""
     from . import ingest as I
 
     svc = _svc(db, "heuristic")

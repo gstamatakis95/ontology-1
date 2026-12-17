@@ -11,3 +11,4 @@ runs/
 .ontosvc*/spend.lock
 .ontosvc-h/
 .ontosvc-ins-h/
+.ontosvc*/uploads/

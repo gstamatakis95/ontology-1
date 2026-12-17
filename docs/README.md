@@ -22,6 +22,7 @@ Docs 01 to 03 are Markdown snapshots of the three design docs, exported after th
 | Valid time read by Claude during extraction: the prompt, the checks, who is believed, live results against the rule reader | [15-valid-time-from-claude.md](15-valid-time-from-claude.md) | |
 | Ask the graph: questions in plain words answered with cited facts and source quotes, how a time in the question is read on each axis, the chat screen, the optional model writer, limits | [16-ask-the-graph.md](16-ask-the-graph.md) | |
 | Change alerts: what raises one (contradicted, ended, changed), who is told and why, watches and their scope, how the scan reads the versions log, end dates, the alerts screen | [17-change-alerts.md](17-change-alerts.md) | |
+| Dropping files on the workbench: drag and drop of PDF, Word, slides, Markdown, text and HTML, how each is read, the background worker and its stages, dates, duplicates and revisions, the empty-ontology case, what is not built | [18-dropping-files.md](18-dropping-files.md) | |
 
 ```mermaid
 flowchart LR

@@ -40,11 +40,12 @@ pip install -e ".[dev,postgres,claude,mcp,report]"
 pytest -q
 
 ontosvc gold generate                 # synthetic gold sets into data/gold
-ontosvc ingest path/to/transcripts-or-pages
+ontosvc ingest path/to/transcripts-or-pages   # also .pdf, .docx, .pptx, .md
 ontosvc discover                      # finds schema changes and applies them
 ontosvc populate                      # extracts facts, available at once
 ontosvc serve                         # API and the workbench UI on http://127.0.0.1:8000
 ontosvc demo                          # or: load sample data, run both agents, open the workbench
+                                      # then drag files (data/samples/drop) onto the window: docs/18-dropping-files.md
 ontosvc export owl                    # owl | shacl | linkml | jsonschema | json
 ontosvc validate                      # tier 3 validity checks, exit 1 on violation
 ontosvc mcp                           # MCP server on stdio
@@ -133,6 +134,7 @@ Spend is capped. Every call is priced before it is sent at its worst case, and t
 | Path | What it does |
 | --- | --- |
 | `src/ontosvc/ingest.py` | Transcript and page parsing, segmentation, Confluence sync |
+| `src/ontosvc/files.py`, `uploads.py` | Reading PDF, Word, slides, Markdown, text and HTML; files dropped on the workbench are stored and extracted in the background |
 | `src/ontosvc/discovery.py` | Open extraction, canonicalisation, hierarchy, constraints, change sets |
 | `src/ontosvc/population.py` | Closed extraction, entity resolution, validation, calibrated commit |
 | `src/ontosvc/ontology.py`, `store.py` | Event-sourced ontology, semver, locks, instance graph |

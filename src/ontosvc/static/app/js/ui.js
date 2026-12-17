@@ -12,7 +12,7 @@ export const setToken = v => sessionStorage.setItem("ontosvc.token", v);
 // What the server clock said when this tab last loaded data. Sent with every write so the service can refuse
 // to save over something another person changed in the meantime.
 let seenAt = "";
-const baseHeaders = () => { const h = { "x-ontosvc-actor": encodeURIComponent(reviewer()) }; if (token()) h.authorization = "Bearer " + token(); return h; };
+export const baseHeaders = () => { const h = { "x-ontosvc-actor": encodeURIComponent(reviewer()) }; if (token()) h.authorization = "Bearer " + token(); return h; };
 
 // The point in time every screen looks at: a day in the world and a moment of our knowledge. Empty means now.
 export const timeView = {
@@ -21,7 +21,7 @@ export const timeView = {
   set(v) { const t = {}; if (v.valid_at) t.valid_at = v.valid_at; if (v.tx_at) t.tx_at = v.tx_at;
     sessionStorage.setItem("ontosvc.time", JSON.stringify(t)); bus.emit("time"); bus.emit("changed"); },
 };
-const PRESENT_ONLY = /^\/(ui\/team|temporal\/(diff|axes|check|history|plane)|app\/)/;
+const PRESENT_ONLY = /^\/(ui\/team|ui\/uploads|temporal\/(diff|axes|check|history|plane)|app\/)/;
 
 export async function api(path, { method = "GET", body, params, force } = {}) {
   let url = path;
