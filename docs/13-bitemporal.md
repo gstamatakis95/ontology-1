@@ -139,7 +139,7 @@ A new statement ends the value that holds on the day it starts, and ends itself 
 | "for the last two months" | from 2026-04-10 |
 | "the contract expires on 19 October 2027" (property: expiry date) | the date is the value, not the validity |
 
-The backend contract has optional `valid_from` and `valid_to` on each extracted fact, so a model backend can supply them and they take precedence. The Claude prompts were not changed to ask for them, because that needs a live run to check.
+The backend contract has optional `valid_from` and `valid_to` on each extracted fact, so a model backend can supply them and they take precedence. Since 17 December 2026 the Claude prompts ask for them and a live run checked the result: see [15](15-valid-time-from-claude.md).
 
 ## Source deletion
 
@@ -234,7 +234,7 @@ Read these numbers for what they are:
 - The hard gates are properties of the storage engine and hold for any data. They are the meaningful part.
 - The soft gates are perfect because the world, the wording of the calls and the rules were written together, and the offline backend reads that wording reliably. They show the rules do what they are meant to do. They are not an estimate of accuracy on real calls.
 - The 51 time expressions are not held out. 8 were added after the resolver was written (it got 0.83 on the set at that point and was extended until it reached 1.0), and 5 more after writing this document showed that "until the end of June" was read as 1 June. Expect more wordings like that on real calls.
-- No model was called. How well Claude extracts valid times is unknown.
+- No model was called for the numbers in this document. How well Claude extracts valid times was measured afterwards: see [15](15-valid-time-from-claude.md).
 
 Also run on the final code: `pytest` (all pass, Postgres test skipped locally and run in CI), `ontosvc eval-knowledge` (all gates), the four synthetic-gold evaluations against their committed baselines (no regression; calibration error moved slightly because the calibrator now sees a temporal feature), and `node tests/ui/temporal.js` (13 checks in a browser). CI now runs `ontosvc eval-temporal --strict`.
 
@@ -246,7 +246,7 @@ Also run on the final code: `pytest` (all pass, Postgres test skipped locally an
 - Which of two same-day values wins is not decided by the service; it asks. Those conflicts depend on arrival order, the committed timeline does not.
 - Entity merges, fact links and summaries from the knowledge passes are versioned on both axes as rows, but their own logic reasons on transaction time only.
 - The team pages (`/ui/team/...`) always show the present.
-- Valid times from a model backend are accepted but the prompts do not ask for them yet.
+- Done since: the Claude prompts ask for valid times ([15](15-valid-time-from-claude.md)).
 - All data is synthetic.
 
 ## Where the code is
